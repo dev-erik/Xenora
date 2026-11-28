@@ -1995,3 +1995,41 @@ scalar bit tests remain restricted to known compute scalar values.
 The [relative-register and extended arithmetic contract](shaders/msl.md#relative-registers-and-extended-arithmetic)
 describes known-M0 addressing, multiword results, exact mixed/fused arithmetic,
 integer-based binary64 operations and their remaining operand/stage restrictions.
+
+
+### Bounded integer and ordered FP32 comparisons
+
+The [current comparison contract](shaders/vector-compare.md#current-contract-fifty-additional-comparison-forms)
+adds fifty compute forms to the twelve existing VOPC I32/U32 relations:
+twelve VOPC I16/U16 relations, four VOPC I32/U32 F/T forms, twenty-eight VOP3
+integer forms and six ordered F32 e32 predicates (LT, EQ, LE, GT, LG, GE).
+The 22 new VOPC forms inherit the existing `vector_src0` domain: selectors
+0–107 and 126/127 (normal SGPRs, VCC and EXEC halves), inline selectors
+128–208 and 240–248, literal 255 and VGPR selectors 256–511. VSRC1 remains
+a VGPR. Only the 28 VOP3 forms require VGPR data sources, VCC destination 106,
+zero modifiers/reserved fields and unused SRC2 inline-zero selector 128.
+The original twelve forms retain their existing operand admission.
+
+I16/U16 read only source bits 15:0, sign-extending I16; OP_SEL is unsupported.
+With known nonzero EXEC, VGPR operands must be initialized and not pending a
+load; scalar/mask sources retain their knowledge/state checks, including for
+constant F/T. Inline/literal sources use their encoded values. Empty EXEC skips
+data readiness checks but
+still validates encodings and clears the applicable VCC mask. Comparisons
+replace VCC with the predicate AND active/present-lane mask and preserve EXEC
+and SCC. Source snapshots and existing replay/branch-region restrictions apply.
+
+Default Wave32 launches allow partial waves, whose absent lanes contribute zero.
+Explicit full-Wave32 launches require a multiple of 32 words. Wave64 requires
+explicit full-wave configuration and 1–4096 words divisible by 64; comparisons
+replace both VCC halves. Wave64 rejects VCC source selectors 106/107 for new
+and legacy comparisons, even in unreachable code or with empty EXEC. Wave32
+VCC_HI remains unknown after comparison.
+Dynamic EXEC, V_CMPX and graphics/helper-lane semantics are outside this batch.
+
+The six ordered F32 e32 predicates use integer-bit comparison: either NaN makes
+all six false, including LG; signed zeros compare equal; infinities retain their
+order and subnormals are preserved. No F32 e64 predicates, floating-point
+exception effects or guest MODE updates are added. This fixed synthetic contract
+carries no new GPU test claim or AMD/Xbox hardware verification; independent
+acceptance and test results remain separate.

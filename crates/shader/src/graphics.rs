@@ -782,6 +782,12 @@ fn lift(
                 reason: "division preparation requires compute VCC lane masks",
             });
         }
+        if matches!(decoded.instruction, Instruction::VectorCompareTyped { .. }) {
+            return Err(CompileError::Verify {
+                offset: decoded.offset,
+                reason: "typed comparisons require compute VCC lane masks",
+            });
+        }
         let mask_source = match decoded.instruction {
             Instruction::ScalarMoveB32 { src, .. }
             | Instruction::ScalarConditionalMoveB32 { src, .. }

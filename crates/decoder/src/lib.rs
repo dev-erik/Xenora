@@ -4,10 +4,10 @@ use std::fmt;
 
 pub use xenora_isa::{
     Architecture, BufferLoadKind, CompareRelation, ExportTarget, Instruction, InterpolationPhase,
-    PackedBinaryOp, ScalarAluOp, ScalarCompareOp, ScalarSource, ScalarUnaryOp, VectorAluOp,
-    VectorBinaryOp, VectorBitBinaryOp, VectorClampOp, VectorCompareOp, VectorMadSadOp,
-    VectorProductOp, VectorSource, VectorTernaryOp, VectorUnaryOp, wide_input_pair,
-    wide_output_pair,
+    PackedBinaryOp, ScalarAluOp, ScalarCompareOp, ScalarSource, ScalarUnaryOp,
+    TypedVectorCompareOp, VectorAluOp, VectorBinaryOp, VectorBitBinaryOp, VectorClampOp,
+    VectorCompareOp, VectorMadSadOp, VectorProductOp, VectorSource, VectorTernaryOp, VectorUnaryOp,
+    wide_input_pair, wide_output_pair,
 };
 use xenora_isa::{
     BUFFER_LOAD_DWORD, BUFFER_LOAD_SBYTE, BUFFER_LOAD_SSHORT, BUFFER_LOAD_UBYTE,
@@ -47,7 +47,57 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-const HANDWRITTEN_FORMS: [(&str, EncodingFamily); 449] = [
+const HANDWRITTEN_FORMS: [(&str, EncodingFamily); 499] = [
+    ("V_CMP_LT_I16", EncodingFamily::Vopc),
+    ("V_CMP_EQ_I16", EncodingFamily::Vopc),
+    ("V_CMP_LE_I16", EncodingFamily::Vopc),
+    ("V_CMP_GT_I16", EncodingFamily::Vopc),
+    ("V_CMP_NE_I16", EncodingFamily::Vopc),
+    ("V_CMP_GE_I16", EncodingFamily::Vopc),
+    ("V_CMP_LT_U16", EncodingFamily::Vopc),
+    ("V_CMP_EQ_U16", EncodingFamily::Vopc),
+    ("V_CMP_LE_U16", EncodingFamily::Vopc),
+    ("V_CMP_GT_U16", EncodingFamily::Vopc),
+    ("V_CMP_NE_U16", EncodingFamily::Vopc),
+    ("V_CMP_GE_U16", EncodingFamily::Vopc),
+    ("V_CMP_F_I32", EncodingFamily::Vopc),
+    ("V_CMP_T_I32", EncodingFamily::Vopc),
+    ("V_CMP_F_U32", EncodingFamily::Vopc),
+    ("V_CMP_T_U32", EncodingFamily::Vopc),
+    ("V_CMP_LT_F32", EncodingFamily::Vopc),
+    ("V_CMP_EQ_F32", EncodingFamily::Vopc),
+    ("V_CMP_LE_F32", EncodingFamily::Vopc),
+    ("V_CMP_GT_F32", EncodingFamily::Vopc),
+    ("V_CMP_LG_F32", EncodingFamily::Vopc),
+    ("V_CMP_GE_F32", EncodingFamily::Vopc),
+    ("V_CMP_F_I32", EncodingFamily::Vop3),
+    ("V_CMP_LT_I32", EncodingFamily::Vop3),
+    ("V_CMP_EQ_I32", EncodingFamily::Vop3),
+    ("V_CMP_LE_I32", EncodingFamily::Vop3),
+    ("V_CMP_GT_I32", EncodingFamily::Vop3),
+    ("V_CMP_NE_I32", EncodingFamily::Vop3),
+    ("V_CMP_GE_I32", EncodingFamily::Vop3),
+    ("V_CMP_T_I32", EncodingFamily::Vop3),
+    ("V_CMP_F_U32", EncodingFamily::Vop3),
+    ("V_CMP_LT_U32", EncodingFamily::Vop3),
+    ("V_CMP_EQ_U32", EncodingFamily::Vop3),
+    ("V_CMP_LE_U32", EncodingFamily::Vop3),
+    ("V_CMP_GT_U32", EncodingFamily::Vop3),
+    ("V_CMP_NE_U32", EncodingFamily::Vop3),
+    ("V_CMP_GE_U32", EncodingFamily::Vop3),
+    ("V_CMP_T_U32", EncodingFamily::Vop3),
+    ("V_CMP_LT_I16", EncodingFamily::Vop3),
+    ("V_CMP_EQ_I16", EncodingFamily::Vop3),
+    ("V_CMP_LE_I16", EncodingFamily::Vop3),
+    ("V_CMP_GT_I16", EncodingFamily::Vop3),
+    ("V_CMP_NE_I16", EncodingFamily::Vop3),
+    ("V_CMP_GE_I16", EncodingFamily::Vop3),
+    ("V_CMP_LT_U16", EncodingFamily::Vop3),
+    ("V_CMP_EQ_U16", EncodingFamily::Vop3),
+    ("V_CMP_LE_U16", EncodingFamily::Vop3),
+    ("V_CMP_GT_U16", EncodingFamily::Vop3),
+    ("V_CMP_NE_U16", EncodingFamily::Vop3),
+    ("V_CMP_GE_U16", EncodingFamily::Vop3),
     ("V_MULLIT_F32", EncodingFamily::Vop3),
     ("V_CVT_PK_U8_F32", EncodingFamily::Vop3),
     ("V_TRIG_PREOP_F64", EncodingFamily::Vop3),
@@ -679,6 +729,48 @@ fn unsupported(mnemonic: &'static str, detail: &'static str) -> DecodeErrorKind 
 
 fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), DecodeErrorKind> {
     let first = word(bytes, 4)?;
+    // Typed comparisons use the existing VCC lane-mask contract. Keep VOP3
+    // operand admission explicit: no arbitrary SGPR destination or modifiers.
+    let compare_wide = first >> 26 == 53;
+    let compare_opcode = if compare_wide {
+        (first >> 16) & 1023
+    } else {
+        (first >> 17) & 255
+    };
+    if (compare_wide || first >> 25 == 62)
+        && compare_opcode <= 255
+        && let Some(op) = TypedVectorCompareOp::from_opcode(compare_opcode as u8)
+        && (compare_wide || !matches!(compare_opcode, 129..=134 | 193..=198))
+        && (!compare_wide || compare_opcode >= 128)
+    {
+        let mnemonic = op.mnemonic(compare_wide);
+        let (src0, src1, len) = if compare_wide {
+            let second = word(bytes, 8)?;
+            if first & 0xffff != 106
+                || second >> 18 != 128
+                || second & 0x100 == 0
+                || second & (0x100 << 9) == 0
+            {
+                return Err(unsupported(
+                    mnemonic,
+                    "comparison requires VCC, plain VGPR sources and unused inline-zero SRC2",
+                ));
+            }
+            (VectorSource::Register(second as u8), (second >> 9) as u8, 8)
+        } else {
+            let (src0, len) = vector_src0(first, bytes, mnemonic)?;
+            (src0, (first >> 9) as u8, len)
+        };
+        return Ok((
+            Instruction::VectorCompareTyped {
+                op,
+                src0,
+                src1,
+                wide: compare_wide,
+            },
+            len,
+        ));
+    }
     let scalar_relative = ((first >> 8) & 255) as u8;
     if first & 0xff80_0000 == 0xbe80_0000 && matches!(scalar_relative, 46..=49 | 73) {
         let dst = ((first >> 16) & 127) as u8;

@@ -1,6 +1,8 @@
 //! Typed operands and instruction forms for the bounded gfx1030 compute and graphics subsets.
 
 mod scalar_wide;
+mod vector_compare;
+pub use vector_compare::TypedVectorCompareOp;
 mod vector_wide;
 pub use scalar_wide::ScalarWideOp;
 pub use vector_wide::{wide_input_pair, wide_mnemonic, wide_opcode, wide_output_pair};
@@ -1492,6 +1494,13 @@ pub enum Instruction {
         src0: VectorSource,
         src1: u8,
     },
+    /// Additional bounded comparisons; VOP3 admits only VCC and plain VGPR inputs.
+    VectorCompareTyped {
+        op: TypedVectorCompareOp,
+        src0: VectorSource,
+        src1: u8,
+        wide: bool,
+    },
     /// VOP1 32-bit per-lane integer operation. Sources use the VOP2 domain.
     /// Inactive lanes keep `dst`; SCC, VCC and EXEC are unchanged.
     VectorUnary {
@@ -1735,6 +1744,7 @@ impl Instruction {
             Self::ScalarAlu { op, .. } => op.mnemonic(),
             Self::ScalarCompare { op, .. } => op.mnemonic(),
             Self::VectorCompare { op, .. } => op.mnemonic(),
+            Self::VectorCompareTyped { op, wide, .. } => op.mnemonic(wide),
             Self::VectorAlu { op, .. } => op.assembly_name(),
             Self::VectorUnary { op, .. } => op.assembly_name(),
             Self::BranchSccZero { .. } => "s_cbranch_scc0",
@@ -2001,7 +2011,8 @@ impl fmt::Display for Instruction {
                 dst, src0, src1, ..
             } => write!(formatter, " {}, {src0}, {src1}", ScalarDestination(dst)),
             Self::ScalarCompare { src0, src1, .. } => write!(formatter, " {src0}, {src1}"),
-            Self::VectorCompare { src0, src1, .. } => {
+            Self::VectorCompare { src0, src1, .. }
+            | Self::VectorCompareTyped { src0, src1, .. } => {
                 write!(formatter, " vcc_lo, {src0}, v{src1}")
             }
             Self::VectorProduct {

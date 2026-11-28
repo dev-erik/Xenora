@@ -1,4 +1,115 @@
-# Execution contract: bounded Wave32 VOPC integer compares (issue #186)
+# Execution contract: bounded vector comparisons
+
+## Current contract: fifty additional comparison forms
+
+The current compute subset contains 62 comparison forms: the original twelve
+VOPC I32/U32 relations plus the fifty forms below. This section supersedes the
+historical Wave32-only scope and rejection list preserved below. Implementation
+coverage is separate from independent acceptance. Local Apple M4 Max readbacks
+passed with Metal API and shader validation enabled; see the
+[batch checkpoint](../testing/local-graphics-checkpoint.md#stage-33-first-fifty-comparison-forms).
+
+| Added encoding and type | Opcodes (decimal) | Predicates | Count |
+| --- | --- | --- | ---: |
+| VOPC I16 / U16 | 137–142 / 169–174 | LT, EQ, LE, GT, NE, GE | 12 |
+| VOPC I32 / U32 | 128, 135 / 192, 199 | F, T | 4 |
+| VOP3 I16 / U16 | 137–142 / 169–174 | LT, EQ, LE, GT, NE, GE | 12 |
+| VOP3 I32 / U32 | 128–135 / 192–199 | F, LT, EQ, LE, GT, NE, GE, T | 16 |
+| VOPC F32 | 1–6 | LT, EQ, LE, GT, LG, GE | 6 |
+
+### Admission and operands
+
+The 22 new VOPC forms inherit the full existing `vector_src0` domain:
+normal SGPR selectors 0–105, VCC_LO/HI selectors 106/107, EXEC_LO/HI
+selectors 126/127, inline integer selectors 128–208, inline floating-bit
+selectors 240–248, literal selector 255 (one complete following word), and
+VGPR selectors 256–511. VOPC VSRC1 is a VGPR index 0–255. Other SRC0 selectors,
+including SDWA and DPP, remain rejected. The original twelve VOPC I32/U32
+relations retain this existing source admission and its state checks.
+
+Only the 28 VOP3 additions require ordinary VGPR SRC0/SRC1 selectors 256–511.
+VOP3 requires destination selector 106 (VCC), zero ABS/NEG/OP_SEL/CLAMP/OMOD
+and reserved fields, and unused SRC2 selector 128 (inline integer zero).
+SRC2 is padding, not a third operand read. Other scalar destinations and scalar,
+inline or literal data sources remain outside the VOP3 subset.
+
+Encoding restrictions are checked independently of EXEC and path skipping.
+With known nonzero EXEC, VGPR operands must be initialized and not pending
+a load; scalar and mask sources must satisfy the existing knowledge/state
+checks. Inline and literal sources use their encoded values. These checks apply
+to F/T too: constant folding does not bypass operand readiness or state checks. With empty EXEC, encoding checks
+remain mandatory, data readiness is not required, and the comparison clears
+the applicable VCC mask. Existing completion waits, captured source versions,
+replay limits and runtime branch-region restrictions remain in force. This
+batch adds no graphics comparison or helper-lane contract.
+
+### Values, masks and launches
+
+I16 compares sign-extended source bits 15:0; U16 compares unsigned bits 15:0.
+Upper source halves do not participate, and OP_SEL remains rejected. I32/U32
+use the whole source word with the specified signedness. Every comparison
+preserves EXEC, SCC, VGPRs and unrelated SGPRs; its destination is a lane mask,
+not a retained-half VGPR result.
+
+For each present lane n, VCC[n] becomes EXEC[n] AND predicate(S0[n], S1[n]);
+inactive and absent lanes contribute zero. Prior VCC bits are replaced, not
+merged. Thus F produces zero and T produces the active, present-lane mask.
+Empty EXEC clears VCC even if it previously held ones.
+
+The default Wave32 ABI permits partial final waves; absent lanes are never
+read. An explicit full-Wave32 policy requires a multiple of 32 input words.
+Wave64 is available only through explicit wave configuration with full waves:
+1–4096 input words, divisible by 64. Each logical wave has separate scalar state
+and captured sources. Wave64 comparisons replace both VCC halves, and mask
+branches inspect both. Wave32 comparisons define VCC_LO; VCC_HI remains unknown
+after comparison, and mask branches inspect only the low half. Known EXEC is
+required; dynamic EXEC and V_CMPX remain unsupported. Wave64 rejects explicit
+VCC_LO/HI source selectors 106/107 for both new and legacy comparisons because
+they overlap the VCC destination. This rejection applies before path skipping,
+including unreachable instructions and empty EXEC.
+Guest waves are independent of Metal SIMD width and threadgroup membership.
+See the [wave configuration interface](../interfaces.md#explicit-complete-wave-wave64-compute-configuration).
+
+### Ordered FP32 numerical contract
+
+Only the six e32 predicates in the table are implemented for F32; this adds no
+F32 e64, unordered, negated, constant or class comparisons. Either signaling or
+quiet NaN makes every supported predicate false, including LG. LG means ordered
+less-or-greater, not an unordered host-language inequality. Positive and negative
+zero compare equal; neither is less or greater. Infinities follow numerical
+order. Positive and negative subnormals are preserved under the fixed synthetic
+input-denormal-preserving mode.
+
+Comparison uses raw integer bits, with explicit NaN classification, signed-zero
+equivalence and sign-aware ordering, avoiding dependence on Metal floating-point
+flush behavior. Captures and replay retain those raw bits. There are no guest
+floating-point exception effects or MODE updates; other numerical modes remain
+unsupported. This is a synthetic numerical contract, not AMD or Xbox hardware
+verification.
+
+### Sources and evidence boundary
+
+The public [AMD RDNA2 guide](https://www.amd.com/content/dam/amd/en/documents/radeon-tech-docs/instruction-set-architectures/rdna2-shader-instruction-set-architecture.pdf),
+§§3.9, 6.2–6.5 and 12.9, supplies mask, operand and numerical semantics.
+Use the detailed opcode Table 61 with the pinned
+[AMD metadata snapshot](../../crates/isa/data/rdna2.jsonl), rather than the
+conflicting summary ranges in Tables 58/60. The
+[source provenance](../research/rdna2.md#table-provenance) records XML SHA-256
+`d671ecbc36543674ab59e9b2feffd56718fd2137e7ad913c314f2e2508b9f4f7`.
+Destination 106 and unused SRC2=128 delimit this supported subset; they do not
+claim all other AMD encodings are invalid. LLVM encoding checks establish tool
+acceptance, not numerical behavior or hardware verification.
+
+Run `./scripts/validate-comparisons.sh` from the repository root for CPU, LLVM
+and native Metal checks. Local readback is separate from independent acceptance,
+which remains pending. Historical results below cover only their original subset.
+
+## Historical contract: issue #186 (superseded scope)
+
+The following v2 contract and its verification record are retained as history.
+Its Wave32-only statements, rejected-form list and then-current consumer limits
+are not the current admission contract. Use the current section above together
+with the [interfaces](../interfaces.md) for subsequent wave and consumer support.
 
 Status: v2, after independent review (codex-contract.log); findings 1-7 addressed. Scope is the Xenora compute-fixture ABI
 (one input word and one output word per dispatched thread; dispatch index `i`

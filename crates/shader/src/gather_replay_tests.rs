@@ -240,7 +240,7 @@ fn wave64_comparison_halves_have_separate_memos_and_additive_work() {
             &ops,
             &[false],
             1,
-            op,
+            op.into(),
             Value(0),
             Value(0),
             u64::MAX,

@@ -1905,8 +1905,16 @@ mod review {
         let mut code = base.clone();
         code[0x14..0x18].copy_from_slice(&vopc(129, 256 + 1, 9).to_le_bytes());
         rejected_at(&code, 0x14);
-        // v_cmpx (writes EXEC), F and T forms, and the VOP3 encoding.
-        for word in [vopc(210, 257, 3), vopc(128, 257, 3), vopc(135, 257, 3)] {
+        // F/T now belong to the first comparison expansion. Its separate raw
+        // reference and native matrix cover these beyond the legacy demo oracle.
+        for (opcode, expected) in [(128, [0, 0]), (135, [3, 3])] {
+            let code = compare_program(opcode, 5, false);
+            assert!(compile(Architecture::Gfx1030, &code).is_ok());
+            assert_eq!(xenora_ref::execute(&code, &[0, 1]).unwrap(), expected);
+        }
+        // v_cmpx still requires dynamic EXEC; nondefault VOP3 SRC2 is rejected.
+        {
+            let word = vopc(210, 257, 3);
             let mut code = base.clone();
             code[0x14..0x18].copy_from_slice(&word.to_le_bytes());
             rejected_at(&code, 0x14);

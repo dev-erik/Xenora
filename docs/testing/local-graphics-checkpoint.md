@@ -2719,3 +2719,53 @@ documentation checks passed. Run logs: `artifacts/arithmetic-tIbGBT/` and
 formatting, 22 claim checks and dependency-direction checks also passed.
 Independent acceptance remains pending. Guest MODE changes, source/output
 modifiers, non-VGPR sources and exception-state behavior remain unsupported.
+
+
+## Stage 3.3 first fifty comparison forms
+
+This batch adds 22 VOPC and 28 VOP3 forms, taking the bounded comparison
+inventory from 12/419 to **62/419** (357 remaining), and the whole inventory to
+575/1465. It covers signed/unsigned low-half integer16 relations, integer32
+F/T predicates and VOP3 relations, plus six ordered float32 VOPC predicates.
+The [current comparison contract](../shaders/vector-compare.md) defines the
+operand domain, fixed numerical behavior and limits.
+
+Local native validation passed on an ARM64 Apple M4 Max (40 GPU cores), with
+Metal API validation, shader validation, stderr reporting and abort-on-fault
+explicitly enabled. Four GPU tests and four host tests passed. The native
+matrix executes all fifty forms in Wave32 and full Wave64, projects both VCC
+halves, and checks partial Wave32 launches, repeated guest waves, sparse/empty
+EXEC, operand aliasing, VCC replacement, captured masks after overwrites,
+follow-up comparisons and zero/nonzero branch consumers. Float cross-products
+include both signed zeros, normal/subnormal boundaries, infinities, quiet and
+signaling NaNs. Integer16 cases vary unused high halves and bit15 signedness.
+Expected masks use host comparisons independently of the integer MSL keys;
+the raw-byte reference uses a separate sign/magnitude procedure.
+
+```sh
+./scripts/validate-comparisons.sh
+```
+
+The final script passed: 19 new CPU admission/reference tests (one LLVM test
+explicitly ignored in that CPU step), two fixture-inventory tests, 20 existing
+mask/wave CPU regressions (two native opt-ins ignored in that CPU step), six
+decoder tests with the exact 50-form LLVM oracle enabled, and eight Metal-package
+tests including all four native tests. Fixture assembly and all three generated
+status/checklist checks passed. Logs: `artifacts/comparisons-Bwya39/` and
+`artifacts/comparison-batch-integrated-final.log`.
+
+The full affected CPU suite passed **1,201 tests**, with 133 existing or explicit
+opt-in tests ignored (`artifacts/comparison-batch-cpu-final.log`).
+
+The broader LLVM gate passed 34 tests covering 551 fixture forms, plus the two
+semantic-inventory tests (`artifacts/comparison-batch-llvm.log`). Workspace
+all-target/all-feature Clippy, formatting, 22 claim checks and dependency
+checks passed. Production and contract reviews found no outstanding issue;
+these implementation-team reviews do not replace independent acceptance.
+
+The status registry retains **acceptance pending**. This is local synthetic
+Metal readback, not AMD or Xbox verification. Dynamic EXEC/CMPX, reconvergence,
+remaining float predicates/types, arbitrary VOP3 destinations/modifiers,
+graphics/helper lanes, guest MODE updates and floating-point exception state
+remain outside this batch. The original twelve-form historical contract is
+preserved separately from the current comparison contract.

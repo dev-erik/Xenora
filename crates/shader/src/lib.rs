@@ -20,8 +20,8 @@ pub use graphics::{
 pub use xenora_decoder::Architecture;
 use xenora_decoder::{
     BufferLoadKind, DecodeError, DecodedInstruction, Instruction, PackedBinaryOp, ScalarSource,
-    VectorBinary, VectorBinaryOp, VectorBitBinaryOp, VectorClampOp, VectorCompareOp,
-    VectorMadSadOp, VectorProductOp, VectorSource, VectorTernaryOp, VectorUnaryOp,
+    TypedVectorCompareOp, VectorBinary, VectorBinaryOp, VectorBitBinaryOp, VectorClampOp,
+    VectorCompareOp, VectorMadSadOp, VectorProductOp, VectorSource, VectorTernaryOp, VectorUnaryOp,
 };
 
 /// SGPR index of `vcc_lo`.
@@ -305,7 +305,7 @@ enum Op {
     /// One 32-bit projection of VOPC: bit n tests guest lane half+n.
     /// The value is wave-uniform; every thread computes it for its own wave.
     LaneMask {
-        op: VectorCompareOp,
+        op: TypedVectorCompareOp,
         src0: Value,
         src1: Value,
         exec: u64,
@@ -553,17 +553,34 @@ impl Op {
     }
 }
 
-fn compare_expression(op: VectorCompareOp, left: &str, right: &str) -> String {
-    use xenora_decoder::CompareRelation;
-    let symbol = match op.relation {
-        CompareRelation::Less => "<",
-        CompareRelation::Equal => "==",
-        CompareRelation::LessOrEqual => "<=",
-        CompareRelation::Greater => ">",
-        CompareRelation::NotEqual => "!=",
-        CompareRelation::GreaterOrEqual => ">=",
-    };
-    if op.signed {
+fn compare_expression(op: TypedVectorCompareOp, left: &str, right: &str) -> String {
+    let opcode = op.opcode();
+    let predicate = opcode & 7;
+    if predicate == 0 {
+        return "false".into();
+    }
+    if predicate == 7 {
+        return "true".into();
+    }
+    let symbol = ["", "<", "==", "<=", ">", "!=", ">="][predicate as usize];
+    if opcode < 8 {
+        // Ordered IEEE comparison using integer keys: both zeros compare equal,
+        // NaNs fail even LG, and subnormals survive Metal's floating-point modes.
+        let canonical = |v: &str| format!("((({v}) & 0x7fffffffu) == 0u ? 0u : ({v}))");
+        let key = |v: &str| {
+            let v = canonical(v);
+            format!("(({v}) ^ ((({v}) & 0x80000000u) != 0u ? 0xffffffffu : 0x80000000u))")
+        };
+        format!(
+            "(({left} & 0x7fffffffu) <= 0x7f800000u && ({right} & 0x7fffffffu) <= 0x7f800000u && {} {symbol} {})",
+            key(left),
+            key(right)
+        )
+    } else if (137..=142).contains(&opcode) {
+        format!("as_type<int>({left} << 16u) {symbol} as_type<int>({right} << 16u)")
+    } else if (169..=174).contains(&opcode) {
+        format!("({left} & 0xffffu) {symbol} ({right} & 0xffffu)")
+    } else if opcode < 136 {
         format!("as_type<int>({left}) {symbol} as_type<int>({right})")
     } else {
         format!("{left} {symbol} {right}")
@@ -1687,7 +1704,10 @@ pub fn compile_with_wave_config(
         .map(|line| {
             let text = format!("{line}\n");
             if config.size == WaveSize::Wave64
-                && matches!(line.instruction, Instruction::VectorCompare { .. })
+                && matches!(
+                    line.instruction,
+                    Instruction::VectorCompare { .. } | Instruction::VectorCompareTyped { .. }
+                )
             {
                 // Only the comparison destination; source half names remain explicit.
                 text.replacen(" vcc_lo,", " vcc,", 1)
@@ -1966,7 +1986,7 @@ pub fn compile_with_wave_config(
                 let _ = writeln!(
                     ir,
                     "{offset:04x}: {dest} = wave.mask {} {src0}, {src1} exec=0x{exec:08x}",
-                    op.mnemonic()
+                    op.mnemonic(false)
                 );
                 emit_lane_mask(
                     &mut msl,
@@ -2284,7 +2304,7 @@ fn emit_lane_mask(
     operations: &[(usize, Op)],
     uniform: &[bool],
     index: usize,
-    op: VectorCompareOp,
+    op: TypedVectorCompareOp,
     src0: Value,
     src1: Value,
     exec: u64,
@@ -2382,6 +2402,10 @@ fn lift(
                 "Wave64 READLANE scalar source/destination overlap"
             }
             Instruction::VectorCompare {
+                src0: VectorSource::Scalar(106 | 107),
+                ..
+            }
+            | Instruction::VectorCompareTyped {
                 src0: VectorSource::Scalar(106 | 107),
                 ..
             } if wave == WaveSize::Wave64 => {
@@ -2617,7 +2641,16 @@ fn lift(
             }));
         }
         let next = Value(operations.len());
-        let (dest, operation) = match instruction.instruction {
+        let normalized = match instruction.instruction {
+            Instruction::VectorCompare { op, src0, src1 } => Instruction::VectorCompareTyped {
+                op: op.into(),
+                src0,
+                src1,
+                wide: false,
+            },
+            other => other,
+        };
+        let (dest, operation) = match normalized {
             Instruction::DsPermuteB32 {
                 dst,
                 addr,
@@ -3271,7 +3304,7 @@ fn lift(
                 continue;
             }
             // docs/shaders/vector-compare.md sections 3 and 5.
-            Instruction::VectorCompare { op, src0, src1 } => {
+            Instruction::VectorCompareTyped { op, src0, src1, .. } => {
                 if exec == 0 {
                     scalars[VCC_HI] = None;
                     scalars[VCC_LO] = Some(0);
@@ -3679,7 +3712,8 @@ fn lift(
                                 op: VectorCompareOp {
                                     signed: false,
                                     relation: xenora_decoder::CompareRelation::NotEqual,
-                                },
+                                }
+                                .into(),
                                 src0: flag,
                                 src1: zero,
                                 exec,
@@ -3796,7 +3830,8 @@ fn lift(
                             op: VectorCompareOp {
                                 signed: false,
                                 relation: xenora_decoder::CompareRelation::NotEqual,
-                            },
+                            }
+                            .into(),
                             src0: carry,
                             src1: zero,
                             exec,

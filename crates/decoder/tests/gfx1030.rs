@@ -917,6 +917,20 @@ fn reference_op(instruction: Instruction) -> Op {
             panic!("compute reference matrix received a graphics/image instruction")
         }
 
+        Instruction::VectorCompareTyped { op, src0, src1, .. } => {
+            use xenora_ref::VectorComparison;
+            let opcode = op.opcode();
+            let comparison = Comparison {
+                offset: opcode & 7,
+                signed: opcode < 143,
+            };
+            let kind = match opcode {
+                1..=6 => VectorComparison::OrderedFloat32(opcode),
+                137..=142 | 169..=174 => VectorComparison::Integer16(comparison),
+                _ => VectorComparison::Integer32(comparison),
+            };
+            Op::VectorCompare(kind, reference_vector_source(src0), src1)
+        }
         Instruction::VectorCompare { op, src0, src1 } => Op::Compare(
             Comparison {
                 offset: match op.relation {
@@ -1115,6 +1129,7 @@ fn compares_fixture_instructions_against_llvm() {
         include_bytes!("../../../fixtures/rdna2/fused-packed.bin"),
         include_bytes!("../../../fixtures/rdna2/scalar-bitcmp64.bin"),
         include_bytes!("../../../fixtures/rdna2/final-arithmetic.bin"),
+        include_bytes!("../../../fixtures/rdna2/comparison-batch.bin"),
         include_bytes!("../../../fixtures/rdna2/vector-compare.bin"),
         high_registers,
         &matrix,
@@ -1134,7 +1149,7 @@ fn compares_fixture_instructions_against_llvm() {
         count += compare_against_llvm(fixture, &mut forms);
     }
     // VOP3 move canonicalizes to the existing e32 move IR mnemonic.
-    assert_eq!(forms.len(), 501, "forms compared: {forms:?}");
+    assert_eq!(forms.len(), 551, "forms compared: {forms:?}");
     eprintln!(
         "{count} three-way instruction comparisons across {} forms",
         forms.len()
@@ -1390,6 +1405,12 @@ fn llvm_disassemble(fixture: &[u8]) -> std::process::Output {
 #[test]
 #[ignore = "requires LLVM with the gfx1030 AMDGPU target"]
 fn distinguishes_llvm_invalid_encodings_from_xenora_subset_rejections() {
+    // The first comparison batch now admits the previously rejected F/T pair.
+    for word in [0x7d00_0501u32, 0x7d0e_0501] {
+        let bytes = word.to_le_bytes();
+        assert!(decode(Architecture::Gfx1030, &bytes).is_ok());
+        assert!(llvm_disassemble(&bytes).status.success());
+    }
     let malformed: &[&[u32]] = &[
         &[0xffff_ffff],
         &[0xe030_2000],
@@ -1400,8 +1421,6 @@ fn distinguishes_llvm_invalid_encodings_from_xenora_subset_rejections() {
     let outside_subset: &[&[u32]] = &[
         &[0x7e04_027c],                                        // VOP1 M0 remains unsupported
         &[0x7da2_0501],                                        // v_cmpx_eq_u32_e32
-        &[0x7d00_0501],                                        // v_cmp_f_i32_e32
-        &[0x7d0e_0501],                                        // v_cmp_t_i32_e32
         &[0xd482_006a, 0x0002_0501],                           // v_cmp_lt_i32_e64
         &[0x8788_0908],                                        // s_and_b64
         &[0x8008_ffff, 0x1234_5678],                           // SOP2 with two literal sources

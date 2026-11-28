@@ -10,6 +10,19 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Added fifty bounded compute comparison forms: low-half I16/U16 relations,
+  I32/U32 constant predicates and VOP3 comparisons, plus six ordered F32 e32
+  predicates. The 22 VOPC forms retain the full existing SRC0 domain; only the
+  28 VOP3 forms require VGPR sources, default modifiers and a VCC destination.
+  Wave64 rejects VCC source selectors 106/107 for new and legacy comparisons,
+  even in unreachable code or with empty EXEC.
+  F/T retain operand readiness/state checks under nonzero EXEC. Comparisons preserve
+  EXEC/SCC and support partial Wave32 or explicitly complete Wave64 launches.
+  Integer-bit FP32 comparison preserves subnormals and treats NaNs as unordered
+  under the fixed synthetic mode, without exceptions or MODE updates. Coverage
+  is now 62/419 comparison forms and 575/1465 total forms. Native Apple M4 Max
+  readbacks and exact LLVM encoding checks passed; independent acceptance remains
+  pending. `scripts/validate-comparisons.sh` reproduces the batch validation.
 - Added the last two bounded arithmetic forms, lighting multiply and packed-byte
   conversion, for compute and integer graphics. Original integer Metal helpers
   implement the fixed nearest-even, FP32 flush contract, including lighting

@@ -78,7 +78,7 @@ either path. The [changelog](../CHANGELOG.md) records notable changes.
 - [Complete shader conversion checklist](shaders/shader-checklist.md) — Every pinned RDNA2 form, family summaries, Stage 3 planning map and generated conversion graphic.
 - [Vector products, bitfields and three-source integer arithmetic](shaders/vop3-integer.md) — Checked VOP3 sources, scalar-bus limits and bit-preserving lowering; including multiply-add and packed absolute differences.
 - [Integer vector unary instructions](shaders/vector-unary.md) — Bit operations, scan sentinels, sources and preserved execution state.
-- [VOPC integer compares](shaders/vector-compare.md) — Wave32 compare forms, the VCC/EXEC contract, runtime `s_cbranch_vccz` and the Metal mapping.
+- [Vector comparisons](shaders/vector-compare.md) — bounded integer16/32 and ordered float32 forms, Wave32/64 VCC masks, operand restrictions and [reproducible comparison tests](../scripts/validate-comparisons.sh).
 - [Metal Shading Language generation](shaders/msl.md) and [independent CPU reference](shaders/reference-interpreter.md) — Translation rules and separate CPU execution models.
 
 ## Guest CPU and runtime experiments

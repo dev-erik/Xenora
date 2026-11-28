@@ -119,8 +119,10 @@ pub enum Op {
     ScalarUnary(ScalarUnary, u8, Source),
     /// VOP1 move of a normal SGPR or `vcc_lo` (106) into a VGPR.
     MoveScalar(u8, u8),
-    /// VOPC 32-bit integer compare writing the Wave32 mask to `vcc_lo`.
+    /// Bounded vector comparison replacing VCC under the current EXEC mask.
     Compare(Comparison, CompareSource, u8),
+    /// Additional bounded vector comparison forms.
+    VectorCompare(VectorComparison, CompareSource, u8),
     /// SOP2 operation writing an SGPR, and SCC for some forms.
     Scalar(ScalarAlu, u8, Source, Source),
     /// SOPC `s_cmp_eq_{i32,u32}` (opcodes 0 and 6, identical per guide 12.4).
@@ -287,6 +289,78 @@ impl Comparison {
             4 => s0 > s1,
             5 => s0 != s1,
             _ => s0 >= s1,
+        }
+    }
+}
+
+/// Operand interpretation for vector comparisons, separate from scalar comparisons.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum VectorComparison {
+    Integer32(Comparison),
+    Integer16(Comparison),
+    OrderedFloat32(u8),
+}
+
+impl VectorComparison {
+    // Opcode identities from the pinned AMD RDNA2 XML, not production ISA types.
+    fn from_opcode(opcode: u16) -> Option<Self> {
+        let relation = |base, signed| Comparison {
+            offset: (opcode - base) as u8,
+            signed,
+        };
+        match opcode {
+            1..=6 => Some(Self::OrderedFloat32(opcode as u8)),
+            128..=135 => Some(Self::Integer32(relation(128, true))),
+            192..=199 => Some(Self::Integer32(relation(192, false))),
+            137..=142 => Some(Self::Integer16(relation(136, true))),
+            169..=174 => Some(Self::Integer16(relation(168, false))),
+            _ => None,
+        }
+    }
+
+    fn holds(self, a: u32, b: u32) -> bool {
+        match self {
+            Self::Integer32(c) => match c.offset {
+                0 => false,
+                7 => true,
+                _ => c.holds(a, b),
+            },
+            Self::Integer16(c) => {
+                let extend = |x: u32| {
+                    if c.signed {
+                        x as i16 as i32 as u32
+                    } else {
+                        x & 0xffff
+                    }
+                };
+                c.holds(extend(a), extend(b))
+            }
+            Self::OrderedFloat32(predicate) => {
+                // AMD §12.9 ordered predicates exclude both quiet and signaling NaNs.
+                // Compare sign/magnitude directly, preserving synthetic-mode denormals.
+                let (am, bm) = (a & 0x7fff_ffff, b & 0x7fff_ffff);
+                if am > 0x7f80_0000 || bm > 0x7f80_0000 {
+                    return false;
+                }
+                let equal = a == b || (am == 0 && bm == 0);
+                let less = !equal
+                    && if (a ^ b) >> 31 != 0 {
+                        a >> 31 != 0
+                    } else if a >> 31 != 0 {
+                        am > bm
+                    } else {
+                        am < bm
+                    };
+                match predicate {
+                    1 => less,
+                    2 => equal,
+                    3 => less || equal,
+                    4 => !less && !equal,
+                    5 => !equal,
+                    6 => !less,
+                    _ => unreachable!("ordered float predicate"),
+                }
+            }
         }
     }
 }
@@ -636,7 +710,8 @@ pub fn execute_with_wave_config(
                         "Wave64 READLANE scalar source/destination overlap",
                     ));
                 }
-                Op::Compare(_, CompareSource::Scalar(106 | 107), _) => {
+                Op::Compare(_, CompareSource::Scalar(106 | 107), _)
+                | Op::VectorCompare(_, CompareSource::Scalar(106 | 107), _) => {
                     return Err(error(
                         instruction.offset,
                         "Wave64 compare scalar source overlaps VCC destination",
@@ -1202,6 +1277,29 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
                     8,
                 )
             }
+            [dst, flags, opcode, 0xd4, tail @ ..]
+                if matches!(*opcode, 128..=135 | 137..=142 | 169..=174 | 192..=199) =>
+            {
+                let raw = tail
+                    .get(..4)
+                    .ok_or_else(|| error(offset, "truncated VOP3 comparison"))?;
+                let fields = u32::from_le_bytes(raw.try_into().unwrap());
+                let a = fields & 511;
+                let b = (fields >> 9) & 511;
+                // Bounded e64: VCC_LO, two VGPRs, inline-zero unused SRC2,
+                // no ABS/NEG/CLAMP/OP_SEL/OMOD or reserved bits.
+                if *dst != 106 || *flags != 0 || fields >> 18 != 128 || a < 256 || b < 256 {
+                    return Err(error(offset, "unsupported VOP3 comparison fields"));
+                }
+                (
+                    Op::VectorCompare(
+                        VectorComparison::from_opcode(u16::from(*opcode)).unwrap(),
+                        CompareSource::Vector(a as u8),
+                        b as u8,
+                    ),
+                    8,
+                )
+            }
             [0x7f, 0xc0, 0x8c, 0xbf, ..] => (Op::WaitLgkm, 4),
             // Spec-derived VOP3 READFIRST subset: no LLVM encoding oracle exists.
             [dst, flags, 0x82, 0xd5, tail @ ..] => {
@@ -1719,18 +1817,21 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
             [lo, packed, upper, tag @ 0x7c..=0x7d, tail @ ..]
                 if matches!(
                     (u16::from(*tag & 1) << 7) | u16::from(*upper >> 1),
-                    129..=134 | 193..=198
+                    1..=6 | 128..=135 | 137..=142 | 169..=174 | 192..=199
                 ) =>
             {
                 let opcode = (u16::from(*tag & 1) << 7) | u16::from(*upper >> 1);
-                let comparison = Comparison {
-                    offset: (opcode & 0x3f) as u8,
-                    signed: opcode < 192,
-                };
+                let comparison = VectorComparison::from_opcode(opcode).unwrap();
                 let vsrc1 = (packed >> 1) | ((upper & 1) << 7);
                 let (src0, length) =
                     decode_vector_source(*lo, *packed, tail, offset, "unsupported VOPC source")?;
-                (Op::Compare(comparison, src0, vsrc1), length)
+                let op = match comparison {
+                    VectorComparison::Integer32(c) if (1..=6).contains(&c.offset) => {
+                        Op::Compare(c, src0, vsrc1)
+                    }
+                    _ => Op::VectorCompare(comparison, src0, vsrc1),
+                };
+                (op, length)
             }
             // VOP2 integer forms (bit 31 = 0): OP bits 25-30, VDST 17-24,
             // VSRC1 9-16, SRC0 0-8.
@@ -3807,7 +3908,12 @@ fn execute_wave(
                 }
             }
             // RDNA 2 ISA section 3.9: VCC[n] = EXEC[n] & test(n), fully written.
-            Op::Compare(comparison, src0, src1) => {
+            Op::Compare(_, src0, src1) | Op::VectorCompare(_, src0, src1) => {
+                let comparison = match op {
+                    Op::Compare(c, _, _) => VectorComparison::Integer32(c),
+                    Op::VectorCompare(c, _, _) => c,
+                    _ => unreachable!(),
+                };
                 let mut mask = 0u64;
                 if exec != 0 {
                     // Sources are checked once for the wave, even if no present lane is active.
