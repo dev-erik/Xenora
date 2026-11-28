@@ -745,9 +745,12 @@ fn other_vop2_opcodes_stay_unsupported() {
     // Every VOP2 opcode (0-61; 62 and 63 are the VOPC and VOP1 encodings)
     // except the forms supported before this set (V_ADD_F32 3, V_MUL_F32 8,
     // float min/max 15, 16, 57, 58, shifts 22, 24, 26 and AND, OR, XOR 27-29)
+    // plus float subtraction, legacy multiply and half arithmetic/scaling,
     // and these twelve. VDST is
     // initialized, so a form that also reads it fails only on the opcode.
-    let earlier = [3, 8, 15, 16, 22, 24, 26, 27, 28, 29, 57, 58];
+    let earlier = [
+        3, 4, 5, 7, 8, 15, 16, 22, 24, 26, 27, 28, 29, 50, 51, 52, 53, 57, 58, 59,
+    ];
     let supported: Vec<u32> = FORMS
         .iter()
         .map(|&(form, _)| form as u32)

@@ -50,10 +50,8 @@ fn source_domains_lengths_and_modifiers() {
             assert!(decode(Gfx1030, &changed).is_err(), "op={op} bit={bit}");
         }
     }
-    // V_MAX3_F16 (852) is covered by the float-selection tests.
-    for op in [833, 855] {
-        assert!(decode(Gfx1030, &code(op, 5, 257, 258, 259)).is_err());
-    }
+    // Float max3/median are covered by the float-selection and math tests.
+    assert!(decode(Gfx1030, &code(833, 5, 257, 258, 259)).is_err());
 }
 #[test]
 #[ignore = "requires native LLVM"]

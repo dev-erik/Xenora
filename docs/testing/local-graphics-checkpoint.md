@@ -2367,3 +2367,86 @@ export MTL_SHADER_VALIDATION_REPORT_TO_STDERR=1 MTL_SHADER_VALIDATION_ABORT_ON_F
 cargo test -p xenora-semantic-review --test float_select -- --include-ignored --test-threads=1
 cargo test -p xenora-metal --features gpu-tests --test native_compute float_select_graphics
 ```
+
+
+## Stage 3.1 batch: fifty math, scaling and cube forms
+
+Local checkpoint, 28 November 2026. This batch adds **50 encoding forms**
+representing 29 operations: thirteen paired unary operations, eight paired binary
+operations, and eight VOP3-only operations. S3.1 reaches **330/480 decoded forms**,
+with **150 undecoded**. These counts describe bounded executable subsets, not
+complete operand or numerical-mode compatibility.
+
+See the [numerical contract](../shaders/msl.md#fixed-mode-math-scaling-and-cube-operations)
+for the precise operations, flush policy, rounding, retained-half behavior,
+median fallback and cube-axis ordering. Cubemap arithmetic does not provide
+cubemap resource/sampling support. The specification basis is the public AMD
+RDNA2 instruction guide; this is not Xbox hardware validation.
+
+The new decoder test failed on opcode 397 before implementation. Its final
+encoding test compares **200 exact LLVM rows**, covering all fifty forms with
+four register boundary choices. Invalid selectors, modifiers, unused fields and
+truncated encodings are rejected. Positive coverage replaces stale rejection
+expectations for newly implemented forms.
+
+Numerical tests use **32 original literal input triples**, with expected words
+calculated separately from either Rust interpreter or production MSL. Both
+interpreters decode machine words independently. Half-input sweeps traverse all
+65,536 low-half patterns with varied upper halves; binary/ternary operations use
+three companion-source pairs, not every possible combination. Full-word sweeps
+cover all exponents, both signs and seven fraction boundaries, totaling 3,584
+words per sweep. Half-precision reference results round directly from binary64
+to avoid intermediate FP32 double rounding.
+
+Special values, signs of zero, halfword retention and inactive lanes have exact
+checks. Transcendental numerical comparisons use the guide's **1 ULP FP32** and
+**0.51 ULP FP16** bounds against binary64 mathematical values. Arithmetic,
+packing, scaling and fractional-part operations do not receive this tolerance.
+The sweeps found a negative fractional-part cutoff just above a rounding tie,
+platform exp/log errors outside the stated bounds, and a legacy-multiply
+rounding/flush boundary. The implementation now uses a corrected bit cutoff,
+range-reduced exponentiation, compensated logarithms and an exact integer
+product. No numerical tolerance was widened to pass these cases.
+
+Dense tests additionally check 8,192 deterministic full-word samples per FP32
+transcendental operation. Exp2 covers 35,585 grid points from -150 through 128
+and both adjacent FP32 words (106,755 inputs before random samples). Log2 covers
+32,769 points around one. These add 92 native dispatches across both encodings.
+
+Final local evidence:
+
+- **1,064 CPU tests passed, 0 failed, 103 ignored** across decoder, ISA, shader,
+  reference and semantic-review packages. Ignored tests are not GPU evidence.
+- All **12 tests** in the new math suite pass with ignored native tests enabled
+  and Metal API/shader validation. Native execution covers **7,665 compute
+  dispatches**: 6,800 fixed-answer cases, 773 input sweeps and 92 dense sweeps.
+- Both native graphics tests pass, covering **6,400 R32Uint readbacks** and
+  retained-destination validation. Transcendental results use the numerical
+  bounds above; other outputs and register-retention bits have exact checks.
+- The full **34-test LLVM oracle** passes with **351 canonical fixture names**;
+  the new decoder test separately verifies **200 exact encoding rows**.
+- Deliberately widening the fractional-part tie cutoff fails native opcode 416
+  at input `0xb3000001`. The shader source was restored byte-for-byte and the
+  native input sweep passed again.
+- The previous float-selection graphics suite also passes (2 tests, 2,560
+  readbacks), checking that shared-helper changes preserve that batch.
+  Final workspace all-target/all-feature Clippy passes.
+- Generated coverage tables/maps, fixture assembly, formatting, whitespace,
+  22 public claims and dependency direction for five graphics crates pass.
+
+Independent semantic acceptance remains pending. Guest MODE state, exception
+flags and non-default operands/modifiers remain unsupported. The full workspace
+test suite and full GPU wrapper are outside this batch's validation scope.
+Local logs are under `artifacts/s31-float-math/`.
+
+Reproduce from the repository root:
+
+```sh
+export CARGO_BUILD_TARGET=aarch64-apple-darwin CARGO_BUILD_JOBS=2
+cargo test -p xenora-decoder --test float_math -- --include-ignored
+cargo test -p xenora-semantic-review --test float_math
+export MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1
+export MTL_SHADER_VALIDATION_REPORT_TO_STDERR=1 MTL_SHADER_VALIDATION_ABORT_ON_FAULT=1
+cargo test -p xenora-semantic-review --test float_math -- --include-ignored --test-threads=1
+cargo test -p xenora-metal --features gpu-tests --test native_compute float_math_graphics
+```

@@ -166,6 +166,7 @@ enum Insn {
     VUnary(Unary, u8, CmpSrc),
     VPackedDot(u8, bool, u8, CmpSrc, CmpSrc, CmpSrc),
     VFloatUnary(u8, u8, CmpSrc),
+    VFloatMath(u16, u8, CmpSrc, CmpSrc, CmpSrc),
     VFloatSelect(u16, u8, CmpSrc, CmpSrc, CmpSrc),
     VByteFloat(u8, u8, CmpSrc),
     VHalfwordThree(u16, u8, CmpSrc, CmpSrc, CmpSrc),
@@ -835,7 +836,8 @@ fn lane_step(
         | Insn::VMask(d, a, b)
         | Insn::VCountAdd(d, a, b)
         | Insn::VMulHighSigned(d, a, b) => Some((d, [a, b, CmpSrc::Imm(0)])),
-        Insn::VFloatSelect(_, d, a, b, c)
+        Insn::VFloatMath(_, d, a, b, c)
+        | Insn::VFloatSelect(_, d, a, b, c)
         | Insn::VHalfwordThree(_, d, a, b, c)
         | Insn::VPackInteger(_, d, a, b, c)
         | Insn::VHalfword(_, d, a, b, c)
@@ -958,6 +960,14 @@ fn lane_step(
                     _ => x + y + z - x.min(y).min(z) - x.max(y).max(z),
                 };
                 (read_vgpr(lane, dst, offset)? / 65536) * 65536 + value.rem_euclid(65536) as u32
+            }
+            Insn::VFloatMath(op, ..) => {
+                let result = math_value(op, a, b, c);
+                if matches!(op,306..=309|315|468..=472|479|855) {
+                    (read_vgpr(lane, dst, offset)? / 65536) * 65536 + result
+                } else {
+                    result
+                }
             }
             Insn::VFloatSelect(opcode, ..) => {
                 let half = matches!(opcode, 313 | 314 | 849 | 852);
@@ -1856,6 +1866,97 @@ fn decode(code: &[u8]) -> Result<Vec<(usize, Insn)>, String> {
 fn decode_one(code: &[u8], offset: usize) -> Result<(Insn, usize), String> {
     let first = word(code, offset)?;
     let fail = |detail: &str| format!("{offset:#x}: {detail}");
+    let math = if first / 67108864 == 53 {
+        (first / 65536) % 1024
+    } else if first / 33554432 == 63 {
+        384 + (first / 512) % 256
+    } else if first / 2147483648 == 0 {
+        256 + (first / 33554432) % 64
+    } else {
+        0
+    };
+    if matches!(
+        math,
+        397 | 416
+            | 421
+            | 423
+            | 426
+            | 430
+            | 435
+            | 468
+            | 469
+            | 470
+            | 471
+            | 472
+            | 479
+            | 260
+            | 261
+            | 263
+            | 306
+            | 307
+            | 308
+            | 309
+            | 315
+            | 324
+            | 325
+            | 326
+            | 327
+            | 343
+            | 855
+            | 866
+            | 785
+    ) {
+        let wide = first / 67108864 == 53;
+        let arity = if matches!(
+            math,
+            397 | 416 | 421 | 423 | 426 | 430 | 435 | 468 | 469 | 470 | 471 | 472 | 479
+        ) {
+            1
+        } else if matches!(math, 324 | 325 | 326 | 327 | 343 | 855) {
+            3
+        } else {
+            2
+        };
+        let (dst, src, len) = if wide {
+            let second = word(code, offset + 4)?;
+            let src = [second % 512, (second / 512) % 512, (second / 262144) % 512];
+            if (first / 256) % 256 != 0
+                || second / 134217728 != 0
+                || src[arity..].iter().any(|s| *s != 128)
+            {
+                return Err(fail("unsupported float math fields"));
+            }
+            (first as u8, src, 8)
+        } else {
+            (
+                ((first / 131072) % 256) as u8,
+                [
+                    first % 512,
+                    if arity == 2 {
+                        256 + (first / 512) % 256
+                    } else {
+                        128
+                    },
+                    128,
+                ],
+                4,
+            )
+        };
+        if src[..arity].iter().any(|s| *s < 256) {
+            return Err(fail("float math requires VGPRs"));
+        }
+        let source = |i: usize| {
+            if i < arity {
+                CmpSrc::Vgpr(src[i] as u8)
+            } else {
+                CmpSrc::Imm(0)
+            }
+        };
+        return Ok((
+            Insn::VFloatMath(math as u16, dst, source(0), source(1), source(2)),
+            len,
+        ));
+    }
     let opcode = (first / 65536) % 1024;
     let short = (first / 33554432) % 64;
     let wide =
@@ -3123,4 +3224,160 @@ fn select_float_value(a: u32, b: u32, half: bool, maximum: bool) -> u32 {
         }
     };
     result as u32
+}
+
+fn math_value(op: u16, a: u32, b: u32, c: u32) -> u32 {
+    if op == 785 {
+        return a % 65536 + (b % 65536) * 65536;
+    }
+    let half = matches!(op,306..=309|315|468..=472|479|855);
+    let bits = if half {
+        [a % 65536, b % 65536, c % 65536]
+    } else {
+        [a, b, c]
+    };
+    let values = bits.map(|v| {
+        let (sign, inf) = if half {
+            (32768, 31744)
+        } else {
+            (2147483648, 2139095040)
+        };
+        if v % sign > inf {
+            f64::NAN
+        } else if v % sign == inf {
+            if v >= sign {
+                f64::NEG_INFINITY
+            } else {
+                f64::INFINITY
+            }
+        } else {
+            conversion_value(v, half)
+        }
+    });
+    let [mut x, mut y, z] = values;
+    if op == 343 || op == 855 {
+        let [a, b, c] = bits;
+        if values.iter().any(|v| v.is_nan()) {
+            return select_float_value(select_float_value(a, b, half, false), c, half, false);
+        }
+        let maximum = if x >= y && x >= z {
+            0
+        } else if y >= z {
+            1
+        } else {
+            2
+        };
+        return match maximum {
+            0 => select_float_value(b, c, half, true),
+            1 => select_float_value(a, c, half, true),
+            _ => select_float_value(a, b, half, true),
+        };
+    }
+    if (324..=327).contains(&op) {
+        // The last equally large axis wins: Z, then Y, then X. NaN comparisons are false.
+        let axis = if z.abs() >= x.abs() && z.abs() >= y.abs() {
+            2
+        } else if y.abs() >= x.abs() {
+            1
+        } else {
+            0
+        };
+        let negative = values[axis] < 0.0;
+        return match op {
+            324 => math_quantize((axis * 2 + usize::from(negative)) as f64, false),
+            325 => match (axis, negative) {
+                (2, true) => a ^ 2147483648,
+                (2, false) | (1, _) => a,
+                (_, true) => c,
+                _ => c ^ 2147483648,
+            },
+            326 => {
+                if axis == 1 {
+                    if negative { c ^ 2147483648 } else { c }
+                } else {
+                    b ^ 2147483648
+                }
+            }
+            _ => math_quantize(values[axis] * 2.0, false),
+        };
+    }
+    if op == 397 {
+        return if x.is_nan() {
+            0
+        } else {
+            (x.floor().clamp(-2147483648.0, 2147483647.0) as i64) as u32
+        };
+    }
+    let flush = matches!(op, 260 | 261 | 263 | 421 | 423 | 426 | 430 | 435);
+    if flush {
+        if a % 2147483648 < 8388608 {
+            x = if a >= 2147483648 { -0.0 } else { 0.0 };
+        }
+        if b % 2147483648 < 8388608 {
+            y = if b >= 2147483648 { -0.0 } else { 0.0 };
+        }
+    }
+    let result = match op {
+        260 | 307 => x - y,
+        261 | 308 => y - x,
+        306 => x + y,
+        309 => x * y,
+        263 => {
+            if x == 0.0 || y == 0.0 {
+                0.0
+            } else {
+                x * y
+            }
+        }
+        416 | 479 => {
+            let f = x % 1.0;
+            if x.is_finite() {
+                if f < 0.0 { 1.0 + f } else { f.abs() }
+            } else {
+                f64::NAN
+            }
+        }
+        421 | 472 => 2.0f64.powf(x),
+        423 | 471 => x.log2(),
+        426 | 468 => x.recip(),
+        430 | 470 => x.sqrt().recip(),
+        435 | 469 => x.sqrt(),
+        866 | 315 => {
+            let e = if half { i32::from(b as i16) } else { b as i32 };
+            x * 2.0f64.powi(e.clamp(-512, 512))
+        }
+        _ => unreachable!(),
+    };
+    if result.is_nan() {
+        return if half { 0xfe00 } else { 0xffc00000 };
+    }
+    let out = math_quantize(result, half);
+    if flush && out % 2147483648 < 8388608 {
+        out / 2147483648 * 2147483648
+    } else {
+        out
+    }
+}
+
+fn math_quantize(value: f64, half: bool) -> u32 {
+    let sign = if value.is_sign_negative() {
+        if half { 32768 } else { 2147483648 }
+    } else {
+        0
+    };
+    if value.is_nan() {
+        return if half { 0xfe00 } else { 0xffc00000 };
+    }
+    if value.is_infinite() {
+        return sign + if half { 31744 } else { 2139095040 };
+    }
+    if !half {
+        if value.abs() >= 2f64.powi(128) - 2f64.powi(103) {
+            return sign + 2139095040;
+        }
+        if value.abs() < 2f64.powi(-126) {
+            return sign + (value.abs() * 2f64.powi(149)).round_ties_even() as u32;
+        }
+    }
+    quantize_conversion(value, half)
 }

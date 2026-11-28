@@ -139,3 +139,55 @@ opcodes 337, 340, 849 and 852. The min/max pseudocode explicitly defines IEEE
 signaling-NaN priority, zero ties and three-input composition. The
 [local checkpoint](../testing/local-graphics-checkpoint.md#stage-31-batch-float-selection-and-additional-conversions)
 records validation separately from independent acceptance.
+
+
+## Fixed-mode math, scaling and cube operations
+
+The fifty-form math batch adds paired e32/e64 forms of floor-to-integer,
+FP32 fractional part, exponent, logarithm, reciprocal, reciprocal square root,
+square root, and the six corresponding FP16 operations (fractional part and
+five transcendental operations). It also adds paired FP32 subtract/reverse
+subtract and legacy multiply, FP16 add/subtract/reverse subtract/multiply and
+exponent scaling; VOP3 FP32 exponent scaling, FP16/FP32 median, four cubemap
+coordinate operations and halfword packing complete the set.
+
+The contract follows the public [AMD RDNA2 guide](https://docs.amd.com/v/u/en-US/rdna2-shader-instruction-set-architecture),
+sections 12.7, 12.8 and 12.12. Only default VGPR sources are admitted. Halfword
+results preserve the initialized upper destination half; packing writes both
+halves. Source and destination aliases are captured before writeback. Known
+EXEC masks retain inactive destination words; guest MODE writes, exception
+state, scalar/literal sources and modifiers are rejected.
+
+- FP32 transcendental operations explicitly flush subnormal inputs and outputs,
+  as specified by the guide. FP32 subtraction and legacy multiply use an explicit
+  flush-to-zero policy. FP16 arithmetic and transcendental operations preserve
+  subnormals. Arbitrary guest rounding/denormal modes remain unsupported.
+- Transcendental validation compares with binary64 mathematical values at the
+  published bounds: 1 ULP for FP32 and 0.51 ULP for FP16. This permits a result
+  adjacent to nearest-even only when its actual error remains within that bound.
+  Special values and signs of zero are checked separately. Finite rounding
+  is nearest-even; invalid arithmetic produces a canonical negative quiet NaN.
+  General NaN payload propagation remains outside this numerical contract.
+- Exponentiation uses range reduction and a fused polynomial; logarithms use
+  compensated arithmetic over a normalized-significand atanh series. These
+  replace platform exp/log paths that exceeded the numerical bounds in testing.
+  Legacy multiply rounds an exact 48-bit significand product before flushing
+  subnormal outputs, including the tie that rounds up to minimum normal.
+- Floor-to-I32 uses floor followed by saturation, with NaN mapped to zero.
+  Fractional part is `x - floor(x)`, including positive zero for integral inputs.
+  Its representable result may round to one for a sufficiently small negative
+  input. Infinite fractional-part inputs yield a quiet NaN.
+- Scaling uses a signed 32-bit exponent for FP32, signed low-16 exponent for
+  FP16, with signed underflow/overflow, nearest-even subnormal rounding and no
+  exponent overflow. FP32 scaling is implemented using integer significand bits.
+- Median follows the guide's ordered min3 fallback for any NaN and its max3-based
+  selection for ordinary inputs, including signed-zero ties.
+- Cubemap ties prefer Z, then Y, then X. Face IDs are floating-point values;
+  S/T coordinates retain their specified signs and the major-axis result is
+  twice the signed selected coordinate. These arithmetic instructions do not
+  implement cubemap texture resources or sampling.
+- Legacy multiply returns positive zero when either operand is zero, including
+  a NaN or infinity in the other operand. Halfword packing copies raw bits.
+
+The [local checkpoint](../testing/local-graphics-checkpoint.md#stage-31-batch-fifty-math-scaling-and-cube-forms)
+records the actual validation results. Independent acceptance remains pending.

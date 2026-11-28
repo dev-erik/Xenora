@@ -10,6 +10,9 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Added fifty bounded floating-point math, scaling, cubemap-coordinate and
+  packing forms with explicit numerical policies and retained-half behavior.
+  Independent acceptance and wider guest operand/numerical modes remain open.
 - Added twenty float min/max and conversion forms for compute and graphics,
   including ordered three-input selection, signaling-NaN and signed-zero handling,
   and retained-half integer conversions. The fixed numerical subsets have local

@@ -579,6 +579,8 @@ fn compile_graphics_core(
     } else {
         ""
     };
+    let has_float_math = !super::float_math_helper(&vertex_decoded).is_empty()
+        || !super::float_math_helper(&pixel_decoded).is_empty();
     let mut disassembly = String::new();
     for (name, instructions) in [("vertex", vertex_decoded), ("pixel", pixel_decoded)] {
         let _ = writeln!(disassembly, "{name}:");
@@ -593,6 +595,10 @@ fn compile_graphics_core(
     msl.push_str(half_round);
     msl.push_str(float_convert);
     msl.push_str(float_select);
+    if has_float_math {
+        msl.push_str(super::FLOAT_MATH_MSL);
+    }
+
     msl.push_str("struct VertexOutput {\n    float4 position [[position]];\n");
     if array_layers.iter().any(|layers| !layers.is_empty()) {
         msl.insert_str(0, "// Host precondition: validate CompiledGraphics.array_layers for every draw.\n// Uniform layer bits must be finite nonnegative integers within the bound array view.\n");

@@ -112,7 +112,7 @@ fn exact_opcode_scope_and_each_modifier_bit() {
     ));
     // Nearby full-width/ternary opcodes are not admitted by a family catch-all.
     // Float min3/max3 (337/340) are covered by float-selection tests.
-    for op in [336, 343, 350, 834, 840, 878, 880] {
+    for op in [336, 350, 834, 840, 878, 880] {
         assert!(decode_at(Gfx1030, &code(op, 5, [257, 258, 259], 0), 0).is_err());
     }
 }
@@ -235,5 +235,5 @@ fn names_display_and_existing_identity_count() {
         );
     }
     // Includes the bounded control, wait and Wave32 MBCNT forms.
-    assert_eq!(xenora_decoder::SEMANTIC_FORMS.len(), 325);
+    assert_eq!(xenora_decoder::SEMANTIC_FORMS.len(), 375);
 }

@@ -3894,3 +3894,603 @@ gpu = "acceptance pending"
 recognized = true
 decoded = true
 llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_flr_i32_f32_e32"
+encoding = "VOP1; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_flr_i32_f32_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_fract_f32_e32"
+encoding = "VOP1; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_fract_f32_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_exp_f32_e32"
+encoding = "VOP1; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_exp_f32_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_log_f32_e32"
+encoding = "VOP1; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_log_f32_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_rcp_f32_e32"
+encoding = "VOP1; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_rcp_f32_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_rsq_f32_e32"
+encoding = "VOP1; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_rsq_f32_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_sqrt_f32_e32"
+encoding = "VOP1; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_sqrt_f32_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_rcp_f16_e32"
+encoding = "VOP1; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_rcp_f16_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_sqrt_f16_e32"
+encoding = "VOP1; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_sqrt_f16_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_rsq_f16_e32"
+encoding = "VOP1; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_rsq_f16_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_log_f16_e32"
+encoding = "VOP1; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_log_f16_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_exp_f16_e32"
+encoding = "VOP1; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_exp_f16_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_fract_f16_e32"
+encoding = "VOP1; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_fract_f16_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_sub_f32_e32"
+encoding = "VOP2; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_sub_f32_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_subrev_f32_e32"
+encoding = "VOP2; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_subrev_f32_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_mul_legacy_f32_e32"
+encoding = "VOP2; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_mul_legacy_f32_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_add_f16_e32"
+encoding = "VOP2; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_add_f16_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_sub_f16_e32"
+encoding = "VOP2; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_sub_f16_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_subrev_f16_e32"
+encoding = "VOP2; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_subrev_f16_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_mul_f16_e32"
+encoding = "VOP2; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_mul_f16_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_ldexp_f16_e32"
+encoding = "VOP2; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_ldexp_f16_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cubeid_f32"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cubesc_f32"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cubetc_f32"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cubema_f32"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_med3_f32"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_med3_f16"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_ldexp_f32"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_pack_b32_f16"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed numerical policy; halfword results retain upper destination bits"
+lowering = "MSL floating-point math with explicit special values, scaling and packing; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and input sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"

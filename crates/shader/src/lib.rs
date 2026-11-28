@@ -787,7 +787,8 @@ fn float_convert_helper(decoded: &[DecodedInstruction]) -> &'static str {
         matches!(
             i.instruction,
             Instruction::VectorTernary {
-                op: VectorTernaryOp::CvtRpiI32F32 { .. }
+                op: VectorTernaryOp::FloatMath { .. }
+                    | VectorTernaryOp::CvtRpiI32F32 { .. }
                     | VectorTernaryOp::CvtU16F16 { .. }
                     | VectorTernaryOp::CvtI16F16 { .. }
                     | VectorTernaryOp::FrexpMantF16 { .. }
@@ -891,12 +892,28 @@ inline uint xenora_frexp_f32(uint x, bool mantissa) {
 }
 "#;
 
+fn float_math_helper(decoded: &[DecodedInstruction]) -> &'static str {
+    if decoded.iter().any(|i| {
+        matches!(
+            i.instruction,
+            Instruction::VectorTernary {
+                op: VectorTernaryOp::FloatMath { .. },
+                ..
+            }
+        )
+    }) {
+        FLOAT_MATH_MSL
+    } else {
+        ""
+    }
+}
+
 fn float_select_helper(decoded: &[DecodedInstruction]) -> &'static str {
     if decoded.iter().any(|i| {
         matches!(
             i.instruction,
             Instruction::VectorTernary {
-                op: VectorTernaryOp::FloatMinMax { .. },
+                op: VectorTernaryOp::FloatMath { .. } | VectorTernaryOp::FloatMinMax { .. },
                 ..
             }
         )
@@ -924,9 +941,174 @@ inline uint xenora_float_select(uint a, uint b, bool half_width, bool maximum) {
     return maximum ? (ak >= bk ? a : b) : (ak < bk ? a : b);
 }
 "#;
+const FLOAT_MATH_MSL: &str = r#"
+inline uint xenora_scale_f32(uint a, int exponent) {
+    uint magnitude=a&0x7fffffffu, sign=a&0x80000000u;
+    if (magnitude==0u || magnitude>=0x7f800000u) return magnitude>0x7f800000u ? a|0x400000u : a;
+    int e=int(magnitude>>23u)-127;
+    uint significand=(magnitude&0x7fffffu)|0x800000u;
+    if ((magnitude>>23u)==0u) {e=-126;significand=magnitude;while(significand<0x800000u){significand<<=1u;--e;}}
+    e+=clamp(exponent,-512,512);
+    if(e>127) return sign|0x7f800000u;
+    if(e>=-126) return sign|(uint(e+127)<<23u)|(significand&0x7fffffu);
+    int shift=-126-e;
+    if(shift>24) return sign;
+    uint q=significand>>uint(shift), rest=significand&((1u<<uint(shift))-1u), midpoint=1u<<uint(shift-1);
+    q+=uint(rest>midpoint || (rest==midpoint && (q&1u)!=0u));
+    return sign|q;
+}
+inline uint xenora_flush_f32(uint a) {return (a&0x7fffffffu)<0x800000u ? a&0x80000000u:a;}
+// Compensated arithmetic keeps rounding error below the public FP32 bound
+// near exp2(0) and log2(1), where native library approximations lose bits.
+inline float2 xenora_ds_add(float2 a,float2 b) {
+    float s=a.x+b.x, t=s-a.x;
+    float e=(a.x-(s-t))+(b.x-t)+a.y+b.y;
+    float hi=s+e;
+    return float2(hi,e-(hi-s));
+}
+inline float2 xenora_ds_mul(float2 a,float2 b) {
+    float p=a.x*b.x;
+    float e=fma(a.x,b.x,-p)+a.x*b.y+a.y*b.x;
+    float hi=p+e;
+    return float2(hi,e-(hi-p));
+}
+// log2 via normalized significand and the rapidly converging atanh series.
+inline float xenora_log2_fixed(float x) {
+    uint bits=as_type<uint>(x), mag=bits&0x7fffffffu;
+    if(mag==0u)return as_type<float>(0xff800000u);
+    if(bits>=0x80000000u || mag>0x7f800000u)return as_type<float>(0xffc00000u);
+    if(mag==0x7f800000u)return x;
+    int exponent=int(bits>>23u)-127;
+    float m=as_type<float>((bits&0x7fffffu)|0x3f800000u);
+    if(m>1.4142135623730951f){m*=0.5f;++exponent;}
+    float numerator=m-1.0f,denominator=m+1.0f;
+    float denominator_low=m-(denominator-1.0f);
+    float q=numerator/denominator;
+    float residual=fma(-q,denominator,numerator)-q*denominator_low;
+    float2 y=float2(q,residual/denominator), u=xenora_ds_mul(y,y);
+    float2 p=float2(5.882352963089942932e-02f,-2.191347242552765806e-10f);
+    p=xenora_ds_add(xenora_ds_mul(u,p),float2(6.666667014360427856e-02f,-3.476937612822972312e-09f));
+    p=xenora_ds_add(xenora_ds_mul(u,p),float2(7.692307978868484497e-02f,-2.865607917623691492e-09f));
+    p=xenora_ds_add(xenora_ds_mul(u,p),float2(9.090909361839294434e-02f,-2.709302032721794262e-09f));
+    p=xenora_ds_add(xenora_ds_mul(u,p),float2(1.111111119389533997e-01f,-8.278422947149977063e-10f));
+    p=xenora_ds_add(xenora_ds_mul(u,p),float2(1.428571492433547974e-01f,-6.386211948150588569e-09f));
+    p=xenora_ds_add(xenora_ds_mul(u,p),float2(2.000000029802322388e-01f,-2.980232227667301004e-09f));
+    p=xenora_ds_add(xenora_ds_mul(u,p),float2(3.333333432674407959e-01f,-9.934107481068821244e-09f));
+    p=xenora_ds_add(xenora_ds_mul(u,p),float2(1.000000000000000000e+00f,0.000000000000000000e+00f));
+    p=xenora_ds_mul(xenora_ds_mul(y,p),float2(2.885390043258666992e+00f,3.851925978182180188e-08f));
+    p=xenora_ds_add(p,float2(float(exponent),0.0f));
+    return p.x+p.y;
+}
+
+// Range reduction and a degree-ten exp2 polynomial; fused evaluation avoids
+// losing the decrement from one seen in the platform exp2 implementation.
+inline float xenora_exp2_fixed(float x) {
+    if(isnan(x)) return x;
+    if(x>=128.0f) return as_type<float>(0x7f800000u);
+    if(x<=-150.0f) return 0.0f;
+    int n=int(rint(x));
+    float r=x-float(n);
+    float p=0.000000007054911620801123f;
+    p=fma(r,p,0.00000010178086009239699f);
+    p=fma(r,p,0.0000013215486790144305f);
+    p=fma(r,p,0.00001525273380405984f);
+    p=fma(r,p,0.0001540353039338161f);
+    p=fma(r,p,0.0013333558146428443f);
+    p=fma(r,p,0.009618129107628477f);
+    p=fma(r,p,0.05550410866482158f);
+    p=fma(r,p,0.2402265069591007f);
+    p=fma(r,p,0.6931471805599453f);
+    p=fma(r,p,1.0f);
+    return as_type<float>(xenora_scale_f32(as_type<uint>(p),n));
+}
+// Round the exact 48-bit product before applying the fixed output flush policy.
+inline uint xenora_mul_legacy(uint a,uint b) {
+    a=xenora_flush_f32(a);b=xenora_flush_f32(b);
+    uint am=a&0x7fffffffu,bm=b&0x7fffffffu,sign=(a^b)&0x80000000u;
+    if(am==0u||bm==0u)return 0u;
+    if(am>0x7f800000u||bm>0x7f800000u)return 0xffc00000u;
+    if(am==0x7f800000u||bm==0x7f800000u)return sign|0x7f800000u;
+    ulong p=ulong((am&0x7fffffu)|0x800000u)*ulong((bm&0x7fffffu)|0x800000u);
+    uint shift=(p&(1ul<<47u))!=0ul?24u:23u;
+    int e=int(am>>23u)+int(bm>>23u)-254+int(shift-23u);
+    if(e>127)return sign|0x7f800000u;
+    if(e< -127)return sign;
+    if(e== -127)++shift;
+    ulong q=p>>shift,rest=p&((1ul<<shift)-1ul),mid=1ul<<(shift-1u);
+    q+=ulong(rest>mid||(rest==mid&&(q&1ul)!=0ul));
+    if(e== -127)return q>=0x800000ul?sign|0x800000u:sign;
+    if(q==0x1000000ul){q>>=1u;++e;}
+    if(e>127)return sign|0x7f800000u;
+    return sign|(uint(e+127)<<23u)|(uint(q)&0x7fffffu);
+}
+inline uint xenora_float_math(uint op,uint a,uint b,uint c) {
+    bool h=(op>=468u && op<=479u)||(op>=306u&&op<=315u)||op==855u;
+    if(op==785u) return (a&65535u)|(b<<16u);
+    if(op==263u) return xenora_mul_legacy(a,b);
+    if(h){a&=65535u;b&=65535u;c&=65535u;}
+    if(op==343u || op==855u) {
+        uint sign=h?32768u:0x80000000u, inf=h?31744u:0x7f800000u;
+        if((a&(sign-1u))>inf || (b&(sign-1u))>inf || (c&(sign-1u))>inf)
+            return xenora_float_select(xenora_float_select(a,b,h,false),c,h,false);
+        uint m=xenora_float_select(xenora_float_select(a,b,h,true),c,h,true);
+        if(m==a || ((m|a)&(sign-1u))==0u) return xenora_float_select(b,c,h,true);
+        if(m==b || ((m|b)&(sign-1u))==0u) return xenora_float_select(a,c,h,true);
+        return xenora_float_select(a,b,h,true);
+    }
+    if(op>=324u&&op<=327u) {
+        uint am=a&0x7fffffffu,bm=b&0x7fffffffu,cm=c&0x7fffffffu;
+        bool z=cm<=0x7f800000u && am<=0x7f800000u && bm<=0x7f800000u && cm>=am && cm>=bm;
+        bool y=!z && bm<=0x7f800000u && am<=0x7f800000u && bm>=am;
+        uint major=z?c:(y?b:a), mag=major&0x7fffffffu;
+        bool negative=major>0x80000000u && mag<=0x7f800000u;
+        if(op==324u) return as_type<uint>(float((z?4u:(y?2u:0u))+uint(negative)));
+        if(op==325u) return z ? (negative ? a^0x80000000u:a) : (y ? a : (negative?c:c^0x80000000u));
+        if(op==326u) return y ? (negative?c^0x80000000u:c) : b^0x80000000u;
+        return xenora_scale_f32(major,1);
+    }
+    if(op==866u) return xenora_scale_f32(a,as_type<int>(b));
+    if(op==315u) return xenora_f32_half(xenora_scale_f32(xenora_half_f32(a),int(short(b))));
+    if(op==397u) {
+        if((a&0x7fffffffu)<0x3f800000u) return a>0x80000000u?0xffffffffu:0u;
+        return xenora_f32_int(as_type<uint>(floor(as_type<float>(a))),true);
+    }
+    if(op==416u) {
+        uint mag=a&0x7fffffffu;
+        if(mag>=0x7f800000u) return 0xffc00000u;
+        if(mag==0u || mag>=0x4b000000u) return 0u;
+        if(a<0x3f800000u) return a;
+        if(mag<=0x33000000u) return 0x3f800000u;
+    }
+    bool ftz=(op==260u||op==261u||op==263u||op==421u||op==423u||op==426u||op==430u||op==435u);
+    uint aa=h?xenora_half_f32(a):(ftz?xenora_flush_f32(a):a);
+    uint bb=h?xenora_half_f32(b):(ftz?xenora_flush_f32(b):b);
+    float x=as_type<float>(aa),y=as_type<float>(bb), result=0.0f;
+    switch(op) {
+        case 416u:case 479u:result=x-floor(x);break;
+        case 421u:case 472u:result=xenora_exp2_fixed(x);break;
+        case 423u:case 471u:
+            result=xenora_log2_fixed(x);
+            break;
+        case 426u:case 468u:result=1.0f/x;break;
+        case 430u:case 470u:result=precise::rsqrt(x);break;
+        case 435u:case 469u:result=precise::sqrt(x);break;
+        case 260u:case 307u:result=x-y;break;
+        case 261u:case 308u:result=y-x;break;
+        case 306u:result=x+y;break;
+        case 309u:result=x*y;break;
+        case 263u:result=(x==0.0f||y==0.0f)?0.0f:x*y;break;
+    }
+    uint bits=as_type<uint>(result);
+    if((bits&0x7fffffffu)>0x7f800000u) bits=0xffc00000u;
+    if(ftz) bits=xenora_flush_f32(bits);
+    return h?xenora_f32_half(bits):bits;
+}
+
+"#;
 
 fn vector_ternary_expression(op: VectorTernaryOp, a: &str, b: &str, c: &str) -> String {
     match op {
+        VectorTernaryOp::FloatMath {op,..} => format!("xenora_float_math({}u, {a}, {b}, {c})",op.opcode()),
         VectorTernaryOp::FrexpExpI16F16 {..} => format!("xenora_frexp_exp_f16({a})"),
         VectorTernaryOp::FloorF16 {..} => format!("xenora_round_f16({a}, 3u)"),
         VectorTernaryOp::CeilF16 {..} => format!("xenora_round_f16({a}, 1u)"),
@@ -1319,8 +1501,9 @@ pub fn compile_with_wave_config(
     let half_round = half_round_helper(&decoded);
     let float_convert = float_convert_helper(&decoded);
     let float_select = float_select_helper(&decoded);
+    let float_math = float_math_helper(&decoded);
     let mut msl = format!(
-        "#include <metal_stdlib>\nusing namespace metal;\n{float_round}{half_round}{float_convert}{float_select}kernel void {ENTRY_POINT}(\n    device const uint* input [[buffer(0)]],\n    device uint* output [[buffer(1)]],\n    uint index [[thread_position_in_grid]]{grid}) {{\n"
+        "#include <metal_stdlib>\nusing namespace metal;\n{float_round}{half_round}{float_convert}{float_select}{float_math}kernel void {ENTRY_POINT}(\n    device const uint* input [[buffer(0)]],\n    device uint* output [[buffer(1)]],\n    uint index [[thread_position_in_grid]]{grid}) {{\n"
     );
     if config.launch == WaveLaunch::FullWavesRequired {
         append_msl(

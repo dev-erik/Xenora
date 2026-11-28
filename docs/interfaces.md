@@ -1973,3 +1973,10 @@ FP16 mantissa extraction and FP32 nearest-integer conversion add twenty default
 VGPR forms. The [numerical contract](shaders/msl.md#fixed-mode-float-selection-and-additional-conversions)
 defines signaling-NaN priority, signed zero, ties, saturation and preserved
 upper destination halves. Guest MODE and exception state remain unsupported.
+
+
+The [fixed-mode math batch](shaders/msl.md#fixed-mode-math-scaling-and-cube-operations)
+adds fifty floating-point, cubemap-arithmetic and packing forms through the typed
+vector operation path. Its explicit flush, rounding, retained-half and numerical
+error contracts apply to compute and graphics; it does not add texture sampling
+or arbitrary guest numerical state.

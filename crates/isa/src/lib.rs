@@ -306,9 +306,244 @@ impl VectorBitBinaryOp {
     }
 }
 
-/// Value-only three-source 32-bit vector operation.
+/// Fixed-mode floating-point operations with default VGPR operands.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum FloatMathOp {
+    CvtFlrI32F32,
+    FractF32,
+    ExpF32,
+    LogF32,
+    RcpF32,
+    RsqF32,
+    SqrtF32,
+    RcpF16,
+    SqrtF16,
+    RsqF16,
+    LogF16,
+    ExpF16,
+    FractF16,
+    SubF32,
+    SubrevF32,
+    MulLegacyF32,
+    AddF16,
+    SubF16,
+    SubrevF16,
+    MulF16,
+    LdexpF16,
+    CubeidF32,
+    CubescF32,
+    CubetcF32,
+    CubemaF32,
+    Med3F32,
+    Med3F16,
+    LdexpF32,
+    PackB32F16,
+}
+impl FloatMathOp {
+    pub const fn opcode(self) -> u16 {
+        match self {
+            Self::CvtFlrI32F32 => 397,
+            Self::FractF32 => 416,
+            Self::ExpF32 => 421,
+            Self::LogF32 => 423,
+            Self::RcpF32 => 426,
+            Self::RsqF32 => 430,
+            Self::SqrtF32 => 435,
+            Self::RcpF16 => 468,
+            Self::SqrtF16 => 469,
+            Self::RsqF16 => 470,
+            Self::LogF16 => 471,
+            Self::ExpF16 => 472,
+            Self::FractF16 => 479,
+            Self::SubF32 => 260,
+            Self::SubrevF32 => 261,
+            Self::MulLegacyF32 => 263,
+            Self::AddF16 => 306,
+            Self::SubF16 => 307,
+            Self::SubrevF16 => 308,
+            Self::MulF16 => 309,
+            Self::LdexpF16 => 315,
+            Self::CubeidF32 => 324,
+            Self::CubescF32 => 325,
+            Self::CubetcF32 => 326,
+            Self::CubemaF32 => 327,
+            Self::Med3F32 => 343,
+            Self::Med3F16 => 855,
+            Self::LdexpF32 => 866,
+            Self::PackB32F16 => 785,
+        }
+    }
+    pub const fn arity(self) -> usize {
+        match self {
+            Self::CvtFlrI32F32 => 1,
+            Self::FractF32 => 1,
+            Self::ExpF32 => 1,
+            Self::LogF32 => 1,
+            Self::RcpF32 => 1,
+            Self::RsqF32 => 1,
+            Self::SqrtF32 => 1,
+            Self::RcpF16 => 1,
+            Self::SqrtF16 => 1,
+            Self::RsqF16 => 1,
+            Self::LogF16 => 1,
+            Self::ExpF16 => 1,
+            Self::FractF16 => 1,
+            Self::SubF32 => 2,
+            Self::SubrevF32 => 2,
+            Self::MulLegacyF32 => 2,
+            Self::AddF16 => 2,
+            Self::SubF16 => 2,
+            Self::SubrevF16 => 2,
+            Self::MulF16 => 2,
+            Self::LdexpF16 => 2,
+            Self::CubeidF32 => 3,
+            Self::CubescF32 => 3,
+            Self::CubetcF32 => 3,
+            Self::CubemaF32 => 3,
+            Self::Med3F32 => 3,
+            Self::Med3F16 => 3,
+            Self::LdexpF32 => 2,
+            Self::PackB32F16 => 2,
+        }
+    }
+    pub const fn retains_high_half(self) -> bool {
+        match self {
+            Self::CvtFlrI32F32 => false,
+            Self::FractF32 => false,
+            Self::ExpF32 => false,
+            Self::LogF32 => false,
+            Self::RcpF32 => false,
+            Self::RsqF32 => false,
+            Self::SqrtF32 => false,
+            Self::RcpF16 => true,
+            Self::SqrtF16 => true,
+            Self::RsqF16 => true,
+            Self::LogF16 => true,
+            Self::ExpF16 => true,
+            Self::FractF16 => true,
+            Self::SubF32 => false,
+            Self::SubrevF32 => false,
+            Self::MulLegacyF32 => false,
+            Self::AddF16 => true,
+            Self::SubF16 => true,
+            Self::SubrevF16 => true,
+            Self::MulF16 => true,
+            Self::LdexpF16 => true,
+            Self::CubeidF32 => false,
+            Self::CubescF32 => false,
+            Self::CubetcF32 => false,
+            Self::CubemaF32 => false,
+            Self::Med3F32 => false,
+            Self::Med3F16 => true,
+            Self::LdexpF32 => false,
+            Self::PackB32F16 => false,
+        }
+    }
+    pub fn from_opcode(op: u16) -> Option<Self> {
+        match op {
+            397 => Some(Self::CvtFlrI32F32),
+            416 => Some(Self::FractF32),
+            421 => Some(Self::ExpF32),
+            423 => Some(Self::LogF32),
+            426 => Some(Self::RcpF32),
+            430 => Some(Self::RsqF32),
+            435 => Some(Self::SqrtF32),
+            468 => Some(Self::RcpF16),
+            469 => Some(Self::SqrtF16),
+            470 => Some(Self::RsqF16),
+            471 => Some(Self::LogF16),
+            472 => Some(Self::ExpF16),
+            479 => Some(Self::FractF16),
+            260 => Some(Self::SubF32),
+            261 => Some(Self::SubrevF32),
+            263 => Some(Self::MulLegacyF32),
+            306 => Some(Self::AddF16),
+            307 => Some(Self::SubF16),
+            308 => Some(Self::SubrevF16),
+            309 => Some(Self::MulF16),
+            315 => Some(Self::LdexpF16),
+            324 => Some(Self::CubeidF32),
+            325 => Some(Self::CubescF32),
+            326 => Some(Self::CubetcF32),
+            327 => Some(Self::CubemaF32),
+            343 => Some(Self::Med3F32),
+            855 => Some(Self::Med3F16),
+            866 => Some(Self::LdexpF32),
+            785 => Some(Self::PackB32F16),
+            _ => None,
+        }
+    }
+    pub const fn mnemonic(self, wide: bool) -> &'static str {
+        match (self, wide) {
+            (Self::CvtFlrI32F32, false) => "v_cvt_flr_i32_f32_e32",
+            (Self::CvtFlrI32F32, true) => "v_cvt_flr_i32_f32_e64",
+            (Self::FractF32, false) => "v_fract_f32_e32",
+            (Self::FractF32, true) => "v_fract_f32_e64",
+            (Self::ExpF32, false) => "v_exp_f32_e32",
+            (Self::ExpF32, true) => "v_exp_f32_e64",
+            (Self::LogF32, false) => "v_log_f32_e32",
+            (Self::LogF32, true) => "v_log_f32_e64",
+            (Self::RcpF32, false) => "v_rcp_f32_e32",
+            (Self::RcpF32, true) => "v_rcp_f32_e64",
+            (Self::RsqF32, false) => "v_rsq_f32_e32",
+            (Self::RsqF32, true) => "v_rsq_f32_e64",
+            (Self::SqrtF32, false) => "v_sqrt_f32_e32",
+            (Self::SqrtF32, true) => "v_sqrt_f32_e64",
+            (Self::RcpF16, false) => "v_rcp_f16_e32",
+            (Self::RcpF16, true) => "v_rcp_f16_e64",
+            (Self::SqrtF16, false) => "v_sqrt_f16_e32",
+            (Self::SqrtF16, true) => "v_sqrt_f16_e64",
+            (Self::RsqF16, false) => "v_rsq_f16_e32",
+            (Self::RsqF16, true) => "v_rsq_f16_e64",
+            (Self::LogF16, false) => "v_log_f16_e32",
+            (Self::LogF16, true) => "v_log_f16_e64",
+            (Self::ExpF16, false) => "v_exp_f16_e32",
+            (Self::ExpF16, true) => "v_exp_f16_e64",
+            (Self::FractF16, false) => "v_fract_f16_e32",
+            (Self::FractF16, true) => "v_fract_f16_e64",
+            (Self::SubF32, false) => "v_sub_f32_e32",
+            (Self::SubF32, true) => "v_sub_f32_e64",
+            (Self::SubrevF32, false) => "v_subrev_f32_e32",
+            (Self::SubrevF32, true) => "v_subrev_f32_e64",
+            (Self::MulLegacyF32, false) => "v_mul_legacy_f32_e32",
+            (Self::MulLegacyF32, true) => "v_mul_legacy_f32_e64",
+            (Self::AddF16, false) => "v_add_f16_e32",
+            (Self::AddF16, true) => "v_add_f16_e64",
+            (Self::SubF16, false) => "v_sub_f16_e32",
+            (Self::SubF16, true) => "v_sub_f16_e64",
+            (Self::SubrevF16, false) => "v_subrev_f16_e32",
+            (Self::SubrevF16, true) => "v_subrev_f16_e64",
+            (Self::MulF16, false) => "v_mul_f16_e32",
+            (Self::MulF16, true) => "v_mul_f16_e64",
+            (Self::LdexpF16, false) => "v_ldexp_f16_e32",
+            (Self::LdexpF16, true) => "v_ldexp_f16_e64",
+            (Self::CubeidF32, false) => "v_cubeid_f32",
+            (Self::CubeidF32, true) => "v_cubeid_f32",
+            (Self::CubescF32, false) => "v_cubesc_f32",
+            (Self::CubescF32, true) => "v_cubesc_f32",
+            (Self::CubetcF32, false) => "v_cubetc_f32",
+            (Self::CubetcF32, true) => "v_cubetc_f32",
+            (Self::CubemaF32, false) => "v_cubema_f32",
+            (Self::CubemaF32, true) => "v_cubema_f32",
+            (Self::Med3F32, false) => "v_med3_f32",
+            (Self::Med3F32, true) => "v_med3_f32",
+            (Self::Med3F16, false) => "v_med3_f16",
+            (Self::Med3F16, true) => "v_med3_f16",
+            (Self::LdexpF32, false) => "v_ldexp_f32",
+            (Self::LdexpF32, true) => "v_ldexp_f32",
+            (Self::PackB32F16, false) => "v_pack_b32_f16",
+            (Self::PackB32F16, true) => "v_pack_b32_f16",
+        }
+    }
+}
+
+/// Value-only vector operation using up to three 32-bit source carriers.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum VectorTernaryOp {
+    FloatMath {
+        op: FloatMathOp,
+        wide: bool,
+    },
     /// Fixed IEEE-mode minimum/maximum; ternaries evaluate left to right.
     FloatMinMax {
         half: bool,
@@ -317,56 +552,104 @@ pub enum VectorTernaryOp {
         wide: bool,
     },
     /// `v_cvt_rpi_i32_f32`; fixed numerical mode and default VGPR source.
-    CvtRpiI32F32 { wide: bool },
+    CvtRpiI32F32 {
+        wide: bool,
+    },
     /// `v_cvt_u16_f16`; fixed numerical mode and default VGPR source.
-    CvtU16F16 { wide: bool },
+    CvtU16F16 {
+        wide: bool,
+    },
     /// `v_cvt_i16_f16`; fixed numerical mode and default VGPR source.
-    CvtI16F16 { wide: bool },
+    CvtI16F16 {
+        wide: bool,
+    },
     /// `v_frexp_mant_f16`; fixed numerical mode and default VGPR source.
-    FrexpMantF16 { wide: bool },
+    FrexpMantF16 {
+        wide: bool,
+    },
 
     /// `v_cvt_f32_i32`; default VGPR operands and fixed numerical mode.
-    CvtF32I32 { wide: bool },
+    CvtF32I32 {
+        wide: bool,
+    },
     /// `v_cvt_f32_u32`; default VGPR operands and fixed numerical mode.
-    CvtF32U32 { wide: bool },
+    CvtF32U32 {
+        wide: bool,
+    },
     /// `v_cvt_u32_f32`; default VGPR operands and fixed numerical mode.
-    CvtU32F32 { wide: bool },
+    CvtU32F32 {
+        wide: bool,
+    },
     /// `v_cvt_i32_f32`; default VGPR operands and fixed numerical mode.
-    CvtI32F32 { wide: bool },
+    CvtI32F32 {
+        wide: bool,
+    },
     /// `v_cvt_f16_f32`; default VGPR operands and fixed numerical mode.
-    CvtF16F32 { wide: bool },
+    CvtF16F32 {
+        wide: bool,
+    },
     /// `v_cvt_f32_f16`; default VGPR operands and fixed numerical mode.
-    CvtF32F16 { wide: bool },
+    CvtF32F16 {
+        wide: bool,
+    },
     /// `v_frexp_exp_i32_f32`; default VGPR operands and fixed numerical mode.
-    FrexpExpI32F32 { wide: bool },
+    FrexpExpI32F32 {
+        wide: bool,
+    },
     /// `v_frexp_mant_f32`; default VGPR operands and fixed numerical mode.
-    FrexpMantF32 { wide: bool },
+    FrexpMantF32 {
+        wide: bool,
+    },
     /// `v_cvt_f16_u16`; default VGPR operands and fixed numerical mode.
-    CvtF16U16 { wide: bool },
+    CvtF16U16 {
+        wide: bool,
+    },
     /// `v_cvt_f16_i16`; default VGPR operands and fixed numerical mode.
-    CvtF16I16 { wide: bool },
+    CvtF16I16 {
+        wide: bool,
+    },
 
     /// `v_frexp_exp_i16_f16`; fixed numerical mode, retained destination high half.
-    FrexpExpI16F16 { wide: bool },
+    FrexpExpI16F16 {
+        wide: bool,
+    },
     /// `v_floor_f16`; fixed numerical mode, retained destination high half.
-    FloorF16 { wide: bool },
+    FloorF16 {
+        wide: bool,
+    },
     /// `v_ceil_f16`; fixed numerical mode, retained destination high half.
-    CeilF16 { wide: bool },
+    CeilF16 {
+        wide: bool,
+    },
     /// `v_trunc_f16`; fixed numerical mode, retained destination high half.
-    TruncF16 { wide: bool },
+    TruncF16 {
+        wide: bool,
+    },
     /// `v_rndne_f16`; fixed numerical mode, retained destination high half.
-    RoundEvenF16 { wide: bool },
+    RoundEvenF16 {
+        wide: bool,
+    },
 
     /// `v_cvt_off_f32_i4` under the fixed IEEE-preserving numerical contract.
-    OffsetF32I4 { wide: bool },
+    OffsetF32I4 {
+        wide: bool,
+    },
     /// `v_trunc_f32` under the fixed IEEE-preserving numerical contract.
-    TruncF32 { wide: bool },
+    TruncF32 {
+        wide: bool,
+    },
     /// `v_ceil_f32` under the fixed IEEE-preserving numerical contract.
-    CeilF32 { wide: bool },
+    CeilF32 {
+        wide: bool,
+    },
     /// `v_rndne_f32` under the fixed IEEE-preserving numerical contract.
-    RoundEvenF32 { wide: bool },
+    RoundEvenF32 {
+        wide: bool,
+    },
     /// `v_floor_f32` under the fixed IEEE-preserving numerical contract.
-    FloorF32 { wide: bool },
+    FloorF32 {
+        wide: bool,
+    },
 
     /// `v_mad_u16`; default VGPR operands.
     MadU16,
@@ -390,7 +673,10 @@ pub enum VectorTernaryOp {
     PackI16,
 
     /// Exact unsigned-byte conversion; unused IR inputs are immediate zero.
-    ByteToFloat { byte: u8, wide: bool },
+    ByteToFloat {
+        byte: u8,
+        wide: bool,
+    },
     /// Low-half binary arithmetic; the third IR source snapshots the old destination.
     Halfword(PackedBinaryOp),
     /// Packed signed 16-bit dot product with wrapping 32-bit accumulation.
@@ -464,6 +750,9 @@ impl VectorTernaryOp {
     /// These low16 writes retain the destination's upper half.
     #[must_use]
     pub const fn retains_high_half(self) -> bool {
+        if let Self::FloatMath { op, .. } = self {
+            return op.retains_high_half();
+        }
         matches!(
             self,
             Self::MadU16
@@ -492,6 +781,7 @@ impl VectorTernaryOp {
     /// Returns the unmodified VOP3 mnemonic.
     pub const fn mnemonic(self) -> &'static str {
         match self {
+            Self::FloatMath { op, wide } => op.mnemonic(wide),
             Self::FloatMinMax {
                 half,
                 maximum,
@@ -1366,6 +1656,22 @@ impl fmt::Display for Instruction {
                 src0,
                 ..
             } => write!(formatter, " v{dst}, {src0}"),
+            Self::VectorTernary {
+                op: VectorTernaryOp::FloatMath { op, .. },
+                dst,
+                src0,
+                src1,
+                src2,
+            } => {
+                write!(formatter, " v{dst}, {src0}")?;
+                if op.arity() >= 2 {
+                    write!(formatter, ", {src1}")?;
+                }
+                if op.arity() == 3 {
+                    write!(formatter, ", {src2}")?;
+                }
+                Ok(())
+            }
             Self::VectorTernary {
                 op:
                     VectorTernaryOp::FloatMinMax { three: false, .. }

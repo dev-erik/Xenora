@@ -163,6 +163,7 @@ pub enum BitBinary {
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum VectorTernary {
+    FloatMath(u16),
     FloatMinMax {
         half: bool,
         maximum: bool,
@@ -818,6 +819,21 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
             .get(..4)
             .map(|b| u32::from_le_bytes(b.try_into().unwrap()));
         let (op, length) = match bytes {
+            _ if unary_word.is_some_and(|w| matches!(if w>>26==53 {(w>>16)&1023} else if w>>25==63 {384+((w>>9)&255)} else if w>>31==0 {256+((w>>25)&63)}else{0}, 397 | 416 | 421 | 423 | 426 | 430 | 435 | 468 | 469 | 470 | 471 | 472 | 479 | 260 | 261 | 263 | 306 | 307 | 308 | 309 | 315 | 324 | 325 | 326 | 327 | 343 | 855 | 866 | 785)) => {
+                let w=unary_word.unwrap();let wide=w>>26==53;
+                let opcode=if wide {(w>>16)&1023} else if w>>25==63 {384+((w>>9)&255)}else{256+((w>>25)&63)};
+                let n=if matches!(opcode,397 | 416 | 421 | 423 | 426 | 430 | 435 | 468 | 469 | 470 | 471 | 472 | 479){1}else if matches!(opcode,324 | 325 | 326 | 327 | 343 | 855){3}else{2};
+                let (dst,src,len)=if wide {
+                    let t=bytes.get(4..8).ok_or_else(||error(offset,"truncated float math"))?;
+                    let t=u32::from_le_bytes(t.try_into().unwrap());let src=[t&511,(t>>9)&511,(t>>18)&511];
+                    if w&0xff00!=0 || t>>27!=0 || src[n..].iter().any(|s|*s!=128) {return Err(error(offset,"unsupported float math fields"));}
+                    (w as u8,src,8)
+                }else{(((w>>17)&255)as u8,[w&511,if n==2 {256+((w>>9)&255)}else{128},128],4)};
+                if src[..n].iter().any(|s|*s<256){return Err(error(offset,"float math requires VGPRs"));}
+                let source=|i:usize|if i<n{CompareSource::Vector(src[i]as u8)}else{CompareSource::Immediate(0)};
+                (Op::VectorTernary(VectorTernary::FloatMath(opcode as u16),dst,source(0),source(1),source(2)),len)
+            }
+
             _ if unary_word.is_some_and(|w| (w>>31==0 && matches!((w>>25)&63,15|16|57|58)) || (w>>26==53 && matches!((w>>16)&1023,271|272|313|314|337|340|849|852))) => {
                 let w=unary_word.unwrap();
                 let wide=w>>26==53;
@@ -2813,6 +2829,27 @@ fn execute_wave(
                             }
                             total as u32
                         }
+                        Op::VectorTernary(VectorTernary::FloatMath(op), ..) => {
+                            let result = reference_float_math(op, a, b, c);
+                            if matches!(
+                                op,
+                                468 | 469
+                                    | 470
+                                    | 471
+                                    | 472
+                                    | 479
+                                    | 306
+                                    | 307
+                                    | 308
+                                    | 309
+                                    | 315
+                                    | 855
+                            ) {
+                                (read(lane, dst)? & 0xffff0000) | result
+                            } else {
+                                result
+                            }
+                        }
                         Op::VectorTernary(
                             VectorTernary::FloatMinMax {
                                 half,
@@ -3769,5 +3806,150 @@ fn reference_float_select(a: u32, b: u32, half: bool, maximum: bool) -> u32 {
         a
     } else {
         b
+    }
+}
+
+fn reference_float_math(op: u16, mut a: u32, mut b: u32, mut c: u32) -> u32 {
+    let half = matches!(op,306..=309|315|468..=472|479|855);
+    if op == 785 {
+        return (a & 65535) | (b << 16);
+    }
+    if half {
+        a &= 65535;
+        b &= 65535;
+        c &= 65535;
+    }
+    let number = |v| {
+        if half {
+            f64::from(f32::from_bits(execute_conversion(11, v)))
+        } else {
+            f64::from(f32::from_bits(v))
+        }
+    };
+    let (mut x, mut y, z) = (number(a), number(b), number(c));
+    if matches!(op, 343 | 855) {
+        if x.is_nan() || y.is_nan() || z.is_nan() {
+            return reference_float_select(
+                reference_float_select(a, b, half, false),
+                c,
+                half,
+                false,
+            );
+        }
+        let m = x.max(y).max(z);
+        return if m == x {
+            reference_float_select(b, c, half, true)
+        } else if m == y {
+            reference_float_select(a, c, half, true)
+        } else {
+            reference_float_select(a, b, half, true)
+        };
+    }
+    if matches!(op, 324..=327) {
+        let axis = if z.abs() >= x.abs() && z.abs() >= y.abs() {
+            2
+        } else if y.abs() >= x.abs() {
+            1
+        } else {
+            0
+        };
+        let major = [x, y, z][axis];
+        return match op {
+            324 => ((axis * 2 + usize::from(major < 0.0)) as f32).to_bits(),
+            325 => {
+                if axis == 2 {
+                    if major < 0.0 { a ^ 0x80000000 } else { a }
+                } else if axis == 1 {
+                    a
+                } else if major < 0.0 {
+                    c
+                } else {
+                    c ^ 0x80000000
+                }
+            }
+            326 => {
+                if axis == 1 {
+                    if major < 0.0 { c ^ 0x80000000 } else { c }
+                } else {
+                    b ^ 0x80000000
+                }
+            }
+            _ => ((major * 2.0) as f32).to_bits(),
+        };
+    }
+    if op == 397 {
+        return x.floor() as i32 as u32;
+    }
+    let ftz = matches!(op, 260 | 261 | 263 | 421 | 423 | 426 | 430 | 435);
+    if ftz {
+        if x.abs() < f64::from(f32::MIN_POSITIVE) {
+            x = 0.0f64.copysign(x);
+        }
+        if y.abs() < f64::from(f32::MIN_POSITIVE) {
+            y = 0.0f64.copysign(y);
+        }
+    }
+    let v = match op {
+        416 | 479 => x - x.floor(),
+        421 | 472 => x.exp2(),
+        423 | 471 => x.log2(),
+        426 | 468 => 1.0 / x,
+        430 | 470 => 1.0 / x.sqrt(),
+        435 | 469 => x.sqrt(),
+        260 | 307 => x - y,
+        261 | 308 => y - x,
+        306 => x + y,
+        309 => x * y,
+        263 => {
+            if x == 0.0 || y == 0.0 {
+                0.0
+            } else {
+                x * y
+            }
+        }
+        866 | 315 => {
+            let e = if half { b as i16 as i32 } else { b as i32 };
+            x * 2f64.powi(e.clamp(-512, 512))
+        }
+        _ => unreachable!(),
+    };
+    let mut bits = if v.is_nan() {
+        0xffc00000
+    } else {
+        (v as f32).to_bits()
+    };
+    if ftz && f32::from_bits(bits).abs() < f32::MIN_POSITIVE {
+        bits &= 0x80000000;
+    }
+    if half { math_to_half(v) } else { bits }
+}
+
+fn math_to_half(value: f64) -> u32 {
+    let sign = if value.is_sign_negative() { 0x8000 } else { 0 };
+    let x = value.abs();
+    if x.is_nan() {
+        return 0xfe00;
+    }
+    if x >= 65520.0 {
+        return sign | 0x7c00;
+    }
+    let (mut lo, mut hi) = (0u32, 0x7bffu32);
+    while lo < hi {
+        let mid = (lo + hi).div_ceil(2);
+        if conversion_half_value(mid) <= x {
+            lo = mid;
+        } else {
+            hi = mid - 1;
+        }
+    }
+    if lo == 0x7bff {
+        return sign | lo;
+    }
+    let below = x - conversion_half_value(lo);
+    let above = conversion_half_value(lo + 1) - x;
+    sign | if above < below || (above == below && lo & 1 != 0) {
+        lo + 1
+    } else {
+        lo
     }
 }

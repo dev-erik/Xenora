@@ -46,7 +46,57 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-const HANDWRITTEN_FORMS: [(&str, EncodingFamily); 249] = [
+const HANDWRITTEN_FORMS: [(&str, EncodingFamily); 299] = [
+    ("V_CVT_FLR_I32_F32", EncodingFamily::Vop1),
+    ("V_CVT_FLR_I32_F32", EncodingFamily::Vop3),
+    ("V_FRACT_F32", EncodingFamily::Vop1),
+    ("V_FRACT_F32", EncodingFamily::Vop3),
+    ("V_EXP_F32", EncodingFamily::Vop1),
+    ("V_EXP_F32", EncodingFamily::Vop3),
+    ("V_LOG_F32", EncodingFamily::Vop1),
+    ("V_LOG_F32", EncodingFamily::Vop3),
+    ("V_RCP_F32", EncodingFamily::Vop1),
+    ("V_RCP_F32", EncodingFamily::Vop3),
+    ("V_RSQ_F32", EncodingFamily::Vop1),
+    ("V_RSQ_F32", EncodingFamily::Vop3),
+    ("V_SQRT_F32", EncodingFamily::Vop1),
+    ("V_SQRT_F32", EncodingFamily::Vop3),
+    ("V_RCP_F16", EncodingFamily::Vop1),
+    ("V_RCP_F16", EncodingFamily::Vop3),
+    ("V_SQRT_F16", EncodingFamily::Vop1),
+    ("V_SQRT_F16", EncodingFamily::Vop3),
+    ("V_RSQ_F16", EncodingFamily::Vop1),
+    ("V_RSQ_F16", EncodingFamily::Vop3),
+    ("V_LOG_F16", EncodingFamily::Vop1),
+    ("V_LOG_F16", EncodingFamily::Vop3),
+    ("V_EXP_F16", EncodingFamily::Vop1),
+    ("V_EXP_F16", EncodingFamily::Vop3),
+    ("V_FRACT_F16", EncodingFamily::Vop1),
+    ("V_FRACT_F16", EncodingFamily::Vop3),
+    ("V_SUB_F32", EncodingFamily::Vop2),
+    ("V_SUB_F32", EncodingFamily::Vop3),
+    ("V_SUBREV_F32", EncodingFamily::Vop2),
+    ("V_SUBREV_F32", EncodingFamily::Vop3),
+    ("V_MUL_LEGACY_F32", EncodingFamily::Vop2),
+    ("V_MUL_LEGACY_F32", EncodingFamily::Vop3),
+    ("V_ADD_F16", EncodingFamily::Vop2),
+    ("V_ADD_F16", EncodingFamily::Vop3),
+    ("V_SUB_F16", EncodingFamily::Vop2),
+    ("V_SUB_F16", EncodingFamily::Vop3),
+    ("V_SUBREV_F16", EncodingFamily::Vop2),
+    ("V_SUBREV_F16", EncodingFamily::Vop3),
+    ("V_MUL_F16", EncodingFamily::Vop2),
+    ("V_MUL_F16", EncodingFamily::Vop3),
+    ("V_LDEXP_F16", EncodingFamily::Vop2),
+    ("V_LDEXP_F16", EncodingFamily::Vop3),
+    ("V_CUBEID_F32", EncodingFamily::Vop3),
+    ("V_CUBESC_F32", EncodingFamily::Vop3),
+    ("V_CUBETC_F32", EncodingFamily::Vop3),
+    ("V_CUBEMA_F32", EncodingFamily::Vop3),
+    ("V_MED3_F32", EncodingFamily::Vop3),
+    ("V_MED3_F16", EncodingFamily::Vop3),
+    ("V_LDEXP_F32", EncodingFamily::Vop3),
+    ("V_PACK_B32_F16", EncodingFamily::Vop3),
     ("V_CVT_RPI_I32_F32", EncodingFamily::Vop1),
     ("V_CVT_RPI_I32_F32", EncodingFamily::Vop3),
     ("V_CVT_U16_F16", EncodingFamily::Vop1),
@@ -478,6 +528,64 @@ fn unsupported(mnemonic: &'static str, detail: &'static str) -> DecodeErrorKind 
 
 fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), DecodeErrorKind> {
     let first = word(bytes, 4)?;
+    let math_opcode = if first >> 26 == 53 {
+        Some(((first >> 16) & 1023) as u16)
+    } else if first >> 25 == 63 {
+        Some((((first >> 9) & 255) + 384) as u16)
+    } else if first >> 31 == 0 {
+        Some((((first >> 25) & 63) + 256) as u16)
+    } else {
+        None
+    };
+    if let Some(op) = math_opcode.and_then(xenora_isa::FloatMathOp::from_opcode) {
+        let wide = first >> 26 == 53;
+        let arity = op.arity();
+        let (dst, src, len) = if wide {
+            let tail = word(bytes, 8)?;
+            let src = [tail & 511, (tail >> 9) & 511, (tail >> 18) & 511];
+            if first & 0xff00 != 0 || tail >> 27 != 0 || src[arity..].iter().any(|s| *s != 128) {
+                return Err(unsupported(
+                    "float math",
+                    "non-default modifiers or unused fields",
+                ));
+            }
+            (first as u8, src, 8)
+        } else {
+            (
+                ((first >> 17) & 255) as u8,
+                [
+                    first & 511,
+                    if arity == 2 {
+                        256 + ((first >> 9) & 255)
+                    } else {
+                        128
+                    },
+                    128,
+                ],
+                4,
+            )
+        };
+        if src[..arity].iter().any(|s| *s < 256) {
+            return Err(unsupported("float math", "requires VGPR sources"));
+        }
+        let source = |i: usize| {
+            if i < arity {
+                VectorSource::Register(src[i] as u8)
+            } else {
+                VectorSource::Immediate(0)
+            }
+        };
+        return Ok((
+            Instruction::VectorTernary {
+                op: VectorTernaryOp::FloatMath { op, wide },
+                dst,
+                src0: source(0),
+                src1: source(1),
+                src2: source(2),
+            },
+            len,
+        ));
+    }
     let opcode = (first >> 16) & 1023;
     let short = (first >> 25) & 63;
     let wide = first >> 26 == 53 && matches!(opcode, 271 | 272 | 313 | 314 | 337 | 340 | 849 | 852);

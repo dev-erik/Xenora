@@ -694,6 +694,9 @@ fn reference_op(instruction: Instruction) -> Op {
                 xenora_decoder::VectorTernaryOp::RoundEvenF16 { .. } => {
                     xenora_ref::VectorTernary::FloatUnary(94)
                 }
+                xenora_decoder::VectorTernaryOp::FloatMath { op, .. } => {
+                    xenora_ref::VectorTernary::FloatMath(op.opcode())
+                }
                 xenora_decoder::VectorTernaryOp::CvtF32I32 { .. } => {
                     xenora_ref::VectorTernary::FloatUnary(5)
                 }
@@ -1048,6 +1051,7 @@ fn compares_fixture_instructions_against_llvm() {
         include_bytes!("../../../fixtures/rdna2/half-round.bin"),
         include_bytes!("../../../fixtures/rdna2/float-convert.bin"),
         include_bytes!("../../../fixtures/rdna2/float-select.bin"),
+        include_bytes!("../../../fixtures/rdna2/float-math.bin"),
         include_bytes!("../../../fixtures/rdna2/vector-compare.bin"),
         high_registers,
         &matrix,
@@ -1067,7 +1071,7 @@ fn compares_fixture_instructions_against_llvm() {
         count += compare_against_llvm(fixture, &mut forms);
     }
     // VOP3 move canonicalizes to the existing e32 move IR mnemonic.
-    assert_eq!(forms.len(), 301, "forms compared: {forms:?}");
+    assert_eq!(forms.len(), 351, "forms compared: {forms:?}");
     eprintln!(
         "{count} three-way instruction comparisons across {} forms",
         forms.len()
