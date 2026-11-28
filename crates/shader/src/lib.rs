@@ -4,7 +4,9 @@
 
 use std::fmt::{self, Write};
 
+mod fused_math;
 mod graphics;
+mod wide_math;
 pub use graphics::{
     CompiledGraphics, CompiledGraphics4, GraphicsArrayLayer, GraphicsExportType,
     GraphicsPipelineTypes, GraphicsPipelineTypes4, GraphicsSampleType, GraphicsStorageType,
@@ -892,6 +894,28 @@ inline uint xenora_frexp_f32(uint x, bool mantissa) {
 }
 "#;
 
+fn extra_math_helpers(decoded: &[DecodedInstruction]) -> String {
+    let mut result = String::new();
+    if decoded
+        .iter()
+        .any(|i| matches!(i.instruction, Instruction::VectorWide { .. }))
+    {
+        result.push_str(wide_math::WIDE_MSL);
+    }
+    if decoded.iter().any(|i| {
+        matches!(
+            i.instruction,
+            Instruction::VectorTernary {
+                op: VectorTernaryOp::Fused { .. },
+                ..
+            }
+        )
+    }) {
+        result.push_str(fused_math::FUSED_MSL);
+    }
+    result
+}
+
 fn float_math_helper(decoded: &[DecodedInstruction]) -> &'static str {
     if decoded.iter().any(|i| {
         matches!(
@@ -913,7 +937,9 @@ fn float_select_helper(decoded: &[DecodedInstruction]) -> &'static str {
         matches!(
             i.instruction,
             Instruction::VectorTernary {
-                op: VectorTernaryOp::FloatMath { .. } | VectorTernaryOp::FloatMinMax { .. },
+                op: VectorTernaryOp::Fused { .. }
+                    | VectorTernaryOp::FloatMath { .. }
+                    | VectorTernaryOp::FloatMinMax { .. },
                 ..
             }
         )
@@ -1182,6 +1208,8 @@ inline uint xenora_float_math(uint op,uint a,uint b,uint c) {
 
 fn vector_ternary_expression(op: VectorTernaryOp, a: &str, b: &str, c: &str) -> String {
     match op {
+        VectorTernaryOp::WidePart {opcode,high} => { let args=if opcode>=767 {format!("ulong({a}), ulong({b}) | (ulong({c}) << 32u)")}else{format!("ulong({a}) | (ulong({b}) << 32u), 0ul")}; format!("uint(xenora_wide_math({opcode}u, {args}){} )",if high {" >> 32u"}else{""}) },
+        VectorTernaryOp::Fused {opcode,..} => format!("xenora_fused_math({opcode}u, {a}, {b}, {c})"),
         VectorTernaryOp::FloatMath {op,..} => format!("xenora_float_math({}u, {a}, {b}, {c})",op.opcode()),
         VectorTernaryOp::FrexpExpI16F16 {..} => format!("xenora_frexp_exp_f16({a})"),
         VectorTernaryOp::FloorF16 {..} => format!("xenora_round_f16({a}, 3u)"),
@@ -1576,8 +1604,9 @@ pub fn compile_with_wave_config(
     let float_convert = float_convert_helper(&decoded);
     let float_select = float_select_helper(&decoded);
     let float_math = float_math_helper(&decoded);
+    let extra_math = extra_math_helpers(&decoded);
     let mut msl = format!(
-        "#include <metal_stdlib>\nusing namespace metal;\n{float_round}{half_round}{float_convert}{float_select}{float_math}kernel void {ENTRY_POINT}(\n    device const uint* input [[buffer(0)]],\n    device uint* output [[buffer(1)]],\n    uint index [[thread_position_in_grid]]{grid}) {{\n"
+        "#include <metal_stdlib>\nusing namespace metal;\n{float_round}{half_round}{float_convert}{float_select}{float_math}{extra_math}kernel void {ENTRY_POINT}(\n    device const uint* input [[buffer(0)]],\n    device uint* output [[buffer(1)]],\n    uint index [[thread_position_in_grid]]{grid}) {{\n"
     );
     if config.launch == WaveLaunch::FullWavesRequired {
         append_msl(
@@ -2431,6 +2460,7 @@ fn lift(
                 | Instruction::VectorProduct { .. }
                 | Instruction::VectorBitBinary { .. }
                 | Instruction::VectorMadSad { .. }
+                | Instruction::VectorWide { .. }
                 | Instruction::VectorTernary { .. } => continue,
                 _ => {}
             }
@@ -3303,6 +3333,68 @@ fn lift(
                     };
                 }
                 (Some(dst), Op::BitBinary(op, values[0], values[1]))
+            }
+            Instruction::VectorWide {
+                opcode,
+                dst,
+                src0,
+                src1,
+                ..
+            } => {
+                let a = read(src0)?;
+                let b = if xenora_decoder::wide_input_pair(opcode) {
+                    read(src0 + 1)?
+                } else if opcode >= 767 {
+                    read(src1)?
+                } else {
+                    constant(&mut operations, &mut facts, offset, 0)
+                };
+                let c = if opcode >= 767 {
+                    read(src1 + 1)?
+                } else {
+                    constant(&mut operations, &mut facts, offset, 0)
+                };
+                let count = if xenora_decoder::wide_output_pair(opcode) {
+                    2
+                } else {
+                    1
+                };
+                let mut outputs = [None; 2];
+                for (part, output) in outputs.iter_mut().enumerate().take(count) {
+                    let d = usize::from(dst) + part;
+                    if d == 0
+                        || pending_load.is_some_and(|(r, _)| r == d)
+                        || pending_ds.is_some_and(|(r, _)| r == d)
+                    {
+                        return Err(error("pair replaces index or pending register"));
+                    }
+                    let value = Value(operations.len());
+                    operations.push((
+                        offset,
+                        Op::Ternary(
+                            VectorTernaryOp::WidePart {
+                                opcode,
+                                high: part == 1,
+                            },
+                            a,
+                            b,
+                            c,
+                        ),
+                    ));
+                    facts.push(KnownBits::UNKNOWN);
+                    *output = Some(merge_lanes(
+                        &mut operations,
+                        &mut facts,
+                        offset,
+                        exec,
+                        value,
+                        registers[d],
+                        wave,
+                    )?);
+                }
+                registers[usize::from(dst)..usize::from(dst) + count]
+                    .copy_from_slice(&outputs[..count]);
+                continue;
             }
             Instruction::VectorTernary {
                 op,

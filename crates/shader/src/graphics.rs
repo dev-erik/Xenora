@@ -581,6 +581,8 @@ fn compile_graphics_core(
     };
     let has_float_math = !super::float_math_helper(&vertex_decoded).is_empty()
         || !super::float_math_helper(&pixel_decoded).is_empty();
+    let extra_math =
+        super::extra_math_helpers(&[vertex_decoded.as_slice(), pixel_decoded.as_slice()].concat());
     let mut disassembly = String::new();
     for (name, instructions) in [("vertex", vertex_decoded), ("pixel", pixel_decoded)] {
         let _ = writeln!(disassembly, "{name}:");
@@ -599,6 +601,7 @@ fn compile_graphics_core(
         msl.push_str(super::FLOAT_MATH_MSL);
     }
 
+    msl.push_str(&extra_math);
     msl.push_str("struct VertexOutput {\n    float4 position [[position]];\n");
     if array_layers.iter().any(|layers| !layers.is_empty()) {
         msl.insert_str(0, "// Host precondition: validate CompiledGraphics.array_layers for every draw.\n// Uniform layer bits must be finite nonnegative integers within the bound array view.\n");
@@ -1416,6 +1419,64 @@ fn lift(
                 }
                 let result = ir.push(Some(offset), Op::IntegerBitBinary(op, values[0], values[1]));
                 registers[usize::from(dst)] = Some(result);
+            }
+            Instruction::VectorWide {
+                opcode,
+                dst,
+                src0,
+                src1,
+                ..
+            } if !exporting => {
+                if !loops.is_empty() {
+                    return Err(error(
+                        "register-pair operations in graphics loops unsupported",
+                    ));
+                }
+                if stage == Stage::Pixel && dst < 2 {
+                    return Err(error("pixel interpolation registers reserved"));
+                }
+                let a = read(src0)?;
+                let b = if xenora_decoder::wide_input_pair(opcode) {
+                    read(src0 + 1)?
+                } else if opcode >= 767 {
+                    read(src1)?
+                } else {
+                    ir.push(Some(offset), Op::ScalarBits(ScalarValue::Constant(0)))
+                };
+                let c = if opcode >= 767 {
+                    read(src1 + 1)?
+                } else {
+                    ir.push(Some(offset), Op::ScalarBits(ScalarValue::Constant(0)))
+                };
+                let lo = ir.push(
+                    Some(offset),
+                    Op::IntegerTernary(
+                        VectorTernaryOp::WidePart {
+                            opcode,
+                            high: false,
+                        },
+                        a,
+                        b,
+                        c,
+                    ),
+                );
+                let hi = if xenora_decoder::wide_output_pair(opcode) {
+                    Some(ir.push(
+                        Some(offset),
+                        Op::IntegerTernary(
+                            VectorTernaryOp::WidePart { opcode, high: true },
+                            a,
+                            b,
+                            c,
+                        ),
+                    ))
+                } else {
+                    None
+                };
+                registers[usize::from(dst)] = Some(lo);
+                if let Some(hi) = hi {
+                    registers[usize::from(dst) + 1] = Some(hi);
+                }
             }
             Instruction::VectorTernary {
                 op,

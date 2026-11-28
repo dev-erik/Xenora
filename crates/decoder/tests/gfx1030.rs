@@ -477,6 +477,13 @@ fn reference_op(instruction: Instruction) -> Op {
         Instruction::ScalarConditionalMoveImmediateI32 { dst, immediate } => {
             Op::ScalarConditionalMoveImmediate(dst, immediate)
         }
+        Instruction::VectorWide {
+            opcode,
+            dst,
+            src0,
+            src1,
+            ..
+        } => Op::VectorWide(opcode, dst, src0, if opcode >= 767 { src1 } else { 0 }),
         Instruction::ScalarWide {
             op,
             dst,
@@ -699,6 +706,12 @@ fn reference_op(instruction: Instruction) -> Op {
                 }
                 xenora_decoder::VectorTernaryOp::RoundEvenF16 { .. } => {
                     xenora_ref::VectorTernary::FloatUnary(94)
+                }
+                xenora_decoder::VectorTernaryOp::WidePart { .. } => {
+                    unreachable!("internal projection")
+                }
+                xenora_decoder::VectorTernaryOp::Fused { opcode, .. } => {
+                    xenora_ref::VectorTernary::Fused(opcode)
                 }
                 xenora_decoder::VectorTernaryOp::FloatMath { op, .. } => {
                     xenora_ref::VectorTernary::FloatMath(op.opcode())
@@ -1061,6 +1074,9 @@ fn compares_fixture_instructions_against_llvm() {
         include_bytes!("../../../fixtures/rdna2/normalized-packing.bin"),
         include_bytes!("../../../fixtures/rdna2/scalar-wide.bin"),
         include_bytes!("../../../fixtures/rdna2/trig.bin"),
+        include_bytes!("../../../fixtures/rdna2/vector-wide.bin"),
+        include_bytes!("../../../fixtures/rdna2/fused-packed.bin"),
+        include_bytes!("../../../fixtures/rdna2/scalar-bitcmp64.bin"),
         include_bytes!("../../../fixtures/rdna2/vector-compare.bin"),
         high_registers,
         &matrix,
@@ -1080,7 +1096,7 @@ fn compares_fixture_instructions_against_llvm() {
         count += compare_against_llvm(fixture, &mut forms);
     }
     // VOP3 move canonicalizes to the existing e32 move IR mnemonic.
-    assert_eq!(forms.len(), 401, "forms compared: {forms:?}");
+    assert_eq!(forms.len(), 451, "forms compared: {forms:?}");
     eprintln!(
         "{count} three-way instruction comparisons across {} forms",
         forms.len()

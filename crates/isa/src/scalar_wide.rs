@@ -6,9 +6,8 @@ impl ScalarWideOp {
     pub fn from_code(code: u16) -> Option<Self> {
         match code {
             4 | 6 | 8 | 12 | 14 | 16 | 18 | 20 | 22 | 24 | 28 | 30 | 59 | 267 | 271 | 273 | 275
-            | 277 | 279 | 281 | 283 | 285 | 287 | 289 | 291 | 293 | 297 | 298 | 530 | 531 => {
-                Some(Self(code))
-            }
+            | 277 | 279 | 281 | 283 | 285 | 287 | 289 | 291 | 293 | 297 | 298 | 526 | 527 | 530
+            | 531 => Some(Self(code)),
             _ => None,
         }
     }
@@ -45,13 +44,15 @@ impl ScalarWideOp {
             293 => "s_bfm_b64",
             297 => "s_bfe_u64",
             298 => "s_bfe_i64",
+            526 => "s_bitcmp0_b64",
+            527 => "s_bitcmp1_b64",
             530 => "s_cmp_eq_u64",
             531 => "s_cmp_lg_u64",
             _ => unreachable!(),
         }
     }
     pub const fn destination_pair(self) -> bool {
-        !matches!(self.0, 14 | 16 | 18 | 20 | 22 | 24 | 530 | 531)
+        !matches!(self.0, 14 | 16 | 18 | 20 | 22 | 24 | 526 | 527 | 530 | 531)
     }
     pub const fn first_pair(self) -> bool {
         !matches!(self.0, 28 | 30 | 59 | 293)
@@ -145,12 +146,14 @@ impl ScalarWideOp {
                     }
                 }
             }
-            530 | 531 => 0,
+            526 | 527 | 530 | 531 => 0,
             _ => unreachable!(),
         };
         let flag = match self.0 {
             8 | 14 | 16 | 271 | 273 | 275 | 277 | 279 | 281 | 283 | 285 | 287 | 289 | 291 | 297
             | 298 => Some(v != 0),
+            526 => Some((a >> (b & 63)) & 1 == 0),
+            527 => Some((a >> (b & 63)) & 1 != 0),
             530 => Some(a == b),
             531 => Some(a != b),
             _ => None,

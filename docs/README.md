@@ -88,6 +88,7 @@ either path. The [changelog](../CHANGELOG.md) records notable changes.
 
 - [Engineering progress](progress.md) — Verification commands, metric definitions, and open release gates.
 - [Integrated Stage 2 acceptance](testing/stage2-integrated-acceptance.md) — Seven resource contracts, cross-workstream evidence and final acceptance limits.
+- [Register pairs and fused arithmetic](testing/local-graphics-checkpoint.md#stage-31-batch-register-pairs-and-fused-arithmetic) — Fifty bounded forms and their validation scope.
 - [Normalized packing, scalar pairs and trigonometry](testing/local-graphics-checkpoint.md#stage-31-batch-normalized-packing-scalar-pairs-and-trigonometry) — Fifty bounded forms and their validation scope.
 - [Fifty math, scaling and cube forms: local validation](testing/local-graphics-checkpoint.md#stage-31-batch-fifty-math-scaling-and-cube-forms).
 - [Float selection and additional conversions](testing/local-graphics-checkpoint.md#stage-31-batch-float-selection-and-additional-conversions) — Twenty forms with signaling-NaN, signed-zero, alias and mask checks.

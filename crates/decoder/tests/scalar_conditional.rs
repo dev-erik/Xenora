@@ -126,7 +126,7 @@ fn literals_are_required_even_for_conditional_encodings_and_keep_offsets() {
     }
     // Wide CMOV/BITSET now have dedicated normal-pair coverage in scalar_wide.rs.
     // The 64-bit bit comparisons remain unsupported.
-    for word in [0xbf0e2120u32, 0xbf0f2120] {
+    for word in [0xbf0e2121u32, 0xbf0f2121] {
         assert!(decode_at(Gfx1030, &word.to_le_bytes(), 0).is_err());
     }
 }

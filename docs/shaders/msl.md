@@ -229,3 +229,45 @@ this is not dynamic 64-bit GPU ALU support.
 
 See the [local checkpoint](../testing/local-graphics-checkpoint.md#stage-31-batch-normalized-packing-scalar-pairs-and-trigonometry)
 for commands and evidence scope.
+
+## Register-pair conversions and fused arithmetic
+
+The fifty-form increment uses the public AMD RDNA2 guide, sections 12.4,
+12.7, 12.8 and 12.12. Twenty-nine vector encodings add FP64/integer/FP32
+conversions, FP64 truncation/ceiling/nearest-even/floor, frexp decomposition,
+fraction extraction and three 64-bit shifts. Metal executes these operations
+through integer bit manipulations, without narrowing FP64 inputs to FP32.
+Pairs may start at any VGPR up to 254. Both source words and inactive destination
+words are captured before either output is updated. Shifts mask counts to six
+bits. Single-word results leave the neighboring VGPR untouched.
+
+The numerical contract fixes nearest-even narrowing, gradual underflow,
+saturating truncated float-to-integer conversions with NaN mapping to zero,
+and preserved signed zeros except fractional extraction, which returns positive
+zero for integral inputs. NaNs are quieted; narrowing retains the upper payload
+bits. Frexp returns zero exponent for zero/NaN/infinity, preserves signed zero
+mantissas and normalizes subnormal inputs. These are explicit candidate policies;
+this is not certification of every AMD MODE/exception combination.
+
+Nineteen encodings add FP32/FP16 fused multiply-add, implicit destination
+accumulation, literal multiply/add variants, signed byte dot accumulation and
+packed FP16 add/multiply/min/max. FP32 uses an exact nine-limb integer accumulator, with explicit input flushing
+and output flushing after rounding; this preserves results that round up to the
+smallest normal value. FP16 uses an exact two-limb integer
+accumulator and a single rounding step, avoiding FP32-to-FP16 double rounding.
+Legacy zero-product behavior produces positive zero before adding the accumulator.
+Arithmetic NaNs are canonicalized; packed selection retains the existing
+signaling-NaN priority and signed-zero contract. Single FP16 outputs retain the
+initialized upper half; packed results replace both halves. Required literal
+words are always consumed, and FP16 literal arithmetic uses their low 16 bits.
+
+Two scalar bit comparisons test the low six bits of a normal SGPR index against
+an aligned normal SGPR pair and update SCC. Like the earlier scalar-wide subset,
+they require known values in compute and do not add dynamic scalar arithmetic.
+
+Vector forms support compute and straight-line graphics. Pair operations in
+graphics loops remain rejected until two-register loop joins are implemented.
+Broader source modes, modifiers, guest numerical MODE/flags, independently
+accepted native AMD equivalence and authentic Xbox execution remain open.
+See the [batch checkpoint](../testing/local-graphics-checkpoint.md#stage-31-batch-register-pairs-and-fused-arithmetic)
+for actual validation results.

@@ -749,7 +749,8 @@ fn other_vop2_opcodes_stay_unsupported() {
     // and these twelve. VDST is
     // initialized, so a form that also reads it fails only on the opcode.
     let earlier = [
-        3, 4, 5, 7, 8, 15, 16, 22, 24, 26, 27, 28, 29, 47, 50, 51, 52, 53, 57, 58, 59,
+        6, 13, 43, 44, 45, 54, 55, 56, 60, 3, 4, 5, 7, 8, 15, 16, 22, 24, 26, 27, 28, 29, 47, 50,
+        51, 52, 53, 57, 58, 59,
     ];
     let supported: Vec<u32> = FORMS
         .iter()

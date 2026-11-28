@@ -7,6 +7,7 @@ pub mod depth;
 pub mod indexed;
 pub mod texture_sampling;
 
+mod fused;
 use std::fmt;
 
 const MAX_CODE_BYTES: usize = 1024;
@@ -100,6 +101,7 @@ pub enum Op {
     Move(u8, Source),
     Add(u8, u8, u8),
     ScalarWide(u16, u8, u8, u8),
+    VectorWide(u16, u8, u8, u8),
     ScalarMove(u8, Source),
     ScalarBitSet(u8, ScalarSource, bool),
     ScalarBitCompare(ScalarSource, ScalarSource, bool),
@@ -165,6 +167,7 @@ pub enum BitBinary {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum VectorTernary {
     FloatMath(u16),
+    Fused(u16),
     FloatMinMax {
         half: bool,
         maximum: bool,
@@ -820,12 +823,58 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
             .get(..4)
             .map(|b| u32::from_le_bytes(b.try_into().unwrap()));
         let (op, length) = match bytes {
+            _ if unary_word.is_some_and(|w| {
+                let op=if w>>23==0x198 {1000+((w>>16)&127)}else if w>>26==53 {(w>>16)&1023}else if w>>31==0 {256+((w>>25)&63)}else{0};
+                matches!(op,262|269|299|300|301|310|311|312|316|320|331|843|1015|1016|1017|1018)&&!(w>>26==53&&matches!(op,269|300|301|311|312|316))
+            })=>{
+                let w=unary_word.unwrap();let packed=w>>23==0x198;let wide=w>>26==53;
+                let op=if packed {1000+((w>>16)&127)}else if wide {(w>>16)&1023}else{256+((w>>25)&63)};
+                let acc=matches!(op,262|269|299|310|316);let literal=matches!(op,300|301|311|312);
+                let extra=||bytes.get(4..8).map(|v|u32::from_le_bytes(v.try_into().unwrap())).ok_or_else(||error(offset,"truncated fused form"));
+                let (d,fields,len)=if wide||packed {
+                    let t=extra()?;let fields=[t&511,(t>>9)&511,(t>>18)&511];
+                    if packed {if w&0xff00!=0x4000||t&0xfffc0000!=0x1a000000{return Err(error(offset,"packed modifiers"));}}
+                    else if w&0xff00!=0||t>>27!=0||(acc&&fields[2]!=128){return Err(error(offset,"fused modifiers"));}
+                    (w as u8,fields,8)
+                }else{(((w>>17)&255)as u8,[w&511,256+((w>>9)&255),128],if literal{8}else{4})};
+                if fields[0]<256||fields[1]<256||(!packed&&!acc&&!literal&&fields[2]<256){return Err(error(offset,"fused source requires VGPR"));}
+                let mut args=[CompareSource::Vector(fields[0]as u8),CompareSource::Vector(fields[1]as u8),if acc {CompareSource::Vector(d)}else if packed {CompareSource::Immediate(0)}else{CompareSource::Vector(fields[2]as u8)}];
+                if literal {let k=CompareSource::Immediate(extra()?);if matches!(op,300|311){args=[args[0],k,args[1]];}else{args[2]=k;}}
+                (Op::VectorTernary(VectorTernary::Fused(op as u16),d,args[0],args[1],args[2]),len)
+            }
+            _ if unary_word.and_then(reference_vector_wide_code).is_some() => {
+                let w = unary_word.unwrap();
+                let kind = reference_vector_wide_code(w).unwrap();
+                let wide = w >> 26 == 53;
+                let (dst, a, b, length) = if wide {
+                    let tail = bytes.get(4..8).ok_or_else(|| error(offset, "truncated vector pair"))?;
+                    let t = u32::from_le_bytes(tail.try_into().unwrap());
+                    let a = t & 511;
+                    let b = (t >> 9) & 511;
+                    if w & 0xff00 != 0 || t >> 27 != 0 || (t >> 18) & 511 != 128
+                        || (kind < 767 && b != 128) {
+                        return Err(error(offset, "noncanonical vector pair fields"));
+                    }
+                    (w & 255, a, b, 8)
+                } else {
+                    ((w >> 17) & 255, w & 511, 128, 4)
+                };
+                let pair_in = !matches!(kind, 388 | 400 | 406 | 767..=769);
+                let pair_out = !matches!(kind, 387 | 399 | 405 | 444);
+                if !(256..=511).contains(&a) || (pair_in && a == 511)
+                    || (pair_out && dst == 255)
+                    || (kind >= 767 && !(256..=510).contains(&b)) {
+                    return Err(error(offset, "invalid vector pair register"));
+                }
+                (Op::VectorWide(kind, dst as u8, (a - 256) as u8,
+                    if kind >= 767 { (b - 256) as u8 } else { 0 }), length)
+            }
             _ if unary_word.and_then(reference_wide_code).is_some()=>{
                 let w=unary_word.unwrap();let kind=reference_wide_code(w).unwrap();
                 let dst=((w/65536)%128)as u8;let a=w as u8;let b=(w/256)as u8;
                 let pair0=!matches!(kind,28|30|59|293);
                 let pair1=matches!(kind,267|271|273|275|277|279|281|283|285|530|531);
-                let paird=!matches!(kind,14|16|18|20|22|24|530|531);
+                let paird=!matches!(kind,14|16|18|20|22|24|526|527|530|531);
                 let valid=|v:u8,pair:bool| v<106 && (!pair || v<105 && v.is_multiple_of(2));
                 if (kind<512 && !valid(dst,paird)) || !valid(a,pair0) || (kind>=256 && !valid(b,pair1)){return Err(error(offset,"invalid scalar pair"));}
                 (Op::ScalarWide(kind,dst,a,b),4)
@@ -2841,6 +2890,14 @@ fn execute_wave(
                             }
                             total as u32
                         }
+                        Op::VectorTernary(VectorTernary::Fused(op), ..) => {
+                            let value = fused::fused_value(u32::from(op), a, b, c);
+                            if matches!(op, 310 | 311 | 312 | 843) {
+                                (read(lane, dst)? & 0xffff0000) | (value & 65535)
+                            } else {
+                                value
+                            }
+                        }
                         Op::VectorTernary(VectorTernary::FloatMath(op), ..) => {
                             let result = reference_float_math(op, a, b, c);
                             if matches!(
@@ -3038,6 +3095,53 @@ fn execute_wave(
                         CompareSource::Immediate(bits) => bits,
                     };
                     results[lane] = Some((dst, kind.apply(s0, read(lane, src1)?)));
+                }
+            }
+            Op::VectorWide(kind, dst, a, b) => {
+                if exec == 0 {
+                    continue;
+                }
+                let pair_in = !matches!(kind, 388 | 400 | 406 | 767..=769);
+                let pair_out = !matches!(kind, 387 | 399 | 405 | 444);
+                if dst == 0
+                    || pending_read.is_some_and(|r| r == dst || pair_out && r == dst + 1)
+                    || pending_ds
+                        .as_ref()
+                        .is_some_and(|(r, _)| *r == dst || pair_out && *r == dst + 1)
+                {
+                    return Err(error(offset, "write to immutable or pending VGPR"));
+                }
+                let mut captured = Vec::new();
+                if exec != 0 {
+                    for lane in 0..lanes {
+                        let x = u64::from(read(lane, a)?)
+                            | if pair_in {
+                                u64::from(read(lane, a + 1)?) << 32
+                            } else {
+                                0
+                            };
+                        let y = if kind >= 767 {
+                            u64::from(read(lane, b)?) | u64::from(read(lane, b + 1)?) << 32
+                        } else {
+                            0
+                        };
+                        if exec != full_exec {
+                            read(lane, dst)?;
+                            if pair_out {
+                                read(lane, dst + 1)?;
+                            }
+                        }
+                        if executes(lane) {
+                            captured.push((lane, reference_vector_wide_value(kind, x, y)));
+                        }
+                    }
+                }
+                // Capture both source words before any overlapping destination write.
+                for (lane, value) in captured {
+                    registers[lane][usize::from(dst)] = Some(value as u32);
+                    if pair_out {
+                        registers[lane][usize::from(dst) + 1] = Some((value >> 32) as u32);
+                    }
                 }
             }
             Op::ScalarWide(kind, dst, a, b) => {
@@ -4111,7 +4215,8 @@ fn reference_wide_code(w: u32) -> Option<u16> {
     };
     match code {
         4 | 6 | 8 | 12 | 14 | 16 | 18 | 20 | 22 | 24 | 28 | 30 | 59 | 267 | 271 | 273 | 275
-        | 277 | 279 | 281 | 283 | 285 | 287 | 289 | 291 | 293 | 297 | 298 | 530 | 531 => Some(code),
+        | 277 | 279 | 281 | 283 | 285 | 287 | 289 | 291 | 293 | 297 | 298 | 526 | 527 | 530
+        | 531 => Some(code),
         _ => None,
     }
 }
@@ -4185,10 +4290,12 @@ fn reference_wide_value(
             }
             v
         }
-        530 | 531 => 0,
+        526 | 527 | 530 | 531 => 0,
         _ => unreachable!(),
     };
     let flag = match code {
+        526 => Some(!bits[(y % 64) as usize]),
+        527 => Some(bits[(y % 64) as usize]),
         530 => Some(x == y),
         531 => Some(x != y),
         8 | 14 | 16 | 271 | 273 | 275 | 277 | 279 | 281 | 283 | 285 | 287 | 289 | 291 | 297
@@ -4196,4 +4303,80 @@ fn reference_wide_value(
         _ => None,
     };
     (value, flag)
+}
+
+// Independent encoding recognition: no production instruction metadata is used.
+fn reference_vector_wide_code(word: u32) -> Option<u16> {
+    let wide = word >> 26 == 53;
+    let opcode = if wide {
+        (word >> 16) & 1023
+    } else if word >> 25 == 63 {
+        384 + ((word >> 9) & 255)
+    } else {
+        return None;
+    };
+    match opcode {
+        387 | 388 | 399 | 400 | 405 | 406 | 407 | 408 | 409 | 410 | 444 | 445 | 446 => {
+            Some(opcode as u16)
+        }
+        767..=769 if wide => Some(opcode as u16),
+        _ => None,
+    }
+}
+fn reference_vector_wide_value(op: u16, bits: u64, rhs: u64) -> u64 {
+    let x = f64::from_bits(bits);
+    // Rust float-to-integer casts truncate and saturate, with NaN mapping to zero.
+    match op {
+        387 => return x as i32 as u32 as u64,
+        388 => return f64::from(bits as i32).to_bits(),
+        399 => return u64::from((x as f32).to_bits()),
+        400 => return f64::from(f32::from_bits(bits as u32)).to_bits(),
+        405 => return u64::from(x as u32),
+        406 => return f64::from(bits as u32).to_bits(),
+        767 => return rhs << (bits % 64),
+        768 => return rhs >> (bits % 64),
+        769 => return ((rhs as i64) >> (bits % 64)) as u64,
+        _ => {}
+    }
+    let magnitude = bits & 0x7fffffffffffffff;
+    let exponent = ((bits >> 52) & 2047) as i32;
+    let fraction = bits & 0x000fffffffffffff;
+    if op == 444 {
+        let e = if magnitude == 0 || exponent == 2047 {
+            0
+        } else if exponent == 0 {
+            (63 - fraction.leading_zeros()) as i32 - 1073
+        } else {
+            exponent - 1022
+        };
+        return e as u32 as u64;
+    }
+    if x.is_nan() {
+        return bits | 0x0008000000000000;
+    }
+    if magnitude == 0 {
+        // RDNA2 12.8 defines FRACT as x + -floor(x): RNE cancellation gives +0.
+        return if op == 446 { 0 } else { bits };
+    }
+    if op == 445 {
+        if exponent == 2047 {
+            return bits;
+        }
+        let significand = if exponent == 0 {
+            fraction << (fraction.leading_zeros() - 11)
+        } else {
+            fraction
+        };
+        return (bits & 0x8000000000000000)
+            | 0x3fe0000000000000
+            | (significand & 0x000fffffffffffff);
+    }
+    match op {
+        407 => x.trunc().to_bits(),
+        408 => x.ceil().to_bits(),
+        409 => x.round_ties_even().to_bits(),
+        410 => x.floor().to_bits(),
+        446 => (x - x.floor()).to_bits(),
+        _ => unreachable!(),
+    }
 }

@@ -4,19 +4,19 @@
 <rect width="1040" height="1630" fill="#0d1117"/>
 <g font-family="system-ui,sans-serif" fill="#e6edf3">
 <text x="24" y="30" font-size="20">RDNA2 conversion checklist · 1,465 forms</text>
-<text x="24" y="55" font-size="14">425 decoded · 1040 not converted · operand subsets only</text>
+<text x="24" y="55" font-size="14">475 decoded · 990 not converted · operand subsets only</text>
 <rect x="24" y="68" width="10" height="10" fill="#238636"/>
 <text x="42" y="78" font-size="12">Converted subset; fixture accepted: 122</text>
 <rect x="524" y="68" width="10" height="10" fill="#bf8700"/>
-<text x="542" y="78" font-size="12">Converted subset; acceptance pending: 298</text>
+<text x="542" y="78" font-size="12">Converted subset; acceptance pending: 348</text>
 <rect x="24" y="90" width="10" height="10" fill="#1f6feb"/>
 <text x="42" y="100" font-size="12">Decoded; translation evidence unrecorded: 5</text>
 <rect x="524" y="90" width="10" height="10" fill="#6e7681"/>
-<text x="542" y="100" font-size="12">Not converted: 1040</text>
+<text x="542" y="100" font-size="12">Not converted: 990</text>
 <text x="24" y="135" font-size="17">S3 workstreams · all stages open</text>
 <text x="24" y="158" font-size="12">Provisional desktop inventory · decoded counts are not completion percentages</text>
 <text x="24" y="184" font-size="13">S3.1 Arithmetic</text>
-<text x="330" y="184" font-size="13">380/480 decoded · 100 not decoded</text>
+<text x="330" y="184" font-size="13">430/480 decoded · 50 not decoded</text>
 <text x="24" y="210" font-size="13">S3.2 Control flow</text>
 <text x="330" y="210" font-size="13">8/24 decoded · 16 not decoded</text>
 <text x="24" y="236" font-size="13">S3.3 Masks / comparisons</text>
@@ -664,8 +664,8 @@
 <rect x="167" y="1038" width="10" height="10" fill="#bf8700"><title>SOPC S_CMP_LE_U32 OP 11: Converted subset; acceptance pending</title></rect>
 <rect x="180" y="1038" width="10" height="10" fill="#238636"><title>SOPC S_BITCMP0_B32 OP 12: Converted subset; fixture accepted</title></rect>
 <rect x="193" y="1038" width="10" height="10" fill="#238636"><title>SOPC S_BITCMP1_B32 OP 13: Converted subset; fixture accepted</title></rect>
-<rect x="206" y="1038" width="10" height="10" fill="#6e7681"><title>SOPC S_BITCMP0_B64 OP 14: Not converted</title></rect>
-<rect x="219" y="1038" width="10" height="10" fill="#6e7681"><title>SOPC S_BITCMP1_B64 OP 15: Not converted</title></rect>
+<rect x="206" y="1038" width="10" height="10" fill="#bf8700"><title>SOPC S_BITCMP0_B64 OP 14: Converted subset; acceptance pending</title></rect>
+<rect x="219" y="1038" width="10" height="10" fill="#bf8700"><title>SOPC S_BITCMP1_B64 OP 15: Converted subset; acceptance pending</title></rect>
 <rect x="232" y="1038" width="10" height="10" fill="#bf8700"><title>SOPC S_CMP_EQ_U64 OP 18: Converted subset; acceptance pending</title></rect>
 <rect x="245" y="1038" width="10" height="10" fill="#bf8700"><title>SOPC S_CMP_LG_U64 OP 19: Converted subset; acceptance pending</title></rect>
 <text x="24" y="1076" font-size="13">SOPK · 27</text>
@@ -741,8 +741,8 @@
 <rect x="24" y="1230" width="10" height="10" fill="#6e7681"><title>VOP1 V_NOP OP 0: Not converted</title></rect>
 <rect x="37" y="1230" width="10" height="10" fill="#238636"><title>VOP1 V_MOV_B32 OP 1: Converted subset; fixture accepted</title></rect>
 <rect x="50" y="1230" width="10" height="10" fill="#238636"><title>VOP1 V_READFIRSTLANE_B32 OP 2: Converted subset; fixture accepted</title></rect>
-<rect x="63" y="1230" width="10" height="10" fill="#6e7681"><title>VOP1 V_CVT_I32_F64 OP 3: Not converted</title></rect>
-<rect x="76" y="1230" width="10" height="10" fill="#6e7681"><title>VOP1 V_CVT_F64_I32 OP 4: Not converted</title></rect>
+<rect x="63" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_CVT_I32_F64 OP 3: Converted subset; acceptance pending</title></rect>
+<rect x="76" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_CVT_F64_I32 OP 4: Converted subset; acceptance pending</title></rect>
 <rect x="89" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_CVT_F32_I32 OP 5: Converted subset; acceptance pending</title></rect>
 <rect x="102" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_CVT_F32_U32 OP 6: Converted subset; acceptance pending</title></rect>
 <rect x="115" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_CVT_U32_F32 OP 7: Converted subset; acceptance pending</title></rect>
@@ -752,18 +752,18 @@
 <rect x="167" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_CVT_RPI_I32_F32 OP 12: Converted subset; acceptance pending</title></rect>
 <rect x="180" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_CVT_FLR_I32_F32 OP 13: Converted subset; acceptance pending</title></rect>
 <rect x="193" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_CVT_OFF_F32_I4 OP 14: Converted subset; acceptance pending</title></rect>
-<rect x="206" y="1230" width="10" height="10" fill="#6e7681"><title>VOP1 V_CVT_F32_F64 OP 15: Not converted</title></rect>
-<rect x="219" y="1230" width="10" height="10" fill="#6e7681"><title>VOP1 V_CVT_F64_F32 OP 16: Not converted</title></rect>
+<rect x="206" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_CVT_F32_F64 OP 15: Converted subset; acceptance pending</title></rect>
+<rect x="219" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_CVT_F64_F32 OP 16: Converted subset; acceptance pending</title></rect>
 <rect x="232" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_CVT_F32_UBYTE0 OP 17: Converted subset; acceptance pending</title></rect>
 <rect x="245" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_CVT_F32_UBYTE1 OP 18: Converted subset; acceptance pending</title></rect>
 <rect x="258" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_CVT_F32_UBYTE2 OP 19: Converted subset; acceptance pending</title></rect>
 <rect x="271" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_CVT_F32_UBYTE3 OP 20: Converted subset; acceptance pending</title></rect>
-<rect x="284" y="1230" width="10" height="10" fill="#6e7681"><title>VOP1 V_CVT_U32_F64 OP 21: Not converted</title></rect>
-<rect x="297" y="1230" width="10" height="10" fill="#6e7681"><title>VOP1 V_CVT_F64_U32 OP 22: Not converted</title></rect>
-<rect x="310" y="1230" width="10" height="10" fill="#6e7681"><title>VOP1 V_TRUNC_F64 OP 23: Not converted</title></rect>
-<rect x="323" y="1230" width="10" height="10" fill="#6e7681"><title>VOP1 V_CEIL_F64 OP 24: Not converted</title></rect>
-<rect x="336" y="1230" width="10" height="10" fill="#6e7681"><title>VOP1 V_RNDNE_F64 OP 25: Not converted</title></rect>
-<rect x="349" y="1230" width="10" height="10" fill="#6e7681"><title>VOP1 V_FLOOR_F64 OP 26: Not converted</title></rect>
+<rect x="284" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_CVT_U32_F64 OP 21: Converted subset; acceptance pending</title></rect>
+<rect x="297" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_CVT_F64_U32 OP 22: Converted subset; acceptance pending</title></rect>
+<rect x="310" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_TRUNC_F64 OP 23: Converted subset; acceptance pending</title></rect>
+<rect x="323" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_CEIL_F64 OP 24: Converted subset; acceptance pending</title></rect>
+<rect x="336" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_RNDNE_F64 OP 25: Converted subset; acceptance pending</title></rect>
+<rect x="349" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_FLOOR_F64 OP 26: Converted subset; acceptance pending</title></rect>
 <rect x="362" y="1230" width="10" height="10" fill="#6e7681"><title>VOP1 V_PIPEFLUSH OP 27: Not converted</title></rect>
 <rect x="375" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_FRACT_F32 OP 32: Converted subset; acceptance pending</title></rect>
 <rect x="388" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_TRUNC_F32 OP 33: Converted subset; acceptance pending</title></rect>
@@ -786,9 +786,9 @@
 <rect x="609" y="1230" width="10" height="10" fill="#238636"><title>VOP1 V_FFBH_U32 OP 57: Converted subset; fixture accepted</title></rect>
 <rect x="622" y="1230" width="10" height="10" fill="#238636"><title>VOP1 V_FFBL_B32 OP 58: Converted subset; fixture accepted</title></rect>
 <rect x="635" y="1230" width="10" height="10" fill="#238636"><title>VOP1 V_FFBH_I32 OP 59: Converted subset; fixture accepted</title></rect>
-<rect x="648" y="1230" width="10" height="10" fill="#6e7681"><title>VOP1 V_FREXP_EXP_I32_F64 OP 60: Not converted</title></rect>
-<rect x="661" y="1230" width="10" height="10" fill="#6e7681"><title>VOP1 V_FREXP_MANT_F64 OP 61: Not converted</title></rect>
-<rect x="674" y="1230" width="10" height="10" fill="#6e7681"><title>VOP1 V_FRACT_F64 OP 62: Not converted</title></rect>
+<rect x="648" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_FREXP_EXP_I32_F64 OP 60: Converted subset; acceptance pending</title></rect>
+<rect x="661" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_FREXP_MANT_F64 OP 61: Converted subset; acceptance pending</title></rect>
+<rect x="674" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_FRACT_F64 OP 62: Converted subset; acceptance pending</title></rect>
 <rect x="687" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_FREXP_EXP_I32_F32 OP 63: Converted subset; acceptance pending</title></rect>
 <rect x="700" y="1230" width="10" height="10" fill="#bf8700"><title>VOP1 V_FREXP_MANT_F32 OP 64: Converted subset; acceptance pending</title></rect>
 <rect x="713" y="1230" width="10" height="10" fill="#6e7681"><title>VOP1 V_CLREXCP OP 65: Not converted</title></rect>
@@ -825,14 +825,14 @@
 <rect x="50" y="1291" width="10" height="10" fill="#238636"><title>VOP2 V_ADD_F32 OP 3: Converted subset; fixture accepted</title></rect>
 <rect x="63" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_SUB_F32 OP 4: Converted subset; acceptance pending</title></rect>
 <rect x="76" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_SUBREV_F32 OP 5: Converted subset; acceptance pending</title></rect>
-<rect x="89" y="1291" width="10" height="10" fill="#6e7681"><title>VOP2 V_FMAC_LEGACY_F32 OP 6: Not converted</title></rect>
+<rect x="89" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_FMAC_LEGACY_F32 OP 6: Converted subset; acceptance pending</title></rect>
 <rect x="102" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_MUL_LEGACY_F32 OP 7: Converted subset; acceptance pending</title></rect>
 <rect x="115" y="1291" width="10" height="10" fill="#238636"><title>VOP2 V_MUL_F32 OP 8: Converted subset; fixture accepted</title></rect>
 <rect x="128" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_MUL_I32_I24 OP 9: Converted subset; acceptance pending</title></rect>
 <rect x="141" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_MUL_HI_I32_I24 OP 10: Converted subset; acceptance pending</title></rect>
 <rect x="154" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_MUL_U32_U24 OP 11: Converted subset; acceptance pending</title></rect>
 <rect x="167" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_MUL_HI_U32_U24 OP 12: Converted subset; acceptance pending</title></rect>
-<rect x="180" y="1291" width="10" height="10" fill="#6e7681"><title>VOP2 V_DOT4C_I32_I8 OP 13: Not converted</title></rect>
+<rect x="180" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_DOT4C_I32_I8 OP 13: Converted subset; acceptance pending</title></rect>
 <rect x="193" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_MIN_F32 OP 15: Converted subset; acceptance pending</title></rect>
 <rect x="206" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_MAX_F32 OP 16: Converted subset; acceptance pending</title></rect>
 <rect x="219" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_MIN_I32 OP 17: Converted subset; acceptance pending</title></rect>
@@ -852,21 +852,21 @@
 <rect x="401" y="1291" width="10" height="10" fill="#6e7681"><title>VOP2 V_ADD_CO_CI_U32 OP 40: Not converted</title></rect>
 <rect x="414" y="1291" width="10" height="10" fill="#6e7681"><title>VOP2 V_SUB_CO_CI_U32 OP 41: Not converted</title></rect>
 <rect x="427" y="1291" width="10" height="10" fill="#6e7681"><title>VOP2 V_SUBREV_CO_CI_U32 OP 42: Not converted</title></rect>
-<rect x="440" y="1291" width="10" height="10" fill="#6e7681"><title>VOP2 V_FMAC_F32 OP 43: Not converted</title></rect>
-<rect x="453" y="1291" width="10" height="10" fill="#6e7681"><title>VOP2 V_FMAMK_F32 OP 44: Not converted</title></rect>
-<rect x="466" y="1291" width="10" height="10" fill="#6e7681"><title>VOP2 V_FMAAK_F32 OP 45: Not converted</title></rect>
+<rect x="440" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_FMAC_F32 OP 43: Converted subset; acceptance pending</title></rect>
+<rect x="453" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_FMAMK_F32 OP 44: Converted subset; acceptance pending</title></rect>
+<rect x="466" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_FMAAK_F32 OP 45: Converted subset; acceptance pending</title></rect>
 <rect x="479" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_CVT_PKRTZ_F16_F32 OP 47: Converted subset; acceptance pending</title></rect>
 <rect x="492" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_ADD_F16 OP 50: Converted subset; acceptance pending</title></rect>
 <rect x="505" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_SUB_F16 OP 51: Converted subset; acceptance pending</title></rect>
 <rect x="518" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_SUBREV_F16 OP 52: Converted subset; acceptance pending</title></rect>
 <rect x="531" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_MUL_F16 OP 53: Converted subset; acceptance pending</title></rect>
-<rect x="544" y="1291" width="10" height="10" fill="#6e7681"><title>VOP2 V_FMAC_F16 OP 54: Not converted</title></rect>
-<rect x="557" y="1291" width="10" height="10" fill="#6e7681"><title>VOP2 V_FMAMK_F16 OP 55: Not converted</title></rect>
-<rect x="570" y="1291" width="10" height="10" fill="#6e7681"><title>VOP2 V_FMAAK_F16 OP 56: Not converted</title></rect>
+<rect x="544" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_FMAC_F16 OP 54: Converted subset; acceptance pending</title></rect>
+<rect x="557" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_FMAMK_F16 OP 55: Converted subset; acceptance pending</title></rect>
+<rect x="570" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_FMAAK_F16 OP 56: Converted subset; acceptance pending</title></rect>
 <rect x="583" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_MAX_F16 OP 57: Converted subset; acceptance pending</title></rect>
 <rect x="596" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_MIN_F16 OP 58: Converted subset; acceptance pending</title></rect>
 <rect x="609" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_LDEXP_F16 OP 59: Converted subset; acceptance pending</title></rect>
-<rect x="622" y="1291" width="10" height="10" fill="#6e7681"><title>VOP2 V_PK_FMAC_F16 OP 60: Not converted</title></rect>
+<rect x="622" y="1291" width="10" height="10" fill="#bf8700"><title>VOP2 V_PK_FMAC_F16 OP 60: Converted subset; acceptance pending</title></rect>
 <text x="24" y="1329" font-size="13">VOP3 · 416</text>
 <rect x="24" y="1339" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMP_F_F32 OP 0: Not converted</title></rect>
 <rect x="37" y="1339" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMP_LT_F32 OP 1: Not converted</title></rect>
@@ -1062,7 +1062,7 @@
 <rect x="843" y="1365" width="10" height="10" fill="#bf8700"><title>VOP3 V_ADD_F32 OP 259: Converted subset; acceptance pending</title></rect>
 <rect x="24" y="1378" width="10" height="10" fill="#bf8700"><title>VOP3 V_SUB_F32 OP 260: Converted subset; acceptance pending</title></rect>
 <rect x="37" y="1378" width="10" height="10" fill="#bf8700"><title>VOP3 V_SUBREV_F32 OP 261: Converted subset; acceptance pending</title></rect>
-<rect x="50" y="1378" width="10" height="10" fill="#6e7681"><title>VOP3 V_FMAC_LEGACY_F32 OP 262: Not converted</title></rect>
+<rect x="50" y="1378" width="10" height="10" fill="#bf8700"><title>VOP3 V_FMAC_LEGACY_F32 OP 262: Converted subset; acceptance pending</title></rect>
 <rect x="63" y="1378" width="10" height="10" fill="#bf8700"><title>VOP3 V_MUL_LEGACY_F32 OP 263: Converted subset; acceptance pending</title></rect>
 <rect x="76" y="1378" width="10" height="10" fill="#bf8700"><title>VOP3 V_MUL_F32 OP 264: Converted subset; acceptance pending</title></rect>
 <rect x="89" y="1378" width="10" height="10" fill="#238636"><title>VOP3 V_MUL_I32_I24 OP 265: Converted subset; fixture accepted</title></rect>
@@ -1085,17 +1085,17 @@
 <rect x="310" y="1378" width="10" height="10" fill="#238636"><title>VOP3 V_ADD_NC_U32 OP 293: Converted subset; fixture accepted</title></rect>
 <rect x="323" y="1378" width="10" height="10" fill="#238636"><title>VOP3 V_SUB_NC_U32 OP 294: Converted subset; fixture accepted</title></rect>
 <rect x="336" y="1378" width="10" height="10" fill="#238636"><title>VOP3 V_SUBREV_NC_U32 OP 295: Converted subset; fixture accepted</title></rect>
-<rect x="349" y="1378" width="10" height="10" fill="#6e7681"><title>VOP3 V_FMAC_F32 OP 299: Not converted</title></rect>
+<rect x="349" y="1378" width="10" height="10" fill="#bf8700"><title>VOP3 V_FMAC_F32 OP 299: Converted subset; acceptance pending</title></rect>
 <rect x="362" y="1378" width="10" height="10" fill="#bf8700"><title>VOP3 V_CVT_PKRTZ_F16_F32 OP 303: Converted subset; acceptance pending</title></rect>
 <rect x="375" y="1378" width="10" height="10" fill="#bf8700"><title>VOP3 V_ADD_F16 OP 306: Converted subset; acceptance pending</title></rect>
 <rect x="388" y="1378" width="10" height="10" fill="#bf8700"><title>VOP3 V_SUB_F16 OP 307: Converted subset; acceptance pending</title></rect>
 <rect x="401" y="1378" width="10" height="10" fill="#bf8700"><title>VOP3 V_SUBREV_F16 OP 308: Converted subset; acceptance pending</title></rect>
 <rect x="414" y="1378" width="10" height="10" fill="#bf8700"><title>VOP3 V_MUL_F16 OP 309: Converted subset; acceptance pending</title></rect>
-<rect x="427" y="1378" width="10" height="10" fill="#6e7681"><title>VOP3 V_FMAC_F16 OP 310: Not converted</title></rect>
+<rect x="427" y="1378" width="10" height="10" fill="#bf8700"><title>VOP3 V_FMAC_F16 OP 310: Converted subset; acceptance pending</title></rect>
 <rect x="440" y="1378" width="10" height="10" fill="#bf8700"><title>VOP3 V_MAX_F16 OP 313: Converted subset; acceptance pending</title></rect>
 <rect x="453" y="1378" width="10" height="10" fill="#bf8700"><title>VOP3 V_MIN_F16 OP 314: Converted subset; acceptance pending</title></rect>
 <rect x="466" y="1378" width="10" height="10" fill="#bf8700"><title>VOP3 V_LDEXP_F16 OP 315: Converted subset; acceptance pending</title></rect>
-<rect x="479" y="1378" width="10" height="10" fill="#6e7681"><title>VOP3 V_FMA_LEGACY_F32 OP 320: Not converted</title></rect>
+<rect x="479" y="1378" width="10" height="10" fill="#bf8700"><title>VOP3 V_FMA_LEGACY_F32 OP 320: Converted subset; acceptance pending</title></rect>
 <rect x="492" y="1378" width="10" height="10" fill="#238636"><title>VOP3 V_MAD_I32_I24 OP 322: Converted subset; fixture accepted</title></rect>
 <rect x="505" y="1378" width="10" height="10" fill="#238636"><title>VOP3 V_MAD_U32_U24 OP 323: Converted subset; fixture accepted</title></rect>
 <rect x="518" y="1378" width="10" height="10" fill="#bf8700"><title>VOP3 V_CUBEID_F32 OP 324: Converted subset; acceptance pending</title></rect>
@@ -1105,7 +1105,7 @@
 <rect x="570" y="1378" width="10" height="10" fill="#238636"><title>VOP3 V_BFE_U32 OP 328: Converted subset; fixture accepted</title></rect>
 <rect x="583" y="1378" width="10" height="10" fill="#238636"><title>VOP3 V_BFE_I32 OP 329: Converted subset; fixture accepted</title></rect>
 <rect x="596" y="1378" width="10" height="10" fill="#238636"><title>VOP3 V_BFI_B32 OP 330: Converted subset; fixture accepted</title></rect>
-<rect x="609" y="1378" width="10" height="10" fill="#6e7681"><title>VOP3 V_FMA_F32 OP 331: Not converted</title></rect>
+<rect x="609" y="1378" width="10" height="10" fill="#bf8700"><title>VOP3 V_FMA_F32 OP 331: Converted subset; acceptance pending</title></rect>
 <rect x="622" y="1378" width="10" height="10" fill="#6e7681"><title>VOP3 V_FMA_F64 OP 332: Not converted</title></rect>
 <rect x="635" y="1378" width="10" height="10" fill="#238636"><title>VOP3 V_LERP_U8 OP 333: Converted subset; fixture accepted</title></rect>
 <rect x="648" y="1378" width="10" height="10" fill="#238636"><title>VOP3 V_ALIGNBIT_B32 OP 334: Converted subset; fixture accepted</title></rect>
@@ -1146,8 +1146,8 @@
 <rect x="271" y="1391" width="10" height="10" fill="#6e7681"><title>VOP3 V_NOP OP 384: Not converted</title></rect>
 <rect x="284" y="1391" width="10" height="10" fill="#bf8700"><title>VOP3 V_MOV_B32 OP 385: Converted subset; acceptance pending</title></rect>
 <rect x="297" y="1391" width="10" height="10" fill="#238636"><title>VOP3 V_READFIRSTLANE_B32 OP 386: Converted subset; fixture accepted</title></rect>
-<rect x="310" y="1391" width="10" height="10" fill="#6e7681"><title>VOP3 V_CVT_I32_F64 OP 387: Not converted</title></rect>
-<rect x="323" y="1391" width="10" height="10" fill="#6e7681"><title>VOP3 V_CVT_F64_I32 OP 388: Not converted</title></rect>
+<rect x="310" y="1391" width="10" height="10" fill="#bf8700"><title>VOP3 V_CVT_I32_F64 OP 387: Converted subset; acceptance pending</title></rect>
+<rect x="323" y="1391" width="10" height="10" fill="#bf8700"><title>VOP3 V_CVT_F64_I32 OP 388: Converted subset; acceptance pending</title></rect>
 <rect x="336" y="1391" width="10" height="10" fill="#bf8700"><title>VOP3 V_CVT_F32_I32 OP 389: Converted subset; acceptance pending</title></rect>
 <rect x="349" y="1391" width="10" height="10" fill="#bf8700"><title>VOP3 V_CVT_F32_U32 OP 390: Converted subset; acceptance pending</title></rect>
 <rect x="362" y="1391" width="10" height="10" fill="#bf8700"><title>VOP3 V_CVT_U32_F32 OP 391: Converted subset; acceptance pending</title></rect>
@@ -1157,18 +1157,18 @@
 <rect x="414" y="1391" width="10" height="10" fill="#bf8700"><title>VOP3 V_CVT_RPI_I32_F32 OP 396: Converted subset; acceptance pending</title></rect>
 <rect x="427" y="1391" width="10" height="10" fill="#bf8700"><title>VOP3 V_CVT_FLR_I32_F32 OP 397: Converted subset; acceptance pending</title></rect>
 <rect x="440" y="1391" width="10" height="10" fill="#bf8700"><title>VOP3 V_CVT_OFF_F32_I4 OP 398: Converted subset; acceptance pending</title></rect>
-<rect x="453" y="1391" width="10" height="10" fill="#6e7681"><title>VOP3 V_CVT_F32_F64 OP 399: Not converted</title></rect>
-<rect x="466" y="1391" width="10" height="10" fill="#6e7681"><title>VOP3 V_CVT_F64_F32 OP 400: Not converted</title></rect>
+<rect x="453" y="1391" width="10" height="10" fill="#bf8700"><title>VOP3 V_CVT_F32_F64 OP 399: Converted subset; acceptance pending</title></rect>
+<rect x="466" y="1391" width="10" height="10" fill="#bf8700"><title>VOP3 V_CVT_F64_F32 OP 400: Converted subset; acceptance pending</title></rect>
 <rect x="479" y="1391" width="10" height="10" fill="#bf8700"><title>VOP3 V_CVT_F32_UBYTE0 OP 401: Converted subset; acceptance pending</title></rect>
 <rect x="492" y="1391" width="10" height="10" fill="#bf8700"><title>VOP3 V_CVT_F32_UBYTE1 OP 402: Converted subset; acceptance pending</title></rect>
 <rect x="505" y="1391" width="10" height="10" fill="#bf8700"><title>VOP3 V_CVT_F32_UBYTE2 OP 403: Converted subset; acceptance pending</title></rect>
 <rect x="518" y="1391" width="10" height="10" fill="#bf8700"><title>VOP3 V_CVT_F32_UBYTE3 OP 404: Converted subset; acceptance pending</title></rect>
-<rect x="531" y="1391" width="10" height="10" fill="#6e7681"><title>VOP3 V_CVT_U32_F64 OP 405: Not converted</title></rect>
-<rect x="544" y="1391" width="10" height="10" fill="#6e7681"><title>VOP3 V_CVT_F64_U32 OP 406: Not converted</title></rect>
-<rect x="557" y="1391" width="10" height="10" fill="#6e7681"><title>VOP3 V_TRUNC_F64 OP 407: Not converted</title></rect>
-<rect x="570" y="1391" width="10" height="10" fill="#6e7681"><title>VOP3 V_CEIL_F64 OP 408: Not converted</title></rect>
-<rect x="583" y="1391" width="10" height="10" fill="#6e7681"><title>VOP3 V_RNDNE_F64 OP 409: Not converted</title></rect>
-<rect x="596" y="1391" width="10" height="10" fill="#6e7681"><title>VOP3 V_FLOOR_F64 OP 410: Not converted</title></rect>
+<rect x="531" y="1391" width="10" height="10" fill="#bf8700"><title>VOP3 V_CVT_U32_F64 OP 405: Converted subset; acceptance pending</title></rect>
+<rect x="544" y="1391" width="10" height="10" fill="#bf8700"><title>VOP3 V_CVT_F64_U32 OP 406: Converted subset; acceptance pending</title></rect>
+<rect x="557" y="1391" width="10" height="10" fill="#bf8700"><title>VOP3 V_TRUNC_F64 OP 407: Converted subset; acceptance pending</title></rect>
+<rect x="570" y="1391" width="10" height="10" fill="#bf8700"><title>VOP3 V_CEIL_F64 OP 408: Converted subset; acceptance pending</title></rect>
+<rect x="583" y="1391" width="10" height="10" fill="#bf8700"><title>VOP3 V_RNDNE_F64 OP 409: Converted subset; acceptance pending</title></rect>
+<rect x="596" y="1391" width="10" height="10" fill="#bf8700"><title>VOP3 V_FLOOR_F64 OP 410: Converted subset; acceptance pending</title></rect>
 <rect x="609" y="1391" width="10" height="10" fill="#6e7681"><title>VOP3 V_PIPEFLUSH OP 411: Not converted</title></rect>
 <rect x="622" y="1391" width="10" height="10" fill="#bf8700"><title>VOP3 V_FRACT_F32 OP 416: Converted subset; acceptance pending</title></rect>
 <rect x="635" y="1391" width="10" height="10" fill="#bf8700"><title>VOP3 V_TRUNC_F32 OP 417: Converted subset; acceptance pending</title></rect>
@@ -1191,9 +1191,9 @@
 <rect x="24" y="1404" width="10" height="10" fill="#238636"><title>VOP3 V_FFBH_U32 OP 441: Converted subset; fixture accepted</title></rect>
 <rect x="37" y="1404" width="10" height="10" fill="#238636"><title>VOP3 V_FFBL_B32 OP 442: Converted subset; fixture accepted</title></rect>
 <rect x="50" y="1404" width="10" height="10" fill="#238636"><title>VOP3 V_FFBH_I32 OP 443: Converted subset; fixture accepted</title></rect>
-<rect x="63" y="1404" width="10" height="10" fill="#6e7681"><title>VOP3 V_FREXP_EXP_I32_F64 OP 444: Not converted</title></rect>
-<rect x="76" y="1404" width="10" height="10" fill="#6e7681"><title>VOP3 V_FREXP_MANT_F64 OP 445: Not converted</title></rect>
-<rect x="89" y="1404" width="10" height="10" fill="#6e7681"><title>VOP3 V_FRACT_F64 OP 446: Not converted</title></rect>
+<rect x="63" y="1404" width="10" height="10" fill="#bf8700"><title>VOP3 V_FREXP_EXP_I32_F64 OP 444: Converted subset; acceptance pending</title></rect>
+<rect x="76" y="1404" width="10" height="10" fill="#bf8700"><title>VOP3 V_FREXP_MANT_F64 OP 445: Converted subset; acceptance pending</title></rect>
+<rect x="89" y="1404" width="10" height="10" fill="#bf8700"><title>VOP3 V_FRACT_F64 OP 446: Converted subset; acceptance pending</title></rect>
 <rect x="102" y="1404" width="10" height="10" fill="#bf8700"><title>VOP3 V_FREXP_EXP_I32_F32 OP 447: Converted subset; acceptance pending</title></rect>
 <rect x="115" y="1404" width="10" height="10" fill="#bf8700"><title>VOP3 V_FREXP_MANT_F32 OP 448: Converted subset; acceptance pending</title></rect>
 <rect x="128" y="1404" width="10" height="10" fill="#6e7681"><title>VOP3 V_CLREXCP OP 449: Not converted</title></rect>
@@ -1225,9 +1225,9 @@
 <rect x="466" y="1404" width="10" height="10" fill="#6e7681"><title>VOP3 V_INTERP_P1_F32 OP 512: Not converted</title></rect>
 <rect x="479" y="1404" width="10" height="10" fill="#6e7681"><title>VOP3 V_INTERP_P2_F32 OP 513: Not converted</title></rect>
 <rect x="492" y="1404" width="10" height="10" fill="#6e7681"><title>VOP3 V_INTERP_MOV_F32 OP 514: Not converted</title></rect>
-<rect x="505" y="1404" width="10" height="10" fill="#6e7681"><title>VOP3 V_LSHLREV_B64 OP 767: Not converted</title></rect>
-<rect x="518" y="1404" width="10" height="10" fill="#6e7681"><title>VOP3 V_LSHRREV_B64 OP 768: Not converted</title></rect>
-<rect x="531" y="1404" width="10" height="10" fill="#6e7681"><title>VOP3 V_ASHRREV_I64 OP 769: Not converted</title></rect>
+<rect x="505" y="1404" width="10" height="10" fill="#bf8700"><title>VOP3 V_LSHLREV_B64 OP 767: Converted subset; acceptance pending</title></rect>
+<rect x="518" y="1404" width="10" height="10" fill="#bf8700"><title>VOP3 V_LSHRREV_B64 OP 768: Converted subset; acceptance pending</title></rect>
+<rect x="531" y="1404" width="10" height="10" fill="#bf8700"><title>VOP3 V_ASHRREV_I64 OP 769: Converted subset; acceptance pending</title></rect>
 <rect x="544" y="1404" width="10" height="10" fill="#bf8700"><title>VOP3 V_ADD_NC_U16 OP 771: Converted subset; acceptance pending</title></rect>
 <rect x="557" y="1404" width="10" height="10" fill="#bf8700"><title>VOP3 V_SUB_NC_U16 OP 772: Converted subset; acceptance pending</title></rect>
 <rect x="570" y="1404" width="10" height="10" fill="#bf8700"><title>VOP3 V_MUL_LO_U16 OP 773: Converted subset; acceptance pending</title></rect>
@@ -1250,7 +1250,7 @@
 <rect x="791" y="1404" width="10" height="10" fill="#238636"><title>VOP3 V_XAD_U32 OP 837: Converted subset; fixture accepted</title></rect>
 <rect x="804" y="1404" width="10" height="10" fill="#238636"><title>VOP3 V_LSHL_ADD_U32 OP 838: Converted subset; fixture accepted</title></rect>
 <rect x="817" y="1404" width="10" height="10" fill="#238636"><title>VOP3 V_ADD_LSHL_U32 OP 839: Converted subset; fixture accepted</title></rect>
-<rect x="830" y="1404" width="10" height="10" fill="#6e7681"><title>VOP3 V_FMA_F16 OP 843: Not converted</title></rect>
+<rect x="830" y="1404" width="10" height="10" fill="#bf8700"><title>VOP3 V_FMA_F16 OP 843: Converted subset; acceptance pending</title></rect>
 <rect x="843" y="1404" width="10" height="10" fill="#bf8700"><title>VOP3 V_MIN3_F16 OP 849: Converted subset; acceptance pending</title></rect>
 <rect x="24" y="1417" width="10" height="10" fill="#bf8700"><title>VOP3 V_MIN3_I16 OP 850: Converted subset; acceptance pending</title></rect>
 <rect x="37" y="1417" width="10" height="10" fill="#bf8700"><title>VOP3 V_MIN3_U16 OP 851: Converted subset; acceptance pending</title></rect>
@@ -1300,10 +1300,10 @@
 <rect x="180" y="1465" width="10" height="10" fill="#bf8700"><title>VOP3P V_PK_MAX_U16 OP 12: Converted subset; acceptance pending</title></rect>
 <rect x="193" y="1465" width="10" height="10" fill="#bf8700"><title>VOP3P V_PK_MIN_U16 OP 13: Converted subset; acceptance pending</title></rect>
 <rect x="206" y="1465" width="10" height="10" fill="#6e7681"><title>VOP3P V_PK_FMA_F16 OP 14: Not converted</title></rect>
-<rect x="219" y="1465" width="10" height="10" fill="#6e7681"><title>VOP3P V_PK_ADD_F16 OP 15: Not converted</title></rect>
-<rect x="232" y="1465" width="10" height="10" fill="#6e7681"><title>VOP3P V_PK_MUL_F16 OP 16: Not converted</title></rect>
-<rect x="245" y="1465" width="10" height="10" fill="#6e7681"><title>VOP3P V_PK_MIN_F16 OP 17: Not converted</title></rect>
-<rect x="258" y="1465" width="10" height="10" fill="#6e7681"><title>VOP3P V_PK_MAX_F16 OP 18: Not converted</title></rect>
+<rect x="219" y="1465" width="10" height="10" fill="#bf8700"><title>VOP3P V_PK_ADD_F16 OP 15: Converted subset; acceptance pending</title></rect>
+<rect x="232" y="1465" width="10" height="10" fill="#bf8700"><title>VOP3P V_PK_MUL_F16 OP 16: Converted subset; acceptance pending</title></rect>
+<rect x="245" y="1465" width="10" height="10" fill="#bf8700"><title>VOP3P V_PK_MIN_F16 OP 17: Converted subset; acceptance pending</title></rect>
+<rect x="258" y="1465" width="10" height="10" fill="#bf8700"><title>VOP3P V_PK_MAX_F16 OP 18: Converted subset; acceptance pending</title></rect>
 <rect x="271" y="1465" width="10" height="10" fill="#6e7681"><title>VOP3P V_DOT2_F32_F16 OP 19: Not converted</title></rect>
 <rect x="284" y="1465" width="10" height="10" fill="#bf8700"><title>VOP3P V_DOT2_I32_I16 OP 20: Converted subset; acceptance pending</title></rect>
 <rect x="297" y="1465" width="10" height="10" fill="#bf8700"><title>VOP3P V_DOT2_U32_U16 OP 21: Converted subset; acceptance pending</title></rect>

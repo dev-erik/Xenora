@@ -367,9 +367,8 @@ fn unsupported_compare_operands_are_rejected() {
 
 #[test]
 fn neighbouring_sopc_opcodes_stay_unsupported() {
-    // Bit tests12/13 are covered by scalar_conditional. Their B64 neighbors14/15,
-    // 64-bit compares18/19 and remaining unimplemented encodings stay rejected.
-    for op in 14..=127 {
+    // Bit tests12..15 and comparisons18/19 have separate coverage.
+    for op in (16..=127).filter(|op| !matches!(op, 18 | 19)) {
         let code = program(&[(8, 1), (9, 2)], false, &[sopc(op, 8, 9)], 10);
         assert_rejected_at_alu(&format!("opcode {op}"), &code, 2);
     }

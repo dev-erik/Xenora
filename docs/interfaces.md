@@ -1985,3 +1985,8 @@ The [normalized packing, scalar pair and trigonometry contract](shaders/msl.md#n
 defines the added default-operand subsets. Scalar register-pair operations require
 known normal SGPR values in compute; vector conversions and trig also lower in
 graphics. These are synthetic shader contracts, not a console ABI.
+
+The [register-pair and fused arithmetic contract](shaders/msl.md#register-pair-conversions-and-fused-arithmetic)
+adds atomic two-word VGPR writes and captured implicit accumulators. Default
+operands and fixed numerical modes apply. Pair operations reject graphics loops;
+scalar bit tests remain restricted to known compute scalar values.

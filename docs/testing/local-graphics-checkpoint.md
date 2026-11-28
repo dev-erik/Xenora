@@ -2516,3 +2516,70 @@ three generated documentation checks; 22 claims and five graphics dependency
 boundaries. Three temporary source mutations (normalization scale, scalar high
 word and trig quadrant) each produced a native test failure. The original source
 was restored byte-for-byte and the complete new native suite passed again.
+
+## Stage 3.1 batch: register pairs and fused arithmetic
+
+The 28 November 2026 increment adds 50 bounded encoding forms: 29 register-pair
+conversion/rounding/shift forms, 19 fused/packed forms and two scalar bit tests.
+S3.1 now has 430/480 decoded forms; 50 remain. Overall shader coverage is 475/1465.
+This is a local synthetic checkpoint, with independent acceptance still pending.
+The [execution contract](../shaders/msl.md#register-pair-conversions-and-fused-arithmetic)
+records numerical policies and rejected operands/modes.
+
+| Group | Native compute dispatches | R32Uint graphics readbacks | Coverage |
+| --- | ---: | ---: | --- |
+| Register pairs | 1,186 | 6,580 | 990 literal/alias/mask checks plus 196 runtime sweeps; all FP64 exponents, signs, mantissa boundaries and legal overlapping pairs |
+| Fused and packed arithmetic | 1,696 | 104 | 36 literal answers, 912 alias/mask checks, 748 sweeps; all half bit patterns, FP32 exponents and deterministic random words |
+| Scalar 64-bit bit tests | 3,072 | Not supported | All 64 indices, ignored upper index bits, source aliasing, SCC replacement and empty/sparse/full EXEC |
+| Total | 5,954 | 6,684 | Native Metal with API and shader validation enabled |
+
+The new LLVM checks compare 200 exact byte encodings across four register
+configurations per form. The complete fixture oracle covers 451 distinct displayed
+instruction names; it is separate from the 475 encoding-form count. Original
+fixtures are `vector-wide.s`, `fused-packed.s` and `scalar-bitcmp64.s`.
+
+Native testing exposed a fused FP32 underflow boundary: with inputs
+`0x3f7fffff`, `0x00800000` and `0x00000001`, the fixed input-flush contract
+requires `0x00800000` after rounding, whereas native floating arithmetic returned
+zero. An exact nine-limb integer accumulator now rounds before output flushing;
+the failing case remains a literal regression. FP16 uses a separate two-limb
+accumulator to avoid double rounding. These correctness paths are not performance
+claims. FP64 conversion/rounding likewise uses integer bit operations rather than
+narrowing through FP32.
+
+Three deliberate temporary mutations were detected by native assertions:
+discarding a result's high word, using native fused FP32 arithmetic at the
+underflow boundary, and masking scalar bit indices to five instead of six bits.
+Each source file was restored byte-for-byte before the final native rerun.
+
+Reproduce on native Apple Silicon:
+
+```sh
+export CARGO_BUILD_TARGET=aarch64-apple-darwin CARGO_BUILD_JOBS=2
+export LLVM_BIN=/opt/homebrew/opt/llvm/bin
+cargo test --locked -p xenora-decoder --test vector_wide --test vector_wide_oracle --test fused_packed --test fused_packed_oracle --test scalar_bitcmp64 -- --include-ignored
+cargo test --locked -p xenora-decoder --test gfx1030 -- --include-ignored
+cargo test --locked -p xenora-semantic-review --test vector_wide --test fused_packed --test scalar_bitcmp64
+export MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1
+export MTL_SHADER_VALIDATION_REPORT_TO_STDERR=1 MTL_SHADER_VALIDATION_ABORT_ON_FAULT=1
+cargo test --locked -p xenora-semantic-review --test vector_wide --test fused_packed --test scalar_bitcmp64 native_ -- --include-ignored --test-threads=1
+cargo test --locked -p xenora-metal --features gpu-tests --test native_compute vector_wide_graphics -- --include-ignored --test-threads=1
+cargo test --locked -p xenora-metal --features gpu-tests --test native_compute fused_packed_graphics -- --include-ignored --test-threads=1
+```
+
+Logs are local, ignored `artifacts/next50-*` files. The primary reference and
+new fused-family reference provide separately authored expected arithmetic;
+the older secondary all-instruction interpreter was not expanded in this batch.
+Implementation-team tests are not independent acceptance. No Xbox-hardware,
+commercial-game, full-workspace GPU-wrapper or broad MODE compatibility claim
+follows from these results. Pair operations in graphics loops and dynamic scalar
+bit-test values remain unsupported.
+
+Final gates passed: 1,103 CPU tests across decoder, ISA, shader, primary reference
+and semantic-review packages, with 119 ignored tests excluded from that count;
+all 5,954 native compute dispatches and 6,684 graphics readbacks after source
+restoration; 200 new LLVM encoding rows plus the complete 34-test fixture oracle;
+workspace/all-target/all-feature Clippy; formatting; fixture regeneration; three
+generated documentation checks; 22 claims and five graphics dependency boundaries.
+The bounded read-only integration review found no additional concrete defect;
+it was an implementation-team review, not independent acceptance.

@@ -1,7 +1,9 @@
 //! Typed operands and instruction forms for the bounded gfx1030 compute and graphics subsets.
 
 mod scalar_wide;
+mod vector_wide;
 pub use scalar_wide::ScalarWideOp;
+pub use vector_wide::{wide_input_pair, wide_mnemonic, wide_opcode, wide_output_pair};
 
 use std::fmt;
 
@@ -634,6 +636,16 @@ impl FloatMathOp {
 /// Value-only vector operation using up to three 32-bit source carriers.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum VectorTernaryOp {
+    /// Internal single-word projection of a captured register-pair operation.
+    WidePart {
+        opcode: u16,
+        high: bool,
+    },
+    /// Fixed-mode fused or packed operation; sources include captured accumulators.
+    Fused {
+        opcode: u16,
+        wide: bool,
+    },
     FloatMath {
         op: FloatMathOp,
         wide: bool,
@@ -844,6 +856,9 @@ impl VectorTernaryOp {
     /// These low16 writes retain the destination's upper half.
     #[must_use]
     pub const fn retains_high_half(self) -> bool {
+        if let Self::Fused { opcode, .. } = self {
+            return matches!(opcode, 310 | 311 | 312 | 843);
+        }
         if let Self::FloatMath { op, .. } = self {
             return op.retains_high_half();
         }
@@ -875,6 +890,44 @@ impl VectorTernaryOp {
     /// Returns the unmodified VOP3 mnemonic.
     pub const fn mnemonic(self) -> &'static str {
         match self {
+            Self::WidePart { opcode, .. } => wide_mnemonic(opcode, true),
+            Self::Fused { opcode, wide } => match opcode {
+                262 => {
+                    if wide {
+                        "v_fmac_legacy_f32_e64"
+                    } else {
+                        "v_fmac_legacy_f32_e32"
+                    }
+                }
+                269 => "v_dot4c_i32_i8",
+                299 => {
+                    if wide {
+                        "v_fmac_f32_e64"
+                    } else {
+                        "v_fmac_f32_e32"
+                    }
+                }
+                300 => "v_fmamk_f32",
+                301 => "v_fmaak_f32",
+                310 => {
+                    if wide {
+                        "v_fmac_f16_e64"
+                    } else {
+                        "v_fmac_f16_e32"
+                    }
+                }
+                311 => "v_fmamk_f16",
+                312 => "v_fmaak_f16",
+                316 => "v_pk_fmac_f16",
+                320 => "v_fma_legacy_f32",
+                331 => "v_fma_f32",
+                843 => "v_fma_f16",
+                1015 => "v_pk_add_f16",
+                1016 => "v_pk_mul_f16",
+                1017 => "v_pk_min_f16",
+                1018 => "v_pk_max_f16",
+                _ => "unsupported fused",
+            },
             Self::FloatMath { op, wide } => op.mnemonic(wide),
             Self::FloatMinMax {
                 half,
@@ -1167,6 +1220,14 @@ impl BufferLoadKind {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[allow(missing_docs)]
 pub enum Instruction {
+    /// Default VGPR-only operation with one or two output words.
+    VectorWide {
+        opcode: u16,
+        wide: bool,
+        dst: u8,
+        src0: u8,
+        src1: u8,
+    },
     /// Scatter VGPR data through byte addresses; result requires an LGKM wait.
     DsPermuteB32 {
         dst: u8,
@@ -1562,6 +1623,7 @@ impl Instruction {
             Self::VectorBitBinary { op, .. } => op.mnemonic(),
             Self::VectorMadSad { op, .. } => op.mnemonic(),
             Self::VectorTernary { op, .. } => op.mnemonic(),
+            Self::VectorWide { opcode, wide, .. } => wide_mnemonic(opcode, wide),
             Self::ScalarWide { op, .. } => op.mnemonic(),
             Self::ScalarMoveB32 { .. } => "s_mov_b32",
             Self::ScalarBitSetB32 { value: false, .. } => "s_bitset0_b32",
@@ -1698,6 +1760,31 @@ impl fmt::Display for Instruction {
             | Self::VectorXorB32 { dst, src0, src1 } => {
                 write!(formatter, " v{dst}, {src0}, v{src1}")
             }
+            Self::VectorWide {
+                opcode,
+                dst,
+                src0,
+                src1,
+                ..
+            } => {
+                let reg = |r: u8, pair: bool| {
+                    if pair {
+                        format!("v[{r}:{}]", u16::from(r) + 1)
+                    } else {
+                        format!("v{r}")
+                    }
+                };
+                write!(
+                    formatter,
+                    " {}, {}",
+                    reg(dst, wide_output_pair(opcode)),
+                    reg(src0, wide_input_pair(opcode))
+                )?;
+                if opcode >= 767 {
+                    write!(formatter, ", {}", reg(src1, true))?;
+                }
+                Ok(())
+            }
             Self::ScalarWide {
                 op,
                 dst,
@@ -1779,6 +1866,19 @@ impl fmt::Display for Instruction {
                 src0,
                 ..
             } => write!(formatter, " v{dst}, {src0}"),
+            Self::VectorTernary {
+                op: VectorTernaryOp::Fused { opcode, .. },
+                dst,
+                src0,
+                src1,
+                src2,
+            } => {
+                write!(formatter, " v{dst}, {src0}, {src1}")?;
+                if !matches!(opcode, 262 | 269 | 299 | 310 | 316 | 1015..=1018) {
+                    write!(formatter, ", {src2}")?;
+                }
+                Ok(())
+            }
             Self::VectorTernary {
                 op: VectorTernaryOp::FloatMath { op, .. },
                 dst,

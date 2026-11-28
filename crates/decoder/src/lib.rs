@@ -6,7 +6,8 @@ pub use xenora_isa::{
     Architecture, BufferLoadKind, CompareRelation, ExportTarget, Instruction, InterpolationPhase,
     PackedBinaryOp, ScalarAluOp, ScalarCompareOp, ScalarSource, ScalarUnaryOp, VectorAluOp,
     VectorBinaryOp, VectorBitBinaryOp, VectorClampOp, VectorCompareOp, VectorMadSadOp,
-    VectorProductOp, VectorSource, VectorTernaryOp, VectorUnaryOp,
+    VectorProductOp, VectorSource, VectorTernaryOp, VectorUnaryOp, wide_input_pair,
+    wide_output_pair,
 };
 use xenora_isa::{
     BUFFER_LOAD_DWORD, BUFFER_LOAD_SBYTE, BUFFER_LOAD_SSHORT, BUFFER_LOAD_UBYTE,
@@ -46,7 +47,57 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-const HANDWRITTEN_FORMS: [(&str, EncodingFamily); 349] = [
+const HANDWRITTEN_FORMS: [(&str, EncodingFamily); 399] = [
+    ("V_CVT_I32_F64", EncodingFamily::Vop1),
+    ("V_CVT_I32_F64", EncodingFamily::Vop3),
+    ("V_CVT_F64_I32", EncodingFamily::Vop1),
+    ("V_CVT_F64_I32", EncodingFamily::Vop3),
+    ("V_CVT_F32_F64", EncodingFamily::Vop1),
+    ("V_CVT_F32_F64", EncodingFamily::Vop3),
+    ("V_CVT_F64_F32", EncodingFamily::Vop1),
+    ("V_CVT_F64_F32", EncodingFamily::Vop3),
+    ("V_CVT_U32_F64", EncodingFamily::Vop1),
+    ("V_CVT_U32_F64", EncodingFamily::Vop3),
+    ("V_CVT_F64_U32", EncodingFamily::Vop1),
+    ("V_CVT_F64_U32", EncodingFamily::Vop3),
+    ("V_TRUNC_F64", EncodingFamily::Vop1),
+    ("V_TRUNC_F64", EncodingFamily::Vop3),
+    ("V_CEIL_F64", EncodingFamily::Vop1),
+    ("V_CEIL_F64", EncodingFamily::Vop3),
+    ("V_RNDNE_F64", EncodingFamily::Vop1),
+    ("V_RNDNE_F64", EncodingFamily::Vop3),
+    ("V_FLOOR_F64", EncodingFamily::Vop1),
+    ("V_FLOOR_F64", EncodingFamily::Vop3),
+    ("V_FREXP_EXP_I32_F64", EncodingFamily::Vop1),
+    ("V_FREXP_EXP_I32_F64", EncodingFamily::Vop3),
+    ("V_FREXP_MANT_F64", EncodingFamily::Vop1),
+    ("V_FREXP_MANT_F64", EncodingFamily::Vop3),
+    ("V_FRACT_F64", EncodingFamily::Vop1),
+    ("V_FRACT_F64", EncodingFamily::Vop3),
+    ("V_LSHLREV_B64", EncodingFamily::Vop3),
+    ("V_LSHRREV_B64", EncodingFamily::Vop3),
+    ("V_ASHRREV_I64", EncodingFamily::Vop3),
+    ("V_FMAC_LEGACY_F32", EncodingFamily::Vop2),
+    ("V_FMAC_LEGACY_F32", EncodingFamily::Vop3),
+    ("V_DOT4C_I32_I8", EncodingFamily::Vop2),
+    ("V_FMAC_F32", EncodingFamily::Vop2),
+    ("V_FMAC_F32", EncodingFamily::Vop3),
+    ("V_FMAMK_F32", EncodingFamily::Vop2),
+    ("V_FMAAK_F32", EncodingFamily::Vop2),
+    ("V_FMAC_F16", EncodingFamily::Vop2),
+    ("V_FMAC_F16", EncodingFamily::Vop3),
+    ("V_FMAMK_F16", EncodingFamily::Vop2),
+    ("V_FMAAK_F16", EncodingFamily::Vop2),
+    ("V_PK_FMAC_F16", EncodingFamily::Vop2),
+    ("V_FMA_LEGACY_F32", EncodingFamily::Vop3),
+    ("V_FMA_F32", EncodingFamily::Vop3),
+    ("V_FMA_F16", EncodingFamily::Vop3),
+    ("V_PK_ADD_F16", EncodingFamily::Vop3p),
+    ("V_PK_MUL_F16", EncodingFamily::Vop3p),
+    ("V_PK_MIN_F16", EncodingFamily::Vop3p),
+    ("V_PK_MAX_F16", EncodingFamily::Vop3p),
+    ("S_BITCMP0_B64", EncodingFamily::Sopc),
+    ("S_BITCMP1_B64", EncodingFamily::Sopc),
     ("S_MOV_B64", EncodingFamily::Sop1),
     ("S_CMOV_B64", EncodingFamily::Sop1),
     ("S_NOT_B64", EncodingFamily::Sop1),
@@ -578,6 +629,139 @@ fn unsupported(mnemonic: &'static str, detail: &'static str) -> DecodeErrorKind 
 
 fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), DecodeErrorKind> {
     let first = word(bytes, 4)?;
+
+    let wide = first >> 26 == 53;
+    let pair_op = if wide {
+        ((first >> 16) & 1023) as u16
+    } else if first >> 25 == 63 {
+        384 + ((first >> 9) & 255) as u16
+    } else {
+        0
+    };
+    if xenora_isa::wide_opcode(pair_op) {
+        let (dst, a, b, len) = if wide {
+            let t = word(bytes, 8)?;
+            let a = t & 511;
+            let b = (t >> 9) & 511;
+            if first & 0xff00 != 0
+                || t >> 27 != 0
+                || (t >> 18) & 511 != 128
+                || (pair_op < 767 && b != 128)
+            {
+                return Err(unsupported("vector pair", "non-default fields"));
+            }
+            (first as u8, a, b, 8)
+        } else {
+            (((first >> 17) & 255) as u8, first & 511, 128, 4)
+        };
+        if a < 256
+            || (xenora_isa::wide_input_pair(pair_op) && a == 511)
+            || (xenora_isa::wide_output_pair(pair_op) && dst == 255)
+            || (pair_op >= 767 && !(256..511).contains(&b))
+        {
+            return Err(unsupported("vector pair", "requires bounded VGPR pairs"));
+        }
+        return Ok((
+            Instruction::VectorWide {
+                opcode: pair_op,
+                wide,
+                dst,
+                src0: a as u8,
+                src1: b as u8,
+            },
+            len,
+        ));
+    }
+    let packed = first >> 23 == 0x198;
+    let fused = if packed {
+        1000 + ((first >> 16) & 127)
+    } else if wide {
+        (first >> 16) & 1023
+    } else if first >> 31 == 0 {
+        256 + ((first >> 25) & 63)
+    } else {
+        0
+    };
+    if matches!(
+        fused,
+        262 | 269
+            | 299
+            | 300
+            | 301
+            | 310
+            | 311
+            | 312
+            | 316
+            | 320
+            | 331
+            | 843
+            | 1015
+            | 1016
+            | 1017
+            | 1018
+    ) && !(wide && matches!(fused, 269 | 300 | 301 | 311 | 312 | 316))
+    {
+        let implicit = matches!(fused, 262 | 269 | 299 | 310 | 316);
+        let literal = matches!(fused, 300 | 301 | 311 | 312);
+        let (dst, a, b, c, len) = if packed {
+            let t = word(bytes, 8)?;
+            if first & 0xffff != 0x4000 | (first & 255) || t & 0xfffc0000 != 0x1a000000 {
+                return Err(unsupported("packed float", "non-default modifiers"));
+            }
+            (first as u8, t & 511, (t >> 9) & 511, 128, 8)
+        } else if wide {
+            let t = word(bytes, 8)?;
+            let c = (t >> 18) & 511;
+            if first & 0xff00 != 0 || t >> 27 != 0 || (implicit && c != 128) {
+                return Err(unsupported("fused", "non-default fields"));
+            }
+            (first as u8, t & 511, (t >> 9) & 511, c, 8)
+        } else {
+            (
+                ((first >> 17) & 255) as u8,
+                first & 511,
+                256 + ((first >> 9) & 255),
+                128,
+                if literal { 8 } else { 4 },
+            )
+        };
+        if a < 256 || b < 256 || (!implicit && !literal && !packed && c < 256) {
+            return Err(unsupported("fused", "requires VGPR sources"));
+        }
+        let mut sources = [
+            VectorSource::Register(a as u8),
+            VectorSource::Register(b as u8),
+            if implicit {
+                VectorSource::Register(dst)
+            } else if packed {
+                VectorSource::Immediate(0)
+            } else {
+                VectorSource::Register(c as u8)
+            },
+        ];
+        if literal {
+            let k = VectorSource::Immediate(word(bytes, 8)?);
+            if matches!(fused, 300 | 311) {
+                sources = [sources[0], k, sources[1]];
+            } else {
+                sources[2] = k;
+            }
+        }
+        return Ok((
+            Instruction::VectorTernary {
+                op: VectorTernaryOp::Fused {
+                    opcode: fused as u16,
+                    wide,
+                },
+                dst,
+                src0: sources[0],
+                src1: sources[1],
+                src2: sources[2],
+            },
+            len,
+        ));
+    }
+
     let wide_code = if first >> 23 == 0x17d {
         Some(((first >> 8) & 255) as u16)
     } else if first >> 23 == 0x17e {

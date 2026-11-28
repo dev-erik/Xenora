@@ -10,6 +10,11 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Added fifty bounded arithmetic forms covering register-pair conversions,
+  rounding and shifts, fused and packed arithmetic, and scalar 64-bit bit tests.
+  Pair writes capture both source words before updating either destination.
+  Fixed numerical modes and operand restrictions apply; independent acceptance
+  remains pending.
 - Added fifty bounded arithmetic forms: normalized conversions and packing,
   sine/cosine, and scalar register-pair operations. Scalar pairs currently require
   compile-time-known normal SGPRs in compute shaders. Numerical modes, broader

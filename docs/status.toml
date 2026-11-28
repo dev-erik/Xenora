@@ -5094,3 +5094,603 @@ gpu = "acceptance pending"
 recognized = true
 decoded = true
 llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_i32_f64_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "4 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_i32_f64_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_f64_i32_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "4 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_f64_i32_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_f32_f64_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "4 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_f32_f64_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_f64_f32_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "4 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_f64_f32_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_u32_f64_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "4 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_u32_f64_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_f64_u32_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "4 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_f64_u32_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_trunc_f64_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "4 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_trunc_f64_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_ceil_f64_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "4 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_ceil_f64_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_rndne_f64_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "4 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_rndne_f64_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_floor_f64_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "4 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_floor_f64_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_frexp_exp_i32_f64_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "4 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_frexp_exp_i32_f64_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_frexp_mant_f64_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "4 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_frexp_mant_f64_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_fract_f64_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "4 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_fract_f64_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_lshlrev_b64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_lshrrev_b64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_ashrrev_i64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only bounded pairs; captured sources; fixed RNE and gradual underflow; no modifiers"
+lowering = "MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_fmac_legacy_f32_e32"
+encoding = "VOP2; bounded default operand subset"
+representation = "4 B; Default VGPR sources and required VOP2 literals; captured accumulator; fixed RNE, FP32 FTZ, FP16 gradual underflow"
+lowering = "MSL fused FP32 or exact integer-accumulated FP16; packed lane selection"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_fmac_legacy_f32_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; Default VGPR sources and required VOP2 literals; captured accumulator; fixed RNE, FP32 FTZ, FP16 gradual underflow"
+lowering = "MSL fused FP32 or exact integer-accumulated FP16; packed lane selection"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_dot4c_i32_i8"
+encoding = "VOP2; bounded default operand subset"
+representation = "4 B; Default VGPR sources and required VOP2 literals; captured accumulator; fixed RNE, FP32 FTZ, FP16 gradual underflow"
+lowering = "MSL fused FP32 or exact integer-accumulated FP16; packed lane selection"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_fmac_f32_e32"
+encoding = "VOP2; bounded default operand subset"
+representation = "4 B; Default VGPR sources and required VOP2 literals; captured accumulator; fixed RNE, FP32 FTZ, FP16 gradual underflow"
+lowering = "MSL fused FP32 or exact integer-accumulated FP16; packed lane selection"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_fmac_f32_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; Default VGPR sources and required VOP2 literals; captured accumulator; fixed RNE, FP32 FTZ, FP16 gradual underflow"
+lowering = "MSL fused FP32 or exact integer-accumulated FP16; packed lane selection"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_fmamk_f32"
+encoding = "VOP2; bounded default operand subset"
+representation = "8 B; Default VGPR sources and required VOP2 literals; captured accumulator; fixed RNE, FP32 FTZ, FP16 gradual underflow"
+lowering = "MSL fused FP32 or exact integer-accumulated FP16; packed lane selection"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_fmaak_f32"
+encoding = "VOP2; bounded default operand subset"
+representation = "8 B; Default VGPR sources and required VOP2 literals; captured accumulator; fixed RNE, FP32 FTZ, FP16 gradual underflow"
+lowering = "MSL fused FP32 or exact integer-accumulated FP16; packed lane selection"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_fmac_f16_e32"
+encoding = "VOP2; bounded default operand subset"
+representation = "4 B; Default VGPR sources and required VOP2 literals; captured accumulator; fixed RNE, FP32 FTZ, FP16 gradual underflow"
+lowering = "MSL fused FP32 or exact integer-accumulated FP16; packed lane selection"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_fmac_f16_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; Default VGPR sources and required VOP2 literals; captured accumulator; fixed RNE, FP32 FTZ, FP16 gradual underflow"
+lowering = "MSL fused FP32 or exact integer-accumulated FP16; packed lane selection"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_fmamk_f16"
+encoding = "VOP2; bounded default operand subset"
+representation = "8 B; Default VGPR sources and required VOP2 literals; captured accumulator; fixed RNE, FP32 FTZ, FP16 gradual underflow"
+lowering = "MSL fused FP32 or exact integer-accumulated FP16; packed lane selection"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_fmaak_f16"
+encoding = "VOP2; bounded default operand subset"
+representation = "8 B; Default VGPR sources and required VOP2 literals; captured accumulator; fixed RNE, FP32 FTZ, FP16 gradual underflow"
+lowering = "MSL fused FP32 or exact integer-accumulated FP16; packed lane selection"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_pk_fmac_f16"
+encoding = "VOP2; bounded default operand subset"
+representation = "4 B; Default VGPR sources and required VOP2 literals; captured accumulator; fixed RNE, FP32 FTZ, FP16 gradual underflow"
+lowering = "MSL fused FP32 or exact integer-accumulated FP16; packed lane selection"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_fma_legacy_f32"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; Default VGPR sources and required VOP2 literals; captured accumulator; fixed RNE, FP32 FTZ, FP16 gradual underflow"
+lowering = "MSL fused FP32 or exact integer-accumulated FP16; packed lane selection"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_fma_f32"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; Default VGPR sources and required VOP2 literals; captured accumulator; fixed RNE, FP32 FTZ, FP16 gradual underflow"
+lowering = "MSL fused FP32 or exact integer-accumulated FP16; packed lane selection"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_fma_f16"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; Default VGPR sources and required VOP2 literals; captured accumulator; fixed RNE, FP32 FTZ, FP16 gradual underflow"
+lowering = "MSL fused FP32 or exact integer-accumulated FP16; packed lane selection"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_pk_add_f16"
+encoding = "VOP3P; bounded default operand subset"
+representation = "8 B; Default VGPR sources and required VOP2 literals; captured accumulator; fixed RNE, FP32 FTZ, FP16 gradual underflow"
+lowering = "MSL fused FP32 or exact integer-accumulated FP16; packed lane selection"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_pk_mul_f16"
+encoding = "VOP3P; bounded default operand subset"
+representation = "8 B; Default VGPR sources and required VOP2 literals; captured accumulator; fixed RNE, FP32 FTZ, FP16 gradual underflow"
+lowering = "MSL fused FP32 or exact integer-accumulated FP16; packed lane selection"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_pk_min_f16"
+encoding = "VOP3P; bounded default operand subset"
+representation = "8 B; Default VGPR sources and required VOP2 literals; captured accumulator; fixed RNE, FP32 FTZ, FP16 gradual underflow"
+lowering = "MSL fused FP32 or exact integer-accumulated FP16; packed lane selection"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_pk_max_f16"
+encoding = "VOP3P; bounded default operand subset"
+representation = "8 B; Default VGPR sources and required VOP2 literals; captured accumulator; fixed RNE, FP32 FTZ, FP16 gradual underflow"
+lowering = "MSL fused FP32 or exact integer-accumulated FP16; packed lane selection"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_bitcmp0_b64"
+encoding = "SOPC; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pair and normal single-word index; compile-time-known compute values"
+lowering = "resolved known scalar bit test and SCC update"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_bitcmp1_b64"
+encoding = "SOPC; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pair and normal single-word index; compile-time-known compute values"
+lowering = "resolved known scalar bit test and SCC update"
+reference = "implemented"
+cpu = "local literal, alias and runtime sweep checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
