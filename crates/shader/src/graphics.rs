@@ -558,6 +558,13 @@ fn compile_graphics_core(
     } else {
         ""
     };
+    let float_select = if !super::float_select_helper(&vertex_decoded).is_empty()
+        || !super::float_select_helper(&pixel_decoded).is_empty()
+    {
+        super::FLOAT_SELECT_MSL
+    } else {
+        ""
+    };
     let float_convert = if !super::float_convert_helper(&vertex_decoded).is_empty()
         || !super::float_convert_helper(&pixel_decoded).is_empty()
     {
@@ -585,6 +592,7 @@ fn compile_graphics_core(
     msl.push_str(float_round);
     msl.push_str(half_round);
     msl.push_str(float_convert);
+    msl.push_str(float_select);
     msl.push_str("struct VertexOutput {\n    float4 position [[position]];\n");
     if array_layers.iter().any(|layers| !layers.is_empty()) {
         msl.insert_str(0, "// Host precondition: validate CompiledGraphics.array_layers for every draw.\n// Uniform layer bits must be finite nonnegative integers within the bound array view.\n");

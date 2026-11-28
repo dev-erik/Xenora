@@ -724,6 +724,28 @@ fn reference_op(instruction: Instruction) -> Op {
                 xenora_decoder::VectorTernaryOp::CvtF16I16 { .. } => {
                     xenora_ref::VectorTernary::FloatUnary(81)
                 }
+                xenora_decoder::VectorTernaryOp::FloatMinMax {
+                    half,
+                    maximum,
+                    three,
+                    ..
+                } => xenora_ref::VectorTernary::FloatMinMax {
+                    half,
+                    maximum,
+                    three,
+                },
+                xenora_decoder::VectorTernaryOp::CvtRpiI32F32 { .. } => {
+                    xenora_ref::VectorTernary::FloatUnary(12)
+                }
+                xenora_decoder::VectorTernaryOp::CvtU16F16 { .. } => {
+                    xenora_ref::VectorTernary::FloatUnary(82)
+                }
+                xenora_decoder::VectorTernaryOp::CvtI16F16 { .. } => {
+                    xenora_ref::VectorTernary::FloatUnary(83)
+                }
+                xenora_decoder::VectorTernaryOp::FrexpMantF16 { .. } => {
+                    xenora_ref::VectorTernary::FloatUnary(89)
+                }
                 xenora_decoder::VectorTernaryOp::OffsetF32I4 { .. } => {
                     xenora_ref::VectorTernary::FloatUnary(14)
                 }
@@ -1025,6 +1047,7 @@ fn compares_fixture_instructions_against_llvm() {
         include_bytes!("../../../fixtures/rdna2/float-round.bin"),
         include_bytes!("../../../fixtures/rdna2/half-round.bin"),
         include_bytes!("../../../fixtures/rdna2/float-convert.bin"),
+        include_bytes!("../../../fixtures/rdna2/float-select.bin"),
         include_bytes!("../../../fixtures/rdna2/vector-compare.bin"),
         high_registers,
         &matrix,
@@ -1044,7 +1067,7 @@ fn compares_fixture_instructions_against_llvm() {
         count += compare_against_llvm(fixture, &mut forms);
     }
     // VOP3 move canonicalizes to the existing e32 move IR mnemonic.
-    assert_eq!(forms.len(), 281, "forms compared: {forms:?}");
+    assert_eq!(forms.len(), 301, "forms compared: {forms:?}");
     eprintln!(
         "{count} three-way instruction comparisons across {} forms",
         forms.len()

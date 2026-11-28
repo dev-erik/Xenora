@@ -2301,3 +2301,69 @@ export MTL_SHADER_VALIDATION_REPORT_TO_STDERR=1 MTL_SHADER_VALIDATION_ABORT_ON_F
 cargo test -p xenora-semantic-review --test float_convert -- --include-ignored --test-threads=1
 cargo test -p xenora-metal --features gpu-tests --test native_compute float_convert_graphics
 ```
+
+
+## Stage 3.1 batch: float selection and additional conversions
+
+Local checkpoint, 28 November 2026. Twenty additional encoding forms have
+compute and graphics lowering: paired e32/e64 forms of `V_CVT_RPI_I32_F32`,
+`V_CVT_U16_F16`, `V_CVT_I16_F16`, `V_FREXP_MANT_F16`, `V_MIN_F32`,
+`V_MAX_F32`, `V_MIN_F16` and `V_MAX_F16`, plus the four VOP3 forms
+`V_MIN3_F32`, `V_MAX3_F32`, `V_MIN3_F16` and `V_MAX3_F16`.
+S3.1 reaches **280/480 decoded forms**, with **200 undecoded**.
+
+The [fixed numerical contract](../shaders/msl.md#fixed-mode-float-selection-and-additional-conversions)
+sets signaling-NaN priority, quiet-NaN selection, signed-zero results and ordered
+three-input composition. A signaling NaN quieted by the first selection may be
+discarded by the second selection when paired with a number. Integer conversion
+boundaries use the documented saturating policy. Halfword outputs retain the
+initialized destination's upper half. Guest MODE changes, exception flags,
+non-VGPR sources and non-default modifiers remain unsupported.
+
+Local evidence:
+
+- The decoder regression failed before implementation. Tests cover all 512 source
+  selectors, four destination boundaries, truncated instructions and modifier bits.
+  **80 exact LLVM encoding rows** cover all twenty forms. The full **34-test LLVM
+  oracle** passes, including **301 canonical fixture names**.
+- **32 original literal answer rows** exercise NaN payloads, signed zeros,
+  infinities, subnormals, conversion limits and rounding ties. Production MSL and
+  both Rust interpreters are checked against these fixed answers.
+- **3,124 native compute dispatches** pass with Metal API and shader validation:
+  2,720 fixed-answer dispatches cover destination aliases, high registers,
+  full/sparse/empty EXEC and partial final waves; 404 dispatches sweep input bits.
+  Half-input sweeps cover all 65,536 low-half patterns with varied upper halves;
+  half min/max sweeps use three fixed companion-source pairs, not every Cartesian
+  combination. Full-word sweeps cover every exponent, both signs and seven
+  fraction boundaries (3,584 input words per sweep).
+- **2,560 exact R32Uint graphics readbacks** pass. Separate validation tests check
+  retained destination initialization in both graphics and compute.
+- Deliberately replacing signaling-NaN source-zero selection with source one fails
+  native `v_min_f32` readback. The MSL source was restored byte-for-byte and both
+  native graphics tests passed again.
+- Initial CPU tests exposed a missing retained-half merge in the two reference
+  interpreters; this was fixed before the passing native runs. Broader regression
+  tests also identified old rejection lists for newly supported min3/max3 forms;
+  those entries now have positive coverage in the new float-selection tests.
+- Five-package CPU regression: **1,054 passed, 0 failed, 99 ignored**.
+  Ignored tests are not native evidence.
+- Workspace all-target/all-feature Clippy, generated documentation, fixture
+  assembly, formatting, whitespace, 22 claims and dependency direction for five
+  graphics crates pass.
+
+Independent semantic acceptance remains pending. This is synthetic validation
+against a public-source numerical contract, not Xbox hardware evidence. The full
+workspace test suite and full GPU wrapper were not run for this batch. Logs are
+under `artifacts/s31-float-select/`.
+
+Reproduce from the repository root:
+
+```sh
+export CARGO_BUILD_TARGET=aarch64-apple-darwin CARGO_BUILD_JOBS=2
+cargo test -p xenora-decoder --test float_select -- --include-ignored
+cargo test -p xenora-semantic-review --test float_select
+export MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1
+export MTL_SHADER_VALIDATION_REPORT_TO_STDERR=1 MTL_SHADER_VALIDATION_ABORT_ON_FAULT=1
+cargo test -p xenora-semantic-review --test float_select -- --include-ignored --test-threads=1
+cargo test -p xenora-metal --features gpu-tests --test native_compute float_select_graphics
+```

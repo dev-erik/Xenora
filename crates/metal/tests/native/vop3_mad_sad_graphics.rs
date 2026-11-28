@@ -1478,3 +1478,80 @@ fn float_convert_graphics_requires_initialized_retained_half() {
         }
     }
 }
+
+#[path = "../../../../fixtures/rdna2/float-select-cases.rs"]
+mod float_select_cases;
+fn float_select_pixel(op: u32, wide: bool, dst: u32) -> Vec<u8> {
+    let n = float_select_cases::arity(op);
+    let mut ps = pixel(
+        op,
+        dst,
+        [
+            264,
+            if n >= 2 { 265 } else { 128 },
+            if n == 3 { 266 } else { 128 },
+        ],
+        None,
+        false,
+    );
+    if !wide {
+        let word = if n == 1 {
+            0x7e000000 | dst << 17 | (op - 384) << 9 | 264
+        } else {
+            (op - 256) << 25 | dst << 17 | 9 << 9 | 264
+        };
+        ps.splice(16..24, word.to_le_bytes());
+    }
+    ps
+}
+#[test]
+fn float_select_graphics() {
+    let gpu = NativeCompute::new().unwrap();
+    for &(op, wide) in float_select_cases::FORMS {
+        let index = float_select_cases::OPS
+            .iter()
+            .position(|&x| x == op)
+            .unwrap();
+        for dst in [8, 9, 10, 255] {
+            for &(a, b, c, answers) in float_select_cases::ROWS {
+                let mut ps = float_select_pixel(op, wide, dst);
+                let old = match dst {
+                    8 => a,
+                    9 => b,
+                    10 => c,
+                    _ => 0x13579bdf,
+                };
+                if dst == 255 {
+                    ps.splice(
+                        16..16,
+                        [0x7ffe02ffu32, old].into_iter().flat_map(u32::to_le_bytes),
+                    );
+                }
+                let expected = answers[index]
+                    | if float_select_cases::retains(op) {
+                        old & 0xffff0000
+                    } else {
+                        0
+                    };
+                assert_eq!(
+                    render(&gpu, &ps, [a, b, c, 0, 0, 0, 0, 0]),
+                    vec![expected.to_le_bytes().to_vec()],
+                    "{} wide={wide} dst={dst} a={a:x} b={b:x} c={c:x}",
+                    float_select_cases::NAMES[index]
+                );
+            }
+        }
+    }
+}
+#[test]
+fn float_select_graphics_retained_destination_validation() {
+    let mut types = GraphicsPipelineTypes::default();
+    types.colors[0] = GraphicsExportType::Uint;
+    for &(op, wide) in float_select_cases::FORMS {
+        let ps = float_select_pixel(op, wide, 255);
+        assert_eq!(
+            compile_graphics_pipeline_typed(Architecture::Gfx1030, VS, &ps, types).is_err(),
+            float_select_cases::retains(op)
+        );
+    }
+}

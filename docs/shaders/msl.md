@@ -99,3 +99,43 @@ and [gfx10 high-half handling](https://llvm.org/doxygen/GCNSubtarget_8cpp_source
 corroborate format sizes and retained-half behavior. No upstream implementation
 was copied. The [local checkpoint](../testing/local-graphics-checkpoint.md#stage-31-batch-float-conversions-and-decomposition)
 records evidence separately from pending independent acceptance.
+
+## Fixed-mode float selection and additional conversions
+
+`V_MIN_F32`, `V_MAX_F32`, `V_MIN_F16` and `V_MAX_F16` accept e32/e64
+VGPR forms. `V_MIN3_F32`, `V_MAX3_F32`, `V_MIN3_F16` and `V_MAX3_F16`
+accept default three-VGPR forms. The fixed synthetic contract selects IEEE
+mode and preserves input denormals; MSL compares integer encodings without
+native floating-point comparisons.
+
+Signaling NaNs take priority over ordinary numbers and quiet NaNs: source 0
+is checked before source 1, and the selected NaN retains its sign/payload with
+the quiet bit set. A quiet NaN paired with a number selects the number; two
+quiet NaNs select source 1. Minimum selects negative zero and maximum positive
+zero when the signs differ. Nonzero equality selects source 1 for minimum and
+source 0 for maximum. Three-input forms apply the binary operation to sources
+0/1, then apply it to that result and source 2. This order matters: a signaling
+NaN quieted by the first operation can be discarded by the second operation.
+
+Four unary operations add e32/e64 forms:
+
+- `V_CVT_RPI_I32_F32` computes the nearest signed integer with half-integer ties
+  toward positive infinity. The synthetic boundary policy saturates overflow
+  and infinities and converts NaNs to zero.
+- `V_CVT_U16_F16` and `V_CVT_I16_F16` truncate the low halfword's binary16 value
+  toward zero and saturate to unsigned/signed 16-bit bounds; NaNs become zero.
+- `V_FREXP_MANT_F16` normalizes finite nonzero inputs to a signed significand of
+  magnitude [0.5, 1); zeros, infinities and NaNs retain their original half bits.
+
+All binary16/16-bit results retain the initialized destination high half, even
+with aliased sources. Full-word results require no prior destination under full
+EXEC. Inactive compute lanes retain the whole word. Guest MODE writes, exception
+state, non-VGPR sources, ABS/NEG, CLAMP, output modifiers and DPP/SDWA remain
+unsupported. This is a bounded numerical contract, not general Xbox FP support.
+
+Public basis: AMD's [RDNA2 ISA guide](https://docs.amd.com/v/u/en-US/rdna2-shader-instruction-set-architecture),
+VOP2 opcodes 15–16 and 57–58, VOP1 opcodes 12, 82–83 and 89, and VOP3
+opcodes 337, 340, 849 and 852. The min/max pseudocode explicitly defines IEEE
+signaling-NaN priority, zero ties and three-input composition. The
+[local checkpoint](../testing/local-graphics-checkpoint.md#stage-31-batch-float-selection-and-additional-conversions)
+records validation separately from independent acceptance.

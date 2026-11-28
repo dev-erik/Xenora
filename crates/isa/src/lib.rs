@@ -309,6 +309,22 @@ impl VectorBitBinaryOp {
 /// Value-only three-source 32-bit vector operation.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum VectorTernaryOp {
+    /// Fixed IEEE-mode minimum/maximum; ternaries evaluate left to right.
+    FloatMinMax {
+        half: bool,
+        maximum: bool,
+        three: bool,
+        wide: bool,
+    },
+    /// `v_cvt_rpi_i32_f32`; fixed numerical mode and default VGPR source.
+    CvtRpiI32F32 { wide: bool },
+    /// `v_cvt_u16_f16`; fixed numerical mode and default VGPR source.
+    CvtU16F16 { wide: bool },
+    /// `v_cvt_i16_f16`; fixed numerical mode and default VGPR source.
+    CvtI16F16 { wide: bool },
+    /// `v_frexp_mant_f16`; fixed numerical mode and default VGPR source.
+    FrexpMantF16 { wide: bool },
+
     /// `v_cvt_f32_i32`; default VGPR operands and fixed numerical mode.
     CvtF32I32 { wide: bool },
     /// `v_cvt_f32_u32`; default VGPR operands and fixed numerical mode.
@@ -451,6 +467,10 @@ impl VectorTernaryOp {
         matches!(
             self,
             Self::MadU16
+                | Self::FloatMinMax { half: true, .. }
+                | Self::CvtU16F16 { .. }
+                | Self::CvtI16F16 { .. }
+                | Self::FrexpMantF16 { .. }
                 | Self::CvtF16F32 { .. }
                 | Self::CvtF16U16 { .. }
                 | Self::CvtF16I16 { .. }
@@ -472,6 +492,34 @@ impl VectorTernaryOp {
     /// Returns the unmodified VOP3 mnemonic.
     pub const fn mnemonic(self) -> &'static str {
         match self {
+            Self::FloatMinMax {
+                half,
+                maximum,
+                three,
+                wide,
+            } => match (half, maximum, three, wide) {
+                (false, false, false, false) => "v_min_f32_e32",
+                (false, false, false, true) => "v_min_f32_e64",
+                (false, true, false, false) => "v_max_f32_e32",
+                (false, true, false, true) => "v_max_f32_e64",
+                (true, true, false, false) => "v_max_f16_e32",
+                (true, true, false, true) => "v_max_f16_e64",
+                (true, false, false, false) => "v_min_f16_e32",
+                (true, false, false, true) => "v_min_f16_e64",
+                (false, false, true, true) => "v_min3_f32",
+                (false, true, true, true) => "v_max3_f32",
+                (true, false, true, true) => "v_min3_f16",
+                (true, true, true, true) => "v_max3_f16",
+                _ => panic!("ternary min/max requires VOP3"),
+            },
+            Self::CvtRpiI32F32 { wide: false } => "v_cvt_rpi_i32_f32_e32",
+            Self::CvtRpiI32F32 { wide: true } => "v_cvt_rpi_i32_f32_e64",
+            Self::CvtU16F16 { wide: false } => "v_cvt_u16_f16_e32",
+            Self::CvtU16F16 { wide: true } => "v_cvt_u16_f16_e64",
+            Self::CvtI16F16 { wide: false } => "v_cvt_i16_f16_e32",
+            Self::CvtI16F16 { wide: true } => "v_cvt_i16_f16_e64",
+            Self::FrexpMantF16 { wide: false } => "v_frexp_mant_f16_e32",
+            Self::FrexpMantF16 { wide: true } => "v_frexp_mant_f16_e64",
             Self::ByteToFloat { byte, wide } => match (byte, wide) {
                 (0, false) => "v_cvt_f32_ubyte0_e32",
                 (0, true) => "v_cvt_f32_ubyte0_e64",
@@ -1305,6 +1353,10 @@ impl fmt::Display for Instruction {
                     | VectorTernaryOp::FrexpMantF32 { .. }
                     | VectorTernaryOp::CvtF16U16 { .. }
                     | VectorTernaryOp::CvtF16I16 { .. }
+                    | VectorTernaryOp::CvtRpiI32F32 { .. }
+                    | VectorTernaryOp::CvtU16F16 { .. }
+                    | VectorTernaryOp::CvtI16F16 { .. }
+                    | VectorTernaryOp::FrexpMantF16 { .. }
                     | VectorTernaryOp::OffsetF32I4 { .. }
                     | VectorTernaryOp::TruncF32 { .. }
                     | VectorTernaryOp::CeilF32 { .. }
@@ -1316,7 +1368,10 @@ impl fmt::Display for Instruction {
             } => write!(formatter, " v{dst}, {src0}"),
             Self::VectorTernary {
                 op:
-                    VectorTernaryOp::Halfword(_) | VectorTernaryOp::PackU16 | VectorTernaryOp::PackI16,
+                    VectorTernaryOp::FloatMinMax { three: false, .. }
+                    | VectorTernaryOp::Halfword(_)
+                    | VectorTernaryOp::PackU16
+                    | VectorTernaryOp::PackI16,
                 dst,
                 src0,
                 src1,

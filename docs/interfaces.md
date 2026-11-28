@@ -1965,3 +1965,11 @@ The [conversion contract](shaders/msl.md#fixed-mode-float-conversions-and-decomp
 specifies nearest-even float results, saturating/truncating integer results,
 NaNs and denormals. Only binary16 outputs retain destination high halves.
 Guest numerical MODE and exception state remain unsupported.
+
+### Fixed-mode float selection and additional conversions
+
+FP16/FP32 min/max, ordered three-input min/max, FP16→16-bit integer conversion,
+FP16 mantissa extraction and FP32 nearest-integer conversion add twenty default
+VGPR forms. The [numerical contract](shaders/msl.md#fixed-mode-float-selection-and-additional-conversions)
+defines signaling-NaN priority, signed zero, ties, saturation and preserved
+upper destination halves. Guest MODE and exception state remain unsupported.

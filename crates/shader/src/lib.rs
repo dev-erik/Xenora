@@ -787,7 +787,11 @@ fn float_convert_helper(decoded: &[DecodedInstruction]) -> &'static str {
         matches!(
             i.instruction,
             Instruction::VectorTernary {
-                op: VectorTernaryOp::CvtF32I32 { .. }
+                op: VectorTernaryOp::CvtRpiI32F32 { .. }
+                    | VectorTernaryOp::CvtU16F16 { .. }
+                    | VectorTernaryOp::CvtI16F16 { .. }
+                    | VectorTernaryOp::FrexpMantF16 { .. }
+                    | VectorTernaryOp::CvtF32I32 { .. }
                     | VectorTernaryOp::CvtF32U32 { .. }
                     | VectorTernaryOp::CvtU32F32 { .. }
                     | VectorTernaryOp::CvtI32F32 { .. }
@@ -836,6 +840,24 @@ inline uint xenora_f32_int(uint x, bool signed_result) {
     uint result = exponent >= 23u ? significand << (exponent - 23u) : significand >> (23u - exponent);
     return negative ? 0u - result : result;
 }
+inline uint xenora_cvt_rpi(uint x) {
+    uint mag=x & 0x7fffffffu;
+    bool negative=(x & 0x80000000u)!=0u;
+    if (mag >= 0x4b000000u) return xenora_f32_int(x,true);
+    if (mag < 0x3f000000u) return 0u;
+    if (mag < 0x3f800000u) return negative ? (mag == 0x3f000000u ? 0u : 0xffffffffu) : 1u;
+    uint step=1u << (150u-(mag>>23u));
+    uint fraction=mag & (step-1u);
+    uint base=xenora_f32_int(x,true);
+    return negative ? base - uint(fraction > step/2u) : base + uint(fraction >= step/2u);
+}
+inline uint xenora_frexp_mant_f16(uint x) {
+    x &= 65535u;
+    uint mag=x&0x7fffu;
+    if (mag==0u || mag>=0x7c00u) return x;
+    if (mag<1024u) {while (mag<1024u) mag<<=1u;}
+    return (x&0x8000u) | 0x3800u | (mag&1023u);
+}
 inline uint xenora_f32_half(uint x) {
     uint sign = (x >> 16u) & 0x8000u, exponent = (x >> 23u) & 255u, fraction = x & 0x7fffffu;
     if (exponent == 255u) return sign | 0x7c00u | (fraction == 0u ? 0u : (fraction >> 13u) | 0x200u);
@@ -869,6 +891,40 @@ inline uint xenora_frexp_f32(uint x, bool mantissa) {
 }
 "#;
 
+fn float_select_helper(decoded: &[DecodedInstruction]) -> &'static str {
+    if decoded.iter().any(|i| {
+        matches!(
+            i.instruction,
+            Instruction::VectorTernary {
+                op: VectorTernaryOp::FloatMinMax { .. },
+                ..
+            }
+        )
+    }) {
+        FLOAT_SELECT_MSL
+    } else {
+        ""
+    }
+}
+const FLOAT_SELECT_MSL: &str = r#"
+inline uint xenora_float_select(uint a, uint b, bool half_width, bool maximum) {
+    uint sign = half_width ? 0x8000u : 0x80000000u;
+    uint infinity = half_width ? 0x7c00u : 0x7f800000u;
+    uint quiet = half_width ? 0x200u : 0x400000u;
+    uint mask = half_width ? 65535u : 0xffffffffu;
+    a &= mask; b &= mask;
+    uint am = a & (sign - 1u), bm = b & (sign - 1u);
+    if (am > infinity && (a & quiet) == 0u) return a | quiet;
+    if (bm > infinity && (b & quiet) == 0u) return b | quiet;
+    if (am > infinity) return b;
+    if (bm > infinity) return a;
+    if (am == 0u && bm == 0u) return maximum ? (a & b) : (a | b);
+    uint ak = (a & sign) != 0u ? (~a & mask) : (a | sign);
+    uint bk = (b & sign) != 0u ? (~b & mask) : (b | sign);
+    return maximum ? (ak >= bk ? a : b) : (ak < bk ? a : b);
+}
+"#;
+
 fn vector_ternary_expression(op: VectorTernaryOp, a: &str, b: &str, c: &str) -> String {
     match op {
         VectorTernaryOp::FrexpExpI16F16 {..} => format!("xenora_frexp_exp_f16({a})"),
@@ -886,6 +942,14 @@ fn vector_ternary_expression(op: VectorTernaryOp, a: &str, b: &str, c: &str) -> 
         VectorTernaryOp::FrexpMantF32 {..} => format!("xenora_frexp_f32({a}, true)"),
         VectorTernaryOp::CvtF16U16 {..} => format!("xenora_f32_half(xenora_uint_f32(({a}) & 65535u))"),
         VectorTernaryOp::CvtF16I16 {..} => format!("xenora_f32_half(xenora_int_f32(((({a}) & 65535u) ^ 32768u) - 32768u))"),
+        VectorTernaryOp::FloatMinMax {half,maximum,three,..} => {
+            let pair=format!("xenora_float_select({a}, {b}, {half}, {maximum})");
+            if three {format!("xenora_float_select({pair}, {c}, {half}, {maximum})")}else{pair}
+        },
+        VectorTernaryOp::CvtRpiI32F32 {..} => format!("xenora_cvt_rpi({a})"),
+        VectorTernaryOp::CvtU16F16 {..} => format!("min(xenora_f32_int(xenora_half_f32({a}), false), 65535u)"),
+        VectorTernaryOp::CvtI16F16 {..} => format!("uint(clamp(as_type<int>(xenora_f32_int(xenora_half_f32({a}), true)), -32768, 32767)) & 65535u"),
+        VectorTernaryOp::FrexpMantF16 {..} => format!("xenora_frexp_mant_f16({a})"),
         VectorTernaryOp::OffsetF32I4 {..} => format!("as_type<uint>(float(int(({a}) & 15u) - ((({a}) & 8u) != 0u ? 16 : 0)) * 0.0625f)"),
         VectorTernaryOp::TruncF32 {..} => format!("xenora_round_f32({a}, 0u)"),
         VectorTernaryOp::CeilF32 {..} => format!("xenora_round_f32({a}, 1u)"),
@@ -1254,8 +1318,9 @@ pub fn compile_with_wave_config(
     let float_round = float_round_helper(&decoded);
     let half_round = half_round_helper(&decoded);
     let float_convert = float_convert_helper(&decoded);
+    let float_select = float_select_helper(&decoded);
     let mut msl = format!(
-        "#include <metal_stdlib>\nusing namespace metal;\n{float_round}{half_round}{float_convert}kernel void {ENTRY_POINT}(\n    device const uint* input [[buffer(0)]],\n    device uint* output [[buffer(1)]],\n    uint index [[thread_position_in_grid]]{grid}) {{\n"
+        "#include <metal_stdlib>\nusing namespace metal;\n{float_round}{half_round}{float_convert}{float_select}kernel void {ENTRY_POINT}(\n    device const uint* input [[buffer(0)]],\n    device uint* output [[buffer(1)]],\n    uint index [[thread_position_in_grid]]{grid}) {{\n"
     );
     if config.launch == WaveLaunch::FullWavesRequired {
         append_msl(

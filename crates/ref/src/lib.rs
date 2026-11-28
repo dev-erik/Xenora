@@ -163,12 +163,20 @@ pub enum BitBinary {
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum VectorTernary {
+    FloatMinMax {
+        half: bool,
+        maximum: bool,
+        three: bool,
+    },
     FloatUnary(u8),
     HalfwordThree(u16),
     PackInteger(bool),
     ByteToFloat(u8),
     Halfword(u16),
-    PackedDot { width: u8, signed: bool },
+    PackedDot {
+        width: u8,
+        signed: bool,
+    },
     PackedMadSigned,
     PackedMadUnsigned,
     MinimumSigned,
@@ -730,6 +738,20 @@ fn conversion_to_half(bits: u32) -> u32 {
 fn execute_conversion(opcode: u8, a: u32) -> u32 {
     let x = f32::from_bits(a);
     match opcode {
+        12 => (f64::from(x) + 0.5).floor() as i32 as u32,
+        82 => f32::from_bits(execute_conversion(11, a)) as u16 as u32,
+        83 => f32::from_bits(execute_conversion(11, a)) as i16 as u16 as u32,
+        89 => {
+            let h = a & 65535;
+            if h & 0x7fff == 0 || h & 0x7fff >= 0x7c00 {
+                h
+            } else {
+                let value = f64::from(f32::from_bits(execute_conversion(11, a)));
+                let exponent = value.abs().log2().floor() as i32 + 1;
+                conversion_to_half(((value / 2f64.powi(exponent)) as f32).to_bits())
+            }
+        }
+
         5 => (a as i32 as f32).to_bits(),
         6 => (a as f32).to_bits(),
         7 => x as u32,
@@ -796,9 +818,25 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
             .get(..4)
             .map(|b| u32::from_le_bytes(b.try_into().unwrap()));
         let (op, length) = match bytes {
+            _ if unary_word.is_some_and(|w| (w>>31==0 && matches!((w>>25)&63,15|16|57|58)) || (w>>26==53 && matches!((w>>16)&1023,271|272|313|314|337|340|849|852))) => {
+                let w=unary_word.unwrap();
+                let wide=w>>26==53;
+                let opcode=if wide {(w>>16)&1023} else {((w>>25)&63)+256};
+                let three=matches!(opcode,337|340|849|852);
+                let (dst,src,len)=if wide {
+                    let tail=bytes.get(4..8).ok_or_else(||error(offset,"truncated float selection"))?;
+                    let tail=u32::from_le_bytes(tail.try_into().unwrap());
+                    let src=[tail&511,(tail>>9)&511,(tail>>18)&511];
+                    if w&0xff00!=0 || tail>>27!=0 || (!three && src[2]!=128) {return Err(error(offset,"unsupported float selection fields"));}
+                    (w as u8,src,8)
+                } else {(((w>>17)&255) as u8,[w&511,256+((w>>9)&255),128],4)};
+                if src[..if three {3}else{2}].iter().any(|s|*s<256) {return Err(error(offset,"float selection requires VGPRs"));}
+                (Op::VectorTernary(VectorTernary::FloatMinMax {half:matches!(opcode,313|314|849|852),maximum:matches!(opcode,272|313|340|852),three},dst,CompareSource::Vector(src[0] as u8),CompareSource::Vector(src[1] as u8),if three {CompareSource::Vector(src[2] as u8)} else {CompareSource::Immediate(0)}),len)
+            }
+
             _ if unary_word.is_some_and(|w| {
-                (w >> 25 == 63 && matches!((w >> 9) & 255, 5..=8 | 10..=11 | 14 | 33..=36 | 63..=64 | 80..=81 | 90..=94))
-                    || (w >> 26 == 53 && matches!((w >> 16) & 1023, 389..=392 | 394..=395 | 398 | 417..=420 | 447..=448 | 464..=465 | 474..=478))
+                (w >> 25 == 63 && matches!((w >> 9) & 255, 5..=8 | 10..=12 | 14 | 33..=36 | 63..=64 | 80..=83 | 89..=94))
+                    || (w >> 26 == 53 && matches!((w >> 16) & 1023, 389..=392 | 394..=396 | 398 | 417..=420 | 447..=448 | 464..=467 | 473..=478))
             }) =>
             {
                 let w = unary_word.unwrap();
@@ -2775,10 +2813,30 @@ fn execute_wave(
                             }
                             total as u32
                         }
+                        Op::VectorTernary(
+                            VectorTernary::FloatMinMax {
+                                half,
+                                maximum,
+                                three,
+                            },
+                            ..,
+                        ) => {
+                            let result = reference_float_select(a, b, half, maximum);
+                            let result = if three {
+                                reference_float_select(result, c, half, maximum)
+                            } else {
+                                result
+                            };
+                            if half {
+                                (read(lane, dst)? & 0xffff0000) | result
+                            } else {
+                                result
+                            }
+                        }
                         Op::VectorTernary(VectorTernary::FloatUnary(opcode), ..) => {
-                            if matches!(opcode,5..=8|10..=11|63..=64|80..=81) {
+                            if matches!(opcode,5..=8|10..=12|63..=64|80..=83|89) {
                                 let result = execute_conversion(opcode, a);
-                                if matches!(opcode, 10 | 80 | 81) {
+                                if matches!(opcode, 10 | 80 | 81 | 82 | 83 | 89) {
                                     (read(lane, dst)? & 0xffff0000) | result
                                 } else {
                                     result
@@ -3670,5 +3728,46 @@ mod cmpk_tests {
                 assert!(decode(&code[..length]).is_err());
             }
         }
+    }
+}
+
+fn reference_float_select(a: u32, b: u32, half: bool, maximum: bool) -> u32 {
+    let (mask, sign, infinity, quiet) = if half {
+        (65535, 32768, 31744, 512)
+    } else {
+        (u32::MAX, 0x80000000, 0x7f800000, 0x400000)
+    };
+    let (a, b) = (a & mask, b & mask);
+    let (am, bm) = (a & (sign - 1), b & (sign - 1));
+    if am > infinity && a & quiet == 0 {
+        return a | quiet;
+    }
+    if bm > infinity && b & quiet == 0 {
+        return b | quiet;
+    }
+    if am > infinity {
+        return b;
+    }
+    if bm > infinity {
+        return a;
+    }
+    if am == 0 && bm == 0 {
+        return if maximum { a & b } else { a | b };
+    }
+    let number = |v| {
+        if half {
+            f64::from(f32::from_bits(execute_conversion(11, v)))
+        } else {
+            f64::from(f32::from_bits(v))
+        }
+    };
+    if if maximum {
+        number(a) >= number(b)
+    } else {
+        number(a) < number(b)
+    } {
+        a
+    } else {
+        b
     }
 }

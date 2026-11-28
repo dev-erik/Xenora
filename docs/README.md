@@ -88,6 +88,7 @@ either path. The [changelog](../CHANGELOG.md) records notable changes.
 
 - [Engineering progress](progress.md) — Verification commands, metric definitions, and open release gates.
 - [Integrated Stage 2 acceptance](testing/stage2-integrated-acceptance.md) — Seven resource contracts, cross-workstream evidence and final acceptance limits.
+- [Float selection and additional conversions](testing/local-graphics-checkpoint.md#stage-31-batch-float-selection-and-additional-conversions) — Twenty forms with signaling-NaN, signed-zero, alias and mask checks.
 - [Float conversions and decomposition](testing/local-graphics-checkpoint.md#stage-31-batch-float-conversions-and-decomposition) — Twenty forms with rounding-boundary, saturation and native validation.
 - [Binary16 rounding and exponents](testing/local-graphics-checkpoint.md#stage-31-batch-binary16-rounding-and-exponents) — Ten forms with exhaustive binary16 checks and retained-half writes.
 - [FP32 rounding and signed-nibble conversion](testing/local-graphics-checkpoint.md#stage-31-batch-fp32-rounding-and-signed-nibble-conversion) — Fixed numerical contract, exponent sweep and native readbacks for ten encoding forms.

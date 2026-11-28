@@ -166,6 +166,7 @@ enum Insn {
     VUnary(Unary, u8, CmpSrc),
     VPackedDot(u8, bool, u8, CmpSrc, CmpSrc, CmpSrc),
     VFloatUnary(u8, u8, CmpSrc),
+    VFloatSelect(u16, u8, CmpSrc, CmpSrc, CmpSrc),
     VByteFloat(u8, u8, CmpSrc),
     VHalfwordThree(u16, u8, CmpSrc, CmpSrc, CmpSrc),
     VPackInteger(bool, u8, CmpSrc, CmpSrc, CmpSrc),
@@ -834,7 +835,8 @@ fn lane_step(
         | Insn::VMask(d, a, b)
         | Insn::VCountAdd(d, a, b)
         | Insn::VMulHighSigned(d, a, b) => Some((d, [a, b, CmpSrc::Imm(0)])),
-        Insn::VHalfwordThree(_, d, a, b, c)
+        Insn::VFloatSelect(_, d, a, b, c)
+        | Insn::VHalfwordThree(_, d, a, b, c)
         | Insn::VPackInteger(_, d, a, b, c)
         | Insn::VHalfword(_, d, a, b, c)
         | Insn::VPackedDot(_, _, d, a, b, c)
@@ -957,10 +959,25 @@ fn lane_step(
                 };
                 (read_vgpr(lane, dst, offset)? / 65536) * 65536 + value.rem_euclid(65536) as u32
             }
+            Insn::VFloatSelect(opcode, ..) => {
+                let half = matches!(opcode, 313 | 314 | 849 | 852);
+                let maximum = matches!(opcode, 272 | 313 | 340 | 852);
+                let result = select_float_value(a, b, half, maximum);
+                let result = if matches!(opcode, 337 | 340 | 849 | 852) {
+                    select_float_value(result, c, half, maximum)
+                } else {
+                    result
+                };
+                if half {
+                    (read_vgpr(lane, dst, offset)? / 65536) * 65536 + result
+                } else {
+                    result
+                }
+            }
             Insn::VFloatUnary(opcode, ..) => {
-                if matches!(opcode,5..=8|10..=11|63..=64|80..=81) {
+                if matches!(opcode,5..=8|10..=12|63..=64|80..=83|89) {
                     let result = conversion_result(opcode, a);
-                    if matches!(opcode, 10 | 80 | 81) {
+                    if matches!(opcode, 10 | 80 | 81 | 82 | 83 | 89) {
                         (read_vgpr(lane, dst, offset)? / 65536) * 65536 + result
                     } else {
                         result
@@ -1840,6 +1857,50 @@ fn decode_one(code: &[u8], offset: usize) -> Result<(Insn, usize), String> {
     let first = word(code, offset)?;
     let fail = |detail: &str| format!("{offset:#x}: {detail}");
     let opcode = (first / 65536) % 1024;
+    let short = (first / 33554432) % 64;
+    let wide =
+        first / 67108864 == 53 && matches!(opcode, 271 | 272 | 313 | 314 | 337 | 340 | 849 | 852);
+    if wide || (first / 2147483648 == 0 && matches!(short, 15 | 16 | 57 | 58)) {
+        let opcode = if wide { opcode } else { short + 256 };
+        let arity = if matches!(opcode, 337 | 340 | 849 | 852) {
+            3
+        } else {
+            2
+        };
+        let (dst, src, len) = if wide {
+            let second = word(code, offset + 4)?;
+            let src = [second % 512, (second / 512) % 512, (second / 262144) % 512];
+            if (first / 256) % 256 != 0 || second / 134217728 != 0 || (arity == 2 && src[2] != 128)
+            {
+                return Err(fail("unsupported float selection fields"));
+            }
+            (first as u8, src, 8)
+        } else {
+            (
+                ((first / 131072) % 256) as u8,
+                [first % 512, 256 + (first / 512) % 256, 128],
+                4,
+            )
+        };
+        if src[..arity].iter().any(|s| *s < 256) {
+            return Err(fail("float selection requires VGPRs"));
+        }
+        return Ok((
+            Insn::VFloatSelect(
+                opcode as u16,
+                dst,
+                CmpSrc::Vgpr(src[0] as u8),
+                CmpSrc::Vgpr(src[1] as u8),
+                if arity == 3 {
+                    CmpSrc::Vgpr(src[2] as u8)
+                } else {
+                    CmpSrc::Imm(0)
+                },
+            ),
+            len,
+        ));
+    }
+
     if first / 67108864 == 53
         && matches!(
             opcode,
@@ -1876,10 +1937,10 @@ fn decode_one(code: &[u8], offset: usize) -> Result<(Insn, usize), String> {
     }
     let short = (first / 512) % 256;
     let wide = first / 67108864 == 53
-        && matches!(opcode, 389..=392 | 394..=395 | 398 | 417..=420 | 447..=448 | 464..=465 | 474..=478);
+        && matches!(opcode, 389..=392 | 394..=396 | 398 | 417..=420 | 447..=448 | 464..=467 | 473..=478);
     if wide
         || (first / 33554432 == 63
-            && matches!(short, 5..=8 | 10..=11 | 14 | 33..=36 | 63..=64 | 80..=81 | 90..=94))
+            && matches!(short, 5..=8 | 10..=12 | 14 | 33..=36 | 63..=64 | 80..=83 | 89..=94))
     {
         let (op, dst, src, len) = if wide {
             let second = word(code, offset + 4)?;
@@ -2883,6 +2944,50 @@ fn conversion_result(opcode: u8, a: u32) -> u32 {
     let infinity = a % 2147483648 == 2139095040;
     let x = conversion_value(a, false);
     match opcode {
+        12 => {
+            if nan {
+                0
+            } else {
+                let whole = x.abs().trunc();
+                let fraction = x.abs() - whole;
+                let rounded = if x < 0.0 {
+                    -(whole + f64::from(u8::from(fraction > 0.5)))
+                } else {
+                    whole + f64::from(u8::from(fraction >= 0.5))
+                };
+                rounded.clamp(-2147483648.0, 2147483647.0) as i64 as u32
+            }
+        }
+        82 | 83 => {
+            let h = a % 65536;
+            if h % 32768 > 31744 {
+                0
+            } else {
+                let value = conversion_value(h, true).trunc();
+                let (lo, hi) = if opcode == 82 {
+                    (0.0, 65535.0)
+                } else {
+                    (-32768.0, 32767.0)
+                };
+                (value.clamp(lo, hi) as i64).rem_euclid(65536) as u32
+            }
+        }
+        89 => {
+            let h = a % 65536;
+            if h.is_multiple_of(32768) || h % 32768 >= 31744 {
+                h
+            } else {
+                let mut value = conversion_value(h, true);
+                while value.abs() >= 1.0 {
+                    value /= 2.0;
+                }
+                while value.abs() < 0.5 {
+                    value *= 2.0;
+                }
+                quantize_conversion(value, true)
+            }
+        }
+
         5 => quantize_conversion(
             if a >= 2147483648 {
                 f64::from(a) - 4294967296.0
@@ -2969,4 +3074,53 @@ fn conversion_result(opcode: u8, a: u32) -> u32 {
         }
         _ => unreachable!("conversion opcode"),
     }
+}
+
+fn select_float_value(a: u32, b: u32, half: bool, maximum: bool) -> u32 {
+    let width = if half { 16 } else { 32 };
+    let sign = 2u64.pow(width - 1);
+    let limit = sign * 2;
+    let (a, b) = (u64::from(a) % limit, u64::from(b) % limit);
+    let infinity = if half { 31744 } else { 2139095040 };
+    let quiet = if half { 512 } else { 4194304 };
+    let classify = |v: u64| {
+        if v % sign <= infinity {
+            0
+        } else if (v / quiet).is_multiple_of(2) {
+            2
+        } else {
+            1
+        }
+    };
+    let (ac, bc) = (classify(a), classify(b));
+    let result = match (ac, bc) {
+        (2, _) => a + quiet,
+        (_, 2) => b + quiet,
+        (1, _) => b,
+        (_, 1) => a,
+        _ => {
+            if a % sign == 0 && b % sign == 0 {
+                if maximum { a.min(b) } else { a.max(b) }
+            } else {
+                // Order signed magnitudes, including infinity, without host float comparisons.
+                let order = |v: u64| {
+                    if v >= sign {
+                        -(v as i64 % sign as i64)
+                    } else {
+                        v as i64
+                    }
+                };
+                if if maximum {
+                    order(a) >= order(b)
+                } else {
+                    order(a) < order(b)
+                } {
+                    a
+                } else {
+                    b
+                }
+            }
+        }
+    };
+    result as u32
 }

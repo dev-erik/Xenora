@@ -3654,3 +3654,243 @@ gpu = "acceptance pending"
 recognized = true
 decoded = true
 llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_rpi_i32_f32_e32"
+encoding = "VOP1; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed IEEE numerical mode; low-half writes retain upper destination bits"
+lowering = "MSL integer-bit min/max or conversion; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_rpi_i32_f32_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed IEEE numerical mode; low-half writes retain upper destination bits"
+lowering = "MSL integer-bit min/max or conversion; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_u16_f16_e32"
+encoding = "VOP1; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed IEEE numerical mode; low-half writes retain upper destination bits"
+lowering = "MSL integer-bit min/max or conversion; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_u16_f16_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed IEEE numerical mode; low-half writes retain upper destination bits"
+lowering = "MSL integer-bit min/max or conversion; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_i16_f16_e32"
+encoding = "VOP1; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed IEEE numerical mode; low-half writes retain upper destination bits"
+lowering = "MSL integer-bit min/max or conversion; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_i16_f16_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed IEEE numerical mode; low-half writes retain upper destination bits"
+lowering = "MSL integer-bit min/max or conversion; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_frexp_mant_f16_e32"
+encoding = "VOP1; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed IEEE numerical mode; low-half writes retain upper destination bits"
+lowering = "MSL integer-bit min/max or conversion; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_frexp_mant_f16_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed IEEE numerical mode; low-half writes retain upper destination bits"
+lowering = "MSL integer-bit min/max or conversion; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_min_f32_e32"
+encoding = "VOP2; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed IEEE numerical mode; low-half writes retain upper destination bits"
+lowering = "MSL integer-bit min/max or conversion; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_min_f32_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed IEEE numerical mode; low-half writes retain upper destination bits"
+lowering = "MSL integer-bit min/max or conversion; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_max_f32_e32"
+encoding = "VOP2; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed IEEE numerical mode; low-half writes retain upper destination bits"
+lowering = "MSL integer-bit min/max or conversion; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_max_f32_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed IEEE numerical mode; low-half writes retain upper destination bits"
+lowering = "MSL integer-bit min/max or conversion; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_max_f16_e32"
+encoding = "VOP2; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed IEEE numerical mode; low-half writes retain upper destination bits"
+lowering = "MSL integer-bit min/max or conversion; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_max_f16_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed IEEE numerical mode; low-half writes retain upper destination bits"
+lowering = "MSL integer-bit min/max or conversion; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_min_f16_e32"
+encoding = "VOP2; default VGPR operands; modifiers rejected"
+representation = "4 B; fixed IEEE numerical mode; low-half writes retain upper destination bits"
+lowering = "MSL integer-bit min/max or conversion; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_min_f16_e64"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed IEEE numerical mode; low-half writes retain upper destination bits"
+lowering = "MSL integer-bit min/max or conversion; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_min3_f32"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed IEEE numerical mode; low-half writes retain upper destination bits"
+lowering = "MSL integer-bit min/max or conversion; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_max3_f32"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed IEEE numerical mode; low-half writes retain upper destination bits"
+lowering = "MSL integer-bit min/max or conversion; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_min3_f16"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed IEEE numerical mode; low-half writes retain upper destination bits"
+lowering = "MSL integer-bit min/max or conversion; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_max3_f16"
+encoding = "VOP3; default VGPR operands; modifiers rejected"
+representation = "8 B; fixed IEEE numerical mode; low-half writes retain upper destination bits"
+lowering = "MSL integer-bit min/max or conversion; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
