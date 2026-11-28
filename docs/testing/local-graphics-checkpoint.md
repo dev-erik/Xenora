@@ -2769,3 +2769,52 @@ remaining float predicates/types, arbitrary VOP3 destinations/modifiers,
 graphics/helper lanes, guest MODE updates and floating-point exception state
 remain outside this batch. The original twelve-form historical contract is
 preserved separately from the current comparison contract.
+
+
+## Stage 3.3 second fifty comparison forms
+
+28 November 2026, local native ARM64 Apple M4 Max. The increment adds ten
+VOPC F32 forms, sixteen VOP3 F32 forms, sixteen VOPC F16 forms and eight VOP3
+F16 forms. The bounded comparison total is **112/419**, with **307** undecoded;
+the complete inventory is **625/1465**, with **840** undecoded. See the
+[comparison contract](../shaders/vector-compare.md#current-contract-fifty-additional-comparison-forms)
+for exact opcodes, operand restrictions and numerical semantics.
+
+Before implementation, the new LLVM fixture failed semantic admission at its
+first unsupported opcode (`artifacts/comparison-float-before.log`). Afterward:
+
+- Affected ISA, decoder, reference, shader and semantic-review CPU suites:
+  **1,215 passed, 134 ignored**, none failed (`artifacts/comparison-float-cpu.log`).
+  Ignored tests are not counted as executed GPU evidence.
+- Full decoder ignored/oracle gate: **51 passed**, including exact LLVM bytes
+  for all fifty new forms and the expanded **601-form** fixture comparison
+  (`artifacts/comparison-float-llvm.log`).
+- `scripts/validate-comparisons.sh` passed both fifty-form batches, inventory
+  equality, masks, fixtures and generated documentation checks. Logs are in
+  `artifacts/comparisons-5R7N2F/` and `artifacts/comparison-float-integrated.log`.
+  The new Metal target passed three tests: two host checks and one native test
+  that executes all fifty forms. The prior batch passed eight tests, four native.
+- Native checks enabled Metal API validation and shader validation, reporting
+  to stderr and aborting on shader faults. Independent expected values use host
+  F32 comparisons and arithmetic binary16-to-f64 conversion, not production
+  integer-key predicates. Readbacks cover NaNs of both signs, infinities,
+  signed zeros, subnormal boundaries, FP16 high-bit garbage, both VCC halves,
+  sparse/empty/full EXEC, source aliasing, VCC replacement and partial 13-lane
+  Wave32 launches. This is representative boundary coverage, not exhaustive
+  testing of every floating-point operand pair.
+- Workspace all-target/all-feature Clippy passed without warnings
+  (`artifacts/comparison-float-clippy.log`).
+
+Reproduce both batches on native Apple Silicon:
+
+```sh
+./scripts/validate-comparisons.sh
+```
+
+Independent acceptance remains pending. These are original synthetic gfx1030
+programs running on Metal, not AMD or Xbox hardware verification. FP16 e64 O
+and unordered/negated predicates, broader modifiers/destinations, dynamic EXEC,
+CMPX, graphics/helper lanes and guest floating-point exception/MODE state remain
+outside this increment. Implementation-team review found no concrete mismatch
+between the decoder admission, reference semantics and Metal predicates; it does
+not replace independent acceptance.

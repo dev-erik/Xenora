@@ -298,7 +298,8 @@ impl Comparison {
 pub enum VectorComparison {
     Integer32(Comparison),
     Integer16(Comparison),
-    OrderedFloat32(u8),
+    Float32(u8),
+    Float16(u8),
 }
 
 impl VectorComparison {
@@ -309,7 +310,9 @@ impl VectorComparison {
             signed,
         };
         match opcode {
-            1..=6 => Some(Self::OrderedFloat32(opcode as u8)),
+            0..=15 => Some(Self::Float32(opcode as u8)),
+            200..=207 => Some(Self::Float16((opcode - 200) as u8)),
+            232..=239 => Some(Self::Float16((opcode - 224) as u8)),
             128..=135 => Some(Self::Integer32(relation(128, true))),
             192..=199 => Some(Self::Integer32(relation(192, false))),
             137..=142 => Some(Self::Integer16(relation(136, true))),
@@ -335,30 +338,45 @@ impl VectorComparison {
                 };
                 c.holds(extend(a), extend(b))
             }
-            Self::OrderedFloat32(predicate) => {
-                // AMD §12.9 ordered predicates exclude both quiet and signaling NaNs.
-                // Compare sign/magnitude directly, preserving synthetic-mode denormals.
-                let (am, bm) = (a & 0x7fff_ffff, b & 0x7fff_ffff);
-                if am > 0x7f80_0000 || bm > 0x7f80_0000 {
-                    return false;
-                }
-                let equal = a == b || (am == 0 && bm == 0);
-                let less = !equal
-                    && if (a ^ b) >> 31 != 0 {
-                        a >> 31 != 0
-                    } else if a >> 31 != 0 {
+            Self::Float32(predicate) | Self::Float16(predicate) => {
+                // Compare IEEE sign/magnitude directly: no host float mode or sortable keys.
+                let (mask, sign, infinity) = if matches!(self, Self::Float16(_)) {
+                    (0xffff, 0x8000, 0x7c00)
+                } else {
+                    (u32::MAX, 0x8000_0000, 0x7f80_0000)
+                };
+                let (a, b) = (a & mask, b & mask);
+                let (am, bm) = (a & (sign - 1), b & (sign - 1));
+                let unordered = am > infinity || bm > infinity;
+                let equal = !unordered && (a == b || (am == 0 && bm == 0));
+                let less = !unordered
+                    && !equal
+                    && if (a ^ b) & sign != 0 {
+                        a & sign != 0
+                    } else if a & sign != 0 {
                         am > bm
                     } else {
                         am < bm
                     };
+                let greater = !unordered && !less && !equal;
                 match predicate {
+                    0 => false,
                     1 => less,
                     2 => equal,
                     3 => less || equal,
-                    4 => !less && !equal,
-                    5 => !equal,
-                    6 => !less,
-                    _ => unreachable!("ordered float predicate"),
+                    4 => greater,
+                    5 => less || greater,
+                    6 => greater || equal,
+                    7 => !unordered,
+                    8 => unordered,
+                    9 => !(greater || equal),
+                    10 => !(less || greater),
+                    11 => !greater,
+                    12 => !(less || equal),
+                    13 => !equal,
+                    14 => !less,
+                    15 => true,
+                    _ => unreachable!("float predicate"),
                 }
             }
         }
@@ -1278,7 +1296,7 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
                 )
             }
             [dst, flags, opcode, 0xd4, tail @ ..]
-                if matches!(*opcode, 128..=135 | 137..=142 | 169..=174 | 192..=199) =>
+                if matches!(*opcode, 0..=15 | 128..=135 | 137..=142 | 169..=174 | 192..=199 | 200..=206 | 239) =>
             {
                 let raw = tail
                     .get(..4)
@@ -1817,11 +1835,14 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
             [lo, packed, upper, tag @ 0x7c..=0x7d, tail @ ..]
                 if matches!(
                     (u16::from(*tag & 1) << 7) | u16::from(*upper >> 1),
-                    1..=6 | 128..=135 | 137..=142 | 169..=174 | 192..=199
+                    0..=15 | 128..=135 | 137..=142 | 169..=174 | 192..=207 | 232..=239
                 ) =>
             {
                 let opcode = (u16::from(*tag & 1) << 7) | u16::from(*upper >> 1);
                 let comparison = VectorComparison::from_opcode(opcode).unwrap();
+                if matches!(comparison, VectorComparison::Float16(_)) && packed & 1 == 0 {
+                    return Err(error(offset, "FP16 VOPC requires VGPR SRC0"));
+                }
                 let vsrc1 = (packed >> 1) | ((upper & 1) << 7);
                 let (src0, length) =
                     decode_vector_source(*lo, *packed, tail, offset, "unsupported VOPC source")?;

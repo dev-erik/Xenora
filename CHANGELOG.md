@@ -10,6 +10,19 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Added the next fifty bounded compute comparison forms: e32 F32 opcodes 0
+  and 7–15, e64 F32 0–15, e32 F16 200–207 and 232–239, and e64 F16
+  200–206 and 239. IEEE predicates preserve subnormals without exceptions;
+  F16 uses low16 bits and ignores upper bits. E32 F16 is VGPR-only; e32 F32
+  retains existing scalar/inline/literal sources. E64 requires two plain VGPR
+  sources, VCC destination 106, zero flags and unused SRC2=128. F16 e64
+  207 and 232–238, broader modifiers and SGPR destinations remain unsupported.
+  S3.3 rises from 62 to 112/419 (307 remaining), overall from 575 to 625/1465
+  (840 remaining); missing VOPC/VOP3 forms fall from 156/163 to 130/139.
+  Local CPU, LLVM encoding and native Metal checks passed for all fifty new
+  forms; independent acceptance remains pending.
+  `scripts/validate-comparisons.sh` covers both fifty-form batches. This is local
+  synthetic gfx1030 implementation coverage, not Xbox verification.
 - Added fifty bounded compute comparison forms: low-half I16/U16 relations,
   I32/U32 constant predicates and VOP3 comparisons, plus six ordered F32 e32
   predicates. The 22 VOPC forms retain the full existing SRC0 domain; only the
@@ -20,7 +33,7 @@ remains unsupported.
   EXEC/SCC and support partial Wave32 or explicitly complete Wave64 launches.
   Integer-bit FP32 comparison preserves subnormals and treats NaNs as unordered
   under the fixed synthetic mode, without exceptions or MODE updates. Coverage
-  is now 62/419 comparison forms and 575/1465 total forms. Native Apple M4 Max
+  at that checkpoint was 62/419 comparison forms and 575/1465 total forms. Native Apple M4 Max
   readbacks and exact LLVM encoding checks passed; independent acceptance remains
   pending. `scripts/validate-comparisons.sh` reproduces the batch validation.
 - Added the last two bounded arithmetic forms, lighting multiply and packed-byte

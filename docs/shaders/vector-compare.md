@@ -2,10 +2,12 @@
 
 ## Current contract: fifty additional comparison forms
 
-The current compute subset contains 62 comparison forms: the original twelve
-VOPC I32/U32 relations plus the fifty forms below. This section supersedes the
+The current compute subset contains 112 comparison forms: the original twelve
+VOPC I32/U32 relations, the first fifty in the table below and the next fifty.
+Native validation and independent acceptance for the next fifty remain pending.
+This section supersedes the
 historical Wave32-only scope and rejection list preserved below. Implementation
-coverage is separate from independent acceptance. Local Apple M4 Max readbacks
+coverage is separate from independent acceptance. For the first fifty only, local Apple M4 Max readbacks
 passed with Metal API and shader validation enabled; see the
 [batch checkpoint](../testing/local-graphics-checkpoint.md#stage-33-first-fifty-comparison-forms).
 
@@ -17,9 +19,23 @@ passed with Metal API and shader validation enabled; see the
 | VOP3 I32 / U32 | 128–135 / 192–199 | F, LT, EQ, LE, GT, NE, GE, T | 16 |
 | VOPC F32 | 1–6 | LT, EQ, LE, GT, LG, GE | 6 |
 
+The next fifty bounded comparison forms passed local CPU, LLVM and native Metal
+checks; independent acceptance remains pending. Added forms: e32 F32 opcodes 0 and 7–15 (10), e64 F32
+0–15 (16), e32 F16 200–207 and 232–239 (16), and e64 F16 200–206 and
+239 (8). S3.3 rises from 62 to 112/419 (307 remaining); overall coverage
+rises from 575 to 625/1465 (840 remaining). These are implementation counts,
+not acceptance results. See the [floating comparison checkpoint](../testing/local-graphics-checkpoint.md#stage-33-second-fifty-comparison-forms).
+
+E32 F32 retains the existing scalar/inline/literal source domain. E32 F16
+requires VGPR sources only. All e64 comparisons require two plain VGPR sources,
+VCC destination 106, zero flags/modifiers/reserved fields and unused SRC2=128.
+F16 compares low16 bits and ignores upper bits. F16 e64 opcodes 207 and
+232–238 remain unsupported; broader modifiers and SGPR destinations are future
+work. This is a local synthetic gfx1030 contract, not Xbox verification.
+
 ### Admission and operands
 
-The 22 new VOPC forms inherit the full existing `vector_src0` domain:
+The first batch’s 22 VOPC forms and the next batch’s e32 F32 forms inherit the full existing `vector_src0` domain:
 normal SGPR selectors 0–105, VCC_LO/HI selectors 106/107, EXEC_LO/HI
 selectors 126/127, inline integer selectors 128–208, inline floating-bit
 selectors 240–248, literal selector 255 (one complete following word), and
@@ -27,7 +43,7 @@ VGPR selectors 256–511. VOPC VSRC1 is a VGPR index 0–255. Other SRC0 selecto
 including SDWA and DPP, remain rejected. The original twelve VOPC I32/U32
 relations retain this existing source admission and its state checks.
 
-Only the 28 VOP3 additions require ordinary VGPR SRC0/SRC1 selectors 256–511.
+All VOP3 comparisons require ordinary VGPR SRC0/SRC1 selectors 256–511.
 VOP3 requires destination selector 106 (VCC), zero ABS/NEG/OP_SEL/CLAMP/OMOD
 and reserved fields, and unused SRC2 selector 128 (inline integer zero).
 SRC2 is padding, not a third operand read. Other scalar destinations and scalar,
@@ -72,13 +88,18 @@ See the [wave configuration interface](../interfaces.md#explicit-complete-wave-w
 
 ### Ordered FP32 numerical contract
 
-Only the six e32 predicates in the table are implemented for F32; this adds no
-F32 e64, unordered, negated, constant or class comparisons. Either signaling or
-quiet NaN makes every supported predicate false, including LG. LG means ordered
-less-or-greater, not an unordered host-language inequality. Positive and negative
-zero compare equal; neither is less or greater. Infinities follow numerical
-order. Positive and negative subnormals are preserved under the fixed synthetic
-input-denormal-preserving mode.
+F32 e32/e64 and F16 e32 admit all sixteen IEEE predicates; F16 e64 admits
+F, LT, EQ, LE, GT, LG, GE and TRU. Predicate order is F, LT, EQ, LE, GT, LG,
+GE, O, U, NGE, NLG, NGT, NLE, NEQ, NLT, TRU. F is always false and TRU always
+true. Either signaling or quiet NaN makes LT/EQ/LE/GT/LG/GE/O false and
+U/NGE/NLG/NGT/NLE/NEQ/NLT true. O tests neither input is NaN; U is
+`isNan(a) || isNan(b)`. LG is ordered less-or-greater; NEQ includes unordered
+inputs. Signed zeros compare equal, infinities follow numerical order and
+F16/F32 subnormals are preserved under the fixed synthetic mode. No guest
+floating-point exception effects or MODE updates are added.
+
+The heading anchor is retained; this numerical contract now covers F16/F32
+and predicates beyond the first batch’s ordered FP32 subset.
 
 Comparison uses raw integer bits, with explicit NaN classification, signed-zero
 equivalence and sign-aware ordering, avoiding dependence on Metal floating-point
@@ -93,7 +114,10 @@ The public [AMD RDNA2 guide](https://www.amd.com/content/dam/amd/en/documents/ra
 §§3.9, 6.2–6.5 and 12.9, supplies mask, operand and numerical semantics.
 Use the detailed opcode Table 61 with the pinned
 [AMD metadata snapshot](../../crates/isa/data/rdna2.jsonl), rather than the
-conflicting summary ranges in Tables 58/60. The
+conflicting summary ranges in Tables 58/60. Table 57’s U expression has a typo:
+use `isNan(a) || isNan(b)`. The discontinuous F16 ranges 200–207 and 232–239
+are verified against the pinned XML and LLVM encodings; that source/encoding
+cross-check does not establish passing native validation. The
 [source provenance](../research/rdna2.md#table-provenance) records XML SHA-256
 `d671ecbc36543674ab59e9b2feffd56718fd2137e7ad913c314f2e2508b9f4f7`.
 Destination 106 and unused SRC2=128 delimit this supported subset; they do not
@@ -101,7 +125,9 @@ claim all other AMD encodings are invalid. LLVM encoding checks establish tool
 acceptance, not numerical behavior or hardware verification.
 
 Run `./scripts/validate-comparisons.sh` from the repository root for CPU, LLVM
-and native Metal checks. Local readback is separate from independent acceptance,
+and native Metal checks for both fifty-form batches (`comparison_batch` and
+`comparison_float`). The script also checks fixture reassembly. Its full gate
+result remains pending while native validation runs. Local readback is separate from independent acceptance,
 which remains pending. Historical results below cover only their original subset.
 
 ## Historical contract: issue #186 (superseded scope)

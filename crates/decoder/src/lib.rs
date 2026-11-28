@@ -47,7 +47,57 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-const HANDWRITTEN_FORMS: [(&str, EncodingFamily); 499] = [
+const HANDWRITTEN_FORMS: [(&str, EncodingFamily); 549] = [
+    ("V_CMP_F_F32", EncodingFamily::Vopc),
+    ("V_CMP_O_F32", EncodingFamily::Vopc),
+    ("V_CMP_U_F32", EncodingFamily::Vopc),
+    ("V_CMP_NGE_F32", EncodingFamily::Vopc),
+    ("V_CMP_NLG_F32", EncodingFamily::Vopc),
+    ("V_CMP_NGT_F32", EncodingFamily::Vopc),
+    ("V_CMP_NLE_F32", EncodingFamily::Vopc),
+    ("V_CMP_NEQ_F32", EncodingFamily::Vopc),
+    ("V_CMP_NLT_F32", EncodingFamily::Vopc),
+    ("V_CMP_TRU_F32", EncodingFamily::Vopc),
+    ("V_CMP_F_F16", EncodingFamily::Vopc),
+    ("V_CMP_LT_F16", EncodingFamily::Vopc),
+    ("V_CMP_EQ_F16", EncodingFamily::Vopc),
+    ("V_CMP_LE_F16", EncodingFamily::Vopc),
+    ("V_CMP_GT_F16", EncodingFamily::Vopc),
+    ("V_CMP_LG_F16", EncodingFamily::Vopc),
+    ("V_CMP_GE_F16", EncodingFamily::Vopc),
+    ("V_CMP_O_F16", EncodingFamily::Vopc),
+    ("V_CMP_U_F16", EncodingFamily::Vopc),
+    ("V_CMP_NGE_F16", EncodingFamily::Vopc),
+    ("V_CMP_NLG_F16", EncodingFamily::Vopc),
+    ("V_CMP_NGT_F16", EncodingFamily::Vopc),
+    ("V_CMP_NLE_F16", EncodingFamily::Vopc),
+    ("V_CMP_NEQ_F16", EncodingFamily::Vopc),
+    ("V_CMP_NLT_F16", EncodingFamily::Vopc),
+    ("V_CMP_TRU_F16", EncodingFamily::Vopc),
+    ("V_CMP_F_F32", EncodingFamily::Vop3),
+    ("V_CMP_LT_F32", EncodingFamily::Vop3),
+    ("V_CMP_EQ_F32", EncodingFamily::Vop3),
+    ("V_CMP_LE_F32", EncodingFamily::Vop3),
+    ("V_CMP_GT_F32", EncodingFamily::Vop3),
+    ("V_CMP_LG_F32", EncodingFamily::Vop3),
+    ("V_CMP_GE_F32", EncodingFamily::Vop3),
+    ("V_CMP_O_F32", EncodingFamily::Vop3),
+    ("V_CMP_U_F32", EncodingFamily::Vop3),
+    ("V_CMP_NGE_F32", EncodingFamily::Vop3),
+    ("V_CMP_NLG_F32", EncodingFamily::Vop3),
+    ("V_CMP_NGT_F32", EncodingFamily::Vop3),
+    ("V_CMP_NLE_F32", EncodingFamily::Vop3),
+    ("V_CMP_NEQ_F32", EncodingFamily::Vop3),
+    ("V_CMP_NLT_F32", EncodingFamily::Vop3),
+    ("V_CMP_TRU_F32", EncodingFamily::Vop3),
+    ("V_CMP_F_F16", EncodingFamily::Vop3),
+    ("V_CMP_LT_F16", EncodingFamily::Vop3),
+    ("V_CMP_EQ_F16", EncodingFamily::Vop3),
+    ("V_CMP_LE_F16", EncodingFamily::Vop3),
+    ("V_CMP_GT_F16", EncodingFamily::Vop3),
+    ("V_CMP_LG_F16", EncodingFamily::Vop3),
+    ("V_CMP_GE_F16", EncodingFamily::Vop3),
+    ("V_CMP_TRU_F16", EncodingFamily::Vop3),
     ("V_CMP_LT_I16", EncodingFamily::Vopc),
     ("V_CMP_EQ_I16", EncodingFamily::Vopc),
     ("V_CMP_LE_I16", EncodingFamily::Vopc),
@@ -741,7 +791,7 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
         && compare_opcode <= 255
         && let Some(op) = TypedVectorCompareOp::from_opcode(compare_opcode as u8)
         && (compare_wide || !matches!(compare_opcode, 129..=134 | 193..=198))
-        && (!compare_wide || compare_opcode >= 128)
+        && (!compare_wide || !matches!(compare_opcode, 207 | 232..=238))
     {
         let mnemonic = op.mnemonic(compare_wide);
         let (src0, src1, len) = if compare_wide {
@@ -758,6 +808,12 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
             }
             (VectorSource::Register(second as u8), (second >> 9) as u8, 8)
         } else {
+            if compare_opcode >= 200 && first & 0x100 == 0 {
+                return Err(unsupported(
+                    mnemonic,
+                    "FP16 comparison requires plain VGPR sources",
+                ));
+            }
             let (src0, len) = vector_src0(first, bytes, mnemonic)?;
             (src0, (first >> 9) as u8, len)
         };

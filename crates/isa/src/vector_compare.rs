@@ -3,14 +3,14 @@
 
 use crate::VectorCompareOp;
 
-/// Integer 16/32-bit or ordered float32 comparison writing a VCC mask.
+/// Integer 16/32-bit or floating 16/32-bit comparison writing a VCC mask.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct TypedVectorCompareOp(u8);
 
 impl TypedVectorCompareOp {
     /// Recognized comparison opcode; operand admission remains decoder-specific.
     pub fn from_opcode(opcode: u8) -> Option<Self> {
-        matches!(opcode, 1..=6 | 128..=135 | 137..=142 | 169..=174 | 192..=199)
+        matches!(opcode, 0..=15 | 128..=135 | 137..=142 | 169..=174 | 192..=207 | 232..=239)
             .then_some(Self(opcode))
     }
 
@@ -22,6 +22,59 @@ impl TypedVectorCompareOp {
     /// Assembly spelling for the selected encoding.
     pub fn mnemonic(self, wide: bool) -> &'static str {
         match (self.0, wide) {
+            (0, false) => "v_cmp_f_f32_e32",
+            (0, true) => "v_cmp_f_f32_e64",
+            (7, false) => "v_cmp_o_f32_e32",
+            (7, true) => "v_cmp_o_f32_e64",
+            (8, false) => "v_cmp_u_f32_e32",
+            (8, true) => "v_cmp_u_f32_e64",
+            (9, false) => "v_cmp_nge_f32_e32",
+            (9, true) => "v_cmp_nge_f32_e64",
+            (10, false) => "v_cmp_nlg_f32_e32",
+            (10, true) => "v_cmp_nlg_f32_e64",
+            (11, false) => "v_cmp_ngt_f32_e32",
+            (11, true) => "v_cmp_ngt_f32_e64",
+            (12, false) => "v_cmp_nle_f32_e32",
+            (12, true) => "v_cmp_nle_f32_e64",
+            (13, false) => "v_cmp_neq_f32_e32",
+            (13, true) => "v_cmp_neq_f32_e64",
+            (14, false) => "v_cmp_nlt_f32_e32",
+            (14, true) => "v_cmp_nlt_f32_e64",
+            (15, false) => "v_cmp_tru_f32_e32",
+            (15, true) => "v_cmp_tru_f32_e64",
+            (200, false) => "v_cmp_f_f16_e32",
+            (200, true) => "v_cmp_f_f16_e64",
+            (201, false) => "v_cmp_lt_f16_e32",
+            (201, true) => "v_cmp_lt_f16_e64",
+            (202, false) => "v_cmp_eq_f16_e32",
+            (202, true) => "v_cmp_eq_f16_e64",
+            (203, false) => "v_cmp_le_f16_e32",
+            (203, true) => "v_cmp_le_f16_e64",
+            (204, false) => "v_cmp_gt_f16_e32",
+            (204, true) => "v_cmp_gt_f16_e64",
+            (205, false) => "v_cmp_lg_f16_e32",
+            (205, true) => "v_cmp_lg_f16_e64",
+            (206, false) => "v_cmp_ge_f16_e32",
+            (206, true) => "v_cmp_ge_f16_e64",
+            (207, false) => "v_cmp_o_f16_e32",
+            (207, true) => "v_cmp_o_f16_e64",
+            (232, false) => "v_cmp_u_f16_e32",
+            (232, true) => "v_cmp_u_f16_e64",
+            (233, false) => "v_cmp_nge_f16_e32",
+            (233, true) => "v_cmp_nge_f16_e64",
+            (234, false) => "v_cmp_nlg_f16_e32",
+            (234, true) => "v_cmp_nlg_f16_e64",
+            (235, false) => "v_cmp_ngt_f16_e32",
+            (235, true) => "v_cmp_ngt_f16_e64",
+            (236, false) => "v_cmp_nle_f16_e32",
+            (236, true) => "v_cmp_nle_f16_e64",
+            (237, false) => "v_cmp_neq_f16_e32",
+            (237, true) => "v_cmp_neq_f16_e64",
+            (238, false) => "v_cmp_nlt_f16_e32",
+            (238, true) => "v_cmp_nlt_f16_e64",
+            (239, false) => "v_cmp_tru_f16_e32",
+            (239, true) => "v_cmp_tru_f16_e64",
+
             (1, false) => "v_cmp_lt_f32_e32",
             (1, true) => "v_cmp_lt_f32_e64",
             (2, false) => "v_cmp_eq_f32_e32",

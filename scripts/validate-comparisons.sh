@@ -3,7 +3,7 @@
 set -euo pipefail
 if [[ ${1:-} == --help ]]; then
     echo 'Usage: scripts/validate-comparisons.sh'
-    echo 'Validates the first 50-form S3.3 batch: CPU admission/reference, LLVM encodings and native Metal masks.'
+    echo 'Validates the first two 50-form S3.3 batches: CPU admission/reference, LLVM encodings and native Metal masks.'
     echo 'Requires native arm64 macOS, the repository Rust toolchain and LLVM.'
     echo 'Logs are saved under artifacts/comparisons-*. No rendering window opens.'
     exit 0
@@ -42,11 +42,11 @@ tests() {
     fi
 }
 echo "Logs: $logs"
-tests cpu cargo test --locked -p xenora-decoder -p xenora-shader -p xenora-ref --test comparison_batch --no-fail-fast
+tests cpu cargo test --locked -p xenora-decoder -p xenora-shader -p xenora-ref --test comparison_batch --test comparison_float --no-fail-fast
 tests fixtures-decoder cargo test --locked -p xenora-decoder --test semantic_forms
 tests masks cargo test --locked -p xenora-semantic-review --test branch_mask_nonzero --test wave64_independent --test wave64_limits --no-fail-fast
-tests llvm cargo test --locked -p xenora-decoder --test comparison_batch -- --include-ignored
-tests metal cargo test --locked -p xenora-metal --features gpu-tests --test comparison_batch -- --include-ignored --test-threads=1
+tests llvm cargo test --locked -p xenora-decoder --test comparison_batch --test comparison_float -- --include-ignored
+tests metal cargo test --locked -p xenora-metal --features gpu-tests --test comparison_batch --test comparison_float -- --include-ignored --test-threads=1
 run fixtures scripts/assemble-fixture.sh --check
 run status python3 scripts/audit/status.py --check
 run semantics python3 scripts/audit/semantic_coverage.py --check

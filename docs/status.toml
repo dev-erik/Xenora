@@ -6894,3 +6894,603 @@ gpu = "acceptance pending"
 recognized = true
 decoded = true
 llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_f_f32_e32"
+encoding = "VOPC; existing scalar, inline, literal or VGPR SRC0; VGPR SRC1"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_o_f32_e32"
+encoding = "VOPC; existing scalar, inline, literal or VGPR SRC0; VGPR SRC1"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_u_f32_e32"
+encoding = "VOPC; existing scalar, inline, literal or VGPR SRC0; VGPR SRC1"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_nge_f32_e32"
+encoding = "VOPC; existing scalar, inline, literal or VGPR SRC0; VGPR SRC1"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_nlg_f32_e32"
+encoding = "VOPC; existing scalar, inline, literal or VGPR SRC0; VGPR SRC1"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_ngt_f32_e32"
+encoding = "VOPC; existing scalar, inline, literal or VGPR SRC0; VGPR SRC1"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_nle_f32_e32"
+encoding = "VOPC; existing scalar, inline, literal or VGPR SRC0; VGPR SRC1"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_neq_f32_e32"
+encoding = "VOPC; existing scalar, inline, literal or VGPR SRC0; VGPR SRC1"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_nlt_f32_e32"
+encoding = "VOPC; existing scalar, inline, literal or VGPR SRC0; VGPR SRC1"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_tru_f32_e32"
+encoding = "VOPC; existing scalar, inline, literal or VGPR SRC0; VGPR SRC1"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_f_f16_e32"
+encoding = "VOPC; VGPR sources only; low-half operands"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_lt_f16_e32"
+encoding = "VOPC; VGPR sources only; low-half operands"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_eq_f16_e32"
+encoding = "VOPC; VGPR sources only; low-half operands"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_le_f16_e32"
+encoding = "VOPC; VGPR sources only; low-half operands"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_gt_f16_e32"
+encoding = "VOPC; VGPR sources only; low-half operands"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_lg_f16_e32"
+encoding = "VOPC; VGPR sources only; low-half operands"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_ge_f16_e32"
+encoding = "VOPC; VGPR sources only; low-half operands"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_o_f16_e32"
+encoding = "VOPC; VGPR sources only; low-half operands"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_u_f16_e32"
+encoding = "VOPC; VGPR sources only; low-half operands"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_nge_f16_e32"
+encoding = "VOPC; VGPR sources only; low-half operands"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_nlg_f16_e32"
+encoding = "VOPC; VGPR sources only; low-half operands"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_ngt_f16_e32"
+encoding = "VOPC; VGPR sources only; low-half operands"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_nle_f16_e32"
+encoding = "VOPC; VGPR sources only; low-half operands"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_neq_f16_e32"
+encoding = "VOPC; VGPR sources only; low-half operands"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_nlt_f16_e32"
+encoding = "VOPC; VGPR sources only; low-half operands"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_tru_f16_e32"
+encoding = "VOPC; VGPR sources only; low-half operands"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_f_f32_e64"
+encoding = "VOP3; VCC destination, two VGPR sources, unused SRC2 selector 128; no flags or modifiers"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_lt_f32_e64"
+encoding = "VOP3; VCC destination, two VGPR sources, unused SRC2 selector 128; no flags or modifiers"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_eq_f32_e64"
+encoding = "VOP3; VCC destination, two VGPR sources, unused SRC2 selector 128; no flags or modifiers"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_le_f32_e64"
+encoding = "VOP3; VCC destination, two VGPR sources, unused SRC2 selector 128; no flags or modifiers"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_gt_f32_e64"
+encoding = "VOP3; VCC destination, two VGPR sources, unused SRC2 selector 128; no flags or modifiers"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_lg_f32_e64"
+encoding = "VOP3; VCC destination, two VGPR sources, unused SRC2 selector 128; no flags or modifiers"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_ge_f32_e64"
+encoding = "VOP3; VCC destination, two VGPR sources, unused SRC2 selector 128; no flags or modifiers"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_o_f32_e64"
+encoding = "VOP3; VCC destination, two VGPR sources, unused SRC2 selector 128; no flags or modifiers"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_u_f32_e64"
+encoding = "VOP3; VCC destination, two VGPR sources, unused SRC2 selector 128; no flags or modifiers"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_nge_f32_e64"
+encoding = "VOP3; VCC destination, two VGPR sources, unused SRC2 selector 128; no flags or modifiers"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_nlg_f32_e64"
+encoding = "VOP3; VCC destination, two VGPR sources, unused SRC2 selector 128; no flags or modifiers"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_ngt_f32_e64"
+encoding = "VOP3; VCC destination, two VGPR sources, unused SRC2 selector 128; no flags or modifiers"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_nle_f32_e64"
+encoding = "VOP3; VCC destination, two VGPR sources, unused SRC2 selector 128; no flags or modifiers"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_neq_f32_e64"
+encoding = "VOP3; VCC destination, two VGPR sources, unused SRC2 selector 128; no flags or modifiers"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_nlt_f32_e64"
+encoding = "VOP3; VCC destination, two VGPR sources, unused SRC2 selector 128; no flags or modifiers"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_tru_f32_e64"
+encoding = "VOP3; VCC destination, two VGPR sources, unused SRC2 selector 128; no flags or modifiers"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_f_f16_e64"
+encoding = "VOP3; VCC destination, two VGPR sources, unused SRC2 selector 128; no flags or modifiers"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_lt_f16_e64"
+encoding = "VOP3; VCC destination, two VGPR sources, unused SRC2 selector 128; no flags or modifiers"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_eq_f16_e64"
+encoding = "VOP3; VCC destination, two VGPR sources, unused SRC2 selector 128; no flags or modifiers"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_le_f16_e64"
+encoding = "VOP3; VCC destination, two VGPR sources, unused SRC2 selector 128; no flags or modifiers"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_gt_f16_e64"
+encoding = "VOP3; VCC destination, two VGPR sources, unused SRC2 selector 128; no flags or modifiers"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_lg_f16_e64"
+encoding = "VOP3; VCC destination, two VGPR sources, unused SRC2 selector 128; no flags or modifiers"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_ge_f16_e64"
+encoding = "VOP3; VCC destination, two VGPR sources, unused SRC2 selector 128; no flags or modifiers"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_tru_f16_e64"
+encoding = "VOP3; VCC destination, two VGPR sources, unused SRC2 selector 128; no flags or modifiers"
+representation = "TypedVectorCompareOp; compute Wave32/64 under the bounded VCC contract"
+lowering = "MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes"
+reference = "implemented"
+cpu = "local comparison admission and independent reference cases passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"

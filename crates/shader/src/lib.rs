@@ -555,6 +555,63 @@ impl Op {
 
 fn compare_expression(op: TypedVectorCompareOp, left: &str, right: &str) -> String {
     let opcode = op.opcode();
+    if !(16..200).contains(&opcode) {
+        let half = opcode >= 200;
+        let predicate = if half {
+            if opcode < 208 {
+                opcode - 200
+            } else {
+                opcode - 224
+            }
+        } else {
+            opcode
+        };
+        if predicate == 0 {
+            return "false".into();
+        }
+        if predicate == 15 {
+            return "true".into();
+        }
+        // Compare IEEE bit patterns, retaining subnormals and treating signed
+        // zeros equally regardless of the host floating-point execution mode.
+        let widen = |v: &str| {
+            if half {
+                format!("(({v}) << 16u)")
+            } else {
+                format!("({v})")
+            }
+        };
+        let left = widen(left);
+        let right = widen(right);
+        // Binary16 has five exponent bits; after shifting, infinity is 0x7c000000.
+        let infinity = if half { "0x7c000000u" } else { "0x7f800000u" };
+        let ordered = format!(
+            "(({left} & 0x7fffffffu) <= {infinity} && ({right} & 0x7fffffffu) <= {infinity})"
+        );
+        if predicate == 7 {
+            return ordered;
+        }
+        if predicate == 8 {
+            return format!("!{ordered}");
+        }
+        let relation = if predicate > 8 {
+            15 - predicate
+        } else {
+            predicate
+        };
+        let symbol = ["", "<", "==", "<=", ">", "!=", ">="][relation as usize];
+        let canonical = |v: &str| format!("((({v}) & 0x7fffffffu) == 0u ? 0u : ({v}))");
+        let key = |v: &str| {
+            let v = canonical(v);
+            format!("(({v}) ^ ((({v}) & 0x80000000u) != 0u ? 0xffffffffu : 0x80000000u))")
+        };
+        let comparison = format!("({ordered} && {} {symbol} {})", key(&left), key(&right));
+        return if predicate > 8 {
+            format!("!{comparison}")
+        } else {
+            comparison
+        };
+    }
     let predicate = opcode & 7;
     if predicate == 0 {
         return "false".into();
@@ -563,20 +620,7 @@ fn compare_expression(op: TypedVectorCompareOp, left: &str, right: &str) -> Stri
         return "true".into();
     }
     let symbol = ["", "<", "==", "<=", ">", "!=", ">="][predicate as usize];
-    if opcode < 8 {
-        // Ordered IEEE comparison using integer keys: both zeros compare equal,
-        // NaNs fail even LG, and subnormals survive Metal's floating-point modes.
-        let canonical = |v: &str| format!("((({v}) & 0x7fffffffu) == 0u ? 0u : ({v}))");
-        let key = |v: &str| {
-            let v = canonical(v);
-            format!("(({v}) ^ ((({v}) & 0x80000000u) != 0u ? 0xffffffffu : 0x80000000u))")
-        };
-        format!(
-            "(({left} & 0x7fffffffu) <= 0x7f800000u && ({right} & 0x7fffffffu) <= 0x7f800000u && {} {symbol} {})",
-            key(left),
-            key(right)
-        )
-    } else if (137..=142).contains(&opcode) {
+    if (137..=142).contains(&opcode) {
         format!("as_type<int>({left} << 16u) {symbol} as_type<int>({right} << 16u)")
     } else if (169..=174).contains(&opcode) {
         format!("({left} & 0xffffu) {symbol} ({right} & 0xffffu)")

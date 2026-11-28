@@ -2000,13 +2000,13 @@ integer-based binary64 operations and their remaining operand/stage restrictions
 ### Bounded integer and ordered FP32 comparisons
 
 The [current comparison contract](shaders/vector-compare.md#current-contract-fifty-additional-comparison-forms)
-adds fifty compute forms to the twelve existing VOPC I32/U32 relations:
+includes the first fifty forms added to the twelve original VOPC I32/U32 relations:
 twelve VOPC I16/U16 relations, four VOPC I32/U32 F/T forms, twenty-eight VOP3
 integer forms and six ordered F32 e32 predicates (LT, EQ, LE, GT, LG, GE).
-The 22 new VOPC forms inherit the existing `vector_src0` domain: selectors
+Those 22 VOPC forms and the next batch’s e32 F32 forms inherit the existing `vector_src0` domain: selectors
 0–107 and 126/127 (normal SGPRs, VCC and EXEC halves), inline selectors
 128–208 and 240–248, literal 255 and VGPR selectors 256–511. VSRC1 remains
-a VGPR. Only the 28 VOP3 forms require VGPR data sources, VCC destination 106,
+a VGPR. All VOP3 comparisons require VGPR data sources, VCC destination 106,
 zero modifiers/reserved fields and unused SRC2 inline-zero selector 128.
 The original twelve forms retain their existing operand admission.
 
@@ -2027,9 +2027,29 @@ and legacy comparisons, even in unreachable code or with empty EXEC. Wave32
 VCC_HI remains unknown after comparison.
 Dynamic EXEC, V_CMPX and graphics/helper-lane semantics are outside this batch.
 
-The six ordered F32 e32 predicates use integer-bit comparison: either NaN makes
-all six false, including LG; signed zeros compare equal; infinities retain their
-order and subnormals are preserved. No F32 e64 predicates, floating-point
-exception effects or guest MODE updates are added. This fixed synthetic contract
-carries no new GPU test claim or AMD/Xbox hardware verification; independent
-acceptance and test results remain separate.
+The next fifty bounded comparison forms passed local CPU, LLVM and native Metal
+checks; independent acceptance remains pending. Added forms: e32 F32 opcodes 0 and 7–15 (10), e64 F32
+0–15 (16), e32 F16 200–207 and 232–239 (16), and e64 F16 200–206 and
+239 (8). S3.3 rises from 62 to 112/419 (307 remaining); overall coverage
+rises from 575 to 625/1465 (840 remaining). These are implementation counts,
+not acceptance results. See the [floating comparison checkpoint](testing/local-graphics-checkpoint.md#stage-33-second-fifty-comparison-forms).
+
+E32 F32 retains the existing scalar/inline/literal source domain. E32 F16
+requires VGPR sources only. All e64 comparisons require two plain VGPR sources,
+VCC destination 106, zero flags/modifiers/reserved fields and unused SRC2=128.
+F16 compares low16 bits and ignores upper bits. F16 e64 opcodes 207 and
+232–238 remain unsupported; broader modifiers and SGPR destinations are future
+work. This is a local synthetic gfx1030 contract, not Xbox verification.
+
+F32 e32/e64 and F16 e32 admit all sixteen IEEE predicates; F16 e64 admits
+F, LT, EQ, LE, GT, LG, GE and TRU. Predicate order is F, LT, EQ, LE, GT, LG,
+GE, O, U, NGE, NLG, NGT, NLE, NEQ, NLT, TRU. F is always false and TRU always
+true. Either signaling or quiet NaN makes LT/EQ/LE/GT/LG/GE/O false and
+U/NGE/NLG/NGT/NLE/NEQ/NLT true. O tests neither input is NaN; U is
+`isNan(a) || isNan(b)`. LG is ordered less-or-greater; NEQ includes unordered
+inputs. Signed zeros compare equal, infinities follow numerical order and
+F16/F32 subnormals are preserved under the fixed synthetic mode. No guest
+floating-point exception effects or MODE updates are added.
+
+Comparison uses integer bits. The heading anchor is retained for existing links;
+the current contract extends beyond the original ordered FP32 subset.

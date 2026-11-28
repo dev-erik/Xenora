@@ -11,11 +11,11 @@ For the Xbox Series X|S target and non-shader requirements, see the [master comp
 | Status | Forms | Meaning |
 | --- | ---: | --- |
 | Converted subset; fixture accepted | 122 | Translation is recorded and the status registry records accepted native fixture evidence; only the documented operand subset is covered. |
-| Converted subset; acceptance pending | 448 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
+| Converted subset; acceptance pending | 498 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
 | Decoded; translation evidence unrecorded | 5 | The decoder lists the form, but no translation evidence row is recorded. This is an evidence gap, not proof that lowering is absent. |
-| Not converted | 890 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
+| Not converted | 840 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
 
-**Decoder coverage: 575/1465. Not yet decoded: 890.**
+**Decoder coverage: 625/1465. Not yet decoded: 840.**
 
 No row means “all operand modes complete.” Sources, literals, modifiers, register widths, execution masks, graphics versus compute applicability, control-flow interactions and numerical behavior still require their own contracts and tests. This list covers the pinned inventory, not every future AMD instruction or every Xbox graphics method.
 
@@ -31,7 +31,7 @@ The partition below includes SOPP control flow and memory families alongside ari
 | --- | ---: | ---: | ---: |
 | S3.1 Arithmetic | 480 | 480 | 0 |
 | S3.2 Control flow | 24 | 8 | 16 |
-| S3.3 Masks / comparisons | 419 | 62 | 357 |
+| S3.3 Masks / comparisons | 419 | 112 | 307 |
 | S3.4 Wave / lane | 11 | 11 | 0 |
 | S3.5 Memory / interfaces | 509 | 14 | 495 |
 | State / assignment pending | 22 | 0 | 22 |
@@ -59,10 +59,10 @@ The partition below includes SOPP control flow and memory families alongside ari
 | [VINTRP](#vintrp) | 3 | 0 | 0 | 2 | 1 |
 | [VOP1](#vop1) | 81 | 7 | 71 | 0 | 3 |
 | [VOP2](#vop2) | 47 | 7 | 36 | 0 | 4 |
-| [VOP3](#vop3) | 416 | 64 | 180 | 0 | 172 |
+| [VOP3](#vop3) | 416 | 64 | 204 | 0 | 148 |
 | [VOP3P](#vop3p) | 29 | 0 | 29 | 0 | 0 |
 | [VOP3SDST](#vop3sdst) | 10 | 0 | 4 | 0 | 6 |
-| [VOPC](#vopc) | 190 | 0 | 34 | 0 | 156 |
+| [VOPC](#vopc) | 190 | 0 | 60 | 0 | 130 |
 
 ## Regenerate and validate
 
@@ -984,22 +984,22 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 
 | OP | Instruction | Conversion status | Recorded lowering | CPU evidence | GPU evidence |
 | ---: | --- | --- | --- | --- | --- |
-| 0 | `V_CMP_F_F32` | Not converted | — | — | — |
-| 1 | `V_CMP_LT_F32` | Not converted | — | — | — |
-| 2 | `V_CMP_EQ_F32` | Not converted | — | — | — |
-| 3 | `V_CMP_LE_F32` | Not converted | — | — | — |
-| 4 | `V_CMP_GT_F32` | Not converted | — | — | — |
-| 5 | `V_CMP_LG_F32` | Not converted | — | — | — |
-| 6 | `V_CMP_GE_F32` | Not converted | — | — | — |
-| 7 | `V_CMP_O_F32` | Not converted | — | — | — |
-| 8 | `V_CMP_U_F32` | Not converted | — | — | — |
-| 9 | `V_CMP_NGE_F32` | Not converted | — | — | — |
-| 10 | `V_CMP_NLG_F32` | Not converted | — | — | — |
-| 11 | `V_CMP_NGT_F32` | Not converted | — | — | — |
-| 12 | `V_CMP_NLE_F32` | Not converted | — | — | — |
-| 13 | `V_CMP_NEQ_F32` | Not converted | — | — | — |
-| 14 | `V_CMP_NLT_F32` | Not converted | — | — | — |
-| 15 | `V_CMP_TRU_F32` | Not converted | — | — | — |
+| 0 | `V_CMP_F_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 1 | `V_CMP_LT_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 2 | `V_CMP_EQ_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 3 | `V_CMP_LE_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 4 | `V_CMP_GT_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 5 | `V_CMP_LG_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 6 | `V_CMP_GE_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 7 | `V_CMP_O_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 8 | `V_CMP_U_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 9 | `V_CMP_NGE_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 10 | `V_CMP_NLG_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 11 | `V_CMP_NGT_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 12 | `V_CMP_NLE_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 13 | `V_CMP_NEQ_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 14 | `V_CMP_NLT_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 15 | `V_CMP_TRU_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
 | 16 | `V_CMPX_F_F32` | Not converted | — | — | — |
 | 17 | `V_CMPX_LT_F32` | Not converted | — | — | — |
 | 18 | `V_CMPX_EQ_F32` | Not converted | — | — | — |
@@ -1118,13 +1118,13 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 197 | `V_CMP_NE_U32` | Converted subset; acceptance pending | MSL logical-wave VCC replacement masked by static EXEC and present lanes; integer32 comparison including F/T predicates | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
 | 198 | `V_CMP_GE_U32` | Converted subset; acceptance pending | MSL logical-wave VCC replacement masked by static EXEC and present lanes; integer32 comparison including F/T predicates | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
 | 199 | `V_CMP_T_U32` | Converted subset; acceptance pending | MSL logical-wave VCC replacement masked by static EXEC and present lanes; integer32 comparison including F/T predicates | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
-| 200 | `V_CMP_F_F16` | Not converted | — | — | — |
-| 201 | `V_CMP_LT_F16` | Not converted | — | — | — |
-| 202 | `V_CMP_EQ_F16` | Not converted | — | — | — |
-| 203 | `V_CMP_LE_F16` | Not converted | — | — | — |
-| 204 | `V_CMP_GT_F16` | Not converted | — | — | — |
-| 205 | `V_CMP_LG_F16` | Not converted | — | — | — |
-| 206 | `V_CMP_GE_F16` | Not converted | — | — | — |
+| 200 | `V_CMP_F_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 201 | `V_CMP_LT_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 202 | `V_CMP_EQ_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 203 | `V_CMP_LE_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 204 | `V_CMP_GT_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 205 | `V_CMP_LG_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 206 | `V_CMP_GE_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
 | 207 | `V_CMP_O_F16` | Not converted | — | — | — |
 | 208 | `V_CMPX_F_U32` | Not converted | — | — | — |
 | 209 | `V_CMPX_LT_U32` | Not converted | — | — | — |
@@ -1157,7 +1157,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 236 | `V_CMP_NLE_F16` | Not converted | — | — | — |
 | 237 | `V_CMP_NEQ_F16` | Not converted | — | — | — |
 | 238 | `V_CMP_NLT_F16` | Not converted | — | — | — |
-| 239 | `V_CMP_TRU_F16` | Not converted | — | — | — |
+| 239 | `V_CMP_TRU_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
 | 240 | `V_CMPX_F_U64` | Not converted | — | — | — |
 | 241 | `V_CMPX_LT_U64` | Not converted | — | — | — |
 | 242 | `V_CMPX_EQ_U64` | Not converted | — | — | — |
@@ -1454,22 +1454,22 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 
 | OP | Instruction | Conversion status | Recorded lowering | CPU evidence | GPU evidence |
 | ---: | --- | --- | --- | --- | --- |
-| 0 | `V_CMP_F_F32` | Not converted | — | — | — |
+| 0 | `V_CMP_F_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
 | 1 | `V_CMP_LT_F32` | Converted subset; acceptance pending | MSL logical-wave VCC replacement masked by static EXEC and present lanes; ordered IEEE float32 bit comparison, input denormals preserved, NaNs false | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
 | 2 | `V_CMP_EQ_F32` | Converted subset; acceptance pending | MSL logical-wave VCC replacement masked by static EXEC and present lanes; ordered IEEE float32 bit comparison, input denormals preserved, NaNs false | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
 | 3 | `V_CMP_LE_F32` | Converted subset; acceptance pending | MSL logical-wave VCC replacement masked by static EXEC and present lanes; ordered IEEE float32 bit comparison, input denormals preserved, NaNs false | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
 | 4 | `V_CMP_GT_F32` | Converted subset; acceptance pending | MSL logical-wave VCC replacement masked by static EXEC and present lanes; ordered IEEE float32 bit comparison, input denormals preserved, NaNs false | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
 | 5 | `V_CMP_LG_F32` | Converted subset; acceptance pending | MSL logical-wave VCC replacement masked by static EXEC and present lanes; ordered IEEE float32 bit comparison, input denormals preserved, NaNs false | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
 | 6 | `V_CMP_GE_F32` | Converted subset; acceptance pending | MSL logical-wave VCC replacement masked by static EXEC and present lanes; ordered IEEE float32 bit comparison, input denormals preserved, NaNs false | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
-| 7 | `V_CMP_O_F32` | Not converted | — | — | — |
-| 8 | `V_CMP_U_F32` | Not converted | — | — | — |
-| 9 | `V_CMP_NGE_F32` | Not converted | — | — | — |
-| 10 | `V_CMP_NLG_F32` | Not converted | — | — | — |
-| 11 | `V_CMP_NGT_F32` | Not converted | — | — | — |
-| 12 | `V_CMP_NLE_F32` | Not converted | — | — | — |
-| 13 | `V_CMP_NEQ_F32` | Not converted | — | — | — |
-| 14 | `V_CMP_NLT_F32` | Not converted | — | — | — |
-| 15 | `V_CMP_TRU_F32` | Not converted | — | — | — |
+| 7 | `V_CMP_O_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 8 | `V_CMP_U_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 9 | `V_CMP_NGE_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 10 | `V_CMP_NLG_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 11 | `V_CMP_NGT_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 12 | `V_CMP_NLE_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 13 | `V_CMP_NEQ_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 14 | `V_CMP_NLT_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 15 | `V_CMP_TRU_F32` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
 | 16 | `V_CMPX_F_F32` | Not converted | — | — | — |
 | 17 | `V_CMPX_LT_F32` | Not converted | — | — | — |
 | 18 | `V_CMPX_EQ_F32` | Not converted | — | — | — |
@@ -1588,14 +1588,14 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 197 | `V_CMP_NE_U32` | Converted subset; acceptance pending | per-thread Wave32 mask over the dispatch's own 32 lanes; runtime s_cbranch_vccz as a join select | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
 | 198 | `V_CMP_GE_U32` | Converted subset; acceptance pending | per-thread Wave32 mask over the dispatch's own 32 lanes; runtime s_cbranch_vccz as a join select | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
 | 199 | `V_CMP_T_U32` | Converted subset; acceptance pending | MSL logical-wave VCC replacement masked by static EXEC and present lanes; integer32 comparison including F/T predicates | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
-| 200 | `V_CMP_F_F16` | Not converted | — | — | — |
-| 201 | `V_CMP_LT_F16` | Not converted | — | — | — |
-| 202 | `V_CMP_EQ_F16` | Not converted | — | — | — |
-| 203 | `V_CMP_LE_F16` | Not converted | — | — | — |
-| 204 | `V_CMP_GT_F16` | Not converted | — | — | — |
-| 205 | `V_CMP_LG_F16` | Not converted | — | — | — |
-| 206 | `V_CMP_GE_F16` | Not converted | — | — | — |
-| 207 | `V_CMP_O_F16` | Not converted | — | — | — |
+| 200 | `V_CMP_F_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 201 | `V_CMP_LT_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 202 | `V_CMP_EQ_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 203 | `V_CMP_LE_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 204 | `V_CMP_GT_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 205 | `V_CMP_LG_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 206 | `V_CMP_GE_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 207 | `V_CMP_O_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
 | 208 | `V_CMPX_F_U32` | Not converted | — | — | — |
 | 209 | `V_CMPX_LT_U32` | Not converted | — | — | — |
 | 210 | `V_CMPX_EQ_U32` | Not converted | — | — | — |
@@ -1620,14 +1620,14 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 229 | `V_CMP_NE_U64` | Not converted | — | — | — |
 | 230 | `V_CMP_GE_U64` | Not converted | — | — | — |
 | 231 | `V_CMP_T_U64` | Not converted | — | — | — |
-| 232 | `V_CMP_U_F16` | Not converted | — | — | — |
-| 233 | `V_CMP_NGE_F16` | Not converted | — | — | — |
-| 234 | `V_CMP_NLG_F16` | Not converted | — | — | — |
-| 235 | `V_CMP_NGT_F16` | Not converted | — | — | — |
-| 236 | `V_CMP_NLE_F16` | Not converted | — | — | — |
-| 237 | `V_CMP_NEQ_F16` | Not converted | — | — | — |
-| 238 | `V_CMP_NLT_F16` | Not converted | — | — | — |
-| 239 | `V_CMP_TRU_F16` | Not converted | — | — | — |
+| 232 | `V_CMP_U_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 233 | `V_CMP_NGE_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 234 | `V_CMP_NLG_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 235 | `V_CMP_NGT_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 236 | `V_CMP_NLE_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 237 | `V_CMP_NEQ_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 238 | `V_CMP_NLT_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
+| 239 | `V_CMP_TRU_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
 | 240 | `V_CMPX_F_U64` | Not converted | — | — | — |
 | 241 | `V_CMPX_LT_U64` | Not converted | — | — | — |
 | 242 | `V_CMPX_EQ_U64` | Not converted | — | — | — |
