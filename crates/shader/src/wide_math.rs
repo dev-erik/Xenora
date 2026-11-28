@@ -144,8 +144,86 @@ inline ulong xenora_wide_fract(ulong a) {
     if (k > 53u) return xenora_wide_pack((1ul << 53) - xenora_wide_rshift(m, k - 53u), -53);
     return xenora_wide_pack((1ul << k) - m, -int(k));
 }
+// Original normalized-integer reciprocal and restoring square root.
+inline ulong xenora_wide_rcp(ulong a) {
+    ulong sign=a&0x8000000000000000ul,mag=a&0x7ffffffffffffffful;
+    if(mag>0x7ff0000000000000ul)return a|0x0008000000000000ul;
+    if(mag==0x7ff0000000000000ul)return sign;
+    if(mag==0ul)return sign|0x7ff0000000000000ul;
+    uint ex=uint(mag>>52u);ulong m=mag&0x000ffffffffffffful;
+    int e=int(ex)-1023;
+    if(ex!=0u)m|=0x0010000000000000ul;
+    else {e=-1022;while(m<0x0010000000000000ul){m<<=1u;--e;}}
+    // For a power of two, choose exponent -e; otherwise normalize 2/m.
+    bool power=m==0x0010000000000000ul;
+    int out=-e-(power?0:1);
+    uint numerator=power?104u:105u;
+    ulong q=0ul,rem=0ul;
+    for(int i=int(numerator);i>=0;--i){rem=(rem<<1u)|ulong(uint(i)==numerator);q<<=1u;if(rem>=m){rem-=m;q|=1ul;}}
+    if(out < -1022){
+        uint shift=uint(-1022-out); // at most two for finite binary64 reciprocal
+        ulong mask=(1ul<<shift)-1ul,tail=q&mask,midpoint=1ul<<(shift-1u);
+        q>>=shift;
+        if(tail>midpoint||(tail==midpoint&&(rem!=0ul||(q&1ul)!=0ul)))++q;
+        return sign|q;
+    }
+    if(rem*2ul>m||(rem*2ul==m&&(q&1ul)!=0ul))++q;
+    if(q==0x0020000000000000ul){q>>=1u;++out;}
+    if(out>1023)return sign|0x7ff0000000000000ul;
+    return sign|(ulong(out+1023)<<52u)|(q&0x000ffffffffffffful);
+}
+inline ulong xenora_wide_sqrt(ulong a) {
+    ulong mag=a&0x7ffffffffffffffful;
+    if(mag>0x7ff0000000000000ul)return a|0x0008000000000000ul;
+    if(mag==0ul)return a;
+    if((a>>63u)!=0ul)return 0x7ff8000000000000ul;
+    if(mag==0x7ff0000000000000ul)return a;
+    uint ex=uint(a>>52u);ulong m=a&0x000ffffffffffffful;
+    int e=int(ex)-1023;
+    if(ex!=0u)m|=0x0010000000000000ul;
+    else{e=-1022;while(m<0x0010000000000000ul){m<<=1u;--e;}}
+    if((e&1)!=0){m<<=1u;--e;}
+    // The radicand is m*2^52 (up to106 bits). Extract pairs without uint128.
+    ulong root=0ul,rem=0ul;
+    for(int i=52;i>=0;--i){
+        uint bit=uint(i)*2u;
+        ulong pair=bit>=52u?(m>>(bit-52u))&3ul:0ul;
+        rem=(rem<<2u)|pair;ulong trial=(root<<2u)|1ul;root<<=1u;
+        if(rem>=trial){rem-=trial;root|=1ul;}
+    }
+    // sqrt(N) lies above root+1/2 exactly when integer remainder > root.
+    if(rem>root)++root;
+    int out=e/2;
+    if(root==0x0020000000000000ul){root>>=1u;++out;}
+    return (ulong(out+1023)<<52u)|(root&0x000ffffffffffffful);
+}
+
+// AMD RDNA2 section 12.12: original exact binary64 scaling implementation.
+// Fixed RNE, gradual underflow, payload-preserving quiet NaNs. No MODE controls.
+inline ulong xenora_wide_ldexp(ulong a, uint exponent_bits) {
+    ulong sign = a & 0x8000000000000000ul;
+    ulong mag = a & 0x7ffffffffffffffful;
+    uint ex = uint(mag >> 52);
+    ulong m = mag & 0x000ffffffffffffful;
+    if (ex == 2047u) return a | (m != 0ul ? 0x0008000000000000ul : 0ul);
+    if (mag == 0ul) return a;
+    // Clamp before addition to avoid signed overflow for INT_MIN/MAX.
+    int n = clamp(as_type<int>(exponent_bits), -4096, 4096);
+    int e = ex == 0u ? -1022 : int(ex) - 1023;
+    if (ex != 0u) m |= 0x0010000000000000ul;
+    uint shift = 52u - xenora_wide_top(m);
+    m <<= shift;
+    e += n - int(shift);
+    if (e > 1023) return sign | 0x7ff0000000000000ul;
+    if (e < -1022) return sign | xenora_wide_rshift(m, uint(-1022 - e));
+    return sign | (ulong(e + 1023) << 52) | (m & 0x000ffffffffffffful);
+}
 inline ulong xenora_wide_math(uint op, ulong a, ulong b) {
     switch (op) {
+        case 431u:return xenora_wide_rcp(a);
+        case 433u:return xenora_wide_rcp(xenora_wide_sqrt(a));
+        case 436u:return xenora_wide_sqrt(a);
+        case 360u: return xenora_wide_ldexp(a, uint(b));
         case 387u: return xenora_wide_to_int(a, true);
         case 388u: return xenora_wide_int(uint(a), true);
         case 399u: return xenora_wide_to_f32(a);

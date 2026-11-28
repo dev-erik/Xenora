@@ -271,3 +271,74 @@ Broader source modes, modifiers, guest numerical MODE/flags, independently
 accepted native AMD equivalence and authentic Xbox execution remain open.
 See the [batch checkpoint](../testing/local-graphics-checkpoint.md#stage-31-batch-register-pairs-and-fused-arithmetic)
 for actual validation results.
+
+
+## Relative registers and extended arithmetic
+
+The final arithmetic expansion uses only original synthetic shaders and public
+AMD descriptions. Its local evidence is recorded in the [checkpoint](../testing/local-graphics-checkpoint.md#stage-31-relative-registers-and-extended-arithmetic).
+All forms remain bounded subsets awaiting independent acceptance.
+
+Relative scalar/vector moves resolve a compile-time-known M0. Split addressing
+uses the detailed guide's ten-bit source and destination indices. Addresses never
+wrap across the register bank; out-of-range addresses, unknown M0, special-register
+operands and unaligned scalar pairs reject. Swaps capture both inputs before either
+write. Vector writes preserve inactive lanes and cannot replace pending loads or
+the synthetic index register. Graphics and runtime branch-region uses reject.
+
+Packed FMA rounds each binary16 lane once. DOT2 uses exact accumulation of two
+half products and the captured FP32 accumulator, followed by one FP32 rounding.
+The public DOT formula does not fully specify intermediate rounding or NaN/zero
+reduction order; this exact reduction is an explicit project policy, not hardware
+conformance evidence. Default MIX selection reads three full32 operands; MIXLO/HI
+round directly to binary16 and preserve the other destination half. Alternate
+half selectors, modifiers and guest MODE writes remain unsupported. FP32 inputs
+and results use signed flush-to-zero; half inputs/results preserve subnormals.
+Arithmetic NaNs are canonical. FIXUP prioritizes the numerator's NaN, then the
+denominator's, retaining sign/payload while quieting. Exception flags/traps are
+not modeled, including the integer exception side effect of RCP_IFLAG.
+
+Binary64 FMA retains exact products and sums in integer limbs before one
+nearest-even rounding. ADD/MUL reuse that operation. MIN/MAX implement the fixed
+IEEE-mode signaling-NaN priority and signed-zero rules. LDEXP scales without an
+intermediate floating result. Reciprocal uses integer division; square root uses
+restoring integer square root. RSQ is reciprocal of the rounded square root,
+compared with that explicit host reference, not claimed correctly rounded as a
+single mathematical operation. Binary64 preserves subnormals. FIXUP uses normalized
+unbiased exponents for subnormal operands, an explicit interpretation of the
+public exponent pseudocode. Pair reads are captured before either output changes;
+graphics loops still reject these operations. The large helper is kept out of
+line with loop unrolling disabled to avoid an observed Metal pipeline-compiler
+failure; this is not a performance claim.
+
+Quad SAD captures a 64-bit byte window source and a pair/quad accumulator. Each
+window independently wraps to its 16- or 32-bit destination width. Masked variants
+exclude zero reference bytes. MAD64 computes the exact extended integer sum and
+publishes bit64 into VCC for active lanes. For signed MAD this follows the guide's
+literal concatenation, not a claim that bit64 is signed-overflow status. VCC is
+published using logical guest-wave lane membership, including Wave64 halves;
+other scalar destinations and graphics usage reject.
+
+
+Division SCALE publishes active-lane VCC bits and requires source0 to name the
+same VGPR as the numerator or denominator. FMAS captures each lane's VCC before
+writing results. Both Wave32 and complete Wave64 use logical guest masks.
+SCALE classifies rounded IEEE quotients for its denormal predicates, and uses
+normalized biased exponents for subnormals. NaNs and zero numerator/denominator
+produce canonical NaN with no flag. FMAS preserves input/output denormals and
+applies the public guide's literal factors, 2^32 for FP32 and 2^64 for FP64,
+before its sole rounding. These explicit interpretations await independent
+acceptance; exception state, other scalar flag destinations, graphics and runtime
+branch-region uses remain unsupported.
+
+### Three arithmetic forms still unsupported
+
+`V_MULLIT_F32` names special infinity, NaN and overflow rules without defining
+all of them. `V_CVT_PK_U8_F32` invokes an underspecified byte conversion; rounding,
+range and exceptional inputs need an authoritative contract. `V_TRIG_PREOP_F64`
+needs a verified 2/pi bit-table layout, segment extraction and scaling oracle.
+The [public RDNA2 guide](https://docs.amd.com/v/u/en-US/rdna2-shader-instruction-set-architecture)
+and its pinned XML inventory have not established those complete contracts in
+this work. These forms reject; no guessed numerical implementation is counted.
+Finishing them does not remove the wider operand, numerical-mode, stage and
+independent-acceptance work for the already decoded forms.

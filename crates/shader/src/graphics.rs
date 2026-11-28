@@ -66,6 +66,7 @@ enum Op {
     IntegerProduct(VectorProductOp, Value, Value),
     IntegerBitBinary(VectorBitBinaryOp, Value, Value),
     IntegerTernary(VectorTernaryOp, Value, Value, Value),
+    Fp64Part(u16, bool, [Value; 6]),
     IntegerMadSad(VectorMadSadOp, bool, Value, Value, Value),
     ScalarBits(ScalarValue),
     SampleLodZero {
@@ -761,8 +762,26 @@ fn lift(
     extended: bool,
 ) -> Result<StageIr, CompileError> {
     for decoded in decoded {
+        if matches!(
+            decoded.instruction,
+            Instruction::ScalarRelative { .. }
+                | Instruction::VectorRelative { .. }
+                | Instruction::ScalarMoveB32 { dst: 124, .. }
+        ) {
+            return Err(CompileError::Verify {
+                offset: decoded.offset,
+                reason: "relative registers and M0 have no graphics contract",
+            });
+        }
+
         // Mask halves belong to the compute wave contract, including skipped code.
         let special = |source| matches!(source, ScalarSource::Register(106 | 107 | 126 | 127));
+        if matches!(decoded.instruction, Instruction::VectorDivision { .. }) {
+            return Err(CompileError::Verify {
+                offset: decoded.offset,
+                reason: "division preparation requires compute VCC lane masks",
+            });
+        }
         let mask_source = match decoded.instruction {
             Instruction::ScalarMoveB32 { src, .. }
             | Instruction::ScalarConditionalMoveB32 { src, .. }
@@ -1420,6 +1439,40 @@ fn lift(
                 let result = ir.push(Some(offset), Op::IntegerBitBinary(op, values[0], values[1]));
                 registers[usize::from(dst)] = Some(result);
             }
+            Instruction::Mad64 { .. } => {
+                return Err(error(
+                    "MAD64 carry publication is unsupported in graphics stages",
+                ));
+            }
+            Instruction::MultiwordSad { .. } => {
+                return Err(error("multiword SAD is unsupported in graphics stages"));
+            }
+            Instruction::VectorFp64 {
+                opcode,
+                dst,
+                sources,
+            } if !exporting => {
+                if !loops.is_empty() {
+                    return Err(error("FP64 pair operations in graphics loops unsupported"));
+                }
+                if stage == Stage::Pixel && dst < 2 {
+                    return Err(error("pixel interpolation registers reserved"));
+                }
+                let mut args = [Value(0); 6];
+                for i in 0..if matches!(opcode, 332 | 352) { 3 } else { 2 } {
+                    args[2 * i] = read(sources[i])?;
+                    args[2 * i + 1] = read(sources[i] + 1)?;
+                }
+                if !matches!(opcode, 332 | 352) {
+                    let zero = ir.push(Some(offset), Op::ScalarBits(ScalarValue::Constant(0)));
+                    args[4] = zero;
+                    args[5] = zero;
+                }
+                let lo = ir.push(Some(offset), Op::Fp64Part(opcode, false, args));
+                let hi = ir.push(Some(offset), Op::Fp64Part(opcode, true, args));
+                registers[usize::from(dst)] = Some(lo);
+                registers[usize::from(dst) + 1] = Some(hi);
+            }
             Instruction::VectorWide {
                 opcode,
                 dst,
@@ -1443,7 +1496,9 @@ fn lift(
                 } else {
                     ir.push(Some(offset), Op::ScalarBits(ScalarValue::Constant(0)))
                 };
-                let c = if opcode >= 767 {
+                let c = if opcode == 360 {
+                    read(src1)?
+                } else if opcode >= 767 {
                     read(src1 + 1)?
                 } else {
                     ir.push(Some(offset), Op::ScalarBits(ScalarValue::Constant(0)))
@@ -1506,7 +1561,7 @@ fn lift(
                         }
                     };
                 }
-                let old = if op.retains_high_half() {
+                let old = if op.retains_high_half() || op.retains_low_half() {
                     Some(read(dst)?)
                 } else {
                     None
@@ -1516,7 +1571,14 @@ fn lift(
                     Op::IntegerTernary(op, values[0], values[1], values[2]),
                 );
                 let result = if let Some(old) = old {
-                    let mask = ir.push(Some(offset), Op::ScalarBits(ScalarValue::Constant(65535)));
+                    let mask = ir.push(
+                        Some(offset),
+                        Op::ScalarBits(ScalarValue::Constant(if op.retains_low_half() {
+                            0xffff0000
+                        } else {
+                            65535
+                        })),
+                    );
                     ir.push(
                         Some(offset),
                         Op::IntegerTernary(VectorTernaryOp::BfiB32, mask, result, old),
@@ -2287,6 +2349,7 @@ fn validate_vertex_integer_bits(vertex: &StageIr) -> Result<(), CompileError> {
                     | Op::IntegerProduct(..)
                     | Op::IntegerBitBinary(..)
                     | Op::IntegerMadSad(..)
+                    | Op::Fp64Part(..)
                     | Op::IntegerTernary(..)
                     | Op::ScalarBits(_)
             )
@@ -2399,6 +2462,7 @@ fn validate_resource_types(
                     | Op::IntegerProduct(..)
                     | Op::IntegerBitBinary(..)
                     | Op::IntegerMadSad(..)
+                    | Op::Fp64Part(..)
                     | Op::IntegerTernary(..)
                     | Op::ScalarBits(_)
             ) || matches!(op, Op::SampleLodZero { texture_index, .. }
@@ -2455,6 +2519,7 @@ fn validate_resource_types(
             Op::IntegerUnary(_, source) => pixel_coordinates[source.0],
             Op::IntegerProduct(_, a, b) => pixel_coordinates[a.0] || pixel_coordinates[b.0],
             Op::IntegerBitBinary(_, a, b) => pixel_coordinates[a.0] || pixel_coordinates[b.0],
+            Op::Fp64Part(_, _, args) => args.iter().any(|v| pixel_coordinates[v.0]),
             Op::IntegerTernary(_, a, b, c) | Op::IntegerMadSad(_, _, a, b, c) => {
                 pixel_coordinates[a.0] || pixel_coordinates[b.0] || pixel_coordinates[c.0]
             }
@@ -2523,6 +2588,7 @@ fn validate_resource_types(
             Op::IntegerUnary(_, source) => uniform_floats[source.0],
             Op::IntegerProduct(_, a, b) => uniform_floats[a.0] || uniform_floats[b.0],
             Op::IntegerBitBinary(_, a, b) => uniform_floats[a.0] || uniform_floats[b.0],
+            Op::Fp64Part(_, _, args) => args.iter().any(|v| uniform_floats[v.0]),
             Op::IntegerTernary(_, a, b, c) | Op::IntegerMadSad(_, _, a, b, c) => {
                 uniform_floats[a.0] || uniform_floats[b.0] || uniform_floats[c.0]
             }
@@ -2893,6 +2959,14 @@ fn emit_range(
                 );
                 (
                     format!("{}.bits {a}, {b}", op.mnemonic()),
+                    format!("as_type<float>({expression})"),
+                )
+            }
+            Op::Fp64Part(op, high, args) => {
+                let expression =
+                    super::fp64_expression(op, high, args.map(|v| format!("as_type<uint>({v})")));
+                (
+                    format!("fp64.{op}.bits high={high}"),
                     format!("as_type<float>({expression})"),
                 )
             }

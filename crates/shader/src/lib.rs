@@ -4,6 +4,9 @@
 
 use std::fmt::{self, Write};
 
+mod division;
+mod fp64_arithmetic;
+mod fused_extra;
 mod fused_math;
 mod graphics;
 mod wide_math;
@@ -284,7 +287,11 @@ enum Op {
     Product(VectorProductOp, Value, Value),
     BitBinary(VectorBitBinaryOp, Value, Value),
     Ternary(VectorTernaryOp, Value, Value, Value),
+    Fp64Part(u16, bool, [Value; 6]),
+    DivisionPart(u16, usize, [Value; 8]),
     MadSad(VectorMadSadOp, bool, Value, Value, Value),
+    SadPart(u16, usize, [Value; 4]),
+    Mad64Part(bool, usize, [Value; 4]),
     MergeLanes {
         mask: u64,
         active: Value,
@@ -340,7 +347,10 @@ impl Op {
             Self::Unary(_, source) => vec![source],
             Self::Product(_, a, b) => vec![a, b],
             Self::BitBinary(_, a, b) => vec![a, b],
+            Self::DivisionPart(_, _, args) => args.to_vec(),
+            Self::Fp64Part(_, _, args) => args.to_vec(),
             Self::Ternary(_, a, b, c) => vec![a, b, c],
+            Self::SadPart(_, _, values) | Self::Mad64Part(_, _, values) => values.to_vec(),
             Self::MadSad(_, _, a, b, c) => vec![a, b, c],
             Self::MergeLanes {
                 active, inactive, ..
@@ -406,8 +416,76 @@ impl Op {
                 }
                 vector_bit_binary_expression(op, &a, &b, lane)
             }
+            Self::DivisionPart(op, part, args) => {
+                let args = args.map(name);
+                let pair =
+                    |i: usize| format!("ulong({}) | (ulong({}) << 32u)", args[i], args[i + 1]);
+                let carry = if op >= 367 {
+                    format!(
+                        "(((({lane}) < 32u ? {} : {}) >> (({lane}) & 31u)) & 1u) != 0u",
+                        args[6], args[7]
+                    )
+                } else {
+                    "false".into()
+                };
+                let field = if part == 2 { ".y" } else { ".x" };
+                format!(
+                    "uint(xenora_division({op}u, {}, {}, {}, {carry}){field}{})",
+                    pair(0),
+                    pair(2),
+                    pair(4),
+                    if part == 1 { " >> 32u" } else { "" }
+                )
+            }
+            Self::Fp64Part(op, high, args) => fp64_expression(op, high, args.map(name)),
             Self::Ternary(op, a, b, c) => {
                 vector_ternary_expression(op, &name(a), &name(b), &name(c))
+            }
+            Self::Mad64Part(signed, part, values) => {
+                let [a, b, lo, hi] = values.map(name);
+                // The 32x32 signed product fits in long. Add in ulong to avoid
+                // signed overflow; explicitly recover bit 64 of the extended sum.
+                let product = if signed {
+                    format!("ulong(long(as_type<int>({a})) * long(as_type<int>({b})))")
+                } else {
+                    format!("(ulong({a}) * ulong({b}))")
+                };
+                let acc = format!("(ulong({lo}) | (ulong({hi}) << 32u))");
+                let sum = format!("({product} + {acc})");
+                match part {
+                    0 => format!("uint({sum})"),
+                    1 => format!("uint({sum} >> 32u)"),
+                    _ if signed => format!(
+                        "(uint({sum} < {product}) ^ uint({product} >> 63u) ^ ({hi} >> 31u))"
+                    ),
+                    _ => format!("uint({sum} < {product})"),
+                }
+            }
+            Self::SadPart(opcode, part, values) => {
+                let [lo, hi, reference, acc] = values.map(&name);
+                let sum = |window: usize, initial: String| {
+                    let mut terms = vec![initial];
+                    for byte in 0..4 {
+                        let shift = (window + byte) * 8;
+                        let source = if shift < 32 { &lo } else { &hi };
+                        let a = format!("(({source} >> {}u) & 255u)", shift % 32);
+                        let b = format!("(({reference} >> {}u) & 255u)", byte * 8);
+                        let diff = format!("(max({a}, {b}) - min({a}, {b}))");
+                        terms.push(if opcode == 370 {
+                            diff
+                        } else {
+                            format!("({b} == 0u ? 0u : {diff})")
+                        });
+                    }
+                    format!("({})", terms.join(" + "))
+                };
+                if opcode == 373 {
+                    sum(part, acc)
+                } else {
+                    let low = sum(part * 2, format!("({acc} & 65535u)"));
+                    let high = sum(part * 2 + 1, format!("({acc} >> 16u)"));
+                    format!("(({low} & 65535u) | (({high} & 65535u) << 16u))")
+                }
             }
             Self::MadSad(op, clamp, a, b, c) => {
                 mad_sad_expression(op, clamp, &name(a), &name(b), &name(c))
@@ -896,10 +974,22 @@ inline uint xenora_frexp_f32(uint x, bool mantissa) {
 
 fn extra_math_helpers(decoded: &[DecodedInstruction]) -> String {
     let mut result = String::new();
-    if decoded
+    let division = decoded
         .iter()
-        .any(|i| matches!(i.instruction, Instruction::VectorWide { .. }))
+        .any(|i| matches!(i.instruction, Instruction::VectorDivision { .. }));
+    if division
+        || decoded
+            .iter()
+            .any(|i| matches!(i.instruction, Instruction::VectorFp64 { .. }))
     {
+        result.push_str(fp64_arithmetic::MSL);
+    }
+    if decoded.iter().any(|i| {
+        matches!(
+            i.instruction,
+            Instruction::VectorWide { .. } | Instruction::VectorDivision { .. }
+        )
+    }) {
         result.push_str(wide_math::WIDE_MSL);
     }
     if decoded.iter().any(|i| {
@@ -912,6 +1002,10 @@ fn extra_math_helpers(decoded: &[DecodedInstruction]) -> String {
         )
     }) {
         result.push_str(fused_math::FUSED_MSL);
+        result.push_str(fused_extra::EXTRA_MSL);
+    }
+    if division {
+        result.push_str(division::MSL);
     }
     result
 }
@@ -1179,7 +1273,7 @@ inline uint xenora_float_math(uint op,uint a,uint b,uint c) {
         if(a<0x3f800000u) return a;
         if(mag<=0x33000000u) return 0x3f800000u;
     }
-    bool ftz=(op==260u||op==261u||op==263u||op==421u||op==423u||op==426u||op==430u||op==435u);
+    bool ftz=(op==260u||op==261u||op==263u||op==421u||op==423u||op==426u||op==427u||op==430u||op==435u);
     uint aa=h?xenora_half_f32(a):(ftz?xenora_flush_f32(a):a);
     uint bb=h?xenora_half_f32(b):(ftz?xenora_flush_f32(b):b);
     float x=as_type<float>(aa),y=as_type<float>(bb), result=0.0f;
@@ -1189,7 +1283,7 @@ inline uint xenora_float_math(uint op,uint a,uint b,uint c) {
         case 423u:case 471u:
             result=xenora_log2_fixed(x);
             break;
-        case 426u:case 468u:result=1.0f/x;break;
+        case 426u:case 427u:case 468u:result=1.0f/x;break;
         case 430u:case 470u:result=precise::rsqrt(x);break;
         case 435u:case 469u:result=precise::sqrt(x);break;
         case 260u:case 307u:result=x-y;break;
@@ -1206,9 +1300,21 @@ inline uint xenora_float_math(uint op,uint a,uint b,uint c) {
 
 "#;
 
+fn fp64_expression(op: u16, high: bool, args: [String; 6]) -> String {
+    let pair = |i: usize| format!("ulong({}) | (ulong({}) << 32u)", args[i], args[i + 1]);
+    format!(
+        "uint(xenora_fp64_arithmetic({op}u, {}, {}, {}){})",
+        pair(0),
+        pair(2),
+        pair(4),
+        if high { " >> 32u" } else { "" }
+    )
+}
+
 fn vector_ternary_expression(op: VectorTernaryOp, a: &str, b: &str, c: &str) -> String {
     match op {
-        VectorTernaryOp::WidePart {opcode,high} => { let args=if opcode>=767 {format!("ulong({a}), ulong({b}) | (ulong({c}) << 32u)")}else{format!("ulong({a}) | (ulong({b}) << 32u), 0ul")}; format!("uint(xenora_wide_math({opcode}u, {args}){} )",if high {" >> 32u"}else{""}) },
+        VectorTernaryOp::WidePart {opcode,high} => { let args=if opcode>=767 {format!("ulong({a}), ulong({b}) | (ulong({c}) << 32u)")}else if opcode==360 {format!("ulong({a}) | (ulong({b}) << 32u), ulong({c})")}else{format!("ulong({a}) | (ulong({b}) << 32u), 0ul")}; format!("uint(xenora_wide_math({opcode}u, {args}){} )",if high {" >> 32u"}else{""}) },
+        VectorTernaryOp::Fused {opcode: opcode @ (258 | 351 | 863 | 1014 | 1019 | 1032..=1034),..} => format!("extra_math({opcode}u, {a}, {b}, {c})"),
         VectorTernaryOp::Fused {opcode,..} => format!("xenora_fused_math({opcode}u, {a}, {b}, {c})"),
         VectorTernaryOp::FloatMath {op,..} => format!("xenora_float_math({}u, {a}, {b}, {c})",op.opcode()),
         VectorTernaryOp::FrexpExpI16F16 {..} => format!("xenora_frexp_exp_f16({a})"),
@@ -1661,7 +1767,8 @@ pub fn compile_with_wave_config(
         let dest = Value(index);
         uniform.push(match operation {
             Op::Constant(_) | Op::LaneMask { .. } | Op::ReadLane { .. } => true,
-            Op::Load(_)
+            Op::DivisionPart(367 | 368, _, _)
+            | Op::Load(_)
             | Op::Gather { .. }
             | Op::Scatter { .. }
             | Op::MergeLanes { .. }
@@ -1754,8 +1861,36 @@ pub fn compile_with_wave_config(
                     operation.expression(&thread, "", &lane, config.size)
                 ),
             ),
+            Op::DivisionPart(op, part, _) => (
+                format!("{dest} = division.{op} part={part}"),
+                format!(
+                    "uint {dest} = {};",
+                    operation.expression(&thread, "", &lane, config.size)
+                ),
+            ),
+            Op::Fp64Part(op, high, _) => (
+                format!("{dest} = fp64.{op} high={high}"),
+                format!(
+                    "uint {dest} = {};",
+                    operation.expression(&thread, "", "", config.size)
+                ),
+            ),
             Op::Ternary(op, a, b, c) => (
                 format!("{dest} = {} {a}, {b}, {c}", op.mnemonic()),
+                format!(
+                    "uint {dest} = {};",
+                    operation.expression(&thread, "", "", config.size)
+                ),
+            ),
+            Op::Mad64Part(signed, part, _) => (
+                format!("{dest} = mad64 signed={signed} part={part}"),
+                format!(
+                    "uint {dest} = {};",
+                    operation.expression(&thread, "", "", config.size)
+                ),
+            ),
+            Op::SadPart(opcode, part, _) => (
+                format!("{dest} = multiword_sad {opcode} part={part}"),
                 format!(
                     "uint {dest} = {};",
                     operation.expression(&thread, "", "", config.size)
@@ -2460,6 +2595,8 @@ fn lift(
                 | Instruction::VectorProduct { .. }
                 | Instruction::VectorBitBinary { .. }
                 | Instruction::VectorMadSad { .. }
+                | Instruction::MultiwordSad { .. }
+                | Instruction::VectorFp64 { .. }
                 | Instruction::VectorWide { .. }
                 | Instruction::VectorTernary { .. } => continue,
                 _ => {}
@@ -2726,6 +2863,127 @@ fn lift(
             }
             Instruction::WaitStore => {
                 store_pending = false;
+                continue;
+            }
+            Instruction::ScalarRelative { opcode, dst, src } => {
+                let m0 = read_scalar(ScalarSource::Register(124))?;
+                let pair = matches!(opcode, 47 | 49);
+                if pair && m0 & 1 != 0 {
+                    return Err(error("relative scalar pair requires even M0"));
+                }
+                let source_index = if opcode == 73 {
+                    m0 & 1023
+                } else if matches!(opcode, 46 | 47) {
+                    m0
+                } else {
+                    0
+                };
+                let destination_index = if opcode == 73 {
+                    (m0 >> 16) & 1023
+                } else if matches!(opcode, 48 | 49) {
+                    m0
+                } else {
+                    0
+                };
+                let resolve = |base: u8, index: u32| {
+                    base.checked_add(
+                        u8::try_from(index)
+                            .map_err(|_| error("relative SGPR index out of range"))?,
+                    )
+                    .filter(|r| *r <= if pair { 104 } else { 105 })
+                    .ok_or_else(|| error("relative SGPR address out of range"))
+                };
+                let src = resolve(src, source_index)?;
+                let dst = resolve(dst, destination_index)?;
+                if dst < 8 {
+                    return Err(error("relative move writes a resource descriptor"));
+                }
+                // Snapshot the entire pair before either potentially aliased write.
+                let low = read_scalar(ScalarSource::Register(src))?;
+                let high = if pair {
+                    Some(read_scalar(ScalarSource::Register(src + 1))?)
+                } else {
+                    None
+                };
+                scalars[usize::from(dst)] = Some(low);
+                lane_scalars[usize::from(dst)] = None;
+                if let Some(high) = high {
+                    scalars[usize::from(dst) + 1] = Some(high);
+                    lane_scalars[usize::from(dst) + 1] = None;
+                }
+                continue;
+            }
+            Instruction::VectorRelative {
+                opcode, dst, src, ..
+            } => {
+                let m0 = if opcode == 101 {
+                    0
+                } else {
+                    read_scalar(ScalarSource::Register(124))?
+                };
+                let split = matches!(opcode, 72 | 104);
+                let si = if split {
+                    m0 & 1023
+                } else if matches!(opcode, 67 | 68) {
+                    m0
+                } else {
+                    0
+                };
+                let di = if split {
+                    (m0 >> 16) & 1023
+                } else if matches!(opcode, 66 | 68) {
+                    m0
+                } else {
+                    0
+                };
+                let resolve = |base: u8, index: u32| {
+                    u32::from(base)
+                        .checked_add(index)
+                        .filter(|r| *r <= 255)
+                        .map(|r| r as u8)
+                        .ok_or_else(|| error("relative VGPR address out of range"))
+                };
+                let src = resolve(src, si)?;
+                let dst = resolve(dst, di)?;
+                if exec == 0 {
+                    continue;
+                }
+                let swap = matches!(opcode, 101 | 104);
+                for r in [Some(dst), swap.then_some(src)].into_iter().flatten() {
+                    if r == 0
+                        || pending_load.is_some_and(|(p, _)| p == usize::from(r))
+                        || pending_ds.is_some_and(|(p, _)| p == usize::from(r))
+                    {
+                        return Err(error(
+                            "relative write targets index register or pending load",
+                        ));
+                    }
+                }
+                let source = read(src)?;
+                let old = if swap {
+                    Some(read(dst)?)
+                } else {
+                    registers[usize::from(dst)]
+                };
+                let destination =
+                    merge_lanes(&mut operations, &mut facts, offset, exec, source, old, wave)?;
+                let swapped = if swap {
+                    Some(merge_lanes(
+                        &mut operations,
+                        &mut facts,
+                        offset,
+                        exec,
+                        old.unwrap(),
+                        Some(source),
+                        wave,
+                    )?)
+                } else {
+                    None
+                };
+                registers[usize::from(dst)] = Some(destination);
+                if let Some(value) = swapped {
+                    registers[usize::from(src)] = Some(value);
+                }
                 continue;
             }
             Instruction::MoveB32 {
@@ -3334,6 +3592,267 @@ fn lift(
                 }
                 (Some(dst), Op::BitBinary(op, values[0], values[1]))
             }
+            Instruction::VectorDivision {
+                opcode,
+                dst,
+                sources,
+            } => {
+                let scale = opcode <= 366;
+                let pair = matches!(opcode, 366 | 368);
+                if exec == 0 {
+                    if scale {
+                        scalars[VCC_LO] = Some(0);
+                        scalars[VCC_HI] = if wave == WaveSize::Wave64 {
+                            Some(0)
+                        } else {
+                            None
+                        };
+                        lane_scalars[VCC_LO] = None;
+                        lane_scalars[VCC_HI] = None;
+                    }
+                    continue;
+                }
+                let mut args = [Value(0); 8];
+                for i in 0..3 {
+                    args[2 * i] = read(sources[i])?;
+                    if pair {
+                        args[2 * i + 1] = read(sources[i] + 1)?;
+                    }
+                }
+                let zero = constant(&mut operations, &mut facts, offset, 0);
+                if !pair {
+                    for i in 0..3 {
+                        args[2 * i + 1] = zero;
+                    }
+                }
+                args[6] = zero;
+                args[7] = zero;
+                if !scale {
+                    for part in 0..if wave == WaveSize::Wave64 { 2 } else { 1 } {
+                        let slot = VCC_LO + part;
+                        args[6 + part] = if let Some(mask) = lane_scalars[slot] {
+                            mask
+                        } else if let Some(bits) = scalars[slot] {
+                            constant(&mut operations, &mut facts, offset, bits)
+                        } else {
+                            return Err(error("FMAS reads uninitialized VCC"));
+                        };
+                    }
+                }
+                let count = if pair { 2 } else { 1 };
+                let mut outputs = [None; 2];
+                for (part, output) in outputs.iter_mut().enumerate().take(count) {
+                    let d = usize::from(dst) + part;
+                    if d == 0
+                        || pending_load.is_some_and(|(r, _)| r == d)
+                        || pending_ds.is_some_and(|(r, _)| r == d)
+                    {
+                        return Err(error("division replaces index or pending register"));
+                    }
+                    let value = Value(operations.len());
+                    operations.push((offset, Op::DivisionPart(opcode, part, args)));
+                    facts.push(KnownBits::UNKNOWN);
+                    *output = Some(merge_lanes(
+                        &mut operations,
+                        &mut facts,
+                        offset,
+                        exec,
+                        value,
+                        registers[d],
+                        wave,
+                    )?);
+                }
+                if scale {
+                    let flag = Value(operations.len());
+                    operations.push((offset, Op::DivisionPart(opcode, 2, args)));
+                    facts.push(KnownBits::UNKNOWN);
+                    let mut masks = [None; 2];
+                    for (part, mask) in masks
+                        .iter_mut()
+                        .enumerate()
+                        .take(if wave == WaveSize::Wave64 { 2 } else { 1 })
+                    {
+                        *mask = Some(Value(operations.len()));
+                        operations.push((
+                            offset,
+                            Op::LaneMask {
+                                op: VectorCompareOp {
+                                    signed: false,
+                                    relation: xenora_decoder::CompareRelation::NotEqual,
+                                },
+                                src0: flag,
+                                src1: zero,
+                                exec,
+                                half: part as u32 * 32,
+                            },
+                        ));
+                        facts.push(KnownBits::UNKNOWN);
+                    }
+                    scalars[VCC_LO] = None;
+                    scalars[VCC_HI] = None;
+                    lane_scalars[VCC_LO] = masks[0];
+                    lane_scalars[VCC_HI] = masks[1];
+                }
+                registers[usize::from(dst)..usize::from(dst) + count]
+                    .copy_from_slice(&outputs[..count]);
+                continue;
+            }
+            Instruction::VectorFp64 {
+                opcode,
+                dst,
+                sources,
+            } => {
+                // Capture every input before either destination word changes.
+                let mut args = [Value(0); 6];
+                for i in 0..if matches!(opcode, 332 | 352) { 3 } else { 2 } {
+                    args[2 * i] = read(sources[i])?;
+                    args[2 * i + 1] = read(sources[i] + 1)?;
+                }
+                if !matches!(opcode, 332 | 352) {
+                    let zero = constant(&mut operations, &mut facts, offset, 0);
+                    args[4] = zero;
+                    args[5] = zero;
+                }
+                let mut outputs = [None; 2];
+                for (part, output) in outputs.iter_mut().enumerate() {
+                    let d = usize::from(dst) + part;
+                    if d == 0
+                        || pending_load.is_some_and(|(r, _)| r == d)
+                        || pending_ds.is_some_and(|(r, _)| r == d)
+                    {
+                        return Err(error("FP64 pair replaces index or pending register"));
+                    }
+                    let value = Value(operations.len());
+                    operations.push((offset, Op::Fp64Part(opcode, part == 1, args)));
+                    facts.push(KnownBits::UNKNOWN);
+                    *output = Some(merge_lanes(
+                        &mut operations,
+                        &mut facts,
+                        offset,
+                        exec,
+                        value,
+                        registers[d],
+                        wave,
+                    )?);
+                }
+                registers[usize::from(dst)..usize::from(dst) + 2].copy_from_slice(&outputs);
+                continue;
+            }
+            Instruction::Mad64 {
+                signed,
+                dst,
+                src0,
+                src1,
+                src2,
+            } => {
+                if exec == 0 {
+                    scalars[VCC_LO] = Some(0);
+                    scalars[VCC_HI] = if wave == WaveSize::Wave64 {
+                        Some(0)
+                    } else {
+                        None
+                    };
+                    lane_scalars[VCC_LO] = None;
+                    lane_scalars[VCC_HI] = None;
+                    continue;
+                }
+                let inputs = [read(src0)?, read(src1)?, read(src2)?, read(src2 + 1)?];
+                let mut outputs = [None; 2];
+                for (part, output) in outputs.iter_mut().enumerate() {
+                    let d = usize::from(dst) + part;
+                    if d == 0
+                        || pending_load.is_some_and(|(r, _)| r == d)
+                        || pending_ds.is_some_and(|(r, _)| r == d)
+                    {
+                        return Err(error("MAD64 replaces index or pending register"));
+                    }
+                    let value = Value(operations.len());
+                    operations.push((offset, Op::Mad64Part(signed, part, inputs)));
+                    facts.push(KnownBits::UNKNOWN);
+                    *output = Some(merge_lanes(
+                        &mut operations,
+                        &mut facts,
+                        offset,
+                        exec,
+                        value,
+                        registers[d],
+                        wave,
+                    )?);
+                }
+                let carry = Value(operations.len());
+                operations.push((offset, Op::Mad64Part(signed, 2, inputs)));
+                facts.push(KnownBits::UNKNOWN);
+                let zero = constant(&mut operations, &mut facts, offset, 0);
+                let mut masks = [None; 2];
+                for (part, mask) in masks
+                    .iter_mut()
+                    .enumerate()
+                    .take(if wave == WaveSize::Wave64 { 2 } else { 1 })
+                {
+                    *mask = Some(Value(operations.len()));
+                    operations.push((
+                        offset,
+                        Op::LaneMask {
+                            op: VectorCompareOp {
+                                signed: false,
+                                relation: xenora_decoder::CompareRelation::NotEqual,
+                            },
+                            src0: carry,
+                            src1: zero,
+                            exec,
+                            half: part as u32 * 32,
+                        },
+                    ));
+                    facts.push(KnownBits::UNKNOWN);
+                }
+                // Publish the pair and flags only after all input/old-destination snapshots.
+                registers[usize::from(dst)..usize::from(dst) + 2].copy_from_slice(&outputs);
+                scalars[VCC_LO] = None;
+                scalars[VCC_HI] = None;
+                lane_scalars[VCC_LO] = masks[0];
+                lane_scalars[VCC_HI] = masks[1];
+                continue;
+            }
+            Instruction::MultiwordSad {
+                opcode,
+                dst,
+                src0,
+                src1,
+                src2,
+            } => {
+                let count = if opcode == 373 { 4 } else { 2 };
+                let a = read(src0)?;
+                let hi = read(src0 + 1)?;
+                let b = read(src1)?;
+                let mut accumulators = Vec::new();
+                for part in 0..count {
+                    accumulators.push(read(src2 + part as u8)?);
+                }
+                let mut outputs = Vec::new();
+                for (part, c) in accumulators.into_iter().enumerate() {
+                    let d = usize::from(dst) + part;
+                    if d == 0
+                        || pending_load.is_some_and(|(r, _)| r == d)
+                        || pending_ds.is_some_and(|(r, _)| r == d)
+                    {
+                        return Err(error("multiword SAD replaces index or pending register"));
+                    }
+                    let value = Value(operations.len());
+                    operations.push((offset, Op::SadPart(opcode, part, [a, hi, b, c])));
+                    facts.push(KnownBits::UNKNOWN);
+                    outputs.push(Some(merge_lanes(
+                        &mut operations,
+                        &mut facts,
+                        offset,
+                        exec,
+                        value,
+                        registers[d],
+                        wave,
+                    )?));
+                }
+                registers[usize::from(dst)..usize::from(dst) + count].copy_from_slice(&outputs);
+                continue;
+            }
             Instruction::VectorWide {
                 opcode,
                 dst,
@@ -3349,7 +3868,9 @@ fn lift(
                 } else {
                     constant(&mut operations, &mut facts, offset, 0)
                 };
-                let c = if opcode >= 767 {
+                let c = if opcode == 360 {
+                    read(src1)?
+                } else if opcode >= 767 {
                     read(src1 + 1)?
                 } else {
                     constant(&mut operations, &mut facts, offset, 0)
@@ -3430,13 +3951,22 @@ fn lift(
                         }
                     };
                 }
-                if op.retains_high_half() {
+                if op.retains_high_half() || op.retains_low_half() {
                     // Snapshot the fourth logical input before committing aliased sources.
                     let old = read(dst)?;
                     let low = Value(operations.len());
                     operations.push((offset, Op::Ternary(op, values[0], values[1], values[2])));
                     facts.push(KnownBits::UNKNOWN);
-                    let mask = constant(&mut operations, &mut facts, offset, 65535);
+                    let mask = constant(
+                        &mut operations,
+                        &mut facts,
+                        offset,
+                        if op.retains_low_half() {
+                            0xffff0000
+                        } else {
+                            65535
+                        },
+                    );
                     (
                         Some(dst),
                         Op::Ternary(VectorTernaryOp::BfiB32, mask, low, old),

@@ -59,14 +59,14 @@ bit-exact readbacks passed; guest MODE changes and independent acceptance remain
 
 | Stage | Decoded / inventoried | Undecoded | Remaining work | Relative effort |
 | --- | ---: | ---: | --- | --- |
-| S3.1 Arithmetic | 430 / 480 | 50 | Wider/packed arithmetic, floating point, conversions, source and modifier modes | XL |
+| S3.1 Arithmetic | 477 / 480 | 3 | Wider/packed arithmetic, floating point, conversions, source and modifier modes | XL |
 | S3.2 Control flow | 8 / 24 | 16 | Compute loops, calls/returns, divergence, debug/trap/halt and termination protocols | L–XL |
 | S3.3 Masks and comparisons | 12 / 419 | 407 | Comparison predicates/types, dynamic EXEC, divergent lane state and reconvergence | XL |
 | S3.4 Wave and lane | 11 / 11 | 0 | Broader operands, dynamic masks, partial populations, graphics/helper lanes and disputed semantics | L–XL |
 | S3.5 Memory and interfaces | 14 / 509 | 495 | Address spaces, descriptors, LDS, atomics, images, ordering and stage interfaces | XL |
 | S3.6 Numerical correctness | Cross-cutting | Not a separate instruction bucket | Rounding, special values, denormals, precision and differential tests | L–XL |
 | State operations awaiting assignment | 0 / 22 | 22 | Classify ownership, define state/runtime contracts and implement | Uncertain |
-| Inventory total | 475 / 1465 | 990 | Includes the state bucket; excludes a second count for S3.6 | Not additive |
+| Inventory total | 522 / 1465 | 943 | Includes the state bucket; excludes a second count for S3.6 | Not additive |
 
 Effort bands are planning judgments, not measured completion percentages or
 calendar promises. **L** means several substantial implementation-and-validation
@@ -99,9 +99,10 @@ The 990 undecoded forms share implementation prerequisites. Shared
 semantics and representations can cover many variants, but their encoding and
 boundary tests still need evidence.
 
-- Arithmetic: 50 missing forms include 5 scalar, 10 VOP1, 1 VOP2, 25 VOP3,
-  5 packed VOP3P and 4 VOP3SDST forms. Paired registers, packed widths and mixed
-  outputs are prerequisites for some families.
+- Arithmetic: three forms remain: MULLIT_F32, CVT_PK_U8_F32 and
+  TRIG_PREOP_F64. Their numerical contracts need further public-source research
+  and validation. Broader operand/mode coverage,
+  stage integration and independent acceptance remain separate work.
 - Masks/comparisons: 178 missing VOPC and 191 VOP3 forms dominate the count.
   Shared comparison semantics help; dynamic EXEC and reconvergence are separate
   architectural work, not repetitive opcode additions.

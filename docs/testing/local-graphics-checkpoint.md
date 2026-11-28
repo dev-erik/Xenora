@@ -2583,3 +2583,58 @@ workspace/all-target/all-feature Clippy; formatting; fixture regeneration; three
 generated documentation checks; 22 claims and five graphics dependency boundaries.
 The bounded read-only integration review found no additional concrete defect;
 it was an implementation-team review, not independent acceptance.
+
+
+## Stage 3.1 relative registers and extended arithmetic
+
+This increment adds **47 bounded encoding forms**, moving arithmetic from
+430/480 to **477/480** and the full inventory from 475/1465 to 522/1465.
+It is local synthetic validation, not Xbox hardware agreement or independent
+acceptance. The [numerical/operand contract](../shaders/msl.md#relative-registers-and-extended-arithmetic)
+records project policies and exclusions, including the three unsupported forms.
+
+The groups are 15 relative-register moves/swaps, 13 binary64 arithmetic and unary
+forms, eight packed/mixed/FIXUP forms, two reciprocal-with-integer-flag numeric
+forms, five multiword SAD/MAD forms and four division-sequence forms. Graphics
+rejects relative, multiword SAD/MAD and division-sequence forms. The other groups
+have native offscreen readbacks, with pair operations excluded from graphics loops.
+
+Run the batch's reproducible checks on native Apple Silicon:
+
+```sh
+./scripts/validate-arithmetic.sh
+```
+
+The script runs CPU regressions, exact LLVM encoding/display checks, native
+compute and offscreen graphics tests, fixture regeneration checks, and the three
+coverage generators. Metal API/shader validation is enabled and GPU tests run
+serially. Logs are saved in a fresh ignored `artifacts/arithmetic-*` directory.
+It does not claim to run the full resource/guest GPU suite or acceptance gates.
+
+Native cases cover literal rounding answers, source/destination overlap,
+retained halves, sparse/empty EXEC, pair/quad bounds, pending transfers, Wave64
+carry/scaling masks and nonuniform SCALE-to-FMAS execution. Runtime input sweeps
+exercise all binary16 inputs, FP32/FP64 exponent boundaries and deterministic
+pseudorandom words. Full fixture comparison includes the newly checked-in
+`final-arithmetic` assembly, rather than counting newly declared forms alone.
+
+The first binary64 ADD/FMA pixel tests exposed a Metal pipeline compiler crash.
+Keeping the exact accumulator helper out of line and disabling loop unrolling
+fixed the regression; the graphics suite was rerun. Three deliberate mutations
+(wrong binary64 addend alignment, MIXHI shift and MAD64 carry polarity) each
+failed a native runtime assertion. Sources were restored byte-for-byte. These
+are local sensitivity checks, not the repository's independent mutation gate.
+
+Two separate read-only reviews re-derived packed rounding and binary64 pair/
+rounding behavior and found no blocking issue in their reviewed subsets. They
+explicitly retained the documented numerical-policy and acceptance limitations;
+this does not mark any instruction independently accepted.
+
+The integrated `validate-arithmetic.sh` run passed: 1,160 CPU tests (130 ignored
+tests excluded), 47 LLVM/decoder tests, six native semantic-review compute tests,
+seven native binary64/division tests and nine offscreen graphics tests. No tests
+failed. Fixture regeneration and all three generated-document checks passed.
+Logs are in local ignored `artifacts/arithmetic-IZpZVK/`. Workspace/all-target/
+all-feature Clippy, formatting, 22 claims and five graphics dependency boundaries
+also passed. These checks cover the documented bounded forms; three arithmetic
+forms and independent acceptance remain outstanding.

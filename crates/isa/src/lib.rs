@@ -319,6 +319,7 @@ pub enum FloatMathOp {
     ExpF32,
     LogF32,
     RcpF32,
+    RcpIflagF32,
     RsqF32,
     SqrtF32,
     RcpF16,
@@ -365,6 +366,7 @@ impl FloatMathOp {
             Self::ExpF32 => 421,
             Self::LogF32 => 423,
             Self::RcpF32 => 426,
+            Self::RcpIflagF32 => 427,
             Self::RsqF32 => 430,
             Self::SqrtF32 => 435,
             Self::RcpF16 => 468,
@@ -411,6 +413,7 @@ impl FloatMathOp {
             Self::ExpF32 => 1,
             Self::LogF32 => 1,
             Self::RcpF32 => 1,
+            Self::RcpIflagF32 => 1,
             Self::RsqF32 => 1,
             Self::SqrtF32 => 1,
             Self::RcpF16 => 1,
@@ -457,6 +460,7 @@ impl FloatMathOp {
             Self::ExpF32 => false,
             Self::LogF32 => false,
             Self::RcpF32 => false,
+            Self::RcpIflagF32 => false,
             Self::RsqF32 => false,
             Self::SqrtF32 => false,
             Self::RcpF16 => true,
@@ -503,6 +507,7 @@ impl FloatMathOp {
             421 => Some(Self::ExpF32),
             423 => Some(Self::LogF32),
             426 => Some(Self::RcpF32),
+            427 => Some(Self::RcpIflagF32),
             430 => Some(Self::RsqF32),
             435 => Some(Self::SqrtF32),
             468 => Some(Self::RcpF16),
@@ -555,7 +560,9 @@ impl FloatMathOp {
             (Self::LogF32, false) => "v_log_f32_e32",
             (Self::LogF32, true) => "v_log_f32_e64",
             (Self::RcpF32, false) => "v_rcp_f32_e32",
+            (Self::RcpIflagF32, false) => "v_rcp_iflag_f32_e32",
             (Self::RcpF32, true) => "v_rcp_f32_e64",
+            (Self::RcpIflagF32, true) => "v_rcp_iflag_f32_e64",
             (Self::RsqF32, false) => "v_rsq_f32_e32",
             (Self::RsqF32, true) => "v_rsq_f32_e64",
             (Self::SqrtF32, false) => "v_sqrt_f32_e32",
@@ -857,7 +864,7 @@ impl VectorTernaryOp {
     #[must_use]
     pub const fn retains_high_half(self) -> bool {
         if let Self::Fused { opcode, .. } = self {
-            return matches!(opcode, 310 | 311 | 312 | 843);
+            return matches!(opcode, 310 | 311 | 312 | 843 | 863 | 1033);
         }
         if let Self::FloatMath { op, .. } = self {
             return op.retains_high_half();
@@ -887,6 +894,12 @@ impl VectorTernaryOp {
         )
     }
 
+    /// A MIXHI result replaces only the high half of an initialized destination.
+    #[must_use]
+    pub const fn retains_low_half(self) -> bool {
+        matches!(self, Self::Fused { opcode: 1034, .. })
+    }
+
     /// Returns the unmodified VOP3 mnemonic.
     pub const fn mnemonic(self) -> &'static str {
         match self {
@@ -899,6 +912,14 @@ impl VectorTernaryOp {
                         "v_fmac_legacy_f32_e32"
                     }
                 }
+                258 => "v_dot2c_f32_f16",
+                351 => "v_div_fixup_f32",
+                863 => "v_div_fixup_f16",
+                1014 => "v_pk_fma_f16",
+                1019 => "v_dot2_f32_f16",
+                1032 => "v_fma_mix_f32",
+                1033 => "v_fma_mixlo_f16",
+                1034 => "v_fma_mixhi_f16",
                 269 => "v_dot4c_i32_i8",
                 299 => {
                     if wide {
@@ -1220,6 +1241,36 @@ impl BufferLoadKind {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[allow(missing_docs)]
 pub enum Instruction {
+    /// VOP3B integer multiply-add with a VGPR pair result and VCC bit-64 mask.
+    /// Signed flags follow literal `{vcc_out,D.i64}` concatenation of the exact
+    /// sign-extended sum, not signed-overflow status. Independent acceptance pending.
+    Mad64 {
+        signed: bool,
+        dst: u8,
+        src0: u8,
+        src1: u8,
+        src2: u8,
+    },
+    /// Four sliding byte SAD windows, with bounded VGPR pair/quad operands.
+    MultiwordSad {
+        opcode: u16,
+        dst: u8,
+        src0: u8,
+        src1: u8,
+        src2: u8,
+    },
+    /// Default VGPR division preparation; SCALE writes VCC, FMAS reads it.
+    VectorDivision {
+        opcode: u16,
+        dst: u8,
+        sources: [u8; 3],
+    },
+    /// Binary64 arithmetic, with two or three captured VGPR pairs.
+    VectorFp64 {
+        opcode: u16,
+        dst: u8,
+        sources: [u8; 3],
+    },
     /// Default VGPR-only operation with one or two output words.
     VectorWide {
         opcode: u16,
@@ -1302,6 +1353,19 @@ pub enum Instruction {
     WaitVmcnt,
     /// `s_waitcnt_vscnt null, 0`.
     WaitStore,
+    /// Register-relative scalar move; opcode is the SOP1 identity.
+    ScalarRelative {
+        opcode: u8,
+        dst: u8,
+        src: u8,
+    },
+    /// Register-relative vector move or swap; opcode is the VOP1 identity.
+    VectorRelative {
+        opcode: u8,
+        wide: bool,
+        dst: u8,
+        src: u8,
+    },
     /// VOP1 unmodified 32-bit vector move.
     MoveB32 {
         dst: u8,
@@ -1608,6 +1672,25 @@ impl Instruction {
             Self::WaitLoad => "s_waitcnt",
             Self::WaitVmcnt => "s_waitcnt_vmcnt",
             Self::WaitStore => "s_waitcnt_vscnt",
+            Self::ScalarRelative { opcode, .. } => match opcode {
+                46 => "s_movrels_b32",
+                47 => "s_movrels_b64",
+                48 => "s_movreld_b32",
+                49 => "s_movreld_b64",
+                _ => "s_movrelsd_2_b32",
+            },
+            Self::VectorRelative { opcode, wide, .. } => match (opcode, wide) {
+                (66, false) => "v_movreld_b32_e32",
+                (66, true) => "v_movreld_b32_e64",
+                (67, false) => "v_movrels_b32_e32",
+                (67, true) => "v_movrels_b32_e64",
+                (68, false) => "v_movrelsd_b32_e32",
+                (68, true) => "v_movrelsd_b32_e64",
+                (72, false) => "v_movrelsd_2_b32_e32",
+                (72, true) => "v_movrelsd_2_b32_e64",
+                (101, _) => "v_swap_b32",
+                _ => "v_swaprel_b32",
+            },
             Self::MoveB32 { .. } => "v_mov_b32_e32",
             Self::AddNoCarryU32 { .. } => "v_add_nc_u32_e64",
             Self::VectorProduct { op, .. } => op.mnemonic(),
@@ -1623,6 +1706,20 @@ impl Instruction {
             Self::VectorBitBinary { op, .. } => op.mnemonic(),
             Self::VectorMadSad { op, .. } => op.mnemonic(),
             Self::VectorTernary { op, .. } => op.mnemonic(),
+            Self::Mad64 { signed, .. } => {
+                if signed {
+                    "v_mad_i64_i32"
+                } else {
+                    "v_mad_u64_u32"
+                }
+            }
+            Self::MultiwordSad { opcode, .. } => match opcode {
+                370 => "v_qsad_pk_u16_u8",
+                371 => "v_mqsad_pk_u16_u8",
+                _ => "v_mqsad_u32_u8",
+            },
+            Self::VectorDivision { opcode, .. } => wide_mnemonic(opcode, true),
+            Self::VectorFp64 { opcode, .. } => wide_mnemonic(opcode, true),
             Self::VectorWide { opcode, wide, .. } => wide_mnemonic(opcode, wide),
             Self::ScalarWide { op, .. } => op.mnemonic(),
             Self::ScalarMoveB32 { .. } => "s_mov_b32",
@@ -1746,6 +1843,19 @@ impl fmt::Display for Instruction {
             }
             Self::WaitLoad => formatter.write_str(" vmcnt(0)"),
             Self::WaitStore | Self::WaitVmcnt => formatter.write_str(" null, 0"),
+            Self::ScalarRelative { opcode, dst, src } => {
+                if matches!(opcode, 47 | 49) {
+                    write!(
+                        formatter,
+                        " s[{dst}:{}], s[{src}:{}]",
+                        u16::from(dst) + 1,
+                        u16::from(src) + 1
+                    )
+                } else {
+                    write!(formatter, " s{dst}, s{src}")
+                }
+            }
+            Self::VectorRelative { dst, src, .. } => write!(formatter, " v{dst}, v{src}"),
             Self::MoveB32 { dst, src } => write!(formatter, " v{dst}, {src}"),
             Self::AddNoCarryU32 { dst, src0, src1 }
             | Self::VectorAddF32 { dst, src0, src1 }
@@ -1759,6 +1869,72 @@ impl fmt::Display for Instruction {
             | Self::VectorOrB32 { dst, src0, src1 }
             | Self::VectorXorB32 { dst, src0, src1 } => {
                 write!(formatter, " v{dst}, {src0}, v{src1}")
+            }
+            Self::Mad64 {
+                dst,
+                src0,
+                src1,
+                src2,
+                ..
+            } => {
+                write!(
+                    formatter,
+                    " v[{dst}:{}], vcc_lo, v{src0}, v{src1}, v[{src2}:{}]",
+                    u16::from(dst) + 1,
+                    u16::from(src2) + 1
+                )
+            }
+            Self::MultiwordSad {
+                opcode,
+                dst,
+                src0,
+                src1,
+                src2,
+            } => {
+                let last = if opcode == 373 { 3 } else { 1 };
+                write!(
+                    formatter,
+                    " v[{dst}:{}], v[{src0}:{}], v{src1}, v[{src2}:{}]",
+                    u16::from(dst) + last,
+                    u16::from(src0) + 1,
+                    u16::from(src2) + last
+                )
+            }
+            Self::VectorDivision {
+                opcode,
+                dst,
+                sources,
+            } => {
+                let pair = matches!(opcode, 366 | 368);
+                let reg = |r: u8| {
+                    if pair {
+                        format!("v[{r}:{}]", u16::from(r) + 1)
+                    } else {
+                        format!("v{r}")
+                    }
+                };
+                write!(formatter, " {}", reg(dst))?;
+                if opcode <= 366 {
+                    write!(formatter, ", vcc_lo")?;
+                }
+                for r in sources {
+                    write!(formatter, ", {}", reg(r))?;
+                }
+                Ok(())
+            }
+            Self::VectorFp64 {
+                opcode,
+                dst,
+                sources,
+            } => {
+                write!(formatter, " v[{dst}:{}]", u16::from(dst) + 1)?;
+                for r in sources
+                    .iter()
+                    .take(if matches!(opcode, 332 | 352) { 3 } else { 2 })
+                {
+                    write!(formatter, ", v[{r}:{}]", u16::from(*r) + 1)?;
+                }
+                Ok(())
             }
             Self::VectorWide {
                 opcode,
@@ -1780,8 +1956,8 @@ impl fmt::Display for Instruction {
                     reg(dst, wide_output_pair(opcode)),
                     reg(src0, wide_input_pair(opcode))
                 )?;
-                if opcode >= 767 {
-                    write!(formatter, ", {}", reg(src1, true))?;
+                if opcode == 360 || opcode >= 767 {
+                    write!(formatter, ", {}", reg(src1, opcode != 360))?;
                 }
                 Ok(())
             }
@@ -1874,7 +2050,7 @@ impl fmt::Display for Instruction {
                 src2,
             } => {
                 write!(formatter, " v{dst}, {src0}, {src1}")?;
-                if !matches!(opcode, 262 | 269 | 299 | 310 | 316 | 1015..=1018) {
+                if !matches!(opcode, 258 | 262 | 269 | 299 | 310 | 316 | 1015..=1018) {
                     write!(formatter, ", {src2}")?;
                 }
                 Ok(())

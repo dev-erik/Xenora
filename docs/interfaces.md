@@ -1990,3 +1990,8 @@ The [register-pair and fused arithmetic contract](shaders/msl.md#register-pair-c
 adds atomic two-word VGPR writes and captured implicit accumulators. Default
 operands and fixed numerical modes apply. Pair operations reject graphics loops;
 scalar bit tests remain restricted to known compute scalar values.
+
+
+The [relative-register and extended arithmetic contract](shaders/msl.md#relative-registers-and-extended-arithmetic)
+describes known-M0 addressing, multiword results, exact mixed/fused arithmetic,
+integer-based binary64 operations and their remaining operand/stage restrictions.

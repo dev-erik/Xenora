@@ -5124,3 +5124,433 @@ mod fused_packed_graphics {
         assert_eq!(count, 11);
     }
 }
+
+mod final_packed_graphics {
+    use super::*;
+    const ANSWERS: &[(u32, u32, u32, u32, u32)] = &[
+        (258, 0x3c003c00, 0x40004000, 0x3f800000, 0x40a00000),
+        (1019, 0x3c003c00, 0x40004000, 0xbf800000, 0x40400000),
+        (1019, 0xbc003c00, 0x3c003c00, 0x3f800000, 0x3f800000),
+        (1014, 0x3c003c00, 0x40004000, 0xbc003c00, 0x3c004200),
+        (1014, 0xbe003e00, 0x39563956, 0x80010001, 0xbc013c01),
+        (1032, 0x3f800001, 0x3f7ffffe, 0xbf800000, 0xa8800000),
+        (1033, 0x3f801000, 0x3f800000, 0x33800000, 0x33803c01),
+        (1034, 0x3f801000, 0x3f800000, 0x33800000, 0x3c010000),
+        (1033, 0x3f801000, 0x3f800000, 0, 0x00003c00),
+        (1034, 0x3f801000, 0x3f800000, 0, 0x3c000000),
+        (351, 0x3f000000, 0xc0000000, 0x3f800000, 0xbf000000),
+        (351, 0x12345678, 0, 0, 0xffc00000),
+        (351, 0, 0x80000000, 0x3f800000, 0xff800000),
+        (351, 0, 0x7f800000, 0x3f800000, 0),
+        (351, 0, 0x7f800001, 0xff800123, 0xffc00123),
+        (863, 0xdead3800, 0xc000, 0x12343c00, 0x1234b800),
+        (863, 0, 0, 0xabcd0000, 0xabcdfe00),
+        (863, 0, 0x7c01, 0x1234fc03, 0x1234fe03),
+    ];
+    #[test]
+    fn packed_mixed_fixup_and_reciprocal_pixels() {
+        assert_eq!(std::env::var("MTL_DEBUG_LAYER").as_deref(), Ok("1"));
+        assert_eq!(std::env::var("MTL_SHADER_VALIDATION").as_deref(), Ok("1"));
+        let gpu = NativeCompute::new().unwrap();
+        for &(op, a, b, c, want) in ANSWERS {
+            for d in [8, 9, 10, 255] {
+                if op == 258 && d != 10 {
+                    continue;
+                }
+                let mut ps = pixel(331, d, [264, 265, 266], None, false);
+                let words = if op == 258 {
+                    vec![2 << 25 | d << 17 | 9 << 9 | 264]
+                } else if op >= 1000 {
+                    vec![
+                        0xcc000000 | (op - 1000) << 16 | d | if op < 1032 { 0x4000 } else { 0 },
+                        264 | 265 << 9 | 266 << 18 | if op < 1032 { 0x18000000 } else { 0 },
+                    ]
+                } else {
+                    vec![0xd4000000 | op << 16 | d, 264 | 265 << 9 | 266 << 18]
+                };
+                ps.splice(16..24, words.into_iter().flat_map(u32::to_le_bytes));
+                if d == 255 {
+                    ps.splice(
+                        16..16,
+                        [0x7ffe02ff, 0x1234abcd]
+                            .into_iter()
+                            .flat_map(u32::to_le_bytes),
+                    );
+                }
+                let old = match d {
+                    8 => a,
+                    9 => b,
+                    10 => c,
+                    _ => 0x1234abcd,
+                };
+                let expected = if matches!(op, 863 | 1033) {
+                    want & 65535 | old & 0xffff0000
+                } else if op == 1034 {
+                    want & 0xffff0000 | old & 65535
+                } else {
+                    want
+                };
+                assert_eq!(
+                    render(&gpu, &ps, [a, b, c, 0, 0, 0, 0, 0]),
+                    vec![expected.to_le_bytes().to_vec()],
+                    "op={op} d={d}"
+                );
+            }
+        }
+        for wide in [false, true] {
+            for (a, want) in [
+                (0, 0x7f800000u32),
+                (0x80000000, 0xff800000),
+                (0x40000000, 0x3f000000),
+            ] {
+                let mut ps = pixel(331, 8, [264, 265, 266], None, false);
+                let w = if wide {
+                    vec![0xd5ab0008, 264 | 128 << 9 | 128 << 18]
+                } else {
+                    vec![0x7e105708]
+                };
+                ps.splice(16..24, w.into_iter().flat_map(u32::to_le_bytes));
+                assert_eq!(
+                    render(&gpu, &ps, [a, 0, 0, 0, 0, 0, 0, 0]),
+                    vec![want.to_le_bytes().to_vec()]
+                );
+            }
+        }
+    }
+    #[test]
+    fn fp64_unary_pixels() {
+        let gpu = NativeCompute::new().unwrap();
+        for (op, input, want) in [
+            (431, 0x4000000000000000u64, 0x3fe0000000000000u64),
+            (433, 0x4010000000000000, 0x3fe0000000000000),
+            (436, 0x4010000000000000, 0x4000000000000000),
+            (431, 0, 0x7ff0000000000000),
+            (436, 0x8000000000000000, 0x8000000000000000),
+        ] {
+            for wide in [false, true] {
+                for d in [8, 9, 254] {
+                    for high in [false, true] {
+                        let mut ps = pixel(331, d + u32::from(high), [264, 265, 266], None, false);
+                        let w = if wide {
+                            vec![0xd4000000 | op << 16 | d, 264 | 128 << 9 | 128 << 18]
+                        } else {
+                            vec![0x7e000000 | d << 17 | (op - 384) << 9 | 264]
+                        };
+                        ps.splice(16..24, w.into_iter().flat_map(u32::to_le_bytes));
+                        let expected = (want >> if high { 32 } else { 0 }) as u32;
+                        assert_eq!(
+                            render(
+                                &gpu,
+                                &ps,
+                                [input as u32, (input >> 32) as u32, 0, 0, 0, 0, 0, 0]
+                            ),
+                            vec![expected.to_le_bytes().to_vec()],
+                            "op={op} wide={wide} d={d} high={high}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Append this module to tests/native/vop3_mad_sad_graphics.rs.
+// Original literal answers: public RDNA2 ISA section 12.12, IEEE binary64 RNE,
+// gradual underflow and the parent's canonical arithmetic-NaN contract.
+// No reference interpreter or production arithmetic generates expected pixels.
+// Seven VOP3 forms only; unary forms are already covered by the parent.
+mod final_fp64_graphics {
+    use super::render;
+    use xenora_metal::NativeCompute;
+
+    const DESTINATIONS: [u32; 7] = [8, 9, 10, 11, 12, 13, 254];
+    type Case = ([u64; 3], u64);
+
+    fn pixel(op: u32, dst: u32, part: u32) -> Vec<u8> {
+        assert!(part < 2 && dst <= 254);
+        // v20=0, then bit-preserving OR carriers from s24..s29 to v8..v13.
+        // In particular, never use a floating add to transport NaN payloads.
+        let mut words = vec![0x7e280280u32];
+        for i in 0..6u32 {
+            words.push((37 << 25) | ((8 + i) << 17) | (20 << 9) | (24 + i));
+        }
+        // VOP3 selectors include the VGPR bank offset (256).
+        // LDEXP reads just v10 as signed i32; the poisoned v11 is not its high word.
+        let src2 = if matches!(op, 332 | 352) { 268 } else { 128 };
+        words.extend([
+            0xd4000000 | (op << 16) | dst,
+            264 | (266 << 9) | (src2 << 18),
+            0xf800180f,
+            (dst + part) * 0x01010101,
+            0xbf810000,
+        ]);
+        words.into_iter().flat_map(u32::to_le_bytes).collect()
+    }
+
+    fn check(op: u32, cases: &[Case]) {
+        let gpu = NativeCompute::new().unwrap();
+        for &(args, expected) in cases {
+            let uniforms = [
+                args[0] as u32,
+                (args[0] >> 32) as u32,
+                args[1] as u32,
+                (args[1] >> 32) as u32,
+                args[2] as u32,
+                (args[2] >> 32) as u32,
+                0,
+                0,
+            ];
+            for dst in DESTINATIONS {
+                // Each render reinitializes all six inputs and independently
+                // captures one word. No second instruction consumes a partly
+                // overwritten pair, including odd aliases and v254:v255.
+                for part in 0..2u32 {
+                    let want = (expected >> (32 * part)) as u32;
+                    let ps = pixel(op, dst, part);
+                    assert_eq!(
+                        render(&gpu, &ps, uniforms),
+                        vec![want.to_le_bytes().to_vec()],
+                        "fp64 op={op} dst={dst} part={part} args={args:016x?} expected={expected:016x}",
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn fma_fused_cancellation_overflow_ties_and_nan_pixels() {
+        check(
+            332,
+            &[
+                // (1+2^-52)*(1-2^-52)-1 = -2^-104; separate mul/add loses it.
+                (
+                    [0x3ff0000000000001, 0x3feffffffffffffe, 0xbff0000000000000],
+                    0xb970000000000000,
+                ),
+                // 2*MAX-MAX = MAX, although separately rounded multiplication overflows.
+                (
+                    [0x7fefffffffffffff, 0x4000000000000000, 0xffefffffffffffff],
+                    0x7fefffffffffffff,
+                ),
+                // In units of minimum subnormal: 1*0.5+1 = 1.5 -> even 2.
+                ([1, 0x3fe0000000000000, 1], 2),
+                // An extremely distant product must not corrupt the addend.
+                ([1, 1, 0x3ff0000000000001], 0x3ff0000000000001),
+                (
+                    [0x8000000000000000, 0x3ff0000000000000, 0x8000000000000000],
+                    0x8000000000000000,
+                ),
+                ([0x8000000000000000, 0x3ff0000000000000, 0], 0),
+                (
+                    [0x7ff0000000000000, 0x3ff0000000000000, 0xfff0000000000000],
+                    0x7ff8000000000000,
+                ),
+                (
+                    [0, 0x7ff0000000000000, 0x3ff0000000000000],
+                    0x7ff8000000000000,
+                ),
+                (
+                    [0x7ff0000000000042, 0x3ff0000000000000, 0],
+                    0x7ff8000000000000,
+                ),
+            ],
+        );
+    }
+
+    #[test]
+    fn div_fixup_nan_priority_payloads_sign_and_special_pixels() {
+        check(
+            352,
+            &[
+                // Quotient magnitude unchanged, sign comes solely from denominator XOR numerator.
+                (
+                    [0x3ff0000012345678, 0xbff0000000000000, 0x3ff0000000000000],
+                    0xbff0000012345678,
+                ),
+                // Numerator NaN wins; otherwise denominator NaN wins. Quiet in place.
+                (
+                    [0, 0x7ff0000000000041, 0xfff0000000000042],
+                    0xfff8000000000042,
+                ),
+                (
+                    [0, 0x7ff0000000000041, 0x3ff0000000000000],
+                    0x7ff8000000000041,
+                ),
+                ([0, 0x8000000000000000, 0], 0xfff8000000000000),
+                (
+                    [0, 0xfff0000000000000, 0x7ff0000000000000],
+                    0xfff8000000000000,
+                ),
+                (
+                    [0, 0x8000000000000000, 0x3ff0000000000000],
+                    0xfff0000000000000,
+                ),
+                (
+                    [1, 0xfff0000000000000, 0x3ff0000000000000],
+                    0x8000000000000000,
+                ),
+                ([1, 0xbff0000000000000, 0], 0x8000000000000000),
+            ],
+        );
+    }
+
+    #[test]
+    fn add_even_odd_midpoints_signed_zero_and_overflow_pixels() {
+        check(
+            356,
+            &[
+                // At 1, spacing is 2^-52; 2^-53 is precisely half an ULP.
+                (
+                    [0x3ff0000000000000, 0x3ca0000000000000, 0],
+                    0x3ff0000000000000,
+                ),
+                (
+                    [0x3ff0000000000001, 0x3ca0000000000000, 0],
+                    0x3ff0000000000002,
+                ),
+                ([0x3ff0000000000000, 0xbff0000000000000, 0], 0),
+                (
+                    [0x8000000000000000, 0x8000000000000000, 0],
+                    0x8000000000000000,
+                ),
+                ([0x8000000000000000, 0, 0], 0),
+                ([1, 1, 0], 2),
+                (
+                    [0x0010000000000000, 0x8000000000000001, 0],
+                    0x000fffffffffffff,
+                ),
+                (
+                    [0x7fefffffffffffff, 0x7fefffffffffffff, 0],
+                    0x7ff0000000000000,
+                ),
+                (
+                    [0x7ff0000000000000, 0xfff0000000000000, 0],
+                    0x7ff8000000000000,
+                ),
+            ],
+        );
+    }
+
+    #[test]
+    fn mul_low_product_bits_subnormal_ties_and_invalid_pixels() {
+        check(
+            357,
+            &[
+                // (1+2^-52)^2 = 1+2^-51+2^-104 -> 1+2^-51.
+                (
+                    [0x3ff0000000000001, 0x3ff0000000000001, 0],
+                    0x3ff0000000000002,
+                ),
+                ([1, 0x3fe0000000000000, 0], 0),
+                ([3, 0x3fe0000000000000, 0], 2),
+                ([5, 0x3fe0000000000000, 0], 2),
+                (
+                    [0x8000000000000001, 0x3fe0000000000000, 0],
+                    0x8000000000000000,
+                ),
+                ([0x8000000000000000, 0xbff0000000000000, 0], 0),
+                (
+                    [0x7fefffffffffffff, 0x4000000000000000, 0],
+                    0x7ff0000000000000,
+                ),
+                ([0, 0x7ff0000000000000, 0], 0x7ff8000000000000),
+            ],
+        );
+    }
+
+    #[test]
+    fn min_numeric_qnan_payload_and_negative_zero_pixels() {
+        check(
+            358,
+            &[
+                ([0, 0x8000000000000000, 0], 0x8000000000000000),
+                ([0x8000000000000000, 0, 0], 0x8000000000000000),
+                (
+                    [0xbff0000000000000, 0xc000000000000000, 0],
+                    0xc000000000000000,
+                ),
+                ([1, 2, 0], 1),
+                (
+                    [0x7ff8000000000042, 0x3ff0000000000001, 0],
+                    0x3ff0000000000001,
+                ),
+                // Both quiet NaNs: public conditional selects S1, retaining its payload/sign.
+                (
+                    [0x7ff8000000000042, 0xfff8000000000043, 0],
+                    0xfff8000000000043,
+                ),
+            ],
+        );
+    }
+
+    #[test]
+    fn max_numeric_qnan_payload_and_positive_zero_pixels() {
+        check(
+            359,
+            &[
+                ([0x8000000000000000, 0, 0], 0),
+                ([0, 0x8000000000000000, 0], 0),
+                (
+                    [0xbff0000000000000, 0xc000000000000000, 0],
+                    0xbff0000000000000,
+                ),
+                ([1, 2, 0], 2),
+                (
+                    [0x3ff0000000000001, 0xfff8000000000042, 0],
+                    0x3ff0000000000001,
+                ),
+                (
+                    [0x7ff8000000000042, 0xfff8000000000043, 0],
+                    0xfff8000000000043,
+                ),
+            ],
+        );
+    }
+
+    #[test]
+    fn ldexp_scalar_count_subnormal_ties_extreme_counts_and_nan_pixels() {
+        // High half of args[1] is poison: only its low32 is the signed count.
+        // args[2] is unused but initialized so every requested destination alias is defined.
+        check(
+            360,
+            &[
+                (
+                    [0x3ff0000000000001, 0xa5a55a5a00000001, 0x123456789abcdef0],
+                    0x4000000000000001,
+                ),
+                ([1, 0xa5a55a5a00000034, 0], 0x0010000000000000),
+                (
+                    [0x0010000000000000, 0xa5a55a5affffffff, 0],
+                    0x0008000000000000,
+                ),
+                // 2^-1022 * 2^-53 = half of minsub, even rounds to zero.
+                ([0x0010000000000000, 0xa5a55a5affffffcb, 0], 0),
+                ([0x0010000000000001, 0xa5a55a5affffffcb, 0], 1),
+                ([3, 0xa5a55a5affffffff, 0], 2),
+                ([5, 0xa5a55a5affffffff, 0], 2),
+                (
+                    [0x8000000000000001, 0xa5a55a5affffffff, 0],
+                    0x8000000000000000,
+                ),
+                (
+                    [0x7fefffffffffffff, 0xa5a55a5a00000001, 0],
+                    0x7ff0000000000000,
+                ),
+                ([1, 0xa5a55a5a7fffffff, 0], 0x7ff0000000000000),
+                (
+                    [0xbff0000000000000, 0xa5a55a5a80000000, 0],
+                    0x8000000000000000,
+                ),
+                (
+                    [0x7ff0000000000042, 0xa5a55a5a00000001, 0],
+                    0x7ff8000000000042,
+                ),
+                (
+                    [0xfff8000000000042, 0xa5a55a5affffffff, 0],
+                    0xfff8000000000042,
+                ),
+            ],
+        );
+    }
+}

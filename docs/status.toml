@@ -5694,3 +5694,567 @@ gpu = "acceptance pending"
 recognized = true
 decoded = true
 llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_movreld_b32"
+encoding = "SOP1; bounded default operand subset"
+representation = "Known M0, bounded normal registers, aligned scalar pairs; compute only; default modifiers"
+lowering = "resolved scalar addresses and captured vector moves/swaps with EXEC preservation"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_movreld_b64"
+encoding = "SOP1; bounded default operand subset"
+representation = "Known M0, bounded normal registers, aligned scalar pairs; compute only; default modifiers"
+lowering = "resolved scalar addresses and captured vector moves/swaps with EXEC preservation"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_movrelsd_2_b32"
+encoding = "SOP1; bounded default operand subset"
+representation = "Known M0, bounded normal registers, aligned scalar pairs; compute only; default modifiers"
+lowering = "resolved scalar addresses and captured vector moves/swaps with EXEC preservation"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_movrels_b32"
+encoding = "SOP1; bounded default operand subset"
+representation = "Known M0, bounded normal registers, aligned scalar pairs; compute only; default modifiers"
+lowering = "resolved scalar addresses and captured vector moves/swaps with EXEC preservation"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_movrels_b64"
+encoding = "SOP1; bounded default operand subset"
+representation = "Known M0, bounded normal registers, aligned scalar pairs; compute only; default modifiers"
+lowering = "resolved scalar addresses and captured vector moves/swaps with EXEC preservation"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_add_f64"
+encoding = "VOP3; bounded default operand subset"
+representation = "Default bounded VGPR pairs; fixed RNE and gradual underflow; graphics loops rejected; no guest exception/MODE state"
+lowering = "MSL original integer binary64 helpers with pair snapshots and final rounding"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_div_fixup_f16"
+encoding = "VOP3; bounded default operand subset"
+representation = "Default VGPR sources; fixed FP32 FTZ and half gradual underflow; MIX admits full32 inputs only; exceptions unmodeled"
+lowering = "MSL exact integer accumulation, half preservation, or fixed reciprocal/fixup numerics"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_div_fixup_f32"
+encoding = "VOP3; bounded default operand subset"
+representation = "Default VGPR sources; fixed FP32 FTZ and half gradual underflow; MIX admits full32 inputs only; exceptions unmodeled"
+lowering = "MSL exact integer accumulation, half preservation, or fixed reciprocal/fixup numerics"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_div_fixup_f64"
+encoding = "VOP3; bounded default operand subset"
+representation = "Default bounded VGPR pairs; fixed RNE and gradual underflow; graphics loops rejected; no guest exception/MODE state"
+lowering = "MSL original integer binary64 helpers with pair snapshots and final rounding"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_dot2c_f32_f16"
+encoding = "VOP2; bounded default operand subset"
+representation = "Default VGPR sources; fixed FP32 FTZ and half gradual underflow; MIX admits full32 inputs only; exceptions unmodeled"
+lowering = "MSL exact integer accumulation, half preservation, or fixed reciprocal/fixup numerics"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_dot2_f32_f16"
+encoding = "VOP3P; bounded default operand subset"
+representation = "Default VGPR sources; fixed FP32 FTZ and half gradual underflow; MIX admits full32 inputs only; exceptions unmodeled"
+lowering = "MSL exact integer accumulation, half preservation, or fixed reciprocal/fixup numerics"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_fma_f64"
+encoding = "VOP3; bounded default operand subset"
+representation = "Default bounded VGPR pairs; fixed RNE and gradual underflow; graphics loops rejected; no guest exception/MODE state"
+lowering = "MSL original integer binary64 helpers with pair snapshots and final rounding"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_fma_mixhi_f16"
+encoding = "VOP3P; bounded default operand subset"
+representation = "Default VGPR sources; fixed FP32 FTZ and half gradual underflow; MIX admits full32 inputs only; exceptions unmodeled"
+lowering = "MSL exact integer accumulation, half preservation, or fixed reciprocal/fixup numerics"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_fma_mixlo_f16"
+encoding = "VOP3P; bounded default operand subset"
+representation = "Default VGPR sources; fixed FP32 FTZ and half gradual underflow; MIX admits full32 inputs only; exceptions unmodeled"
+lowering = "MSL exact integer accumulation, half preservation, or fixed reciprocal/fixup numerics"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_fma_mix_f32"
+encoding = "VOP3P; bounded default operand subset"
+representation = "Default VGPR sources; fixed FP32 FTZ and half gradual underflow; MIX admits full32 inputs only; exceptions unmodeled"
+lowering = "MSL exact integer accumulation, half preservation, or fixed reciprocal/fixup numerics"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_ldexp_f64"
+encoding = "VOP3; bounded default operand subset"
+representation = "Default bounded VGPR pairs; fixed RNE and gradual underflow; graphics loops rejected; no guest exception/MODE state"
+lowering = "MSL original integer binary64 helpers with pair snapshots and final rounding"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_mad_i64_i32"
+encoding = "VOP3SDST; bounded default operand subset"
+representation = "VGPR pair/quad snapshots; compute only; default modifiers; MAD scalar destination VCC only; signed flag is literal bit 64"
+lowering = "MSL integer windows or extended multiply-add, captured pairs and explicit lane masks"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_mad_u64_u32"
+encoding = "VOP3SDST; bounded default operand subset"
+representation = "VGPR pair/quad snapshots; compute only; default modifiers; MAD scalar destination VCC only; signed flag is literal bit 64"
+lowering = "MSL integer windows or extended multiply-add, captured pairs and explicit lane masks"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_max_f64"
+encoding = "VOP3; bounded default operand subset"
+representation = "Default bounded VGPR pairs; fixed RNE and gradual underflow; graphics loops rejected; no guest exception/MODE state"
+lowering = "MSL original integer binary64 helpers with pair snapshots and final rounding"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_min_f64"
+encoding = "VOP3; bounded default operand subset"
+representation = "Default bounded VGPR pairs; fixed RNE and gradual underflow; graphics loops rejected; no guest exception/MODE state"
+lowering = "MSL original integer binary64 helpers with pair snapshots and final rounding"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_movreld_b32_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "Known M0, bounded normal registers, aligned scalar pairs; compute only; default modifiers"
+lowering = "resolved scalar addresses and captured vector moves/swaps with EXEC preservation"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_movreld_b32_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "Known M0, bounded normal registers, aligned scalar pairs; compute only; default modifiers"
+lowering = "resolved scalar addresses and captured vector moves/swaps with EXEC preservation"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_movrelsd_2_b32_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "Known M0, bounded normal registers, aligned scalar pairs; compute only; default modifiers"
+lowering = "resolved scalar addresses and captured vector moves/swaps with EXEC preservation"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_movrelsd_2_b32_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "Known M0, bounded normal registers, aligned scalar pairs; compute only; default modifiers"
+lowering = "resolved scalar addresses and captured vector moves/swaps with EXEC preservation"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_movrelsd_b32_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "Known M0, bounded normal registers, aligned scalar pairs; compute only; default modifiers"
+lowering = "resolved scalar addresses and captured vector moves/swaps with EXEC preservation"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_movrelsd_b32_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "Known M0, bounded normal registers, aligned scalar pairs; compute only; default modifiers"
+lowering = "resolved scalar addresses and captured vector moves/swaps with EXEC preservation"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_movrels_b32_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "Known M0, bounded normal registers, aligned scalar pairs; compute only; default modifiers"
+lowering = "resolved scalar addresses and captured vector moves/swaps with EXEC preservation"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_movrels_b32_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "Known M0, bounded normal registers, aligned scalar pairs; compute only; default modifiers"
+lowering = "resolved scalar addresses and captured vector moves/swaps with EXEC preservation"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_mqsad_pk_u16_u8"
+encoding = "VOP3; bounded default operand subset"
+representation = "VGPR pair/quad snapshots; compute only; default modifiers; MAD scalar destination VCC only; signed flag is literal bit 64"
+lowering = "MSL integer windows or extended multiply-add, captured pairs and explicit lane masks"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_mqsad_u32_u8"
+encoding = "VOP3; bounded default operand subset"
+representation = "VGPR pair/quad snapshots; compute only; default modifiers; MAD scalar destination VCC only; signed flag is literal bit 64"
+lowering = "MSL integer windows or extended multiply-add, captured pairs and explicit lane masks"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_mul_f64"
+encoding = "VOP3; bounded default operand subset"
+representation = "Default bounded VGPR pairs; fixed RNE and gradual underflow; graphics loops rejected; no guest exception/MODE state"
+lowering = "MSL original integer binary64 helpers with pair snapshots and final rounding"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_pk_fma_f16"
+encoding = "VOP3P; bounded default operand subset"
+representation = "Default VGPR sources; fixed FP32 FTZ and half gradual underflow; MIX admits full32 inputs only; exceptions unmodeled"
+lowering = "MSL exact integer accumulation, half preservation, or fixed reciprocal/fixup numerics"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_qsad_pk_u16_u8"
+encoding = "VOP3; bounded default operand subset"
+representation = "VGPR pair/quad snapshots; compute only; default modifiers; MAD scalar destination VCC only; signed flag is literal bit 64"
+lowering = "MSL integer windows or extended multiply-add, captured pairs and explicit lane masks"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_rcp_f64_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "Default bounded VGPR pairs; fixed RNE and gradual underflow; graphics loops rejected; no guest exception/MODE state"
+lowering = "MSL original integer binary64 helpers with pair snapshots and final rounding"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_rcp_f64_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "Default bounded VGPR pairs; fixed RNE and gradual underflow; graphics loops rejected; no guest exception/MODE state"
+lowering = "MSL original integer binary64 helpers with pair snapshots and final rounding"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_rcp_iflag_f32_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "Default VGPR sources; fixed FP32 FTZ and half gradual underflow; MIX admits full32 inputs only; exceptions unmodeled"
+lowering = "MSL exact integer accumulation, half preservation, or fixed reciprocal/fixup numerics"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_rcp_iflag_f32_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "Default VGPR sources; fixed FP32 FTZ and half gradual underflow; MIX admits full32 inputs only; exceptions unmodeled"
+lowering = "MSL exact integer accumulation, half preservation, or fixed reciprocal/fixup numerics"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_rsq_f64_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "Default bounded VGPR pairs; fixed RNE and gradual underflow; graphics loops rejected; no guest exception/MODE state"
+lowering = "MSL original integer binary64 helpers with pair snapshots and final rounding"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_rsq_f64_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "Default bounded VGPR pairs; fixed RNE and gradual underflow; graphics loops rejected; no guest exception/MODE state"
+lowering = "MSL original integer binary64 helpers with pair snapshots and final rounding"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_sqrt_f64_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "Default bounded VGPR pairs; fixed RNE and gradual underflow; graphics loops rejected; no guest exception/MODE state"
+lowering = "MSL original integer binary64 helpers with pair snapshots and final rounding"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_sqrt_f64_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "Default bounded VGPR pairs; fixed RNE and gradual underflow; graphics loops rejected; no guest exception/MODE state"
+lowering = "MSL original integer binary64 helpers with pair snapshots and final rounding"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_swaprel_b32_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "Known M0, bounded normal registers, aligned scalar pairs; compute only; default modifiers"
+lowering = "resolved scalar addresses and captured vector moves/swaps with EXEC preservation"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_swap_b32_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "Known M0, bounded normal registers, aligned scalar pairs; compute only; default modifiers"
+lowering = "resolved scalar addresses and captured vector moves/swaps with EXEC preservation"
+reference = "implemented"
+cpu = "local regression and literal checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_div_scale_f32"
+encoding = "VOP3SDST; bounded default operand subset"
+representation = "Default VGPR inputs; compute only; SCALE source0 aliases numerator/denominator and publishes VCC; FMAS snapshots VCC; fixed RNE gradual underflow"
+lowering = "MSL exact scaling and fused integer accumulation with logical wave masks"
+reference = "implemented"
+cpu = "local reference/compiler checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_div_scale_f64"
+encoding = "VOP3SDST; bounded default operand subset"
+representation = "Default VGPR inputs; compute only; SCALE source0 aliases numerator/denominator and publishes VCC; FMAS snapshots VCC; fixed RNE gradual underflow"
+lowering = "MSL exact scaling and fused integer accumulation with logical wave masks"
+reference = "implemented"
+cpu = "local reference/compiler checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_div_fmas_f32"
+encoding = "VOP3; bounded default operand subset"
+representation = "Default VGPR inputs; compute only; SCALE source0 aliases numerator/denominator and publishes VCC; FMAS snapshots VCC; fixed RNE gradual underflow"
+lowering = "MSL exact scaling and fused integer accumulation with logical wave masks"
+reference = "implemented"
+cpu = "local reference/compiler checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_div_fmas_f64"
+encoding = "VOP3; bounded default operand subset"
+representation = "Default VGPR inputs; compute only; SCALE source0 aliases numerator/denominator and publishes VCC; FMAS snapshots VCC; fixed RNE gradual underflow"
+lowering = "MSL exact scaling and fused integer accumulation with logical wave masks"
+reference = "implemented"
+cpu = "local reference/compiler checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"

@@ -10,6 +10,11 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Added 47 bounded forms for relative-register moves, swaps, multiword SAD and multiply-add,
+  packed/mixed arithmetic, division scaling, and integer-based binary64 operations. Pair and flag
+  updates capture source values before writes. Native validation exposed and
+  fixed excessive binary64 helper expansion in Metal graphics compilation.
+  Guest numerical modes, broader operands and independent acceptance remain open.
 - Added fifty bounded arithmetic forms covering register-pair conversions,
   rounding and shifts, fused and packed arithmetic, and scalar 64-bit bit tests.
   Pair writes capture both source words before updating either destination.

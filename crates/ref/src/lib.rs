@@ -7,6 +7,7 @@ pub mod depth;
 pub mod indexed;
 pub mod texture_sampling;
 
+mod division;
 mod fused;
 use std::fmt;
 
@@ -40,6 +41,8 @@ pub type ScalarSource = Source;
 /// Operations decoded independently by the reference interpreter.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Op {
+    ScalarRelative(u8, u8, u8),
+    VectorRelative(u8, u8, u8),
     DsPermuteB32 {
         dst: u8,
         addr: u8,
@@ -102,6 +105,10 @@ pub enum Op {
     Add(u8, u8, u8),
     ScalarWide(u16, u8, u8, u8),
     VectorWide(u16, u8, u8, u8),
+    MultiwordSad(u16, u8, u8, u8, u8),
+    Mad64(bool, u8, u8, u8, u8),
+    VectorFp64(u16, u8, [u8; 3]),
+    VectorDivision(u16, u8, [u8; 3]),
     ScalarMove(u8, Source),
     ScalarBitSet(u8, ScalarSource, bool),
     ScalarBitCompare(ScalarSource, ScalarSource, bool),
@@ -823,24 +830,102 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
             .get(..4)
             .map(|b| u32::from_le_bytes(b.try_into().unwrap()));
         let (op, length) = match bytes {
+            _ if unary_word.is_some_and(|w| w & 0xff800000 == 0xbe800000 && matches!((w >> 8) & 255, 46..=49 | 73)) => {
+                let w = unary_word.unwrap();
+                let k = (w >> 8) as u8; let d = ((w >> 16) & 127) as u8; let s = w as u8;
+                if s > 105 || d > 105 || (matches!(k,47|49) && (!s.is_multiple_of(2) || !d.is_multiple_of(2) || s > 104 || d > 104)) {
+                    return Err(error(offset, "relative scalar operands require normal aligned registers"));
+                }
+                (Op::ScalarRelative(k,d,s),4)
+            }
+            _ if unary_word.is_some_and(|w| (w >> 25 == 63 && matches!((w >> 9) & 255,66|67|68|72|101|104)) || (w >> 26 == 53 && matches!((w >> 16) & 1023,450|451|452|456))) => {
+                let w = unary_word.unwrap();
+                let (k,d,s,len) = if w >> 26 == 53 {
+                    let t = bytes.get(4..8).map(|b|u32::from_le_bytes(b.try_into().unwrap())).ok_or_else(||error(offset,"truncated relative VOP3"))?;
+                    if w & 0xff00 != 0 || t >> 9 != (128 | 128 << 9) { return Err(error(offset,"relative modifiers unsupported")); }
+                    ((((w >> 16) & 1023)-384) as u8,w as u8,t & 511,8)
+                } else { (((w >> 9) & 255) as u8,((w >> 17) & 255) as u8,w & 511,4) };
+                if s < 256 { return Err(error(offset,"relative source must be VGPR")); }
+                (Op::VectorRelative(k,d,s as u8),len)
+            }
+
             _ if unary_word.is_some_and(|w| {
                 let op=if w>>23==0x198 {1000+((w>>16)&127)}else if w>>26==53 {(w>>16)&1023}else if w>>31==0 {256+((w>>25)&63)}else{0};
-                matches!(op,262|269|299|300|301|310|311|312|316|320|331|843|1015|1016|1017|1018)&&!(w>>26==53&&matches!(op,269|300|301|311|312|316))
+                matches!(op,258|351|863|1014|1019|1032|1033|1034|262|269|299|300|301|310|311|312|316|320|331|843|1015|1016|1017|1018)&&!(w>>26==53&&matches!(op,258|269|300|301|311|312|316))
             })=>{
                 let w=unary_word.unwrap();let packed=w>>23==0x198;let wide=w>>26==53;
                 let op=if packed {1000+((w>>16)&127)}else if wide {(w>>16)&1023}else{256+((w>>25)&63)};
-                let acc=matches!(op,262|269|299|310|316);let literal=matches!(op,300|301|311|312);
+                let acc=matches!(op,258|262|269|299|310|316);let literal=matches!(op,300|301|311|312);
+                let three=matches!(op,1014|1019|1032..=1034);
                 let extra=||bytes.get(4..8).map(|v|u32::from_le_bytes(v.try_into().unwrap())).ok_or_else(||error(offset,"truncated fused form"));
                 let (d,fields,len)=if wide||packed {
                     let t=extra()?;let fields=[t&511,(t>>9)&511,(t>>18)&511];
-                    if packed {if w&0xff00!=0x4000||t&0xfffc0000!=0x1a000000{return Err(error(offset,"packed modifiers"));}}
+                    if packed {
+                        let mix=matches!(op,1032..=1034);
+                        if w&0xff00 != if mix{0}else{0x4000} || t&0xf8000000 != if mix{0}else{0x18000000} || (!three && fields[2]!=128) {return Err(error(offset,"packed modifiers"));}
+                    }
                     else if w&0xff00!=0||t>>27!=0||(acc&&fields[2]!=128){return Err(error(offset,"fused modifiers"));}
                     (w as u8,fields,8)
                 }else{(((w>>17)&255)as u8,[w&511,256+((w>>9)&255),128],if literal{8}else{4})};
-                if fields[0]<256||fields[1]<256||(!packed&&!acc&&!literal&&fields[2]<256){return Err(error(offset,"fused source requires VGPR"));}
-                let mut args=[CompareSource::Vector(fields[0]as u8),CompareSource::Vector(fields[1]as u8),if acc {CompareSource::Vector(d)}else if packed {CompareSource::Immediate(0)}else{CompareSource::Vector(fields[2]as u8)}];
+                if fields[0]<256||fields[1]<256||((!packed||three)&&!acc&&!literal&&fields[2]<256){return Err(error(offset,"fused source requires VGPR"));}
+                let mut args=[CompareSource::Vector(fields[0]as u8),CompareSource::Vector(fields[1]as u8),if acc {CompareSource::Vector(d)}else if packed&&!three {CompareSource::Immediate(0)}else{CompareSource::Vector(fields[2]as u8)}];
                 if literal {let k=CompareSource::Immediate(extra()?);if matches!(op,300|311){args=[args[0],k,args[1]];}else{args[2]=k;}}
                 (Op::VectorTernary(VectorTernary::Fused(op as u16),d,args[0],args[1],args[2]),len)
+            }
+            _ if unary_word.is_some_and(|w| w >> 26 == 53 && matches!((w >> 16) & 1023, 374 | 375)) => {
+                let w = unary_word.unwrap();
+                let tail = bytes.get(4..8).ok_or_else(|| error(offset, "truncated MAD64"))?;
+                let t = u32::from_le_bytes(tail.try_into().unwrap());
+                let fields = [t & 511, (t >> 9) & 511, (t >> 18) & 511];
+                if ((w >> 8) & 255) != 106 || t >> 27 != 0 || w as u8 == 255
+                    || fields[0] < 256 || fields[1] < 256 || !(256..=510).contains(&fields[2]) {
+                    return Err(error(offset, "MAD64 requires VCC, bounded VGPRs and default modifiers"));
+                }
+                (Op::Mad64(((w >> 16) & 1023) == 375, w as u8,
+                    fields[0] as u8, fields[1] as u8, fields[2] as u8), 8)
+            }
+            _ if unary_word.is_some_and(|w| w >> 26 == 53 && matches!((w >> 16) & 1023, 370 | 371 | 373)) => {
+                let w = unary_word.unwrap();
+                let kind = ((w >> 16) & 1023) as u16;
+                let tail = bytes.get(4..8).ok_or_else(|| error(offset, "truncated multiword SAD"))?;
+                let t = u32::from_le_bytes(tail.try_into().unwrap());
+                let fields = [t & 511, (t >> 9) & 511, (t >> 18) & 511];
+                let width = if kind == 373 { 4 } else { 2 };
+                if w & 0xff00 != 0 || t >> 27 != 0 || fields[0] < 256 || fields[0] > 510
+                    || fields[1] < 256 || fields[2] < 256 || fields[2] > 512 - width
+                    || (w & 255) > 256 - width {
+                    return Err(error(offset, "invalid multiword SAD operands or modifiers"));
+                }
+                (Op::MultiwordSad(kind, w as u8, fields[0] as u8, fields[1] as u8, fields[2] as u8), 8)
+            }
+            _ if unary_word.is_some_and(|w| w >> 26 == 53 && (365..=368).contains(&((w >> 16) & 1023))) => {
+                let w = unary_word.unwrap();
+                let opcode = ((w >> 16) & 1023) as u16;
+                let t = u32::from_le_bytes(bytes.get(4..8).ok_or_else(|| error(offset, "truncated division form"))?.try_into().unwrap());
+                let src = [t & 511, (t >> 9) & 511, (t >> 18) & 511];
+                let pair = matches!(opcode, 366 | 368);
+                let scale = opcode <= 366;
+                if w & 0xff00 != if scale { 106 << 8 } else { 0 }
+                    || t >> 27 != 0 || (pair && w as u8 == 255)
+                    || src.iter().any(|r| *r < 256 || (pair && *r == 511))
+                    || (scale && src[0] != src[1] && src[0] != src[2]) {
+                    return Err(error(offset, "division operands or VCC SDST unsupported"));
+                }
+                (Op::VectorDivision(opcode, w as u8, src.map(|r| r as u8)), 8)
+            }
+            _ if unary_word.is_some_and(|w| w >> 26 == 53 && matches!((w >> 16) & 1023, 332 | 352 | 356..=359)) => {
+                let w = unary_word.unwrap();
+                let opcode = ((w >> 16) & 1023) as u16;
+                let tail = bytes.get(4..8).ok_or_else(|| error(offset, "truncated FP64 arithmetic"))?;
+                let t = u32::from_le_bytes(tail.try_into().unwrap());
+                let src = [t & 511, (t >> 9) & 511, (t >> 18) & 511];
+                let count = if matches!(opcode, 332 | 352) { 3 } else { 2 };
+                if w & 0xff00 != 0 || t >> 27 != 0 || w as u8 == 255
+                    || src[..count].iter().any(|r| !(256..511).contains(r))
+                    || (count == 2 && !matches!(src[2], 0 | 128)) {
+                    return Err(error(offset, "FP64 arithmetic requires default bounded VGPR pairs"));
+                }
+                (Op::VectorFp64(opcode, w as u8, src.map(|r| r as u8)), 8)
             }
             _ if unary_word.and_then(reference_vector_wide_code).is_some() => {
                 let w = unary_word.unwrap();
@@ -851,8 +936,9 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
                     let t = u32::from_le_bytes(tail.try_into().unwrap());
                     let a = t & 511;
                     let b = (t >> 9) & 511;
-                    if w & 0xff00 != 0 || t >> 27 != 0 || (t >> 18) & 511 != 128
-                        || (kind < 767 && b != 128) {
+                    if w & 0xff00 != 0 || t >> 27 != 0
+                        || ((t >> 18) & 511 != 128 && !(kind == 360 && (t >> 18) & 511 == 0))
+                        || (kind < 767 && kind != 360 && b != 128) {
                         return Err(error(offset, "noncanonical vector pair fields"));
                     }
                     (w & 255, a, b, 8)
@@ -861,13 +947,14 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
                 };
                 let pair_in = !matches!(kind, 388 | 400 | 406 | 767..=769);
                 let pair_out = !matches!(kind, 387 | 399 | 405 | 444);
-                if !(256..=511).contains(&a) || (pair_in && a == 511)
+                if (kind == 360 && !(256..=511).contains(&b))
+                    || !(256..=511).contains(&a) || (pair_in && a == 511)
                     || (pair_out && dst == 255)
                     || (kind >= 767 && !(256..=510).contains(&b)) {
                     return Err(error(offset, "invalid vector pair register"));
                 }
                 (Op::VectorWide(kind, dst as u8, (a - 256) as u8,
-                    if kind >= 767 { (b - 256) as u8 } else { 0 }), length)
+                    if kind == 360 || kind >= 767 { (b - 256) as u8 } else { 0 }), length)
             }
             _ if unary_word.and_then(reference_wide_code).is_some()=>{
                 let w=unary_word.unwrap();let kind=reference_wide_code(w).unwrap();
@@ -880,10 +967,10 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
                 (Op::ScalarWide(kind,dst,a,b),4)
             }
 
-            _ if unary_word.is_some_and(|w| matches!(if w>>26==53 {(w>>16)&1023} else if w>>25==63 {384+((w>>9)&255)} else if w>>31==0 {256+((w>>25)&63)}else{0}, 397 | 416 | 421 | 423 | 426 | 430 | 435 | 468 | 469 | 470 | 471 | 472 | 479 | 260 | 261 | 263 | 306 | 307 | 308 | 309 | 315 | 324 | 325 | 326 | 327 | 343 | 855 | 866 | 785 | 482 | 483 | 484 | 786 | 787 | 872 | 873 | 303 | 437 | 438 | 480 | 481)) => {
+            _ if unary_word.is_some_and(|w| matches!(if w>>26==53 {(w>>16)&1023} else if w>>25==63 {384+((w>>9)&255)} else if w>>31==0 {256+((w>>25)&63)}else{0}, 397 | 416 | 421 | 423 | 426 | 427 | 430 | 435 | 468 | 469 | 470 | 471 | 472 | 479 | 260 | 261 | 263 | 306 | 307 | 308 | 309 | 315 | 324 | 325 | 326 | 327 | 343 | 855 | 866 | 785 | 482 | 483 | 484 | 786 | 787 | 872 | 873 | 303 | 437 | 438 | 480 | 481)) => {
                 let w=unary_word.unwrap();let wide=w>>26==53;
                 let opcode=if wide {(w>>16)&1023} else if w>>25==63 {384+((w>>9)&255)}else{256+((w>>25)&63)};
-                let n=if matches!(opcode,397 | 416 | 421 | 423 | 426 | 430 | 435 | 468 | 469 | 470 | 471 | 472 | 479 | 482 | 483 | 484 | 437 | 438 | 480 | 481){1}else if matches!(opcode,324 | 325 | 326 | 327 | 343 | 855){3}else{2};
+                let n=if matches!(opcode,397 | 416 | 421 | 423 | 426 | 427 | 430 | 435 | 468 | 469 | 470 | 471 | 472 | 479 | 482 | 483 | 484 | 437 | 438 | 480 | 481){1}else if matches!(opcode,324 | 325 | 326 | 327 | 343 | 855){3}else{2};
                 let (dst,src,len)=if wide {
                     let t=bytes.get(4..8).ok_or_else(||error(offset,"truncated float math"))?;
                     let t=u32::from_le_bytes(t.try_into().unwrap());let src=[t&511,(t>>9)&511,(t>>18)&511];
@@ -1405,7 +1492,7 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
             [
                 source,
                 3,
-                destination @ (0x80..=0xeb | 0xfe..=0xff),
+                destination @ (0x80..=0xeb | 0xfc | 0xfe..=0xff),
                 0xbe,
                 tail @ ..,
             ] => {
@@ -2291,6 +2378,90 @@ fn execute_wave(
         // Per-lane results of a vector ALU instruction, applied after all lanes read.
         let mut results: Vec<Option<(u8, u32)>> = vec![None; lanes];
         match op {
+            Op::ScalarRelative(kind, destination, source) => {
+                let index = read_scalar(Source::Register(124))?;
+                let width = if matches!(kind, 47 | 49) { 2 } else { 1 };
+                if width == 2 && index % 2 != 0 {
+                    return Err(error(offset, "odd scalar relative pair index"));
+                }
+                let si = match kind {
+                    46 | 47 => index,
+                    73 => index % 1024,
+                    _ => 0,
+                };
+                let di = match kind {
+                    48 | 49 => index,
+                    73 => (index / 65536) % 1024,
+                    _ => 0,
+                };
+                let s = u64::from(source) + u64::from(si);
+                let d = u64::from(destination) + u64::from(di);
+                if s + width > 106 || d + width > 106 || d < 8 {
+                    return Err(error(offset, "relative SGPR outside normal writable bank"));
+                }
+                let mut values = Vec::new();
+                for r in s..s + width {
+                    values.push(read_scalar(Source::Register(r as u8))?);
+                }
+                for (i, value) in values.into_iter().enumerate() {
+                    scalars[d as usize + i] = Some(value);
+                    lane_scalars[d as usize + i] = None;
+                }
+            }
+            Op::VectorRelative(kind, destination, source) => {
+                let index = if kind == 101 {
+                    0
+                } else {
+                    read_scalar(Source::Register(124))?
+                };
+                let si = match kind {
+                    67 | 68 => index,
+                    72 | 104 => index % 1024,
+                    _ => 0,
+                };
+                let di = match kind {
+                    66 | 68 => index,
+                    72 | 104 => (index / 65536) % 1024,
+                    _ => 0,
+                };
+                let s = u64::from(source) + u64::from(si);
+                let d = u64::from(destination) + u64::from(di);
+                if s > 255 || d > 255 {
+                    return Err(error(offset, "relative VGPR outside bank"));
+                }
+                if exec == 0 {
+                    continue;
+                }
+                let s = s as u8;
+                let d = d as u8;
+                let swap = matches!(kind, 101 | 104);
+                for r in [Some(d), swap.then_some(s)].into_iter().flatten() {
+                    if r == 0
+                        || pending_read == Some(r)
+                        || pending_ds.as_ref().is_some_and(|(p, _)| *p == r)
+                    {
+                        return Err(error(offset, "relative write to reserved or pending VGPR"));
+                    }
+                }
+                let mut captured = Vec::new();
+                for lane in 0..lanes {
+                    let a = read(lane, s)?;
+                    let b = if swap || exec != full_exec {
+                        Some(read(lane, d)?)
+                    } else {
+                        None
+                    };
+                    captured.push((a, b));
+                }
+                for (lane, (a, b)) in captured.into_iter().enumerate() {
+                    if executes(lane) {
+                        registers[lane][usize::from(d)] = Some(a);
+                        if swap {
+                            registers[lane][usize::from(s)] = b;
+                        }
+                    }
+                }
+            }
             Op::WaitLgkm => {
                 if let Some((dst, values)) = pending_ds.take() {
                     for (lane, value) in values.into_iter().enumerate() {
@@ -2892,8 +3063,10 @@ fn execute_wave(
                         }
                         Op::VectorTernary(VectorTernary::Fused(op), ..) => {
                             let value = fused::fused_value(u32::from(op), a, b, c);
-                            if matches!(op, 310 | 311 | 312 | 843) {
+                            if matches!(op, 310 | 311 | 312 | 843 | 863 | 1033) {
                                 (read(lane, dst)? & 0xffff0000) | (value & 65535)
+                            } else if op == 1034 {
+                                (read(lane, dst)? & 65535) | (value & 0xffff0000)
                             } else {
                                 value
                             }
@@ -3097,6 +3270,214 @@ fn execute_wave(
                     results[lane] = Some((dst, kind.apply(s0, read(lane, src1)?)));
                 }
             }
+            Op::Mad64(signed, dst, a, b, c) => {
+                let mut mask = 0u64;
+                let mut captured = Vec::new();
+                if exec != 0 {
+                    for d in [dst, dst + 1] {
+                        if d == 0
+                            || pending_read == Some(d)
+                            || pending_ds.as_ref().is_some_and(|(r, _)| *r == d)
+                        {
+                            return Err(error(offset, "MAD64 replaces immutable or pending VGPR"));
+                        }
+                    }
+                    for lane in 0..lanes {
+                        let lhs = read(lane, a)?;
+                        let rhs = read(lane, b)?;
+                        let acc = u64::from(read(lane, c)?) | (u64::from(read(lane, c + 1)?) << 32);
+                        if exec != full_exec {
+                            read(lane, dst)?;
+                            read(lane, dst + 1)?;
+                        }
+                        let exact = if signed {
+                            (i128::from(lhs as i32) * i128::from(rhs as i32)
+                                + i128::from(acc as i64)) as u128
+                        } else {
+                            u128::from(lhs) * u128::from(rhs) + u128::from(acc)
+                        };
+                        if executes(lane) {
+                            captured.push((lane, exact as u64));
+                            mask |= (((exact >> 64) & 1) as u64) << lane;
+                        }
+                    }
+                }
+                for (lane, value) in captured {
+                    registers[lane][usize::from(dst)] = Some(value as u32);
+                    registers[lane][usize::from(dst) + 1] = Some((value >> 32) as u32);
+                }
+                scalars[VCC_LO] = Some(mask as u32);
+                scalars[VCC_HI] = if width == 64 {
+                    Some((mask >> 32) as u32)
+                } else {
+                    None
+                };
+                lane_derived_vcc = [exec != 0, width == 64 && exec != 0];
+            }
+            Op::MultiwordSad(kind, dst, a, b, c) => {
+                if exec == 0 {
+                    continue;
+                }
+                let count = if kind == 373 { 4 } else { 2 };
+                for part in 0..count {
+                    let d = dst + part as u8;
+                    if d == 0
+                        || pending_read == Some(d)
+                        || pending_ds.as_ref().is_some_and(|(r, _)| *r == d)
+                    {
+                        return Err(error(
+                            offset,
+                            "multiword SAD replaces immutable or pending VGPR",
+                        ));
+                    }
+                }
+                let mut captured = Vec::new();
+                for lane in 0..lanes {
+                    let source = (u64::from(read(lane, a)?)
+                        | (u64::from(read(lane, a + 1)?) << 32))
+                        .to_le_bytes();
+                    let reference = read(lane, b)?.to_le_bytes();
+                    let mut acc = [0u32; 4];
+                    for (part, value) in acc.iter_mut().enumerate().take(count) {
+                        *value = read(lane, c + part as u8)?;
+                        if exec != full_exec {
+                            read(lane, dst + part as u8)?;
+                        }
+                    }
+                    let mut result = [0u32; 4];
+                    for window in 0..4 {
+                        let sum: u32 = (0..4)
+                            .filter(|&i| kind == 370 || reference[i] != 0)
+                            .map(|i| u32::from(source[window + i].abs_diff(reference[i])))
+                            .sum();
+                        if kind == 373 {
+                            result[window] = acc[window].wrapping_add(sum);
+                        } else {
+                            let shift = (window % 2) * 16;
+                            let value =
+                                ((acc[window / 2] >> shift) & 65535).wrapping_add(sum) & 65535;
+                            result[window / 2] |= value << shift;
+                        }
+                    }
+                    if executes(lane) {
+                        captured.push((lane, result));
+                    }
+                }
+                for (lane, result) in captured {
+                    for part in 0..count {
+                        registers[lane][usize::from(dst) + part] = Some(result[part]);
+                    }
+                }
+            }
+            Op::VectorDivision(kind, dst, sources) => {
+                let scale = kind <= 366;
+                let pair = matches!(kind, 366 | 368);
+                if exec == 0 {
+                    if scale {
+                        scalars[VCC_LO] = Some(0);
+                        scalars[VCC_HI] = if width == 64 { Some(0) } else { None };
+                        lane_derived_vcc = [false; 2];
+                    }
+                    continue;
+                }
+                let input_mask = if scale {
+                    0
+                } else {
+                    u64::from(
+                        scalars[VCC_LO]
+                            .ok_or_else(|| error(offset, "FMAS requires initialized VCC"))?,
+                    ) | if width == 64 {
+                        u64::from(
+                            scalars[VCC_HI]
+                                .ok_or_else(|| error(offset, "FMAS requires initialized VCC_HI"))?,
+                        ) << 32
+                    } else {
+                        0
+                    }
+                };
+                if dst == 0
+                    || pending_read.is_some_and(|r| r == dst || pair && r == dst + 1)
+                    || pending_ds
+                        .as_ref()
+                        .is_some_and(|(r, _)| *r == dst || pair && *r == dst + 1)
+                {
+                    return Err(error(offset, "division writes reserved or pending VGPR"));
+                }
+                let mut captured = Vec::new();
+                let mut mask = 0u64;
+                for lane in 0..lanes {
+                    let mut args = [0u64; 3];
+                    for i in 0..3 {
+                        args[i] = u64::from(read(lane, sources[i])?)
+                            | if pair {
+                                u64::from(read(lane, sources[i] + 1)?) << 32
+                            } else {
+                                0
+                            };
+                    }
+                    if exec != full_exec {
+                        read(lane, dst)?;
+                        if pair {
+                            read(lane, dst + 1)?;
+                        }
+                    }
+                    if executes(lane) {
+                        let (bits, flag) =
+                            division::value(kind, args, (input_mask >> lane) & 1 != 0);
+                        if flag {
+                            mask |= 1u64 << lane;
+                        }
+                        captured.push((lane, bits));
+                    }
+                }
+                for (lane, bits) in captured {
+                    registers[lane][usize::from(dst)] = Some(bits as u32);
+                    if pair {
+                        registers[lane][usize::from(dst) + 1] = Some((bits >> 32) as u32);
+                    }
+                }
+                if scale {
+                    scalars[VCC_LO] = Some(mask as u32);
+                    scalars[VCC_HI] = if width == 64 {
+                        Some((mask >> 32) as u32)
+                    } else {
+                        None
+                    };
+                    lane_derived_vcc = [true, width == 64];
+                }
+            }
+            Op::VectorFp64(kind, dst, sources) => {
+                if exec == 0 {
+                    continue;
+                }
+                if dst == 0
+                    || pending_read.is_some_and(|r| r == dst || r == dst + 1)
+                    || pending_ds
+                        .as_ref()
+                        .is_some_and(|(r, _)| *r == dst || *r == dst + 1)
+                {
+                    return Err(error(offset, "FP64 write to immutable or pending VGPR"));
+                }
+                let mut captured = Vec::new();
+                for lane in 0..lanes {
+                    let mut args = [0u64; 3];
+                    for i in 0..if matches!(kind, 332 | 352) { 3 } else { 2 } {
+                        args[i] = u64::from(read(lane, sources[i])?)
+                            | u64::from(read(lane, sources[i] + 1)?) << 32;
+                    }
+                    if exec != full_exec {
+                        read(lane, dst)?;
+                        read(lane, dst + 1)?;
+                    }
+                    if executes(lane) {
+                        captured.push((lane, reference_fp64_arithmetic(kind, args)));
+                    }
+                }
+                for (lane, bits) in captured {
+                    registers[lane][usize::from(dst)] = Some(bits as u32);
+                    registers[lane][usize::from(dst) + 1] = Some((bits >> 32) as u32);
+                }
+            }
             Op::VectorWide(kind, dst, a, b) => {
                 if exec == 0 {
                     continue;
@@ -3120,7 +3501,9 @@ fn execute_wave(
                             } else {
                                 0
                             };
-                        let y = if kind >= 767 {
+                        let y = if kind == 360 {
+                            u64::from(read(lane, b)?)
+                        } else if kind >= 767 {
                             u64::from(read(lane, b)?) | u64::from(read(lane, b + 1)?) << 32
                         } else {
                             0
@@ -4129,7 +4512,7 @@ fn reference_float_math(op: u16, mut a: u32, mut b: u32, mut c: u32) -> u32 {
     if op == 397 {
         return x.floor() as i32 as u32;
     }
-    let ftz = matches!(op, 260 | 261 | 263 | 421 | 423 | 426 | 430 | 435);
+    let ftz = matches!(op, 260 | 261 | 263 | 421 | 423 | 426 | 427 | 430 | 435);
     if ftz {
         if x.abs() < f64::from(f32::MIN_POSITIVE) {
             x = 0.0f64.copysign(x);
@@ -4142,7 +4525,7 @@ fn reference_float_math(op: u16, mut a: u32, mut b: u32, mut c: u32) -> u32 {
         416 | 479 => x - x.floor(),
         421 | 472 => x.exp2(),
         423 | 471 => x.log2(),
-        426 | 468 => 1.0 / x,
+        426 | 427 | 468 => 1.0 / x,
         430 | 470 => 1.0 / x.sqrt(),
         435 | 469 => x.sqrt(),
         260 | 307 => x - y,
@@ -4316,17 +4699,32 @@ fn reference_vector_wide_code(word: u32) -> Option<u16> {
         return None;
     };
     match opcode {
-        387 | 388 | 399 | 400 | 405 | 406 | 407 | 408 | 409 | 410 | 444 | 445 | 446 => {
-            Some(opcode as u16)
-        }
-        767..=769 if wide => Some(opcode as u16),
+        431 | 433 | 436 | 387 | 388 | 399 | 400 | 405 | 406 | 407 | 408 | 409 | 410 | 444 | 445
+        | 446 => Some(opcode as u16),
+        360 | 767..=769 if wide => Some(opcode as u16),
         _ => None,
     }
 }
 fn reference_vector_wide_value(op: u16, bits: u64, rhs: u64) -> u64 {
     let x = f64::from_bits(bits);
+    if matches!(op, 431 | 433 | 436) {
+        if x.is_nan() {
+            return bits | 0x0008000000000000;
+        }
+        let result = match op {
+            431 => 1.0 / x,
+            433 => 1.0 / x.sqrt(),
+            _ => x.sqrt(),
+        };
+        return if result.is_nan() {
+            0x7ff8000000000000
+        } else {
+            result.to_bits()
+        };
+    }
     // Rust float-to-integer casts truncate and saturate, with NaN mapping to zero.
     match op {
+        360 => return reference_ldexp_f64(bits, rhs as u32 as i32),
         387 => return x as i32 as u32 as u64,
         388 => return f64::from(bits as i32).to_bits(),
         399 => return u64::from((x as f32).to_bits()),
@@ -4378,5 +4776,103 @@ fn reference_vector_wide_value(op: u16, bits: u64, rhs: u64) -> u64 {
         410 => x.floor().to_bits(),
         446 => (x - x.floor()).to_bits(),
         _ => unreachable!(),
+    }
+}
+
+// Independent host-f64 oracle: exact power-of-two products, with underflow only
+// in the final relevant multiplication. Not shared with the MSL integer path.
+fn reference_ldexp_f64(bits: u64, exponent: i32) -> u64 {
+    let mut x = f64::from_bits(bits);
+    if x.is_nan() {
+        return bits | 0x0008000000000000;
+    }
+    if x == 0.0 || x.is_infinite() {
+        return bits;
+    }
+    let mut n = exponent.clamp(-4096, 4096);
+    while n > 1023 {
+        x *= f64::from_bits(2046u64 << 52);
+        n -= 1023;
+    }
+    while n < -1022 {
+        x *= f64::from_bits(511u64 << 52); // 2^-512
+        n += 512;
+    }
+    (x * f64::from_bits(((n + 1023) as u64) << 52)).to_bits()
+}
+
+// Independent scalar host-f64 oracle; no integer accumulator or MSL helpers.
+fn reference_fp64_arithmetic(op: u16, bits: [u64; 3]) -> u64 {
+    let [a, b, c] = bits.map(f64::from_bits);
+    if op == 352 {
+        if c.is_nan() {
+            return bits[2] | 0x0008000000000000;
+        }
+        if b.is_nan() {
+            return bits[1] | 0x0008000000000000;
+        }
+        if (b == 0.0 && c == 0.0) || (b.is_infinite() && c.is_infinite()) {
+            return 0xfff8000000000000;
+        }
+        let negative = b.is_sign_negative() != c.is_sign_negative();
+        let sign = if negative { 0x8000000000000000 } else { 0 };
+        if b == 0.0 || c.is_infinite() {
+            return sign | 0x7ff0000000000000;
+        }
+        if b.is_infinite() || c == 0.0 {
+            return sign;
+        }
+        // Normalize through exact host scaling, independently of MSL's bit scan.
+        // Explicit contract: exponent is effective unbiased exponent, including subnormals.
+        let exponent = |x: f64| {
+            let x = x.abs();
+            if x.is_subnormal() {
+                (((x * 4503599627370496.0).to_bits() >> 52) & 2047) as i32 - 1075
+            } else {
+                ((x.to_bits() >> 52) & 2047) as i32 - 1023
+            }
+        };
+        if exponent(c) - exponent(b) < -1075 {
+            return sign;
+        }
+        return sign | (bits[0] & 0x7fffffffffffffff);
+    }
+    if matches!(op, 358 | 359) {
+        let quiet = 0x0008000000000000;
+        if a.is_nan() && bits[0] & quiet == 0 {
+            return bits[0] | quiet;
+        }
+        if b.is_nan() && bits[1] & quiet == 0 {
+            return bits[1] | quiet;
+        }
+        if a.is_nan() {
+            return bits[1];
+        }
+        if b.is_nan() {
+            return bits[0];
+        }
+        if a == 0.0 && b == 0.0 {
+            return if op == 358 {
+                bits[0] | bits[1]
+            } else {
+                bits[0] & bits[1]
+            };
+        }
+        return if (op == 358 && a < b) || (op == 359 && a >= b) {
+            bits[0]
+        } else {
+            bits[1]
+        };
+    }
+    let result = match op {
+        332 => a.mul_add(b, c),
+        356 => a + b,
+        357 => a * b,
+        _ => unreachable!(),
+    };
+    if result.is_nan() {
+        0x7ff8000000000000
+    } else {
+        result.to_bits()
     }
 }

@@ -47,7 +47,39 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-const HANDWRITTEN_FORMS: [(&str, EncodingFamily); 399] = [
+const HANDWRITTEN_FORMS: [(&str, EncodingFamily); 446] = [
+    ("V_DOT2C_F32_F16", EncodingFamily::Vop2),
+    ("V_PK_FMA_F16", EncodingFamily::Vop3p),
+    ("V_DOT2_F32_F16", EncodingFamily::Vop3p),
+    ("V_FMA_MIX_F32", EncodingFamily::Vop3p),
+    ("V_FMA_MIXLO_F16", EncodingFamily::Vop3p),
+    ("V_FMA_MIXHI_F16", EncodingFamily::Vop3p),
+    ("V_DIV_FIXUP_F32", EncodingFamily::Vop3),
+    ("V_DIV_FIXUP_F16", EncodingFamily::Vop3),
+    ("V_RCP_IFLAG_F32", EncodingFamily::Vop1),
+    ("V_RCP_IFLAG_F32", EncodingFamily::Vop3),
+    ("V_RCP_F64", EncodingFamily::Vop1),
+    ("V_RCP_F64", EncodingFamily::Vop3),
+    ("V_RSQ_F64", EncodingFamily::Vop1),
+    ("V_RSQ_F64", EncodingFamily::Vop3),
+    ("V_SQRT_F64", EncodingFamily::Vop1),
+    ("V_SQRT_F64", EncodingFamily::Vop3),
+    ("V_QSAD_PK_U16_U8", EncodingFamily::Vop3),
+    ("V_MQSAD_PK_U16_U8", EncodingFamily::Vop3),
+    ("V_MQSAD_U32_U8", EncodingFamily::Vop3),
+    ("V_MAD_U64_U32", EncodingFamily::Vop3Sdst),
+    ("V_MAD_I64_I32", EncodingFamily::Vop3Sdst),
+    ("V_DIV_SCALE_F32", EncodingFamily::Vop3Sdst),
+    ("V_DIV_SCALE_F64", EncodingFamily::Vop3Sdst),
+    ("V_DIV_FMAS_F32", EncodingFamily::Vop3),
+    ("V_DIV_FMAS_F64", EncodingFamily::Vop3),
+    ("V_DIV_FIXUP_F64", EncodingFamily::Vop3),
+    ("V_FMA_F64", EncodingFamily::Vop3),
+    ("V_ADD_F64", EncodingFamily::Vop3),
+    ("V_MUL_F64", EncodingFamily::Vop3),
+    ("V_MIN_F64", EncodingFamily::Vop3),
+    ("V_MAX_F64", EncodingFamily::Vop3),
+    ("V_LDEXP_F64", EncodingFamily::Vop3),
     ("V_CVT_I32_F64", EncodingFamily::Vop1),
     ("V_CVT_I32_F64", EncodingFamily::Vop3),
     ("V_CVT_F64_I32", EncodingFamily::Vop1),
@@ -350,6 +382,21 @@ const HANDWRITTEN_FORMS: [(&str, EncodingFamily); 399] = [
     ("S_CBRANCH_VCCZ", EncodingFamily::Sopp),
     ("S_ENDPGM", EncodingFamily::Sopp),
     ("S_MOV_B32", EncodingFamily::Sop1),
+    ("S_MOVRELS_B32", EncodingFamily::Sop1),
+    ("S_MOVRELS_B64", EncodingFamily::Sop1),
+    ("S_MOVRELD_B32", EncodingFamily::Sop1),
+    ("S_MOVRELD_B64", EncodingFamily::Sop1),
+    ("S_MOVRELSD_2_B32", EncodingFamily::Sop1),
+    ("V_MOVRELD_B32", EncodingFamily::Vop1),
+    ("V_MOVRELD_B32", EncodingFamily::Vop3),
+    ("V_MOVRELS_B32", EncodingFamily::Vop1),
+    ("V_MOVRELS_B32", EncodingFamily::Vop3),
+    ("V_MOVRELSD_B32", EncodingFamily::Vop1),
+    ("V_MOVRELSD_B32", EncodingFamily::Vop3),
+    ("V_MOVRELSD_2_B32", EncodingFamily::Vop1),
+    ("V_MOVRELSD_2_B32", EncodingFamily::Vop3),
+    ("V_SWAP_B32", EncodingFamily::Vop1),
+    ("V_SWAPREL_B32", EncodingFamily::Vop1),
     ("S_WAITCNT", EncodingFamily::Sopp),
     ("S_WAITCNT_VSCNT", EncodingFamily::Sopk),
     ("S_WAITCNT_VMCNT", EncodingFamily::Sopk),
@@ -629,6 +676,69 @@ fn unsupported(mnemonic: &'static str, detail: &'static str) -> DecodeErrorKind 
 
 fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), DecodeErrorKind> {
     let first = word(bytes, 4)?;
+    let scalar_relative = ((first >> 8) & 255) as u8;
+    if first & 0xff80_0000 == 0xbe80_0000 && matches!(scalar_relative, 46..=49 | 73) {
+        let dst = ((first >> 16) & 127) as u8;
+        let src = first as u8;
+        if dst > 105
+            || src > 105
+            || (matches!(scalar_relative, 47 | 49)
+                && (!dst.is_multiple_of(2) || !src.is_multiple_of(2) || dst > 104 || src > 104))
+        {
+            return Err(unsupported(
+                "scalar relative move",
+                "expected normal SGPRs and aligned pairs",
+            ));
+        }
+        return Ok((
+            Instruction::ScalarRelative {
+                opcode: scalar_relative,
+                dst,
+                src,
+            },
+            4,
+        ));
+    }
+    let relative_op = if first >> 25 == 63 {
+        ((first >> 9) & 255) as u16
+    } else if first >> 26 == 53 {
+        ((first >> 16) & 1023).saturating_sub(384) as u16
+    } else {
+        0
+    };
+    if matches!(relative_op, 66 | 67 | 68 | 72 | 101 | 104) {
+        let wide = first >> 26 == 53;
+        if wide && matches!(relative_op, 101 | 104) {
+            return Err(unsupported("vector swap", "unsupported VOP3 encoding"));
+        }
+        let (dst, src, len) = if wide {
+            let second = word(bytes, 8)?;
+            if first & 0xff00 != 0 || second & !511 != (128 << 9 | 128 << 18) {
+                return Err(unsupported(
+                    "vector relative move",
+                    "modifiers and unused operands must be default",
+                ));
+            }
+            (first as u8, second & 511, 8)
+        } else {
+            (((first >> 17) & 255) as u8, first & 511, 4)
+        };
+        if src < 256 {
+            return Err(unsupported(
+                "vector relative move",
+                "only VGPR sources supported",
+            ));
+        }
+        return Ok((
+            Instruction::VectorRelative {
+                opcode: relative_op as u8,
+                wide,
+                dst,
+                src: src as u8,
+            },
+            len,
+        ));
+    }
 
     let wide = first >> 26 == 53;
     let pair_op = if wide {
@@ -638,6 +748,103 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
     } else {
         0
     };
+    if wide && matches!(pair_op, 374 | 375) {
+        let t = word(bytes, 8)?;
+        let (a, b, c) = (t & 511, (t >> 9) & 511, (t >> 18) & 511);
+        if first & 0xff00 != 106 << 8 || t >> 27 != 0 {
+            return Err(unsupported(
+                "MAD64",
+                "requires VCC destination and default modifiers",
+            ));
+        }
+        if a < 256 || b < 256 || !(256..511).contains(&c) || first as u8 == 255 {
+            return Err(unsupported("MAD64", "requires bounded VGPR operands"));
+        }
+        return Ok((
+            Instruction::Mad64 {
+                signed: pair_op == 375,
+                dst: first as u8,
+                src0: a as u8,
+                src1: b as u8,
+                src2: c as u8,
+            },
+            8,
+        ));
+    }
+    if wide && matches!(pair_op, 370 | 371 | 373) {
+        let t = word(bytes, 8)?;
+        let (a, b, c) = (t & 511, (t >> 9) & 511, (t >> 18) & 511);
+        let count = if pair_op == 373 { 4 } else { 2 };
+        let dst = first & 255;
+        if first & 0xff00 != 0 || t >> 27 != 0 {
+            return Err(unsupported("multiword SAD", "non-default modifiers"));
+        }
+        if !(256..511).contains(&a) || b < 256 || c < 256 || c + count > 512 || dst + count > 256 {
+            return Err(unsupported(
+                "multiword SAD",
+                "requires bounded VGPR pair/quad operands",
+            ));
+        }
+        return Ok((
+            Instruction::MultiwordSad {
+                opcode: pair_op,
+                dst: dst as u8,
+                src0: a as u8,
+                src1: b as u8,
+                src2: c as u8,
+            },
+            8,
+        ));
+    }
+    if wide && (365..=368).contains(&pair_op) {
+        let t = word(bytes, 8)?;
+        let src = [t & 511, (t >> 9) & 511, (t >> 18) & 511];
+        let pair = matches!(pair_op, 366 | 368);
+        let scale = pair_op <= 366;
+        if first & 0xff00 != if scale { 106 << 8 } else { 0 }
+            || t >> 27 != 0
+            || (pair && first as u8 == 255)
+            || src.iter().any(|r| *r < 256 || (pair && *r == 511))
+            || (scale && src[0] != src[1] && src[0] != src[2])
+        {
+            return Err(unsupported(
+                "division preparation",
+                "requires default VGPR operands and VCC SDST",
+            ));
+        }
+        return Ok((
+            Instruction::VectorDivision {
+                opcode: pair_op,
+                dst: first as u8,
+                sources: src.map(|r| r as u8),
+            },
+            8,
+        ));
+    }
+    if wide && matches!(pair_op, 332 | 352 | 356..=359) {
+        let tail = word(bytes, 8)?;
+        let sources = [tail & 511, (tail >> 9) & 511, (tail >> 18) & 511];
+        let count = if matches!(pair_op, 332 | 352) { 3 } else { 2 };
+        if first & 0xff00 != 0
+            || tail >> 27 != 0
+            || first as u8 == 255
+            || sources[..count].iter().any(|r| !(256..511).contains(r))
+            || (count == 2 && !matches!(sources[2], 0 | 128))
+        {
+            return Err(unsupported(
+                "FP64 arithmetic",
+                "requires default bounded VGPR pairs",
+            ));
+        }
+        return Ok((
+            Instruction::VectorFp64 {
+                opcode: pair_op,
+                dst: first as u8,
+                sources: sources.map(|r| r as u8),
+            },
+            8,
+        ));
+    }
     if xenora_isa::wide_opcode(pair_op) {
         let (dst, a, b, len) = if wide {
             let t = word(bytes, 8)?;
@@ -645,8 +852,8 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
             let b = (t >> 9) & 511;
             if first & 0xff00 != 0
                 || t >> 27 != 0
-                || (t >> 18) & 511 != 128
-                || (pair_op < 767 && b != 128)
+                || ((t >> 18) & 511 != 128 && !(pair_op == 360 && (t >> 18) & 511 == 0))
+                || (pair_op < 767 && pair_op != 360 && b != 128)
             {
                 return Err(unsupported("vector pair", "non-default fields"));
             }
@@ -654,7 +861,8 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
         } else {
             (((first >> 17) & 255) as u8, first & 511, 128, 4)
         };
-        if a < 256
+        if (pair_op == 360 && !(256..=511).contains(&b))
+            || a < 256
             || (xenora_isa::wide_input_pair(pair_op) && a == 511)
             || (xenora_isa::wide_output_pair(pair_op) && dst == 255)
             || (pair_op >= 767 && !(256..511).contains(&b))
@@ -684,7 +892,15 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
     };
     if matches!(
         fused,
-        262 | 269
+        258 | 351
+            | 863
+            | 1014
+            | 1019
+            | 1032
+            | 1033
+            | 1034
+            | 262
+            | 269
             | 299
             | 300
             | 301
@@ -699,16 +915,23 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
             | 1016
             | 1017
             | 1018
-    ) && !(wide && matches!(fused, 269 | 300 | 301 | 311 | 312 | 316))
+    ) && !(wide && matches!(fused, 258 | 269 | 300 | 301 | 311 | 312 | 316))
     {
-        let implicit = matches!(fused, 262 | 269 | 299 | 310 | 316);
+        let implicit = matches!(fused, 258 | 262 | 269 | 299 | 310 | 316);
         let literal = matches!(fused, 300 | 301 | 311 | 312);
+        let packed_three = matches!(fused, 1014 | 1019 | 1032..=1034);
         let (dst, a, b, c, len) = if packed {
             let t = word(bytes, 8)?;
-            if first & 0xffff != 0x4000 | (first & 255) || t & 0xfffc0000 != 0x1a000000 {
+            let mix = matches!(fused, 1032..=1034);
+            let first_flags = if mix { 0 } else { 0x4000 };
+            let tail_flags = if mix { 0 } else { 0x18000000 };
+            if first & 0xff00 != first_flags
+                || t & 0xf8000000 != tail_flags
+                || (!packed_three && (t >> 18) & 511 != 128)
+            {
                 return Err(unsupported("packed float", "non-default modifiers"));
             }
-            (first as u8, t & 511, (t >> 9) & 511, 128, 8)
+            (first as u8, t & 511, (t >> 9) & 511, (t >> 18) & 511, 8)
         } else if wide {
             let t = word(bytes, 8)?;
             let c = (t >> 18) & 511;
@@ -725,7 +948,7 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
                 if literal { 8 } else { 4 },
             )
         };
-        if a < 256 || b < 256 || (!implicit && !literal && !packed && c < 256) {
+        if a < 256 || b < 256 || (!implicit && !literal && (!packed || packed_three) && c < 256) {
             return Err(unsupported("fused", "requires VGPR sources"));
         }
         let mut sources = [
@@ -733,7 +956,7 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
             VectorSource::Register(b as u8),
             if implicit {
                 VectorSource::Register(dst)
-            } else if packed {
+            } else if packed && !packed_three {
                 VectorSource::Immediate(0)
             } else {
                 VectorSource::Register(c as u8)
@@ -1625,7 +1848,7 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
     }
     if S_MOV_B32.matches(first) {
         let dst = ((first >> 16) & 0x7f) as u8;
-        if !matches!(dst, 0..=107 | 126..=127) {
+        if !matches!(dst, 0..=107 | 124 | 126..=127) {
             return Err(unsupported(
                 "s_mov_b32",
                 "expected a normal SGPR or EXEC/VCC destination",

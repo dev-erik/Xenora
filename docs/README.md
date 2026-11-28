@@ -130,3 +130,6 @@ either path. The [changelog](../CHANGELOG.md) records notable changes.
 
 Shader-indexed array bindings and their validated layer contract are documented in the
 [guest graphics call reference](graphics-call-v1.md#shader-indexed-array-sampling).
+
+The latest [relative-register and extended arithmetic checkpoint](testing/local-graphics-checkpoint.md#stage-31-relative-registers-and-extended-arithmetic)
+records the fixed operand/numerical subsets and reproducible local validation.

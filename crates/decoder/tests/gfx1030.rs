@@ -112,7 +112,7 @@ fn rejects_other_opcodes_and_noncanonical_operands() {
         (&[0xd525_8101, 0x0202_0501], "v_add_nc_u32_e64"),
         (&[0xd525_0001, 0x0002_0480], "v_add_nc_u32_e64"),
         (&[0xbf81_0001], "s_endpgm"),
-        (&[0xbefc_0387], "s_mov_b32"),
+        (&[0xbefd_0387], "s_mov_b32"),
         (&[0xbf06_87fe], "s_cmp_eq_u32"),
         (&[0xbf06_ffff, 0], "s_cmp_eq_u32"),
         (&[0xbf84_fffe], "s_cbranch_scc0"),
@@ -305,6 +305,10 @@ fn reference_scalar(scalar: ScalarSource) -> Source {
 
 fn reference_op(instruction: Instruction) -> Op {
     match instruction {
+        Instruction::ScalarRelative { opcode, dst, src } => Op::ScalarRelative(opcode, dst, src),
+        Instruction::VectorRelative {
+            opcode, dst, src, ..
+        } => Op::VectorRelative(opcode, dst, src),
         Instruction::DsPermuteB32 {
             dst,
             addr,
@@ -477,13 +481,46 @@ fn reference_op(instruction: Instruction) -> Op {
         Instruction::ScalarConditionalMoveImmediateI32 { dst, immediate } => {
             Op::ScalarConditionalMoveImmediate(dst, immediate)
         }
+        Instruction::Mad64 {
+            signed,
+            dst,
+            src0,
+            src1,
+            src2,
+        } => Op::Mad64(signed, dst, src0, src1, src2),
+        Instruction::MultiwordSad {
+            opcode,
+            dst,
+            src0,
+            src1,
+            src2,
+        } => Op::MultiwordSad(opcode, dst, src0, src1, src2),
+        Instruction::VectorDivision {
+            opcode,
+            dst,
+            sources,
+        } => Op::VectorDivision(opcode, dst, sources),
+        Instruction::VectorFp64 {
+            opcode,
+            dst,
+            sources,
+        } => Op::VectorFp64(opcode, dst, sources),
         Instruction::VectorWide {
             opcode,
             dst,
             src0,
             src1,
             ..
-        } => Op::VectorWide(opcode, dst, src0, if opcode >= 767 { src1 } else { 0 }),
+        } => Op::VectorWide(
+            opcode,
+            dst,
+            src0,
+            if opcode == 360 || opcode >= 767 {
+                src1
+            } else {
+                0
+            },
+        ),
         Instruction::ScalarWide {
             op,
             dst,
@@ -1077,6 +1114,7 @@ fn compares_fixture_instructions_against_llvm() {
         include_bytes!("../../../fixtures/rdna2/vector-wide.bin"),
         include_bytes!("../../../fixtures/rdna2/fused-packed.bin"),
         include_bytes!("../../../fixtures/rdna2/scalar-bitcmp64.bin"),
+        include_bytes!("../../../fixtures/rdna2/final-arithmetic.bin"),
         include_bytes!("../../../fixtures/rdna2/vector-compare.bin"),
         high_registers,
         &matrix,
@@ -1096,7 +1134,7 @@ fn compares_fixture_instructions_against_llvm() {
         count += compare_against_llvm(fixture, &mut forms);
     }
     // VOP3 move canonicalizes to the existing e32 move IR mnemonic.
-    assert_eq!(forms.len(), 451, "forms compared: {forms:?}");
+    assert_eq!(forms.len(), 498, "forms compared: {forms:?}");
     eprintln!(
         "{count} three-way instruction comparisons across {} forms",
         forms.len()

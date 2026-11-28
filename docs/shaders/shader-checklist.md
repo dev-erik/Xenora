@@ -11,11 +11,11 @@ For the Xbox Series X|S target and non-shader requirements, see the [master comp
 | Status | Forms | Meaning |
 | --- | ---: | --- |
 | Converted subset; fixture accepted | 122 | Translation is recorded and the status registry records accepted native fixture evidence; only the documented operand subset is covered. |
-| Converted subset; acceptance pending | 348 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
+| Converted subset; acceptance pending | 395 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
 | Decoded; translation evidence unrecorded | 5 | The decoder lists the form, but no translation evidence row is recorded. This is an evidence gap, not proof that lowering is absent. |
-| Not converted | 990 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
+| Not converted | 943 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
 
-**Decoder coverage: 475/1465. Not yet decoded: 990.**
+**Decoder coverage: 522/1465. Not yet decoded: 943.**
 
 No row means “all operand modes complete.” Sources, literals, modifiers, register widths, execution masks, graphics versus compute applicability, control-flow interactions and numerical behavior still require their own contracts and tests. This list covers the pinned inventory, not every future AMD instruction or every Xbox graphics method.
 
@@ -29,14 +29,14 @@ The partition below includes SOPP control flow and memory families alongside ari
 
 | Workstream | Total forms | Decoded | Not decoded |
 | --- | ---: | ---: | ---: |
-| S3.1 Arithmetic | 480 | 430 | 50 |
+| S3.1 Arithmetic | 480 | 477 | 3 |
 | S3.2 Control flow | 24 | 8 | 16 |
 | S3.3 Masks / comparisons | 419 | 12 | 407 |
 | S3.4 Wave / lane | 11 | 11 | 0 |
 | S3.5 Memory / interfaces | 509 | 14 | 495 |
 | State / assignment pending | 22 | 0 | 22 |
 
-**430/480 arithmetic forms decoded is not 430 accepted or fully converted forms.** This distinction corrects the earlier shorthand used in progress updates.
+**477/480 arithmetic forms decoded is not 477 accepted or fully converted forms.** This distinction corrects the earlier shorthand used in progress updates.
 
 ## Families
 
@@ -51,17 +51,17 @@ The partition below includes SOPP control flow and memory families alongside ari
 | [MUBUF](#mubuf) | 75 | 6 | 0 | 0 | 69 |
 | [SCRATCH](#scratch) | 22 | 0 | 0 | 0 | 22 |
 | [SMEM](#smem) | 14 | 0 | 0 | 0 | 14 |
-| [SOP1](#sop1) | 65 | 4 | 24 | 0 | 37 |
+| [SOP1](#sop1) | 65 | 4 | 29 | 0 | 32 |
 | [SOP2](#sop2) | 51 | 3 | 48 | 0 | 0 |
 | [SOPC](#sopc) | 18 | 3 | 15 | 0 | 0 |
 | [SOPK](#sopk) | 27 | 18 | 0 | 0 | 9 |
 | [SOPP](#sopp) | 36 | 7 | 2 | 0 | 27 |
 | [VINTRP](#vintrp) | 3 | 0 | 0 | 2 | 1 |
-| [VOP1](#vop1) | 81 | 7 | 61 | 0 | 13 |
-| [VOP2](#vop2) | 47 | 7 | 35 | 0 | 5 |
-| [VOP3](#vop3) | 416 | 64 | 127 | 0 | 225 |
-| [VOP3P](#vop3p) | 29 | 0 | 24 | 0 | 5 |
-| [VOP3SDST](#vop3sdst) | 10 | 0 | 0 | 0 | 10 |
+| [VOP1](#vop1) | 81 | 7 | 71 | 0 | 3 |
+| [VOP2](#vop2) | 47 | 7 | 36 | 0 | 4 |
+| [VOP3](#vop3) | 416 | 64 | 149 | 0 | 203 |
+| [VOP3P](#vop3p) | 29 | 0 | 29 | 0 | 0 |
+| [VOP3SDST](#vop3sdst) | 10 | 0 | 4 | 0 | 6 |
 | [VOPC](#vopc) | 190 | 0 | 12 | 0 | 178 |
 
 ## Regenerate and validate
@@ -658,10 +658,10 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 43 | `S_XNOR_SAVEEXEC_B64` | Not converted | — | — | — |
 | 44 | `S_QUADMASK_B32` | Not converted | — | — | — |
 | 45 | `S_QUADMASK_B64` | Not converted | — | — | — |
-| 46 | `S_MOVRELS_B32` | Not converted | — | — | — |
-| 47 | `S_MOVRELS_B64` | Not converted | — | — | — |
-| 48 | `S_MOVRELD_B32` | Not converted | — | — | — |
-| 49 | `S_MOVRELD_B64` | Not converted | — | — | — |
+| 46 | `S_MOVRELS_B32` | Converted subset; acceptance pending | resolved scalar addresses and captured vector moves/swaps with EXEC preservation | local regression and literal checks passed; independent acceptance pending | acceptance pending |
+| 47 | `S_MOVRELS_B64` | Converted subset; acceptance pending | resolved scalar addresses and captured vector moves/swaps with EXEC preservation | local regression and literal checks passed; independent acceptance pending | acceptance pending |
+| 48 | `S_MOVRELD_B32` | Converted subset; acceptance pending | resolved scalar addresses and captured vector moves/swaps with EXEC preservation | local regression and literal checks passed; independent acceptance pending | acceptance pending |
+| 49 | `S_MOVRELD_B64` | Converted subset; acceptance pending | resolved scalar addresses and captured vector moves/swaps with EXEC preservation | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 52 | `S_ABS_I32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
 | 55 | `S_ANDN1_SAVEEXEC_B64` | Not converted | — | — | — |
 | 56 | `S_ORN1_SAVEEXEC_B64` | Not converted | — | — | — |
@@ -680,7 +680,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 69 | `S_ORN1_SAVEEXEC_B32` | Not converted | — | — | — |
 | 70 | `S_ANDN1_WREXEC_B32` | Not converted | — | — | — |
 | 71 | `S_ANDN2_WREXEC_B32` | Not converted | — | — | — |
-| 73 | `S_MOVRELSD_2_B32` | Not converted | — | — | — |
+| 73 | `S_MOVRELSD_2_B32` | Converted subset; acceptance pending | resolved scalar addresses and captured vector moves/swaps with EXEC preservation | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 
 ## SOP2
 
@@ -881,12 +881,12 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 37 | `V_EXP_F32` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
 | 39 | `V_LOG_F32` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
 | 42 | `V_RCP_F32` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
-| 43 | `V_RCP_IFLAG_F32` | Not converted | — | — | — |
+| 43 | `V_RCP_IFLAG_F32` | Converted subset; acceptance pending | MSL exact integer accumulation, half preservation, or fixed reciprocal/fixup numerics | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 46 | `V_RSQ_F32` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
-| 47 | `V_RCP_F64` | Not converted | — | — | — |
-| 49 | `V_RSQ_F64` | Not converted | — | — | — |
+| 47 | `V_RCP_F64` | Converted subset; acceptance pending | MSL original integer binary64 helpers with pair snapshots and final rounding | local regression and literal checks passed; independent acceptance pending | acceptance pending |
+| 49 | `V_RSQ_F64` | Converted subset; acceptance pending | MSL original integer binary64 helpers with pair snapshots and final rounding | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 51 | `V_SQRT_F32` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
-| 52 | `V_SQRT_F64` | Not converted | — | — | — |
+| 52 | `V_SQRT_F64` | Converted subset; acceptance pending | MSL original integer binary64 helpers with pair snapshots and final rounding | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 53 | `V_SIN_F32` | Converted subset; acceptance pending | MSL exact quarter-turn reduction and compensated polynomial evaluation; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 54 | `V_COS_F32` | Converted subset; acceptance pending | MSL exact quarter-turn reduction and compensated polynomial evaluation; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 55 | `V_NOT_B32` | Converted subset; fixture accepted | MSL uint complement; compute lane retention and graphics raw-word carrier | fixture verified | fixture verified |
@@ -900,10 +900,10 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 63 | `V_FREXP_EXP_I32_F32` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
 | 64 | `V_FREXP_MANT_F32` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
 | 65 | `V_CLREXCP` | Not converted | — | — | — |
-| 66 | `V_MOVRELD_B32` | Not converted | — | — | — |
-| 67 | `V_MOVRELS_B32` | Not converted | — | — | — |
-| 68 | `V_MOVRELSD_B32` | Not converted | — | — | — |
-| 72 | `V_MOVRELSD_2_B32` | Not converted | — | — | — |
+| 66 | `V_MOVRELD_B32` | Converted subset; acceptance pending | resolved scalar addresses and captured vector moves/swaps with EXEC preservation | local regression and literal checks passed; independent acceptance pending | acceptance pending |
+| 67 | `V_MOVRELS_B32` | Converted subset; acceptance pending | resolved scalar addresses and captured vector moves/swaps with EXEC preservation | local regression and literal checks passed; independent acceptance pending | acceptance pending |
+| 68 | `V_MOVRELSD_B32` | Converted subset; acceptance pending | resolved scalar addresses and captured vector moves/swaps with EXEC preservation | local regression and literal checks passed; independent acceptance pending | acceptance pending |
+| 72 | `V_MOVRELSD_2_B32` | Converted subset; acceptance pending | resolved scalar addresses and captured vector moves/swaps with EXEC preservation | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 80 | `V_CVT_F16_U16` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
 | 81 | `V_CVT_F16_I16` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
 | 82 | `V_CVT_U16_F16` | Converted subset; acceptance pending | MSL integer-bit min/max or conversion; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
@@ -925,15 +925,15 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 98 | `V_SAT_PK_U8_I16` | Converted subset; acceptance pending | MSL integer-exact conversion and packing helpers; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 99 | `V_CVT_NORM_I16_F16` | Converted subset; acceptance pending | MSL integer-exact conversion and packing helpers; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 100 | `V_CVT_NORM_U16_F16` | Converted subset; acceptance pending | MSL integer-exact conversion and packing helpers; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
-| 101 | `V_SWAP_B32` | Not converted | — | — | — |
-| 104 | `V_SWAPREL_B32` | Not converted | — | — | — |
+| 101 | `V_SWAP_B32` | Converted subset; acceptance pending | resolved scalar addresses and captured vector moves/swaps with EXEC preservation | local regression and literal checks passed; independent acceptance pending | acceptance pending |
+| 104 | `V_SWAPREL_B32` | Converted subset; acceptance pending | resolved scalar addresses and captured vector moves/swaps with EXEC preservation | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 
 ## VOP2
 
 | OP | Instruction | Conversion status | Recorded lowering | CPU evidence | GPU evidence |
 | ---: | --- | --- | --- | --- | --- |
 | 1 | `V_CNDMASK_B32` | Not converted | — | — | — |
-| 2 | `V_DOT2C_F32_F16` | Not converted | — | — | — |
+| 2 | `V_DOT2C_F32_F16` | Converted subset; acceptance pending | MSL exact integer accumulation, half preservation, or fixed reciprocal/fixup numerics | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 3 | `V_ADD_F32` | Converted subset; fixture accepted | MSL FP32 add | fixture verified | fixture verified |
 | 4 | `V_SUB_F32` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
 | 5 | `V_SUBREV_F32` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
@@ -1222,7 +1222,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 329 | `V_BFE_I32` | Converted subset; fixture accepted | MSL signed field extraction with zero-width handling; compute and graphics | fixture verified | fixture verified |
 | 330 | `V_BFI_B32` | Converted subset; fixture accepted | MSL uint mask selection (a & b) OR (~a & c); compute lane retention and graphics raw-word carrier | fixture verified | fixture verified |
 | 331 | `V_FMA_F32` | Converted subset; acceptance pending | MSL fused FP32 or exact integer-accumulated FP16; packed lane selection | local literal, alias and runtime sweep checks passed; independent acceptance pending | acceptance pending |
-| 332 | `V_FMA_F64` | Not converted | — | — | — |
+| 332 | `V_FMA_F64` | Converted subset; acceptance pending | MSL original integer binary64 helpers with pair snapshots and final rounding | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 333 | `V_LERP_U8` | Converted subset; fixture accepted | MSL unsigned integer compute and graphics; documented bounded sources and masks | fixture verified | fixture verified |
 | 334 | `V_ALIGNBIT_B32` | Converted subset; fixture accepted | MSL uint concatenated word alignment with zero-count handling; compute and graphics | fixture verified | fixture verified |
 | 335 | `V_ALIGNBYTE_B32` | Converted subset; acceptance pending | MSL byte window over two words; five-bit count; compute and graphics | local known-answer test passed | acceptance pending |
@@ -1241,23 +1241,23 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 348 | `V_SAD_U16` | Converted subset; fixture accepted | MSL integer compute and graphics; wrap and final saturation | fixture verified | fixture verified |
 | 349 | `V_SAD_U32` | Converted subset; fixture accepted | MSL integer compute and graphics; wrap and final saturation | fixture verified | fixture verified |
 | 350 | `V_CVT_PK_U8_F32` | Not converted | — | — | — |
-| 351 | `V_DIV_FIXUP_F32` | Not converted | — | — | — |
-| 352 | `V_DIV_FIXUP_F64` | Not converted | — | — | — |
-| 356 | `V_ADD_F64` | Not converted | — | — | — |
-| 357 | `V_MUL_F64` | Not converted | — | — | — |
-| 358 | `V_MIN_F64` | Not converted | — | — | — |
-| 359 | `V_MAX_F64` | Not converted | — | — | — |
-| 360 | `V_LDEXP_F64` | Not converted | — | — | — |
+| 351 | `V_DIV_FIXUP_F32` | Converted subset; acceptance pending | MSL exact integer accumulation, half preservation, or fixed reciprocal/fixup numerics | local regression and literal checks passed; independent acceptance pending | acceptance pending |
+| 352 | `V_DIV_FIXUP_F64` | Converted subset; acceptance pending | MSL original integer binary64 helpers with pair snapshots and final rounding | local regression and literal checks passed; independent acceptance pending | acceptance pending |
+| 356 | `V_ADD_F64` | Converted subset; acceptance pending | MSL original integer binary64 helpers with pair snapshots and final rounding | local regression and literal checks passed; independent acceptance pending | acceptance pending |
+| 357 | `V_MUL_F64` | Converted subset; acceptance pending | MSL original integer binary64 helpers with pair snapshots and final rounding | local regression and literal checks passed; independent acceptance pending | acceptance pending |
+| 358 | `V_MIN_F64` | Converted subset; acceptance pending | MSL original integer binary64 helpers with pair snapshots and final rounding | local regression and literal checks passed; independent acceptance pending | acceptance pending |
+| 359 | `V_MAX_F64` | Converted subset; acceptance pending | MSL original integer binary64 helpers with pair snapshots and final rounding | local regression and literal checks passed; independent acceptance pending | acceptance pending |
+| 360 | `V_LDEXP_F64` | Converted subset; acceptance pending | MSL original integer binary64 helpers with pair snapshots and final rounding | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 361 | `V_MUL_LO_U32` | Converted subset; fixture accepted | MSL uint wrapping full-width low product; compute lane retention and graphics raw-word carrier | fixture verified | fixture verified |
 | 362 | `V_MUL_HI_U32` | Converted subset; fixture accepted | MSL unsigned mulhi full-width high product; compute lane retention and graphics raw-word carrier | fixture verified | fixture verified |
 | 364 | `V_MUL_HI_I32` | Converted subset; fixture accepted | MSL signed mulhi with uint result bitcast; compute lane retention and graphics raw-word carrier | fixture verified | fixture verified |
-| 367 | `V_DIV_FMAS_F32` | Not converted | — | — | — |
-| 368 | `V_DIV_FMAS_F64` | Not converted | — | — | — |
+| 367 | `V_DIV_FMAS_F32` | Converted subset; acceptance pending | MSL exact scaling and fused integer accumulation with logical wave masks | local reference/compiler checks passed; independent acceptance pending | acceptance pending |
+| 368 | `V_DIV_FMAS_F64` | Converted subset; acceptance pending | MSL exact scaling and fused integer accumulation with logical wave masks | local reference/compiler checks passed; independent acceptance pending | acceptance pending |
 | 369 | `V_MSAD_U8` | Converted subset; fixture accepted | MSL unsigned integer compute and graphics; documented bounded sources and masks | fixture verified | fixture verified |
-| 370 | `V_QSAD_PK_U16_U8` | Not converted | — | — | — |
-| 371 | `V_MQSAD_PK_U16_U8` | Not converted | — | — | — |
+| 370 | `V_QSAD_PK_U16_U8` | Converted subset; acceptance pending | MSL integer windows or extended multiply-add, captured pairs and explicit lane masks | local regression and literal checks passed; independent acceptance pending | acceptance pending |
+| 371 | `V_MQSAD_PK_U16_U8` | Converted subset; acceptance pending | MSL integer windows or extended multiply-add, captured pairs and explicit lane masks | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 372 | `V_TRIG_PREOP_F64` | Not converted | — | — | — |
-| 373 | `V_MQSAD_U32_U8` | Not converted | — | — | — |
+| 373 | `V_MQSAD_U32_U8` | Converted subset; acceptance pending | MSL integer windows or extended multiply-add, captured pairs and explicit lane masks | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 376 | `V_XOR3_B32` | Converted subset; fixture accepted | MSL uint three-input bitwise XOR; compute and graphics | fixture verified | fixture verified |
 | 384 | `V_NOP` | Not converted | — | — | — |
 | 385 | `V_MOV_B32` | Converted subset; acceptance pending | MSL bit-preserving move; existing compute and graphics lowering | local known-answer test passed | acceptance pending |
@@ -1294,12 +1294,12 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 421 | `V_EXP_F32` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
 | 423 | `V_LOG_F32` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
 | 426 | `V_RCP_F32` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
-| 427 | `V_RCP_IFLAG_F32` | Not converted | — | — | — |
+| 427 | `V_RCP_IFLAG_F32` | Converted subset; acceptance pending | MSL exact integer accumulation, half preservation, or fixed reciprocal/fixup numerics | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 430 | `V_RSQ_F32` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
-| 431 | `V_RCP_F64` | Not converted | — | — | — |
-| 433 | `V_RSQ_F64` | Not converted | — | — | — |
+| 431 | `V_RCP_F64` | Converted subset; acceptance pending | MSL original integer binary64 helpers with pair snapshots and final rounding | local regression and literal checks passed; independent acceptance pending | acceptance pending |
+| 433 | `V_RSQ_F64` | Converted subset; acceptance pending | MSL original integer binary64 helpers with pair snapshots and final rounding | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 435 | `V_SQRT_F32` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
-| 436 | `V_SQRT_F64` | Not converted | — | — | — |
+| 436 | `V_SQRT_F64` | Converted subset; acceptance pending | MSL original integer binary64 helpers with pair snapshots and final rounding | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 437 | `V_SIN_F32` | Converted subset; acceptance pending | MSL exact quarter-turn reduction and compensated polynomial evaluation; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 438 | `V_COS_F32` | Converted subset; acceptance pending | MSL exact quarter-turn reduction and compensated polynomial evaluation; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 439 | `V_NOT_B32` | Converted subset; fixture accepted | MSL integer primitive; compute and graphics | fixture verified | fixture verified |
@@ -1313,10 +1313,10 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 447 | `V_FREXP_EXP_I32_F32` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
 | 448 | `V_FREXP_MANT_F32` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
 | 449 | `V_CLREXCP` | Not converted | — | — | — |
-| 450 | `V_MOVRELD_B32` | Not converted | — | — | — |
-| 451 | `V_MOVRELS_B32` | Not converted | — | — | — |
-| 452 | `V_MOVRELSD_B32` | Not converted | — | — | — |
-| 456 | `V_MOVRELSD_2_B32` | Not converted | — | — | — |
+| 450 | `V_MOVRELD_B32` | Converted subset; acceptance pending | resolved scalar addresses and captured vector moves/swaps with EXEC preservation | local regression and literal checks passed; independent acceptance pending | acceptance pending |
+| 451 | `V_MOVRELS_B32` | Converted subset; acceptance pending | resolved scalar addresses and captured vector moves/swaps with EXEC preservation | local regression and literal checks passed; independent acceptance pending | acceptance pending |
+| 452 | `V_MOVRELSD_B32` | Converted subset; acceptance pending | resolved scalar addresses and captured vector moves/swaps with EXEC preservation | local regression and literal checks passed; independent acceptance pending | acceptance pending |
+| 456 | `V_MOVRELSD_2_B32` | Converted subset; acceptance pending | resolved scalar addresses and captured vector moves/swaps with EXEC preservation | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 464 | `V_CVT_F16_U16` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
 | 465 | `V_CVT_F16_I16` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
 | 466 | `V_CVT_U16_F16` | Converted subset; acceptance pending | MSL integer-bit min/max or conversion; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
@@ -1378,7 +1378,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 857 | `V_MED3_U16` | Converted subset; acceptance pending | MSL integer expressions in compute and graphics | local known-answer test passed | acceptance pending |
 | 858 | `V_INTERP_P2_F16` | Not converted | — | — | — |
 | 862 | `V_MAD_I16` | Converted subset; acceptance pending | MSL integer expressions in compute and graphics | local known-answer test passed | acceptance pending |
-| 863 | `V_DIV_FIXUP_F16` | Not converted | — | — | — |
+| 863 | `V_DIV_FIXUP_F16` | Converted subset; acceptance pending | MSL exact integer accumulation, half preservation, or fixed reciprocal/fixup numerics | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 864 | `V_READLANE_B32` | Converted subset; fixture accepted | MSL selected-lane snapshot replay independent of EXEC; runtime selector and destination snapshots preserved | fixture verified | fixture verified |
 | 865 | `V_WRITELANE_B32` | Converted subset; fixture accepted | MSL selected-lane merge independent of EXEC, retaining every other destination lane and captured scalar source | fixture verified | fixture verified |
 | 866 | `V_LDEXP_F32` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
@@ -1419,21 +1419,21 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 11 | `V_PK_SUB_U16` | Converted subset; acceptance pending | MSL packed integer arithmetic; compute and integer graphics | local known-answer test passed | acceptance pending |
 | 12 | `V_PK_MAX_U16` | Converted subset; acceptance pending | MSL packed integer arithmetic; compute and integer graphics | local known-answer test passed | acceptance pending |
 | 13 | `V_PK_MIN_U16` | Converted subset; acceptance pending | MSL packed integer arithmetic; compute and integer graphics | local known-answer test passed | acceptance pending |
-| 14 | `V_PK_FMA_F16` | Not converted | — | — | — |
+| 14 | `V_PK_FMA_F16` | Converted subset; acceptance pending | MSL exact integer accumulation, half preservation, or fixed reciprocal/fixup numerics | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 15 | `V_PK_ADD_F16` | Converted subset; acceptance pending | MSL fused FP32 or exact integer-accumulated FP16; packed lane selection | local literal, alias and runtime sweep checks passed; independent acceptance pending | acceptance pending |
 | 16 | `V_PK_MUL_F16` | Converted subset; acceptance pending | MSL fused FP32 or exact integer-accumulated FP16; packed lane selection | local literal, alias and runtime sweep checks passed; independent acceptance pending | acceptance pending |
 | 17 | `V_PK_MIN_F16` | Converted subset; acceptance pending | MSL fused FP32 or exact integer-accumulated FP16; packed lane selection | local literal, alias and runtime sweep checks passed; independent acceptance pending | acceptance pending |
 | 18 | `V_PK_MAX_F16` | Converted subset; acceptance pending | MSL fused FP32 or exact integer-accumulated FP16; packed lane selection | local literal, alias and runtime sweep checks passed; independent acceptance pending | acceptance pending |
-| 19 | `V_DOT2_F32_F16` | Not converted | — | — | — |
+| 19 | `V_DOT2_F32_F16` | Converted subset; acceptance pending | MSL exact integer accumulation, half preservation, or fixed reciprocal/fixup numerics | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 20 | `V_DOT2_I32_I16` | Converted subset; acceptance pending | MSL packed integer dot-product arithmetic; compute and integer graphics | local known-answer test passed | acceptance pending |
 | 21 | `V_DOT2_U32_U16` | Converted subset; acceptance pending | MSL packed integer dot-product arithmetic; compute and integer graphics | local known-answer test passed | acceptance pending |
 | 22 | `V_DOT4_I32_I8` | Converted subset; acceptance pending | MSL packed integer dot-product arithmetic; compute and integer graphics | local known-answer test passed | acceptance pending |
 | 23 | `V_DOT4_U32_U8` | Converted subset; acceptance pending | MSL packed integer dot-product arithmetic; compute and integer graphics | local known-answer test passed | acceptance pending |
 | 24 | `V_DOT8_I32_I4` | Converted subset; acceptance pending | MSL packed integer dot-product arithmetic; compute and integer graphics | local known-answer test passed | acceptance pending |
 | 25 | `V_DOT8_U32_U4` | Converted subset; acceptance pending | MSL packed integer dot-product arithmetic; compute and integer graphics | local known-answer test passed | acceptance pending |
-| 32 | `V_FMA_MIX_F32` | Not converted | — | — | — |
-| 33 | `V_FMA_MIXLO_F16` | Not converted | — | — | — |
-| 34 | `V_FMA_MIXHI_F16` | Not converted | — | — | — |
+| 32 | `V_FMA_MIX_F32` | Converted subset; acceptance pending | MSL exact integer accumulation, half preservation, or fixed reciprocal/fixup numerics | local regression and literal checks passed; independent acceptance pending | acceptance pending |
+| 33 | `V_FMA_MIXLO_F16` | Converted subset; acceptance pending | MSL exact integer accumulation, half preservation, or fixed reciprocal/fixup numerics | local regression and literal checks passed; independent acceptance pending | acceptance pending |
+| 34 | `V_FMA_MIXHI_F16` | Converted subset; acceptance pending | MSL exact integer accumulation, half preservation, or fixed reciprocal/fixup numerics | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 
 ## VOP3SDST
 
@@ -1442,10 +1442,10 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 296 | `V_ADD_CO_CI_U32` | Not converted | — | — | — |
 | 297 | `V_SUB_CO_CI_U32` | Not converted | — | — | — |
 | 298 | `V_SUBREV_CO_CI_U32` | Not converted | — | — | — |
-| 365 | `V_DIV_SCALE_F32` | Not converted | — | — | — |
-| 366 | `V_DIV_SCALE_F64` | Not converted | — | — | — |
-| 374 | `V_MAD_U64_U32` | Not converted | — | — | — |
-| 375 | `V_MAD_I64_I32` | Not converted | — | — | — |
+| 365 | `V_DIV_SCALE_F32` | Converted subset; acceptance pending | MSL exact scaling and fused integer accumulation with logical wave masks | local reference/compiler checks passed; independent acceptance pending | acceptance pending |
+| 366 | `V_DIV_SCALE_F64` | Converted subset; acceptance pending | MSL exact scaling and fused integer accumulation with logical wave masks | local reference/compiler checks passed; independent acceptance pending | acceptance pending |
+| 374 | `V_MAD_U64_U32` | Converted subset; acceptance pending | MSL integer windows or extended multiply-add, captured pairs and explicit lane masks | local regression and literal checks passed; independent acceptance pending | acceptance pending |
+| 375 | `V_MAD_I64_I32` | Converted subset; acceptance pending | MSL integer windows or extended multiply-add, captured pairs and explicit lane masks | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 783 | `V_ADD_CO_U32` | Not converted | — | — | — |
 | 784 | `V_SUB_CO_U32` | Not converted | — | — | — |
 | 793 | `V_SUBREV_CO_U32` | Not converted | — | — | — |
