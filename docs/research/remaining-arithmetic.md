@@ -1,9 +1,10 @@
 # Final arithmetic contracts
 
-S3.1 has **478/480 bounded encoding forms** implemented. This investigation
-establishes a compute subset for `V_TRIG_PREOP_F64` and narrows the remaining
-questions for `V_MULLIT_F32` and `V_CVT_PK_U8_F32`. Independent acceptance and
-Xbox hardware agreement are not established.
+S3.1 has **480/480 bounded encoding forms** implemented. The final two forms,
+lighting multiply and packed-byte conversion, have local CPU and native Metal
+validation under the fixed contract below. External reported RDNA2 measurements
+support that contract; formal independent acceptance, exhaustive AMD proof and
+Xbox hardware agreement remain unestablished.
 
 ## Trigonometric preprocessing: implemented subset
 
@@ -62,82 +63,152 @@ explicitly records a broken table lookup. Our evidence comes from the current
 installed compiler's observed output, not that unmerged patch or its hardware
 claims. Compiler agreement is still not an RDNA2 hardware capture.
 
-## Lighting multiply: third-source candidate established
+## Lighting multiply: measurement-supported candidate
 
-Both AMD's [R600 manual, printed page 7-99](https://docs.amd.com/api/khub/documents/_8iTi6Mi8l0HpFCy7MHNEA/content#page=183)
+AMD's [R600 manual, printed page 7-99](https://docs.amd.com/api/khub/documents/_8iTi6Mi8l0HpFCy7MHNEA/content#page=183)
 and [Evergreen manual, printed page 9-152](https://docs.amd.com/api/khub/documents/lMd~Rb1b_AOs0nYgx3YxHA/content#page=262)
-describe an explicit three-source legacy MUL_LIT operation. This resolves the
-purpose of the legacy third operand: it gates the lighting calculation.
+describe the third source's gating role. The modern
+[RDNA2 entry, printed page 170](https://www.amd.com/content/dam/amd/en/documents/radeon-tech-docs/instruction-set-architectures/rdna2-shader-instruction-set-architecture.pdf)
+does not enumerate the complete numerical behavior.
 
-Let `a`, `b`, `c` be sources 0, 1 and 2. The **legacy-derived candidate**, not an
-admitted RDNA2 implementation, is:
+The original [measurement report #501](https://github.com/boykopovar/AnyPS5/pull/501)
+identifies gfx1035 and reports the asymmetric predicate, legacy zero override
+and source-0 NaN behavior. It does not identify a complete native capture
+GPU/driver configuration. For the candidate's IEEE=1 setting, after input
+flushing, let `a`, `b`, `c` denote sources 0, 1 and 2:
+
+1. Return `0xff7fffff` if `b` is exactly negative maximum finite, negative
+   infinity or any NaN, or if `c` is NaN or nonpositive.
+2. Otherwise, either multiplicand being signed zero produces positive zero,
+   including zero times infinity or NaN.
+3. Otherwise, a NaN in `a` retains its sign and payload with the quiet bit set.
+4. Otherwise, multiply `a` and `b`, with signed infinity/overflow behavior and
+   the rounding/flush rule below.
+
+The [denormal report #2046](https://github.com/boykopovar/AnyPS5/pull/2046)
+reports 6,907 rows on gfx1036, varying IEEE 0/1 and flushing/preservation.
+All three inputs are flushed before the predicate and zero override. For
+example, raw `(a,b,c)=(0,0x3f800000,0x00000001)` yields `0xff7fffff` when
+inputs flush; `(0x7f800000,0x00000001,0x3f800000)` yields positive zero.
+This is external measurement prose, not an independently replayed capture.
+
+Crucially, [the later correction #2839](https://github.com/boykopovar/AnyPS5/pull/2839)
+supersedes #2046's claim of tininess before rounding. On Radeon 610M/gfx1036,
+wave32, DX10_CLAMP=1, with FP32 flushing, the product is first rounded to a
+**24-bit significand with an unbounded exponent**, then flushed to signed zero
+if its magnitude is below the minimum normal FP32 value. RNE measurements at
+IEEE 0/1 agree. The report explicitly says MULLIT agrees with ordinary multiply
+on its 16 measured rows. Discriminating RNE products, with a positive limit:
+
+| Multiplicand bits | Result bits | Distinction |
+| --- | --- | --- |
+| `0x00800001 * 0x3f7ffffe` | `0x00800000` | Exact-product tininess would incorrectly flush. |
+| `0x00800f95 * 0x3f7fe0d9` | `0x00000000` | Ordinary gradual-underflow FP32 rounding would give `0x00800000`; rounding that way and then flushing is incorrect. |
+
+The boundary evidence is sampled, not exhaustive; the native capture runtime
+and driver are not fully identified in these MULLIT reports. Comparison-host
+driver versions and emulator test passes are not native-capture provenance.
+
+## Packed byte conversion: measurement-supported candidate
+
+AMD's [conversion builtin reference](https://rocm-handbook.amd.com/projects/amd-rocm-optimization-guide/en/docs-1.0.0/compiler-builtins/cross-arch/arithmetic-ref/conversion-packing-builtins.html#builtin-amdgcn-cvt-pk-u8-f32)
+establishes saturation to [0,255] and preservation of unselected bytes, with
+RDNA2 availability. The ISA selects the byte with source 1's low two bits.
+The builtin description does not settle rounding or NaN behavior. LLVM 23.1.6
+retained all 14 previously tested calls under InstCombine and O3, so that
+experiment supplies no numerical oracle.
+
+[Report #501](https://github.com/boykopovar/AnyPS5/pull/501) reports nearest-even
+conversion on gfx1035: 1.5 and 2.5 both become 2, while 3.5 becomes 4; NaNs and
+nonpositive values become zero, and values at or above 255 saturate.
+[The FLOAT_MODE audit #981](https://github.com/boykopovar/AnyPS5/issues/981)
+subsequently reports mode-dependent CVT results on gfx1036; its `1/3` example
+omits exact source bits.
+
+[Report #6011](https://github.com/boykopovar/AnyPS5/pull/6011) identifies an RX
+6800/gfx1030, AMD Windows driver 32.0.21045.5002, HIP `amdhip64_6.dll`, and
+`v_cvt_pk_u8_f32 v10, v4, 0, 0`. It reports 2,133 inputs across 16 configurations:
+IEEE 0/1, FP32 denormal fields 0/3 and rounding fields 0–3. Other controls are
+DX10_CLAMP=1, denorm16=3, round16=0 and FP16_OVFL=0. Inputs include eighth-step
+values, boundary neighbors, infinities, denormals and quiet/signaling NaNs.
+Rounding follows the FP32 field: nearest-even, upward, downward or toward zero.
+Positive preserved subnormals become 1 only under upward rounding; flushed
+subnormals become zero. Examples include `0x3e000000` (0.125) becoming 1 upward,
+and `0x00000001` becoming 0/1 upward with denorm32 0/3. Reported infinity results
+are +infinity to 255 and -infinity to zero; tested NaNs produce zero. Another
+58-source probe covers byte 1 with a nonzero preserved word and all denormal
+fields. These are reported examples, not independently paired raw rows.
+
+The original [v3 measurement attachment](https://github.com/user-attachments/files/33453388/anyps5-gpu-probes-v3-gfx1030.json.gz)
+was downloaded and its compressed output arrays inspected. Its SHA-256 is:
 
 ```text
-if b is -FLT_MAX, -infinity or NaN, or c <= 0 or c is NaN:
-    return -FLT_MAX
-otherwise:
-    return a * b with the documented zero-multiply override
+a6a657001e990c04578785bdc0cd25de1926689108426f162eb94eea72b9699a
 ```
 
-The rejection sentinel has bits `0xff7fffff`. The predicate is asymmetric:
-zero source 0 does not bypass rejection, and NaN in source 1 is different from
-NaN in source 0. This is stronger evidence than treating the third input as
-unused, but cross-generation equivalence remains unverified. The modern
-[RDNA2 entry, printed page 170](https://www.amd.com/content/dam/amd/en/documents/radeon-tech-docs/instruction-set-architectures/rdna2-shader-instruction-set-architecture.pdf)
-does not give the full special-value rules.
+`pk_u8_rounding` contains 16 records of 2,133 dwords;
+`pack_f32_denormal_modes` contains 32 records of 58 rows with four outputs.
+Decoded lengths match those dimensions. Corresponding IEEE 0/1 arrays agree.
+Only upward rounding changes between flushing/preservation in the first probe:
+zero-based rows 1 and 2 change from 0 to 1. The second probe's arrays agree
+between denormal fields 1/3 and 2/0.
 
-Still needed: RDNA2 confirmation of the predicate; the non-rejected product's
-signed zero, NaN payload/quieting, infinity and overflow behavior; denormal
-handling before the third-source comparison; and numerical-mode effects.
-Useful discriminators are `(0,-FLT_MAX,1)`, `(0,-infinity,1)`, `(NaN,0,1)`,
-`(0,NaN,1)`, `(0,+infinity,1)` and `(2,3,c)` across signed zeros, signs, infinities
-and NaNs. No guessed implementation is enabled.
+**Artifact limitation:** `rows` is a count, not an ordered input-bit vector.
+The attachment includes mode metadata, outputs and a script hash, but does not
+supply that vector. The prose enumeration cannot establish row ordering or exact
+NaN payloads. Thus the changed rows cannot independently be mapped to source
+bits, and this is not a complete exact-input/output oracle. The generating
+script and emulator implementation were not consulted for this analysis.
 
-## Packed byte conversion: saturation established
+[Report #10595](https://github.com/boykopovar/AnyPS5/pull/10595) adds gfx1036
+measurements on Ryzen 7 9700X integrated graphics, Fedora 44/Linux 7.2.7, ROCm
+7.1.1 HSA: 2,148 inputs in 128 configurations spanning IEEE 0/1, wave32/64,
+all FP32 denormal/rounding fields, and descriptor versus runtime mode writes.
+It reports preservation for denormal fields 1/3 and flushing for 0/2, and
+agreement between descriptor and runtime settings. No corresponding raw
+attachment was located. This corroborates the candidate without closing the
+input-vector gap or proving every binary32 case.
 
-AMD's current [conversion builtin reference](https://rocm-handbook.amd.com/projects/amd-rocm-optimization-guide/en/docs-1.0.0/compiler-builtins/cross-arch/arithmetic-ref/conversion-packing-builtins.html#builtin-amdgcn-cvt-pk-u8-f32)
-explicitly specifies clamping to **[0,255] before conversion**, replacing the
-selected byte and preserving the other three bytes. Its availability table
-includes RDNA2. Wrapping the low byte of an unrestricted U32 conversion is
-therefore not the documented behavior.
+## Candidate implementation scope and validation
 
-What remains unspecified there is rounding of fractional values, NaN handling,
-and dependence on the FP32 rounding/denormal mode. This distinction matters:
-truncation, nearest-even and upward rounding produce different results for
-0.5, 1.5 and 2.5. Extending the clamp to infinities predicts saturation, but the
-page does not explicitly enumerate exceptional inputs.
+The implemented MULLIT and packed-byte subsets cover **compute and integer graphics**, with
+all three inputs in VGPRs and default flags/modifiers only. Their fixed numerical
+contract is **round-to-nearest-even, FP32 input/output flushing, IEEE=1**.
+This does not admit arbitrary guest modes or dynamic mode changes. CVT uses
+source 1's low two bits and preserves the other bytes of source 2; its integer
+result has no FP32 output-denormal issue. Ordinary EXEC, initialized-register,
+resource and source-before-destination requirements still apply.
 
-[Sea Islands, printed page 12-118](https://docs.amd.com/api/khub/documents/YO8RUh~LIQ5Cx3M_Kq9qkg/content)
-identifies this opcode as a replacement for legacy FLT_TO_UINT4. The legacy
-helper does not resolve the current rounding rule; interpreting it as ordinary
-U32 conversion plus a mask conflicts with the modern byte-saturation rule.
+The implementation uses original integer MSL for byte conversion and the
+24-bit-significand product, with an independently derived CPU host-f64
+reference. A binary64 product can represent the exact product of two binary32
+significands; the reference applies the unbounded-exponent 24-bit
+rounding rule before FTZ, rather than cast to gradual-underflow FP32 first.
+The reference uses a separately derived binary64 boundary, while the Metal
+helper rounds its exact integer product before inspecting the exponent.
 
-Unlike TRIG, LLVM 23.1.6 retained all 14 tested byte-conversion calls under both
-InstCombine and O3; code generation emitted the instructions. It supplies no
-numerical oracle here. Test values were -1, -0, +0, 0.5, 1.5, 2.5, 254.5, 255,
-255.5, 256, both infinities and quiet/signaling NaNs.
+External reported hardware measurements support these runtime-value candidates,
+but sparse captures do not prove all binary32 inputs. Exact source-capture
+provenance, non-default modifiers, broader guest modes and independent
+acceptance remain open. Encoding coverage is not full compatibility.
 
-To finish, obtain a precise rounding/special-value contract or original RDNA2
-captures over those values, adjacent halfway floats, all four byte positions,
-selectors 4 and 0xffffffff, asymmetric preserved bytes, aliasing and modes.
-This opcode remains rejected rather than choosing an unverified rounding rule.
+Local Apple M4 Max tests with Metal API and shader validation passed:
+47 literal programs, destination/source aliases with inactive EXEC lanes,
+21,096 runtime helper cases, and integer graphics using runtime uniforms.
+The cases include every byte midpoint and adjacent binary32 values, all four
+byte positions, wrapped selectors, preserved exceptional bit patterns, a
+special-value cross-product and the MULLIT underflow discriminator. The native
+suite contains one host-oracle check and four GPU tests, all executed.
 
-## Validation and remaining evidence
-
-The native tests use literal compiler-derived answers, register aliases and
-EXEC masks, plus 98,304 runtime input combinations checked against the separately
-produced LLVM answers. API and shader validation are enabled by:
+Reproduce the integrated arithmetic validation with:
 
 ```sh
 ./scripts/validate-arithmetic.sh
 ```
 
-The decoder's exact LLVM encoding test covers all three opcodes, including the
-two still rejected. The coverage map counts the bounded TRIG subset only.
-No external emulator implementation was used.
-
-Hardware evidence for remaining questions should record GPU/ISA identity,
-driver/compiler, instruction bytes, exact inputs/output bits and numerical
-modes. Other-architecture results are supporting evidence, not RDNA2 proof.
-Apple Metal cannot execute AMD opcodes directly; local Metal/reference agreement
-alone cannot settle an unknown AMD contract.
+The [local checkpoint](../testing/local-graphics-checkpoint.md#stage-31-final-lighting-and-byte-packing)
+records the run and limits. Prior TRIG validation remains separate and uses
+compiler-derived answers. Only public measurement prose and raw data were
+consulted for the external emulator reports; no external emulator code was
+copied, ported or adapted. Apple Metal/reference agreement is local validation,
+not AMD or Xbox hardware verification.

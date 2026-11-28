@@ -913,6 +913,8 @@ impl VectorTernaryOp {
                     }
                 }
                 258 => "v_dot2c_f32_f16",
+                336 => "v_mullit_f32",
+                350 => "v_cvt_pk_u8_f32",
                 351 => "v_div_fixup_f32",
                 863 => "v_div_fixup_f16",
                 1014 => "v_pk_fma_f16",

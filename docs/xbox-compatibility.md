@@ -12,6 +12,9 @@ AnyPS5 was supplied solely as a reference for presenting progress in a README.
 Its implementation, PS5 interfaces and compatibility inventory do **not** define
 Xenora's requirements. No AnyPS5 emulator source is used here. Xbox requirements
 must be established from applicable public sources and independent evidence.
+Separately, public desktop RDNA2 measurement reports inform the
+[final arithmetic candidates](research/remaining-arithmetic.md); those reports
+do not establish console behavior.
 
 This is the master coverage map. It inventories required **areas**, explicit
 research gaps and acceptance obligations. It is **not yet an exhaustive,

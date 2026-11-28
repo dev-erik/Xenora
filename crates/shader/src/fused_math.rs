@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Original standalone candidate; public RDNA2 ISA §§6.4, 12.7, 12.10, 12.11.
 // Fixed subset: RNE; FP32 input/output FTZ (signed zero); FP16 gradual underflow.
-// Arithmetic NaNs canonicalized; selection uses existing IEEE-mode helper.
+// Arithmetic NaNs canonicalized except lighting multiply, which quiets source 0
+// while retaining its payload. Selection uses the existing IEEE-mode helper.
 // Legacy zero product is +0 (explicit policy where guide says 0.0*x=0.0).
 // Parent: snapshot destination, normalize literals to a*b+c, reject unsupported
 // MODE/modifiers, merge scalar F16 low half, and reject unknown opcodes.
@@ -108,7 +109,54 @@ inline uint xenora_fused_f32_exact(uint a,uint b,uint c,bool legacy) {
     if(shift==149u&&sig<0x800000u)return sign; // flush AFTER rounding
     return sign|((shift-148u)<<23u)|(sig&0x7fffffu);
 }
+// Final arithmetic contracts: docs/research/remaining-arithmetic.md.
+// Original integer conversion: the guard leaves exponents 126..134, so the
+// rounding shift is 16..24. No native float-to-int exceptional conversion.
+inline uint xenora_pack_byte(uint a, uint selector, uint seed) {
+    uint magnitude=a&0x7fffffffu;
+    uint byte=0u;
+    if((a&0x80000000u)==0u && magnitude<=0x7f800000u) {
+        if(magnitude>=0x437f0000u) byte=255u;
+        else if(magnitude>0x3f000000u) {
+            uint shift=150u-(a>>23u);
+            uint significand=(a&0x7fffffu)|0x800000u;
+            byte=significand>>shift;
+            uint remainder=significand&((1u<<shift)-1u);
+            uint midpoint=1u<<(shift-1u);
+            if(remainder>midpoint || (remainder==midpoint && (byte&1u)!=0u)) ++byte;
+        }
+    }
+    uint shift=8u*(selector&3u);
+    return (seed&~(255u<<shift))|(byte<<shift);
+}
+inline uint xenora_lighting_multiply(uint a, uint b, uint c) {
+    a=xenora_fused_flush(a); b=xenora_fused_flush(b); c=xenora_fused_flush(c);
+    uint aa=a&0x7fffffffu, bb=b&0x7fffffffu, cc=c&0x7fffffffu;
+    // The sentinel has priority over the legacy zero-product rule.
+    if(b==0xff7fffffu || b==0xff800000u || bb>0x7f800000u
+       || (c&0x80000000u)!=0u || cc==0u || cc>0x7f800000u) return 0xff7fffffu;
+    if(aa==0u || bb==0u) return 0u;
+    if(aa>0x7f800000u) return a|0x00400000u;
+    uint sign=(a^b)&0x80000000u;
+    if(aa==0x7f800000u || bb==0x7f800000u) return sign|0x7f800000u;
+    // Normal inputs give a 47- or 48-bit exact integer product. Round its
+    // significand to 24 bits BEFORE testing the unbounded exponent for FTZ.
+    // Rounding directly to the binary32 subnormal lattice gives a different
+    // answer immediately below the minimum normal boundary.
+    ulong product=ulong((aa&0x7fffffu)|0x800000u)*ulong((bb&0x7fffffu)|0x800000u);
+    uint shift=product>=(1ul<<47u)?24u:23u;
+    int exponent=int(aa>>23u)+int(bb>>23u)-127+int(shift)-23;
+    ulong mantissa=product>>shift;
+    ulong remainder=product&((1ul<<shift)-1ul), midpoint=1ul<<(shift-1u);
+    if(remainder>midpoint || (remainder==midpoint && (mantissa&1ul)!=0ul)) ++mantissa;
+    if(mantissa==(1ul<<24u)) {mantissa>>=1u;++exponent;}
+    if(exponent<=0) return sign;
+    if(exponent>=255) return sign|0x7f800000u;
+    return sign|(uint(exponent)<<23u)|(uint(mantissa)&0x7fffffu);
+}
 inline uint xenora_fused_math(uint op, uint a, uint b, uint c) {
+    if(op==336u) return xenora_lighting_multiply(a,b,c);
+    if(op==350u) return xenora_pack_byte(a,b,c);
     if(op==269u) {
         uint r=c;
         for(uint i=0u;i<4u;++i) {

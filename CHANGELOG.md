@@ -10,6 +10,12 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Added the last two bounded arithmetic forms, lighting multiply and packed-byte
+  conversion, for compute and integer graphics. Original integer Metal helpers
+  implement the fixed nearest-even, FP32 flush contract, including lighting
+  gate priority, payload-preserving NaN quieting, byte preservation and tiny
+  products. The 480-form arithmetic inventory is implemented; broader modes,
+  operands and independent acceptance remain open.
 - Added bounded compute support for TRIG_PREOP_F64 segments 0–2, with exact
   integer table extraction, pair snapshots and an independent LLVM numerical
   oracle. Larger segments, graphics, modifiers and independent acceptance remain

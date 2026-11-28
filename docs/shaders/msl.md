@@ -351,9 +351,28 @@ The reference uses individual bit extraction and exact host power-of-two scaling
 evaluation across every exponent, sign/mantissa variations and selector aliases.
 This is compiler agreement and local Metal evidence, not Xbox hardware validation.
 
-`V_MULLIT_F32` and `V_CVT_PK_U8_F32` remain rejected. The
-[research record](../research/remaining-arithmetic.md) documents the new legacy
-lighting predicate, vendor byte-saturation specification, and unresolved
-rounding/exception rules. The same record explains why TRIG segments beyond
-the admitted subset are still excluded. Finishing the instruction inventory
-will not close broader operands, numerical modes, stages or acceptance work.
+`V_MULLIT_F32` and `V_CVT_PK_U8_F32` have bounded compute and integer-graphics
+implementations with three VGPR sources and default modifiers. Both use the
+fixed synthetic RNE, FP32 input/output-flush contract; MULLIT uses IEEE1 NaN
+quieting. Arbitrary guest MODE changes and exception state remain unsupported.
+
+MULLIT flushes all three inputs before testing its asymmetric lighting gate.
+Source 1 equal to -FLT_MAX, -infinity or NaN, or source 2 nonpositive or NaN,
+returns -FLT_MAX. Otherwise a zero multiplicand returns positive zero before
+source 0 NaN quieting. Finite multiplication uses an exact 48-bit integer
+product, rounds to 24 significant bits with an unbounded exponent, then tests
+for underflow or overflow. This avoids host-dependent denormal multiplication.
+
+Packed-byte conversion handles sign, NaN and saturation on the bits, then
+rounds the positive significand to the nearest integer with ties to even.
+Only the byte selected by source 1's low two bits is replaced in source 2.
+All source values are captured before destination writes, including aliases;
+ordinary EXEC and pending-resource checks remain in force.
+
+The [research record](../research/remaining-arithmetic.md) distinguishes public
+AMD specifications from externally reported RDNA2 measurements. No external
+emulator implementation was copied or adapted. Those reports support the
+candidate contract; they are not Xenora's own AMD hardware verification or
+independent acceptance. The same record explains the remaining TRIG segment
+restriction. Inventory completion does not close wider operands, numerical
+modes, stages or acceptance work.

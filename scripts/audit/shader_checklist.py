@@ -93,7 +93,8 @@ def generate():
         'For the Xbox Series X|S target and non-shader requirements, see the '
         '[master compatibility coverage map](../xbox-compatibility.md). This desktop inventory '
         'does not establish the console ISA, ABI or complete system compatibility. AnyPS5 was a '
-        'documentation-layout reference only.', '',
+        'documentation-layout reference. Separately cited public RDNA2 measurement reports inform '
+        'the [final arithmetic candidates](../research/remaining-arithmetic.md); no emulator implementation is reused.', '',
         '![Conversion map](../assets/shader-conversion-map.svg)', '',
         '## Status meanings', '',
         '| Status | Forms | Meaning |', '| --- | ---: | --- |',

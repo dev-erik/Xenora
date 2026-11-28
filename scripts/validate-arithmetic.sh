@@ -47,6 +47,7 @@ tests llvm cargo test --locked -p xenora-decoder --test gfx1030 --test final_pac
 tests compute cargo test --locked -p xenora-semantic-review --test final_packed --test fp64_unary --test relative_moves --test multiword_sad --test mad64 native_ -- --include-ignored --test-threads=1
 run trig-oracle python3 scripts/qa/trig_preop_oracle.py
 tests trig-ref cargo test --locked -p xenora-ref --test trig_preop -- --include-ignored
+tests final-two cargo test --locked -p xenora-metal --features gpu-tests --test final_two -- --include-ignored --test-threads=1
 tests trig cargo test --locked -p xenora-metal --features gpu-tests --test trig_preop -- --include-ignored --test-threads=1
 tests fp64 cargo test --locked -p xenora-metal --features gpu-tests --test fp64_arithmetic --test division_arithmetic -- --include-ignored --test-threads=1
 tests graphics-packed cargo test --locked -p xenora-metal --features gpu-tests --test native_compute final_packed_graphics -- --test-threads=1

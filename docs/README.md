@@ -10,11 +10,11 @@ either path. The [changelog](../CHANGELOG.md) records notable changes.
 
 ## Compatibility target
 
-- [Xbox Series X|S compatibility coverage map](xbox-compatibility.md) — Master target, 58 feature areas, known foundations, unresolved Xbox contracts and completion criteria. AnyPS5 was a presentation reference only.
+- [Xbox Series X|S compatibility coverage map](xbox-compatibility.md) — Master target, 58 feature areas, known foundations, unresolved Xbox contracts and completion criteria. Its PS5 compatibility inventory does not define this Xbox target.
 
 - [Compatibility feasibility research](research/compatibility-feasibility.md) — Public findings, architecture alternatives, eight prioritized research tasks and validation limits.
 
-- [Final arithmetic contracts](research/remaining-arithmetic.md) — Bounded TRIG implementation, compiler oracle, and the two remaining numerical contracts.
+- [Final arithmetic contracts](research/remaining-arithmetic.md) — Bounded TRIG, lighting multiply and byte packing; numerical evidence and remaining mode limits.
 
 ## Architecture and technical design
 

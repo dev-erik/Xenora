@@ -6270,3 +6270,27 @@ gpu = "acceptance pending"
 recognized = true
 decoded = true
 llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_mullit_f32"
+encoding = "VOP3; default three VGPR sources"
+representation = "Compute and integer graphics; fixed RNE and FP32 input/output FTZ; no modifiers, guest MODE changes or exception state"
+lowering = "MSL original integer significand multiplication; legacy lighting gate and zero priority; IEEE1 NaN quieting; unbounded-exponent RNE before FTZ"
+reference = "implemented"
+cpu = "local CPU and Metal boundary/runtime checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_pk_u8_f32"
+encoding = "VOP3; default three VGPR sources"
+representation = "Compute and integer graphics; fixed RNE and FP32 input/output FTZ; no modifiers, guest MODE changes or exception state"
+lowering = "MSL integer nearest-even conversion and saturation to byte; low two selector bits; preserved other bytes"
+reference = "implemented"
+cpu = "local CPU and Metal boundary/runtime checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"

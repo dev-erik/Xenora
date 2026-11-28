@@ -2671,3 +2671,51 @@ research artifacts are in `/private/tmp`, not required by the reproduction
 script. A read-only integration review found no blocking bounds, admission or
 source-capture defect. These are implementation-team checks, not the repository's
 independent acceptance gate or an AMD/Xbox hardware measurement.
+
+## Stage 3.1 final lighting and byte packing
+
+The final MULLIT_F32 and CVT_PK_U8_F32 forms bring the arithmetic inventory to
+**480/480 bounded forms**, and the complete decoder inventory to **525/1465**.
+This closes the arithmetic encoding gap, not all numerical modes, operand
+variants, shader stages or independent acceptance.
+
+Both forms use three VGPRs and default modifiers in compute and integer graphics.
+The fixed contract is nearest-even rounding, FP32 input/output flushing and
+IEEE1 NaN quieting. MULLIT tests the lighting rejection predicate before its
+legacy positive-zero rule; it multiplies integer significands and rounds to
+24 bits with an unbounded exponent before flushing. Packed-byte conversion
+saturates, rounds ties to even and preserves all unselected bytes. Existing
+source snapshots, initialization, pending-memory and EXEC checks remain active.
+
+Evidence and external measurement provenance are in the
+[research record](../research/remaining-arithmetic.md). The implementation is
+original; no external emulator implementation was copied or adapted. External
+hardware reports are not Xenora's own AMD captures or Xbox validation.
+
+On native arm64 macOS / Apple M4 Max, the new CPU reference and admission tests,
+exact LLVM gfx1030 encodings, and four native Metal tests passed. Metal API and
+shader validation were enabled. Native checks exercise 47 literal programs,
+all three destination/source aliases with sparse and empty EXEC, 21,096 runtime
+cases and runtime-uniform R32Uint rendering. The literal answers, host math and
+independent raw-byte reference are separate from the integer MSL implementation.
+
+The runtime sweep includes all byte halfway values and their adjacent floats,
+byte positions and selector aliases, every FP32 sign/exponent with representative
+mantissas, NaNs/infinities/signed zeros, a lighting special-value cross-product,
+and tiny-product boundaries that distinguish unbounded-exponent rounding from
+gradual-underflow FP32 rounding. This is broad local coverage, not exhaustive
+binary32 hardware verification.
+
+```sh
+./scripts/validate-arithmetic.sh
+```
+
+Detailed local GPU results: `artifacts/final-two-metal.log`.
+The integrated run passed: 1,182 CPU tests (132 existing opt-in tests ignored),
+50 LLVM tests, the separate TRIG reference check, and 28 explicitly executed
+native GPU tests plus the new host-oracle test. Fixtures and all three generated
+documentation checks passed. Run logs: `artifacts/arithmetic-tIbGBT/` and
+`artifacts/final-two-integrated.log`. Workspace all-target/all-feature Clippy,
+formatting, 22 claim checks and dependency-direction checks also passed.
+Independent acceptance remains pending. Guest MODE changes, source/output
+modifiers, non-VGPR sources and exception-state behavior remain unsupported.

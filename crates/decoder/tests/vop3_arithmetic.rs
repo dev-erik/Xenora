@@ -103,7 +103,14 @@ fn exact_opcode_scope_and_each_modifier_bit() {
     }
     // Nearby full-width/ternary opcodes are not admitted by a family catch-all.
     for op in [336, 834, 840, 878, 880] {
-        assert!(decode_at(Gfx1030, &code(op, 5, [257, 258, 259], 0), 0).is_err());
+        let neighbor = decode_at(Gfx1030, &code(op, 5, [257, 258, 259], 0), 0);
+        if matches!(op, 336 | 350) {
+            assert!(matches!(neighbor.unwrap().instruction,
+                Instruction::VectorTernary { op: xenora_decoder::VectorTernaryOp::Fused { opcode, wide: true }, .. }
+                    if u32::from(opcode) == op));
+        } else {
+            assert!(neighbor.is_err());
+        }
     }
 }
 #[test]

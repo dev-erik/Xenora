@@ -94,6 +94,50 @@ pub(crate) fn fused_value(op: u32, a: u32, b: u32, c: u32) -> u32 {
         return extra_math(op, a, b, c);
     }
     match op {
+        336 => {
+            // Legacy AMD MUL_LIT predicate: docs/research/remaining-arithmetic.md.
+            // Public measurement prose: AnyPS5 PRs 501, 2046, 2839; mode
+            // limitations: issue 981. Original reference, no emulator code used.
+            // Bounded RNE, FP32 input/output flush, IEEE=1 quieting.
+            let (a, b, c) = (ftz(a), ftz(b), ftz(c));
+            let x = f32::from_bits(a);
+            let y = f32::from_bits(b);
+            let z = f32::from_bits(c);
+            if b == 0xff7fffff || b == 0xff800000 || y.is_nan() || z <= 0.0 || z.is_nan() {
+                return 0xff7fffff;
+            }
+            if x == 0.0 || y == 0.0 {
+                return 0;
+            }
+            if x.is_nan() {
+                return a | 0x00400000;
+            }
+            // A binary32 product has at most 48 significant bits, so this is
+            // exact in f64, including products outside the f32 exponent range.
+            let product = f64::from(x) * f64::from(y);
+            // With an unbounded exponent, the 24-bit value immediately below
+            // 2^-126 is 2^-126 - 2^-150. Its midpoint is therefore
+            // 2^-126 - 2^-151, and the tie rounds up to the even significand.
+            // This is NOT the wider midpoint of gradual f32 underflow.
+            let normal_boundary = 2.0f64.powi(-126) - 2.0f64.powi(-151);
+            if product.abs() < normal_boundary {
+                (a ^ b) & 0x80000000
+            } else {
+                (product as f32).to_bits()
+            }
+        }
+        350 => {
+            let x = f64::from(f32::from_bits(ftz(a)));
+            let byte = if x.is_nan() || x <= 0.0 {
+                0
+            } else if x >= 255.0 {
+                255
+            } else {
+                x.round_ties_even() as u32
+            };
+            let shift = (b & 3) * 8;
+            (c & !(255 << shift)) | (byte << shift)
+        }
         269 => (0..4).fold(c, |sum, i| {
             let x = (a >> (8 * i)) as u8 as i8 as i32;
             let y = (b >> (8 * i)) as u8 as i8 as i32;

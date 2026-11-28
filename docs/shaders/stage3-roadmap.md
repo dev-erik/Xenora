@@ -59,14 +59,14 @@ bit-exact readbacks passed; guest MODE changes and independent acceptance remain
 
 | Stage | Decoded / inventoried | Undecoded | Remaining work | Relative effort |
 | --- | ---: | ---: | --- | --- |
-| S3.1 Arithmetic | 478 / 480 | 2 | Wider/packed arithmetic, floating point, conversions, source and modifier modes | XL |
+| S3.1 Arithmetic | 480 / 480 | 0 | Broader source/modifier and numerical modes; independent acceptance | XL |
 | S3.2 Control flow | 8 / 24 | 16 | Compute loops, calls/returns, divergence, debug/trap/halt and termination protocols | L–XL |
 | S3.3 Masks and comparisons | 12 / 419 | 407 | Comparison predicates/types, dynamic EXEC, divergent lane state and reconvergence | XL |
 | S3.4 Wave and lane | 11 / 11 | 0 | Broader operands, dynamic masks, partial populations, graphics/helper lanes and disputed semantics | L–XL |
 | S3.5 Memory and interfaces | 14 / 509 | 495 | Address spaces, descriptors, LDS, atomics, images, ordering and stage interfaces | XL |
 | S3.6 Numerical correctness | Cross-cutting | Not a separate instruction bucket | Rounding, special values, denormals, precision and differential tests | L–XL |
 | State operations awaiting assignment | 0 / 22 | 22 | Classify ownership, define state/runtime contracts and implement | Uncertain |
-| Inventory total | 523 / 1465 | 942 | Includes the state bucket; excludes a second count for S3.6 | Not additive |
+| Inventory total | 525 / 1465 | 940 | Includes the state bucket; excludes a second count for S3.6 | Not additive |
 
 Effort bands are planning judgments, not measured completion percentages or
 calendar promises. **L** means several substantial implementation-and-validation
@@ -80,7 +80,7 @@ Stages share prerequisites, so their effort must not be summed as independent ta
 
 | Stage | Remaining work packages | Acceptance required |
 | --- | --- | --- |
-| S3.1 | Integer widths/carry behavior; FP arithmetic and conversion families; packed/mixed-width operations; legal source/literal/modifier variants; stage and mask integration | Independent exact or tolerance-defined results, encoding checks and native readback per admitted contract |
+| S3.1 | Legal source/literal/modifier variants; numerical modes; wider stage and mask integration; independent acceptance | Independent exact or tolerance-defined results, encoding checks and native readback per admitted contract |
 | S3.2 | Proven compute loops/live-out joins; two subvector-loop forms; four code-address/call forms; four debug predicates; four trap/halt forms; two specialized termination forms; dynamic divergence/reconvergence | Target boundaries, capture/alias behavior, bounded execution, explicit runtime events and memory interactions |
 | S3.3 | Remaining typed comparison families/predicates; compare-and-update-EXEC operations; scalar/vector mask state; inactive-lane retention; nested divergence and reconvergence | Both mask halves, aliasing, empty/full/sparse masks, nested regions and cross-stage behavior |
 | S3.4 | Special-register sources/selectors; broader runtime operand consumers; broader row-permutation operands; LDS-direct reads; dynamic EXEC; partial Wave64/shared VGPRs; graphics/helper lanes; masked rotation and inactive PERMLANE research | Independent lane membership and snapshots; no Metal SIMD-width assumptions; native boundary/negative cases and integrated review |
@@ -95,14 +95,15 @@ control-flow forms and unresolved wave-operation semantics explicitly.
 
 ## What drives the workload
 
-The 942 undecoded forms share implementation prerequisites. Shared
+The 940 undecoded forms share implementation prerequisites. Shared
 semantics and representations can cover many variants, but their encoding and
 boundary tests still need evidence.
 
-- Arithmetic: two forms remain: MULLIT_F32 and CVT_PK_U8_F32.
-  Their numerical contracts need further public-source research
-  and validation. Broader operand/mode coverage,
-  stage integration and independent acceptance remain separate work.
+- Arithmetic: all 480 inventoried forms now have bounded implementations.
+  MULLIT_F32 and CVT_PK_U8_F32 close the encoding gap under fixed numerical
+  controls. Broader operands, modifiers, guest numerical modes, stage coverage
+  and independent acceptance remain open. See the
+  [final arithmetic contracts](../research/remaining-arithmetic.md).
 - Masks/comparisons: 178 missing VOPC and 191 VOP3 forms dominate the count.
   Shared comparison semantics help; dynamic EXEC and reconvergence are separate
   architectural work, not repetitive opcode additions.

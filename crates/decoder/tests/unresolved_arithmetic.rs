@@ -6,14 +6,11 @@ const ROWS: [(&str, [u32; 2], usize); 3] = [
     ("v_trig_preop_f64", [0xd5740008, 0x02020701], 8),
 ];
 #[test]
-fn unresolved_semantics_are_named_and_never_silently_accepted() {
+fn final_arithmetic_forms_decode_without_losing_truncation_checks() {
     for (name, words, _) in ROWS.into_iter().take(2) {
         let bytes: Vec<_> = words.into_iter().flat_map(u32::to_le_bytes).collect();
-        let error = decode(Gfx1030, &bytes).unwrap_err();
-        assert!(
-            matches!(error.kind, DecodeErrorKind::UnsupportedForm { mnemonic, detail } if mnemonic == name && detail.contains("unresolved")),
-            "{error:?}"
-        );
+        let decoded = decode(Gfx1030, &bytes).unwrap();
+        assert_eq!(decoded[0].instruction.mnemonic(), name);
         for cut in 4..8 {
             assert!(matches!(
                 decode(Gfx1030, &bytes[..cut]).unwrap_err().kind,

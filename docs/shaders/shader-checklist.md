@@ -2,7 +2,7 @@
 
 Generated from the pinned AMD RDNA2 inventory, the handwritten and generated decoder identities, and [recorded evidence](../status.toml). Every one of the inventory’s **1,465 encoding forms** appears below, including unsupported forms. These are shader instructions, not Rust methods or runtime API functions. The same mnemonic in two encoding families is two forms.
 
-For the Xbox Series X|S target and non-shader requirements, see the [master compatibility coverage map](../xbox-compatibility.md). This desktop inventory does not establish the console ISA, ABI or complete system compatibility. AnyPS5 was a documentation-layout reference only.
+For the Xbox Series X|S target and non-shader requirements, see the [master compatibility coverage map](../xbox-compatibility.md). This desktop inventory does not establish the console ISA, ABI or complete system compatibility. AnyPS5 was a documentation-layout reference. Separately cited public RDNA2 measurement reports inform the [final arithmetic candidates](../research/remaining-arithmetic.md); no emulator implementation is reused.
 
 ![Conversion map](../assets/shader-conversion-map.svg)
 
@@ -11,11 +11,11 @@ For the Xbox Series X|S target and non-shader requirements, see the [master comp
 | Status | Forms | Meaning |
 | --- | ---: | --- |
 | Converted subset; fixture accepted | 122 | Translation is recorded and the status registry records accepted native fixture evidence; only the documented operand subset is covered. |
-| Converted subset; acceptance pending | 396 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
+| Converted subset; acceptance pending | 398 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
 | Decoded; translation evidence unrecorded | 5 | The decoder lists the form, but no translation evidence row is recorded. This is an evidence gap, not proof that lowering is absent. |
-| Not converted | 942 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
+| Not converted | 940 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
 
-**Decoder coverage: 523/1465. Not yet decoded: 942.**
+**Decoder coverage: 525/1465. Not yet decoded: 940.**
 
 No row means “all operand modes complete.” Sources, literals, modifiers, register widths, execution masks, graphics versus compute applicability, control-flow interactions and numerical behavior still require their own contracts and tests. This list covers the pinned inventory, not every future AMD instruction or every Xbox graphics method.
 
@@ -29,14 +29,14 @@ The partition below includes SOPP control flow and memory families alongside ari
 
 | Workstream | Total forms | Decoded | Not decoded |
 | --- | ---: | ---: | ---: |
-| S3.1 Arithmetic | 480 | 478 | 2 |
+| S3.1 Arithmetic | 480 | 480 | 0 |
 | S3.2 Control flow | 24 | 8 | 16 |
 | S3.3 Masks / comparisons | 419 | 12 | 407 |
 | S3.4 Wave / lane | 11 | 11 | 0 |
 | S3.5 Memory / interfaces | 509 | 14 | 495 |
 | State / assignment pending | 22 | 0 | 22 |
 
-**478/480 arithmetic forms decoded is not 478 accepted or fully converted forms.** This distinction corrects the earlier shorthand used in progress updates.
+**480/480 arithmetic forms decoded is not 480 accepted or fully converted forms.** This distinction corrects the earlier shorthand used in progress updates.
 
 ## Families
 
@@ -59,7 +59,7 @@ The partition below includes SOPP control flow and memory families alongside ari
 | [VINTRP](#vintrp) | 3 | 0 | 0 | 2 | 1 |
 | [VOP1](#vop1) | 81 | 7 | 71 | 0 | 3 |
 | [VOP2](#vop2) | 47 | 7 | 36 | 0 | 4 |
-| [VOP3](#vop3) | 416 | 64 | 150 | 0 | 202 |
+| [VOP3](#vop3) | 416 | 64 | 152 | 0 | 200 |
 | [VOP3P](#vop3p) | 29 | 0 | 29 | 0 | 0 |
 | [VOP3SDST](#vop3sdst) | 10 | 0 | 4 | 0 | 6 |
 | [VOPC](#vopc) | 190 | 0 | 12 | 0 | 178 |
@@ -1226,7 +1226,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 333 | `V_LERP_U8` | Converted subset; fixture accepted | MSL unsigned integer compute and graphics; documented bounded sources and masks | fixture verified | fixture verified |
 | 334 | `V_ALIGNBIT_B32` | Converted subset; fixture accepted | MSL uint concatenated word alignment with zero-count handling; compute and graphics | fixture verified | fixture verified |
 | 335 | `V_ALIGNBYTE_B32` | Converted subset; acceptance pending | MSL byte window over two words; five-bit count; compute and graphics | local known-answer test passed | acceptance pending |
-| 336 | `V_MULLIT_F32` | Not converted | — | — | — |
+| 336 | `V_MULLIT_F32` | Converted subset; acceptance pending | MSL original integer significand multiplication; legacy lighting gate and zero priority; IEEE1 NaN quieting; unbounded-exponent RNE before FTZ | local CPU and Metal boundary/runtime checks passed; independent acceptance pending | acceptance pending |
 | 337 | `V_MIN3_F32` | Converted subset; acceptance pending | MSL integer-bit min/max or conversion; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
 | 338 | `V_MIN3_I32` | Converted subset; fixture accepted | MSL signed/unsigned integer ordering; compute and graphics | fixture verified | fixture verified |
 | 339 | `V_MIN3_U32` | Converted subset; fixture accepted | MSL signed/unsigned integer ordering; compute and graphics | fixture verified | fixture verified |
@@ -1240,7 +1240,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 347 | `V_SAD_HI_U8` | Converted subset; fixture accepted | MSL integer compute and graphics; wrap and final saturation | fixture verified | fixture verified |
 | 348 | `V_SAD_U16` | Converted subset; fixture accepted | MSL integer compute and graphics; wrap and final saturation | fixture verified | fixture verified |
 | 349 | `V_SAD_U32` | Converted subset; fixture accepted | MSL integer compute and graphics; wrap and final saturation | fixture verified | fixture verified |
-| 350 | `V_CVT_PK_U8_F32` | Not converted | — | — | — |
+| 350 | `V_CVT_PK_U8_F32` | Converted subset; acceptance pending | MSL integer nearest-even conversion and saturation to byte; low two selector bits; preserved other bytes | local CPU and Metal boundary/runtime checks passed; independent acceptance pending | acceptance pending |
 | 351 | `V_DIV_FIXUP_F32` | Converted subset; acceptance pending | MSL exact integer accumulation, half preservation, or fixed reciprocal/fixup numerics | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 352 | `V_DIV_FIXUP_F64` | Converted subset; acceptance pending | MSL original integer binary64 helpers with pair snapshots and final rounding | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 356 | `V_ADD_F64` | Converted subset; acceptance pending | MSL original integer binary64 helpers with pair snapshots and final rounding | local regression and literal checks passed; independent acceptance pending | acceptance pending |
