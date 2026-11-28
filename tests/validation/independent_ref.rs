@@ -963,7 +963,7 @@ fn lane_step(
             }
             Insn::VFloatMath(op, ..) => {
                 let result = math_value(op, a, b, c);
-                if matches!(op,306..=309|315|468..=472|479|855) {
+                if matches!(op,306..=309|315|468..=472|479|855|483|484|480|481) {
                     (read_vgpr(lane, dst, offset)? / 65536) * 65536 + result
                 } else {
                     result
@@ -1905,11 +1905,41 @@ fn decode_one(code: &[u8], offset: usize) -> Result<(Insn, usize), String> {
             | 855
             | 866
             | 785
+            | 482
+            | 483
+            | 484
+            | 786
+            | 787
+            | 872
+            | 873
+            | 303
+            | 437
+            | 438
+            | 480
+            | 481
     ) {
         let wide = first / 67108864 == 53;
         let arity = if matches!(
             math,
-            397 | 416 | 421 | 423 | 426 | 430 | 435 | 468 | 469 | 470 | 471 | 472 | 479
+            397 | 416
+                | 421
+                | 423
+                | 426
+                | 430
+                | 435
+                | 468
+                | 469
+                | 470
+                | 471
+                | 472
+                | 479
+                | 482
+                | 483
+                | 484
+                | 437
+                | 438
+                | 480
+                | 481
         ) {
             1
         } else if matches!(math, 324 | 325 | 326 | 327 | 343 | 855) {
@@ -3227,6 +3257,117 @@ fn select_float_value(a: u32, b: u32, half: bool, maximum: bool) -> u32 {
 }
 
 fn math_value(op: u16, a: u32, b: u32, c: u32) -> u32 {
+    if matches!(op, 437 | 438 | 480 | 481) {
+        let half = op >= 480;
+        let raw = if half { a % 65536 } else { a };
+        let sign = if half { 32768 } else { 2147483648 };
+        let inf = if half { 31744 } else { 2139095040 };
+        if raw % sign >= inf {
+            return if half { 32256 } else { 2143289344 };
+        }
+        let x = conversion_value(raw, half);
+        let cosine = op == 438 || op == 481;
+        let f = x - x.trunc();
+        let value = if f == 0.0 {
+            if cosine {
+                1.0
+            } else if x == 0.0 {
+                x
+            } else {
+                0.0
+            }
+        } else {
+            let quarter = (f * 4.0).round();
+            let residual = f - quarter / 4.0;
+            let axis = (quarter as i64 + if cosine { 1 } else { 0 }).rem_euclid(4);
+            if residual == 0.0 {
+                match axis {
+                    1 => 1.0,
+                    3 => -1.0,
+                    _ => 0.0,
+                }
+            } else {
+                let rad = residual * std::f64::consts::PI * 2.0;
+                let base = if axis % 2 == 0 { rad.sin() } else { rad.cos() };
+                if axis >= 2 { -base } else { base }
+            }
+        };
+        return math_quantize(value, half);
+    }
+
+    let normal = |raw: u32, signed: bool, half: bool| {
+        let raw = if half { raw % 65536 } else { raw };
+        let sign = if half { 32768 } else { 2147483648 };
+        let inf = if half { 31744 } else { 2139095040 };
+        if raw % sign > inf {
+            return 0;
+        }
+        let v = if raw % sign == inf {
+            if raw >= sign {
+                f64::NEG_INFINITY
+            } else {
+                f64::INFINITY
+            }
+        } else {
+            conversion_value(raw, half)
+        };
+        let scale = if signed { 32767.0 } else { 65535.0 };
+        let x = v.max(if signed { -1.0 } else { 0.0 }).min(1.0) * scale;
+        let lo = x.floor();
+        let fraction = x - lo;
+        let rounded = lo
+            + if fraction > 0.5 || (fraction == 0.5 && lo as i64 % 2 != 0) {
+                1.0
+            } else {
+                0.0
+            };
+        (rounded as i64).rem_euclid(65536) as u32
+    };
+    if op == 482 {
+        let sat = |w: u32| {
+            let n = if w >= 32768 {
+                w as i32 - 65536
+            } else {
+                w as i32
+            };
+            n.clamp(0, 255) as u32
+        };
+        return sat(a % 65536) + 256 * sat(a / 65536);
+    }
+    if op == 303 {
+        let toward_zero = |raw: u32| {
+            let sign = raw / 2147483648 * 32768;
+            let mag = raw % 2147483648;
+            if mag >= 2139095040 {
+                return sign
+                    + if mag == 2139095040 {
+                        31744
+                    } else {
+                        32256 | (mag % 8388608 / 8192)
+                    };
+            }
+            let x = conversion_value(mag, false);
+            let (mut low, mut high) = (0u32, 31743u32);
+            while low < high {
+                let mid = (low + high).div_ceil(2);
+                if conversion_value(mid, true) <= x {
+                    low = mid;
+                } else {
+                    high = mid - 1;
+                }
+            }
+            sign + low
+        };
+        return toward_zero(a) + 65536 * toward_zero(b);
+    }
+    if op == 483 || op == 484 {
+        return normal(a, op == 483, true);
+    }
+    if matches!(op, 786 | 787 | 872 | 873) {
+        let signed = op == 786 || op == 872;
+        return normal(a, signed, op < 800) + 65536 * normal(b, signed, op < 800);
+    }
+
     if op == 785 {
         return a % 65536 + (b % 65536) * 65536;
     }

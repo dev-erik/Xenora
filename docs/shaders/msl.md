@@ -191,3 +191,41 @@ state, scalar/literal sources and modifiers are rejected.
 
 The [local checkpoint](../testing/local-graphics-checkpoint.md#stage-31-batch-fifty-math-scaling-and-cube-forms)
 records the actual validation results. Independent acceptance remains pending.
+
+## Normalized packing, scalar pairs and trigonometry
+
+The fifty-form increment is a bounded implementation, with independent acceptance
+pending. It adds no game compatibility claim. The source is the public
+[AMD RDNA2 guide](https://docs.amd.com/v/u/en-US/rdna2-shader-instruction-set-architecture),
+sections 12.1, 12.3, 12.4, 12.7, 12.8 and 12.12.
+
+Normalized conversions clamp to [-1,1] for signed results or [0,1] for unsigned
+results, scale by 32767 or 65535 and round ties to even. NaNs map to zero. Integer
+significand products avoid intermediate FP32 rounding. Unary results preserve
+the initialized upper destination half; packed forms replace the complete word.
+Packed signed-halfword saturation clamps each signed input to [0,255], writes
+low/high bytes and zeros the upper half. Packed FP32-to-FP16 conversion rounds
+toward zero, preserves signed zeros and infinities, and quiets NaNs.
+
+Sine and cosine interpret inputs in turns. Quarter-turn reduction avoids loss of
+fractional bits for large inputs; integer arguments produce exact cardinal results.
+Negative zero is retained by sine. Halfword outputs retain the old high half.
+A compensated sine/cosine polynomial replaces native transcendental calls. The
+candidate test contract is at most 2 FP32 ULP or 1 FP16 ULP; zero signs and retained
+halves are exact. NaN class is checked, but payload/sign equivalence is not accepted.
+Guest rounding, denormal and exception modes remain unsupported. This numerical
+contract is local evidence, not independently accepted hardware equivalence.
+
+Thirty scalar forms add 64-bit moves, conditional moves, bitwise logic, bit search,
+bit counts, bit updates, bit replication, shifts, extraction, masks, selection and
+equality/inequality comparisons. They accept aligned normal SGPR pairs and normal
+single-word count/index registers. Sources are captured before either destination
+word is written; one-word count/search destinations retain their neighbor. SCC
+updates follow the operation, with false conditional moves preserving destination
+and avoiding reads of undefined source values. Reserved resource SGPR writes,
+special registers, literals, unknown runtime scalar values and graphics translation
+are outside this subset. Compute lowers known scalar results to Metal constants;
+this is not dynamic 64-bit GPU ALU support.
+
+See the [local checkpoint](../testing/local-graphics-checkpoint.md#stage-31-batch-normalized-packing-scalar-pairs-and-trigonometry)
+for commands and evidence scope.

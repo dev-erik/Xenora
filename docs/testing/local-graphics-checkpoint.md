@@ -2450,3 +2450,69 @@ export MTL_SHADER_VALIDATION_REPORT_TO_STDERR=1 MTL_SHADER_VALIDATION_ABORT_ON_F
 cargo test -p xenora-semantic-review --test float_math -- --include-ignored --test-threads=1
 cargo test -p xenora-metal --features gpu-tests --test native_compute float_math_graphics
 ```
+
+## Stage 3.1 batch: normalized packing, scalar pairs and trigonometry
+
+This increment adds fifty decoded arithmetic forms: twelve normalized conversion
+and packing forms, thirty scalar register-pair forms, and eight sine/cosine forms.
+The inventory reaches **380/480 S3.1 forms**, with **100 undecoded**; across all
+shader stages it reaches **425/1465**. These are decoded implementation subsets,
+not fifty independently accepted forms. The contracts and remaining operand,
+numerical and stage limitations are recorded in
+[MSL translation](../shaders/msl.md#normalized-packing-scalar-pairs-and-trigonometry).
+
+The vector forms have compute and integer-export graphics paths. Scalar pairs
+currently execute only with known normal SGPR values in compute and lower to
+constant Metal values. Dynamic scalar state, graphics scalar pairs, special
+registers and literal source modes are not covered. The primary scalar reference
+uses separate bit-by-bit semantics; the secondary validation interpreter has not
+yet gained these scalar forms. Hand-calculated pair/SCC answers supplement the
+native/reference comparison. Independent review remains pending.
+
+Local native validation runs with both Metal API and shader validation enabled:
+
+| Group | Compute dispatches | Graphics readbacks | Coverage |
+| --- | ---: | ---: | --- |
+| Normalized conversion and packing | 2,364 | 1,872 | Known answers, destination aliases, sparse/empty masks, all binary16 patterns, FP32 exponent boundaries |
+| Scalar pairs | 4,320 | Not supported | Both destination words and SCC, aliasing, conditional writes, extraction/shift boundaries |
+| Sine/cosine | 1,520 | 1,184 | Known answers, all binary16 patterns, FP32 exponents, dense quarter-turn boundaries and pseudorandom words |
+| Total | 8,204 | 3,056 | Original synthetic shaders; no Xbox hardware or game-execution evidence |
+
+The 200 exact encoding rows (four register configurations per form) agree with
+native LLVM. The complete decoder fixture oracle covers 401 canonical instruction
+names; that metric differs from the encoding-form count. Fixtures are original
+assembly under `fixtures/rdna2/{normalized-packing,scalar-wide,trig}.s`.
+
+Dense trig validation found a native `precise::sin` accuracy error. Compensated
+polynomial evaluation fixes the failing input without widening the preselected
+2-ULP FP32 / 1-ULP FP16 candidate tolerance. Exact zero signs, cardinal results,
+retained halves and inactive lanes remain separately checked. NaN payload/sign
+acceptance and guest numerical modes remain open.
+
+Reproduce on native Apple Silicon:
+
+```sh
+export CARGO_BUILD_TARGET=aarch64-apple-darwin CARGO_BUILD_JOBS=2
+export LLVM_BIN=/opt/homebrew/opt/llvm/bin
+cargo test --locked -p xenora-decoder --test normalized_packing --test scalar_wide --test trig -- --include-ignored
+cargo test --locked -p xenora-decoder --test gfx1030 -- --include-ignored
+cargo test --locked -p xenora-semantic-review --test normalized_packing --test scalar_wide --test trig
+export MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1
+export MTL_SHADER_VALIDATION_REPORT_TO_STDERR=1 MTL_SHADER_VALIDATION_ABORT_ON_FAULT=1
+cargo test --locked -p xenora-semantic-review --test normalized_packing --test scalar_wide --test trig native_ -- --include-ignored --test-threads=1
+cargo test --locked -p xenora-metal --features gpu-tests --test native_compute normalized_packing_graphics -- --include-ignored --test-threads=1
+cargo test --locked -p xenora-metal --features gpu-tests --test native_compute trig_graphics -- --include-ignored --test-threads=1
+```
+
+Logs are kept locally under ignored `artifacts/`: `normalized-packing-*`,
+`scalar-wide-*`, `trig-*` and `batch50-*`. The full workspace GPU wrapper and
+independent acceptance campaign are separate gates, not implied by these runs.
+
+Final local gates passed: 1,088 CPU tests across decoder, ISA, shader, primary
+reference and semantic-review packages (112 explicitly ignored tests were not
+counted as passes); all new native checks above; 34 tests in the full LLVM oracle;
+workspace/all-target/all-feature Clippy; formatting; fixture regeneration; the
+three generated documentation checks; 22 claims and five graphics dependency
+boundaries. Three temporary source mutations (normalization scale, scalar high
+word and trig quadrant) each produced a native test failure. The original source
+was restored byte-for-byte and the complete new native suite passed again.

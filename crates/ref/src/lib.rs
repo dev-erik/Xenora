@@ -99,6 +99,7 @@ pub enum Op {
     WaitWrite,
     Move(u8, Source),
     Add(u8, u8, u8),
+    ScalarWide(u16, u8, u8, u8),
     ScalarMove(u8, Source),
     ScalarBitSet(u8, ScalarSource, bool),
     ScalarBitCompare(ScalarSource, ScalarSource, bool),
@@ -819,10 +820,21 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
             .get(..4)
             .map(|b| u32::from_le_bytes(b.try_into().unwrap()));
         let (op, length) = match bytes {
-            _ if unary_word.is_some_and(|w| matches!(if w>>26==53 {(w>>16)&1023} else if w>>25==63 {384+((w>>9)&255)} else if w>>31==0 {256+((w>>25)&63)}else{0}, 397 | 416 | 421 | 423 | 426 | 430 | 435 | 468 | 469 | 470 | 471 | 472 | 479 | 260 | 261 | 263 | 306 | 307 | 308 | 309 | 315 | 324 | 325 | 326 | 327 | 343 | 855 | 866 | 785)) => {
+            _ if unary_word.and_then(reference_wide_code).is_some()=>{
+                let w=unary_word.unwrap();let kind=reference_wide_code(w).unwrap();
+                let dst=((w/65536)%128)as u8;let a=w as u8;let b=(w/256)as u8;
+                let pair0=!matches!(kind,28|30|59|293);
+                let pair1=matches!(kind,267|271|273|275|277|279|281|283|285|530|531);
+                let paird=!matches!(kind,14|16|18|20|22|24|530|531);
+                let valid=|v:u8,pair:bool| v<106 && (!pair || v<105 && v.is_multiple_of(2));
+                if (kind<512 && !valid(dst,paird)) || !valid(a,pair0) || (kind>=256 && !valid(b,pair1)){return Err(error(offset,"invalid scalar pair"));}
+                (Op::ScalarWide(kind,dst,a,b),4)
+            }
+
+            _ if unary_word.is_some_and(|w| matches!(if w>>26==53 {(w>>16)&1023} else if w>>25==63 {384+((w>>9)&255)} else if w>>31==0 {256+((w>>25)&63)}else{0}, 397 | 416 | 421 | 423 | 426 | 430 | 435 | 468 | 469 | 470 | 471 | 472 | 479 | 260 | 261 | 263 | 306 | 307 | 308 | 309 | 315 | 324 | 325 | 326 | 327 | 343 | 855 | 866 | 785 | 482 | 483 | 484 | 786 | 787 | 872 | 873 | 303 | 437 | 438 | 480 | 481)) => {
                 let w=unary_word.unwrap();let wide=w>>26==53;
                 let opcode=if wide {(w>>16)&1023} else if w>>25==63 {384+((w>>9)&255)}else{256+((w>>25)&63)};
-                let n=if matches!(opcode,397 | 416 | 421 | 423 | 426 | 430 | 435 | 468 | 469 | 470 | 471 | 472 | 479){1}else if matches!(opcode,324 | 325 | 326 | 327 | 343 | 855){3}else{2};
+                let n=if matches!(opcode,397 | 416 | 421 | 423 | 426 | 430 | 435 | 468 | 469 | 470 | 471 | 472 | 479 | 482 | 483 | 484 | 437 | 438 | 480 | 481){1}else if matches!(opcode,324 | 325 | 326 | 327 | 343 | 855){3}else{2};
                 let (dst,src,len)=if wide {
                     let t=bytes.get(4..8).ok_or_else(||error(offset,"truncated float math"))?;
                     let t=u32::from_le_bytes(t.try_into().unwrap());let src=[t&511,(t>>9)&511,(t>>18)&511];
@@ -2838,6 +2850,10 @@ fn execute_wave(
                                     | 471
                                     | 472
                                     | 479
+                                    | 483
+                                    | 484
+                                    | 480
+                                    | 481
                                     | 306
                                     | 307
                                     | 308
@@ -3022,6 +3038,55 @@ fn execute_wave(
                         CompareSource::Immediate(bits) => bits,
                     };
                     results[lane] = Some((dst, kind.apply(s0, read(lane, src1)?)));
+                }
+            }
+            Op::ScalarWide(kind, dst, a, b) => {
+                if kind < 512 && dst < 8 {
+                    return Err(error(offset, "write to reserved resource pair"));
+                }
+                let condition = if matches!(kind, 6 | 267) {
+                    scc.ok_or_else(|| error(offset, "uninitialized wide SCC"))?
+                } else {
+                    false
+                };
+                if kind == 6 && !condition {
+                    continue;
+                }
+                let get = |reg: u8, pair: bool| -> Result<u64, ReferenceError> {
+                    let low = u64::from(read_scalar(Source::Register(reg))?);
+                    Ok(low
+                        + if pair {
+                            u64::from(read_scalar(Source::Register(reg + 1))?) * 4294967296
+                        } else {
+                            0
+                        })
+                };
+                let x = get(a, !matches!(kind, 28 | 30 | 59 | 293))?;
+                let y = if kind >= 256 {
+                    get(
+                        b,
+                        matches!(
+                            kind,
+                            267 | 271 | 273 | 275 | 277 | 279 | 281 | 283 | 285 | 530 | 531
+                        ),
+                    )?
+                } else {
+                    0
+                };
+                let old = if matches!(kind, 28 | 30) {
+                    get(dst, true)?
+                } else {
+                    0
+                };
+                let (value, flag) = reference_wide_value(kind, x, y, old, condition);
+                if kind < 512 {
+                    scalars[usize::from(dst)] = Some(value as u32);
+                    if !matches!(kind, 14 | 16 | 18 | 20 | 22 | 24) {
+                        scalars[usize::from(dst) + 1] = Some((value / 4294967296) as u32);
+                    }
+                }
+                if let Some(flag) = flag {
+                    scc = Some(flag);
                 }
             }
             Op::ScalarMove(dst, src) => {
@@ -3810,7 +3875,87 @@ fn reference_float_select(a: u32, b: u32, half: bool, maximum: bool) -> u32 {
 }
 
 fn reference_float_math(op: u16, mut a: u32, mut b: u32, mut c: u32) -> u32 {
-    let half = matches!(op,306..=309|315|468..=472|479|855);
+    if matches!(op, 437 | 438 | 480 | 481) {
+        let half = op >= 480;
+        let bits = if half {
+            execute_conversion(11, a & 65535)
+        } else {
+            a
+        };
+        let x = f64::from(f32::from_bits(bits));
+        let cosine = matches!(op, 438 | 481);
+        let value = if !x.is_finite() {
+            f64::NAN
+        } else if x == 0.0 {
+            if cosine { 1.0 } else { x }
+        } else {
+            let frac = x % 1.0;
+            let q = (frac * 4.0).round_ties_even();
+            let t = frac - q * 0.25;
+            let quadrant = (q as i32 + i32::from(cosine)).rem_euclid(4);
+            if t == 0.0 {
+                match quadrant {
+                    1 => 1.0,
+                    3 => -1.0,
+                    _ => 0.0,
+                }
+            } else {
+                let angle = t * std::f64::consts::TAU;
+                match quadrant {
+                    0 => angle.sin(),
+                    1 => angle.cos(),
+                    2 => -angle.sin(),
+                    _ => -angle.cos(),
+                }
+            }
+        };
+        return if half {
+            math_to_half(value)
+        } else {
+            (value as f32).to_bits()
+        };
+    }
+
+    let norm = |bits: u32, signed: bool, half: bool| {
+        let v = f64::from(f32::from_bits(if half {
+            execute_conversion(11, bits & 65535)
+        } else {
+            bits
+        }));
+        let value = if v.is_nan() {
+            0.0
+        } else if signed {
+            v.clamp(-1.0, 1.0) * 32767.0
+        } else {
+            v.clamp(0.0, 1.0) * 65535.0
+        };
+        (value.round_ties_even() as i32 as u32) & 65535
+    };
+    if op == 482 {
+        return ((a as i16).clamp(0, 255) as u32)
+            | ((((a >> 16) as i16).clamp(0, 255) as u32) << 8);
+    }
+    if op == 303 {
+        let cvt = |bits: u32| {
+            let mut h = conversion_to_half(bits);
+            if bits & 0x7fffffff < 0x7f800000
+                && execute_conversion(11, h) & 0x7fffffff > bits & 0x7fffffff
+            {
+                h -= 1;
+            }
+            h
+        };
+        return cvt(a) | (cvt(b) << 16);
+    }
+    if matches!(op, 483 | 484) {
+        return norm(a, op == 483, true);
+    }
+    if matches!(op, 786 | 787 | 872 | 873) {
+        let signed = matches!(op, 786 | 872);
+        return norm(a, signed, op < 800) | (norm(b, signed, op < 800) << 16);
+    }
+
+    let half = matches!(op,306..=309|315|468..=472|479|855|483|484);
     if op == 785 {
         return (a & 65535) | (b << 16);
     }
@@ -3952,4 +4097,103 @@ fn math_to_half(value: f64) -> u32 {
     } else {
         lo
     }
+}
+
+fn reference_wide_code(w: u32) -> Option<u16> {
+    let code = if w / 8388608 == 381 {
+        ((w / 256) % 256) as u16
+    } else if w / 8388608 == 382 {
+        512 + ((w / 65536) % 128) as u16
+    } else if w / 1073741824 == 2 {
+        256 + ((w / 8388608) % 128) as u16
+    } else {
+        return None;
+    };
+    match code {
+        4 | 6 | 8 | 12 | 14 | 16 | 18 | 20 | 22 | 24 | 28 | 30 | 59 | 267 | 271 | 273 | 275
+        | 277 | 279 | 281 | 283 | 285 | 287 | 289 | 291 | 293 | 297 | 298 | 530 | 531 => Some(code),
+        _ => None,
+    }
+}
+fn reference_wide_value(
+    code: u16,
+    x: u64,
+    y: u64,
+    old: u64,
+    condition: bool,
+) -> (u64, Option<bool>) {
+    let bits: Vec<bool> = (0..64).map(|n| x & (1u64 << n) != 0).collect();
+    let search = |reverse: bool, want: bool| -> u64 {
+        (0..64)
+            .find(|&n| bits[if reverse { 63 - n } else { n }] == want)
+            .map_or(u64::from(u32::MAX), |n| n as u64)
+    };
+    let value = match code {
+        4 | 6 => x,
+        8 => u64::MAX - x,
+        12 => bits
+            .iter()
+            .enumerate()
+            .fold(0, |v, (i, &b)| v | if b { 1u64 << (63 - i) } else { 0 }),
+        14 => bits.iter().filter(|&&v| !v).count() as u64,
+        16 => bits.iter().filter(|&&v| v).count() as u64,
+        18 => search(false, false),
+        20 => search(false, true),
+        22 => search(true, true),
+        24 => search(true, !bits[63]),
+        28 => old & !(1u64 << (x % 64)),
+        30 => old | (1u64 << (x % 64)),
+        59 => (0..32).fold(0, |v, i| v | if bits[i] { 3u64 << (2 * i) } else { 0 }),
+        267 => {
+            if condition {
+                x
+            } else {
+                y
+            }
+        }
+        271 | 273 | 275 | 277 | 279 | 281 | 283 | 285 => (0..64).fold(0, |v, i| {
+            let a = bits[i];
+            let b = (y >> i) & 1 != 0;
+            let set = match code {
+                271 => a && b,
+                273 => a || b,
+                275 => a != b,
+                277 => a && !b,
+                279 => a || !b,
+                281 => !(a && b),
+                283 => !(a || b),
+                _ => a == b,
+            };
+            v | if set { 1 << i } else { 0 }
+        }),
+        287 => (u128::from(x) << (y % 64)) as u64,
+        289 => x / (1u64 << (y % 64)),
+        291 => ((i128::from(x as i64)) >> (y % 64)) as u64,
+        293 => (((1u128 << (x % 64)) - 1) << (y % 64)) as u64,
+        297 | 298 => {
+            let start = (y % 64) as usize;
+            let width = ((y / 65536) % 128) as usize;
+            let n = width.min(64 - start);
+            let mut v = 0u64;
+            for i in 0..n {
+                if bits[start + i] {
+                    v |= 1 << i;
+                }
+            }
+            if code == 298 && n > 0 && n < 64 && bits[start + n - 1] {
+                v |= u64::MAX << n;
+            }
+            v
+        }
+        530 | 531 => 0,
+        _ => unreachable!(),
+    };
+    let flag = match code {
+        530 => Some(x == y),
+        531 => Some(x != y),
+        8 | 14 | 16 | 271 | 273 | 275 | 277 | 279 | 281 | 283 | 285 | 287 | 289 | 291 | 297
+        | 298 => Some(value != 0),
+        _ => None,
+    };
+    (value, flag)
 }

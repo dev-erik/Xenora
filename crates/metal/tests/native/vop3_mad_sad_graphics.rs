@@ -1631,3 +1631,158 @@ fn float_math_graphics_retained_destination_validation() {
         );
     }
 }
+
+#[allow(dead_code)]
+#[path = "../../../../fixtures/rdna2/normalized-packing-cases.rs"]
+mod normalized_packing_cases;
+fn normalized_packing_pixel(op: u32, wide: bool, dst: u32) -> Vec<u8> {
+    let n = normalized_packing_cases::arity(op);
+    let mut ps = pixel(
+        op,
+        dst,
+        [
+            264,
+            if n >= 2 { 265 } else { 128 },
+            if n == 3 { 266 } else { 128 },
+        ],
+        None,
+        false,
+    );
+    if !wide {
+        let word = if n == 1 {
+            0x7e000000 | dst << 17 | (op - 384) << 9 | 264
+        } else {
+            (op - 256) << 25 | dst << 17 | 9 << 9 | 264
+        };
+        ps.splice(16..24, word.to_le_bytes());
+    }
+    ps
+}
+#[test]
+fn normalized_packing_graphics() {
+    let gpu = NativeCompute::new().unwrap();
+    for &(op, wide) in normalized_packing_cases::FORMS {
+        let index = normalized_packing_cases::OPS
+            .iter()
+            .position(|&x| x == op)
+            .unwrap();
+        for dst in [8, 9, 10, 255] {
+            for &(a, b, c, answers) in normalized_packing_cases::ROWS {
+                let mut ps = normalized_packing_pixel(op, wide, dst);
+                let old = match dst {
+                    8 => a,
+                    9 => b,
+                    10 => c,
+                    _ => 0x13579bdf,
+                };
+                if dst == 255 {
+                    ps.splice(
+                        16..16,
+                        [0x7ffe02ffu32, old].into_iter().flat_map(u32::to_le_bytes),
+                    );
+                }
+                let expected = answers[index]
+                    | if normalized_packing_cases::retains(op) {
+                        old & 0xffff0000
+                    } else {
+                        0
+                    };
+                let rendered = render(&gpu, &ps, [a, b, c, 0, 0, 0, 0, 0]);
+                let actual = u32::from_le_bytes(rendered[0][..4].try_into().unwrap());
+                assert!(
+                    normalized_packing_cases::numerical_match(op, a, actual, expected),
+                    "{} wide={wide} dst={dst} a={a:x} b={b:x} c={c:x} got={actual:08x} want={expected:08x}",
+                    normalized_packing_cases::NAMES[index]
+                );
+            }
+        }
+    }
+}
+#[test]
+fn normalized_packing_graphics_retained_destination_validation() {
+    let mut types = GraphicsPipelineTypes::default();
+    types.colors[0] = GraphicsExportType::Uint;
+    for &(op, wide) in normalized_packing_cases::FORMS {
+        let ps = normalized_packing_pixel(op, wide, 255);
+        assert_eq!(
+            compile_graphics_pipeline_typed(Architecture::Gfx1030, VS, &ps, types).is_err(),
+            normalized_packing_cases::retains(op)
+        );
+    }
+}
+
+#[allow(dead_code)]
+#[path = "../../../../fixtures/rdna2/trig-cases.rs"]
+mod trig_cases;
+fn trig_pixel(op: u32, wide: bool, dst: u32) -> Vec<u8> {
+    let n = trig_cases::arity(op);
+    let mut ps = pixel(
+        op,
+        dst,
+        [
+            264,
+            if n >= 2 { 265 } else { 128 },
+            if n == 3 { 266 } else { 128 },
+        ],
+        None,
+        false,
+    );
+    if !wide {
+        let word = if n == 1 {
+            0x7e000000 | dst << 17 | (op - 384) << 9 | 264
+        } else {
+            (op - 256) << 25 | dst << 17 | 9 << 9 | 264
+        };
+        ps.splice(16..24, word.to_le_bytes());
+    }
+    ps
+}
+#[test]
+fn trig_graphics() {
+    let gpu = NativeCompute::new().unwrap();
+    for &(op, wide) in trig_cases::FORMS {
+        let index = trig_cases::OPS.iter().position(|&x| x == op).unwrap();
+        for dst in [8, 9, 10, 255] {
+            for &(a, b, c, answers) in trig_cases::ROWS {
+                let mut ps = trig_pixel(op, wide, dst);
+                let old = match dst {
+                    8 => a,
+                    9 => b,
+                    10 => c,
+                    _ => 0x13579bdf,
+                };
+                if dst == 255 {
+                    ps.splice(
+                        16..16,
+                        [0x7ffe02ffu32, old].into_iter().flat_map(u32::to_le_bytes),
+                    );
+                }
+                let expected = answers[index]
+                    | if trig_cases::retains(op) {
+                        old & 0xffff0000
+                    } else {
+                        0
+                    };
+                let rendered = render(&gpu, &ps, [a, b, c, 0, 0, 0, 0, 0]);
+                let actual = u32::from_le_bytes(rendered[0][..4].try_into().unwrap());
+                assert!(
+                    trig_cases::numerical_match(op, a, actual, expected),
+                    "{} wide={wide} dst={dst} a={a:x} b={b:x} c={c:x} got={actual:08x} want={expected:08x}",
+                    trig_cases::NAMES[index]
+                );
+            }
+        }
+    }
+}
+#[test]
+fn trig_graphics_retained_destination_validation() {
+    let mut types = GraphicsPipelineTypes::default();
+    types.colors[0] = GraphicsExportType::Uint;
+    for &(op, wide) in trig_cases::FORMS {
+        let ps = trig_pixel(op, wide, 255);
+        assert_eq!(
+            compile_graphics_pipeline_typed(Architecture::Gfx1030, VS, &ps, types).is_err(),
+            trig_cases::retains(op)
+        );
+    }
+}

@@ -1,5 +1,8 @@
 //! Typed operands and instruction forms for the bounded gfx1030 compute and graphics subsets.
 
+mod scalar_wide;
+pub use scalar_wide::ScalarWideOp;
+
 use std::fmt;
 
 pub mod meta;
@@ -338,6 +341,19 @@ pub enum FloatMathOp {
     Med3F16,
     LdexpF32,
     PackB32F16,
+    SinF32,
+    CosF32,
+    SinF16,
+    CosF16,
+
+    SatPkU8I16,
+    CvtNormI16F16,
+    CvtNormU16F16,
+    CvtPkNormI16F16,
+    CvtPkNormU16F16,
+    CvtPkNormI16F32,
+    CvtPkNormU16F32,
+    CvtPkRtzF16F32,
 }
 impl FloatMathOp {
     pub const fn opcode(self) -> u16 {
@@ -371,6 +387,19 @@ impl FloatMathOp {
             Self::Med3F16 => 855,
             Self::LdexpF32 => 866,
             Self::PackB32F16 => 785,
+            Self::SinF32 => 437,
+            Self::CosF32 => 438,
+            Self::SinF16 => 480,
+            Self::CosF16 => 481,
+
+            Self::SatPkU8I16 => 482,
+            Self::CvtNormI16F16 => 483,
+            Self::CvtNormU16F16 => 484,
+            Self::CvtPkNormI16F16 => 786,
+            Self::CvtPkNormU16F16 => 787,
+            Self::CvtPkNormI16F32 => 872,
+            Self::CvtPkNormU16F32 => 873,
+            Self::CvtPkRtzF16F32 => 303,
         }
     }
     pub const fn arity(self) -> usize {
@@ -404,6 +433,19 @@ impl FloatMathOp {
             Self::Med3F16 => 3,
             Self::LdexpF32 => 2,
             Self::PackB32F16 => 2,
+            Self::SinF32 => 1,
+            Self::CosF32 => 1,
+            Self::SinF16 => 1,
+            Self::CosF16 => 1,
+
+            Self::SatPkU8I16 => 1,
+            Self::CvtNormI16F16 => 1,
+            Self::CvtNormU16F16 => 1,
+            Self::CvtPkNormI16F16 => 2,
+            Self::CvtPkNormU16F16 => 2,
+            Self::CvtPkNormI16F32 => 2,
+            Self::CvtPkNormU16F32 => 2,
+            Self::CvtPkRtzF16F32 => 2,
         }
     }
     pub const fn retains_high_half(self) -> bool {
@@ -437,6 +479,19 @@ impl FloatMathOp {
             Self::Med3F16 => true,
             Self::LdexpF32 => false,
             Self::PackB32F16 => false,
+            Self::SinF32 => false,
+            Self::CosF32 => false,
+            Self::SinF16 => true,
+            Self::CosF16 => true,
+
+            Self::SatPkU8I16 => false,
+            Self::CvtNormI16F16 => true,
+            Self::CvtNormU16F16 => true,
+            Self::CvtPkNormI16F16 => false,
+            Self::CvtPkNormU16F16 => false,
+            Self::CvtPkNormI16F32 => false,
+            Self::CvtPkNormU16F32 => false,
+            Self::CvtPkRtzF16F32 => false,
         }
     }
     pub fn from_opcode(op: u16) -> Option<Self> {
@@ -470,6 +525,20 @@ impl FloatMathOp {
             855 => Some(Self::Med3F16),
             866 => Some(Self::LdexpF32),
             785 => Some(Self::PackB32F16),
+            437 => Some(Self::SinF32),
+            438 => Some(Self::CosF32),
+            480 => Some(Self::SinF16),
+            481 => Some(Self::CosF16),
+
+            482 => Some(Self::SatPkU8I16),
+            483 => Some(Self::CvtNormI16F16),
+            484 => Some(Self::CvtNormU16F16),
+            786 => Some(Self::CvtPkNormI16F16),
+            787 => Some(Self::CvtPkNormU16F16),
+            872 => Some(Self::CvtPkNormI16F32),
+            873 => Some(Self::CvtPkNormU16F32),
+            303 => Some(Self::CvtPkRtzF16F32),
+
             _ => None,
         }
     }
@@ -533,6 +602,31 @@ impl FloatMathOp {
             (Self::LdexpF32, true) => "v_ldexp_f32",
             (Self::PackB32F16, false) => "v_pack_b32_f16",
             (Self::PackB32F16, true) => "v_pack_b32_f16",
+            (Self::SinF32, false) => "v_sin_f32_e32",
+            (Self::SinF32, true) => "v_sin_f32_e64",
+            (Self::CosF32, false) => "v_cos_f32_e32",
+            (Self::CosF32, true) => "v_cos_f32_e64",
+            (Self::SinF16, false) => "v_sin_f16_e32",
+            (Self::SinF16, true) => "v_sin_f16_e64",
+            (Self::CosF16, false) => "v_cos_f16_e32",
+            (Self::CosF16, true) => "v_cos_f16_e64",
+
+            (Self::SatPkU8I16, false) => "v_sat_pk_u8_i16_e32",
+            (Self::SatPkU8I16, true) => "v_sat_pk_u8_i16_e64",
+            (Self::CvtNormI16F16, false) => "v_cvt_norm_i16_f16_e32",
+            (Self::CvtNormI16F16, true) => "v_cvt_norm_i16_f16_e64",
+            (Self::CvtNormU16F16, false) => "v_cvt_norm_u16_f16_e32",
+            (Self::CvtNormU16F16, true) => "v_cvt_norm_u16_f16_e64",
+            (Self::CvtPkNormI16F16, false) => "v_cvt_pknorm_i16_f16",
+            (Self::CvtPkNormI16F16, true) => "v_cvt_pknorm_i16_f16",
+            (Self::CvtPkNormU16F16, false) => "v_cvt_pknorm_u16_f16",
+            (Self::CvtPkNormU16F16, true) => "v_cvt_pknorm_u16_f16",
+            (Self::CvtPkNormI16F32, false) => "v_cvt_pknorm_i16_f32",
+            (Self::CvtPkNormI16F32, true) => "v_cvt_pknorm_i16_f32",
+            (Self::CvtPkNormU16F32, false) => "v_cvt_pknorm_u16_f32",
+            (Self::CvtPkNormU16F32, true) => "v_cvt_pknorm_u16_f32",
+            (Self::CvtPkRtzF16F32, false) => "v_cvt_pkrtz_f16_f32_e32",
+            (Self::CvtPkRtzF16F32, true) => "v_cvt_pkrtz_f16_f32_e64",
         }
     }
 }
@@ -1210,6 +1304,12 @@ pub enum Instruction {
         src2: VectorSource,
     },
     /// SOP1 32-bit move to a normal SGPR or an EXEC/VCC half.
+    ScalarWide {
+        op: ScalarWideOp,
+        dst: u8,
+        src0: u8,
+        src1: u8,
+    },
     ScalarMoveB32 {
         dst: u8,
         src: ScalarSource,
@@ -1462,6 +1562,7 @@ impl Instruction {
             Self::VectorBitBinary { op, .. } => op.mnemonic(),
             Self::VectorMadSad { op, .. } => op.mnemonic(),
             Self::VectorTernary { op, .. } => op.mnemonic(),
+            Self::ScalarWide { op, .. } => op.mnemonic(),
             Self::ScalarMoveB32 { .. } => "s_mov_b32",
             Self::ScalarBitSetB32 { value: false, .. } => "s_bitset0_b32",
             Self::ScalarBitSetB32 { value: true, .. } => "s_bitset1_b32",
@@ -1596,6 +1697,28 @@ impl fmt::Display for Instruction {
             | Self::VectorOrB32 { dst, src0, src1 }
             | Self::VectorXorB32 { dst, src0, src1 } => {
                 write!(formatter, " v{dst}, {src0}, v{src1}")
+            }
+            Self::ScalarWide {
+                op,
+                dst,
+                src0,
+                src1,
+            } => {
+                let reg = |r: u8, pair: bool| {
+                    if pair {
+                        format!("s[{r}:{}]", r + 1)
+                    } else {
+                        format!("s{r}")
+                    }
+                };
+                if !op.compares() {
+                    write!(formatter, " {},", reg(dst, op.destination_pair()))?;
+                }
+                write!(formatter, " {}", reg(src0, op.first_pair()))?;
+                if op.binary() {
+                    write!(formatter, ", {}", reg(src1, op.second_pair()))?;
+                }
+                Ok(())
             }
             Self::ScalarBitSetB32 { dst, index, .. } => {
                 write!(formatter, " {}, {index}", ScalarDestination(dst))

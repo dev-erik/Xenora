@@ -1980,3 +1980,8 @@ adds fifty floating-point, cubemap-arithmetic and packing forms through the type
 vector operation path. Its explicit flush, rounding, retained-half and numerical
 error contracts apply to compute and graphics; it does not add texture sampling
 or arbitrary guest numerical state.
+
+The [normalized packing, scalar pair and trigonometry contract](shaders/msl.md#normalized-packing-scalar-pairs-and-trigonometry)
+defines the added default-operand subsets. Scalar register-pair operations require
+known normal SGPR values in compute; vector conversions and trig also lower in
+graphics. These are synthetic shader contracts, not a console ABI.

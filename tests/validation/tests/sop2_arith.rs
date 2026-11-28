@@ -556,6 +556,7 @@ fn other_sop2_opcodes_stay_unsupported() {
         .map(|&(form, _)| form as u32)
         .chain(earlier)
         .chain(50..=52) // Scalar packing has separate independent coverage.
+        .chain([11, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37, 41, 42]) // scalar_wide coverage
         .collect();
     let init = [(8, 1), (9, 2), (12, 3), (13, 4)];
     for op in (0..=95).filter(|op| !supported.contains(op)) {

@@ -10,6 +10,10 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Added fifty bounded arithmetic forms: normalized conversions and packing,
+  sine/cosine, and scalar register-pair operations. Scalar pairs currently require
+  compile-time-known normal SGPRs in compute shaders. Numerical modes, broader
+  operands and independent acceptance remain open.
 - Added fifty bounded floating-point math, scaling, cubemap-coordinate and
   packing forms with explicit numerical policies and retained-half behavior.
   Independent acceptance and wider guest operand/numerical modes remain open.

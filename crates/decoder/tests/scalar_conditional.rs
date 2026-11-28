@@ -124,13 +124,9 @@ fn literals_are_required_even_for_conditional_encodings_and_keep_offsets() {
         assert_eq!((decoded[1].offset, decoded[1].byte_len), (8, 4));
         assert_eq!(decoded[1].instruction, Instruction::EndProgram);
     }
-    for word in [
-        0xbea00620u32,
-        0xbea01c20,
-        0xbea01e20,
-        0xbf0e2120,
-        0xbf0f2120,
-    ] {
+    // Wide CMOV/BITSET now have dedicated normal-pair coverage in scalar_wide.rs.
+    // The 64-bit bit comparisons remain unsupported.
+    for word in [0xbf0e2120u32, 0xbf0f2120] {
         assert!(decode_at(Gfx1030, &word.to_le_bytes(), 0).is_err());
     }
 }

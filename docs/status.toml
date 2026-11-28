@@ -4494,3 +4494,603 @@ gpu = "acceptance pending"
 recognized = true
 decoded = true
 llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_mov_b64"
+encoding = "SOP1; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_cmov_b64"
+encoding = "SOP1; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_not_b64"
+encoding = "SOP1; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_brev_b64"
+encoding = "SOP1; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_bcnt0_i32_b64"
+encoding = "SOP1; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_bcnt1_i32_b64"
+encoding = "SOP1; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_ff0_i32_b64"
+encoding = "SOP1; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_ff1_i32_b64"
+encoding = "SOP1; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_flbit_i32_b64"
+encoding = "SOP1; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_flbit_i32_i64"
+encoding = "SOP1; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_bitset0_b64"
+encoding = "SOP1; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_bitset1_b64"
+encoding = "SOP1; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_bitreplicate_b64_b32"
+encoding = "SOP1; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_cselect_b64"
+encoding = "SOP2; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_and_b64"
+encoding = "SOP2; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_or_b64"
+encoding = "SOP2; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_xor_b64"
+encoding = "SOP2; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_andn2_b64"
+encoding = "SOP2; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_orn2_b64"
+encoding = "SOP2; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_nand_b64"
+encoding = "SOP2; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_nor_b64"
+encoding = "SOP2; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_xnor_b64"
+encoding = "SOP2; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_lshl_b64"
+encoding = "SOP2; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_lshr_b64"
+encoding = "SOP2; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_ashr_i64"
+encoding = "SOP2; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_bfm_b64"
+encoding = "SOP2; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_bfe_u64"
+encoding = "SOP2; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_bfe_i64"
+encoding = "SOP2; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_cmp_eq_u64"
+encoding = "SOPC; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "s_cmp_lg_u64"
+encoding = "SOPC; bounded default operand subset"
+representation = "4 B; Aligned normal SGPR pairs; single-word count/index operands; compute only; known scalar values"
+lowering = "resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_sat_pk_u8_i16_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "4 B; VGPR-only default operands; fixed RNE normalized saturation or fixed RTZ half packing; retained high half for unary normalized results"
+lowering = "MSL integer-exact conversion and packing helpers; compute and graphics"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_sat_pk_u8_i16_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only default operands; fixed RNE normalized saturation or fixed RTZ half packing; retained high half for unary normalized results"
+lowering = "MSL integer-exact conversion and packing helpers; compute and graphics"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_norm_i16_f16_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "4 B; VGPR-only default operands; fixed RNE normalized saturation or fixed RTZ half packing; retained high half for unary normalized results"
+lowering = "MSL integer-exact conversion and packing helpers; compute and graphics"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_norm_i16_f16_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only default operands; fixed RNE normalized saturation or fixed RTZ half packing; retained high half for unary normalized results"
+lowering = "MSL integer-exact conversion and packing helpers; compute and graphics"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_norm_u16_f16_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "4 B; VGPR-only default operands; fixed RNE normalized saturation or fixed RTZ half packing; retained high half for unary normalized results"
+lowering = "MSL integer-exact conversion and packing helpers; compute and graphics"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_norm_u16_f16_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only default operands; fixed RNE normalized saturation or fixed RTZ half packing; retained high half for unary normalized results"
+lowering = "MSL integer-exact conversion and packing helpers; compute and graphics"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_pknorm_i16_f16"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only default operands; fixed RNE normalized saturation or fixed RTZ half packing; retained high half for unary normalized results"
+lowering = "MSL integer-exact conversion and packing helpers; compute and graphics"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_pknorm_u16_f16"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only default operands; fixed RNE normalized saturation or fixed RTZ half packing; retained high half for unary normalized results"
+lowering = "MSL integer-exact conversion and packing helpers; compute and graphics"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_pknorm_i16_f32"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only default operands; fixed RNE normalized saturation or fixed RTZ half packing; retained high half for unary normalized results"
+lowering = "MSL integer-exact conversion and packing helpers; compute and graphics"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_pknorm_u16_f32"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only default operands; fixed RNE normalized saturation or fixed RTZ half packing; retained high half for unary normalized results"
+lowering = "MSL integer-exact conversion and packing helpers; compute and graphics"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_pkrtz_f16_f32_e32"
+encoding = "VOP2; bounded default operand subset"
+representation = "4 B; VGPR-only default operands; fixed RNE normalized saturation or fixed RTZ half packing; retained high half for unary normalized results"
+lowering = "MSL integer-exact conversion and packing helpers; compute and graphics"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_pkrtz_f16_f32_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only default operands; fixed RNE normalized saturation or fixed RTZ half packing; retained high half for unary normalized results"
+lowering = "MSL integer-exact conversion and packing helpers; compute and graphics"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_sin_f32_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "4 B; VGPR-only default operands; 2-ULP FP32 / 1-ULP FP16 candidate tolerance; NaN payload acceptance pending"
+lowering = "MSL exact quarter-turn reduction and compensated polynomial evaluation; compute and graphics"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_sin_f32_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only default operands; 2-ULP FP32 / 1-ULP FP16 candidate tolerance; NaN payload acceptance pending"
+lowering = "MSL exact quarter-turn reduction and compensated polynomial evaluation; compute and graphics"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cos_f32_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "4 B; VGPR-only default operands; 2-ULP FP32 / 1-ULP FP16 candidate tolerance; NaN payload acceptance pending"
+lowering = "MSL exact quarter-turn reduction and compensated polynomial evaluation; compute and graphics"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cos_f32_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only default operands; 2-ULP FP32 / 1-ULP FP16 candidate tolerance; NaN payload acceptance pending"
+lowering = "MSL exact quarter-turn reduction and compensated polynomial evaluation; compute and graphics"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_sin_f16_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "4 B; VGPR-only default operands; 2-ULP FP32 / 1-ULP FP16 candidate tolerance; NaN payload acceptance pending"
+lowering = "MSL exact quarter-turn reduction and compensated polynomial evaluation; compute and graphics"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_sin_f16_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only default operands; 2-ULP FP32 / 1-ULP FP16 candidate tolerance; NaN payload acceptance pending"
+lowering = "MSL exact quarter-turn reduction and compensated polynomial evaluation; compute and graphics"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cos_f16_e32"
+encoding = "VOP1; bounded default operand subset"
+representation = "4 B; VGPR-only default operands; 2-ULP FP32 / 1-ULP FP16 candidate tolerance; NaN payload acceptance pending"
+lowering = "MSL exact quarter-turn reduction and compensated polynomial evaluation; compute and graphics"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cos_f16_e64"
+encoding = "VOP3; bounded default operand subset"
+representation = "8 B; VGPR-only default operands; 2-ULP FP32 / 1-ULP FP16 candidate tolerance; NaN payload acceptance pending"
+lowering = "MSL exact quarter-turn reduction and compensated polynomial evaluation; compute and graphics"
+reference = "implemented"
+cpu = "local targeted checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"

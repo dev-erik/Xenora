@@ -1041,9 +1041,83 @@ inline uint xenora_mul_legacy(uint a,uint b) {
     if(e>127)return sign|0x7f800000u;
     return sign|(uint(e+127)<<23u)|(uint(q)&0x7fffffu);
 }
+// Fixed RNE normalized conversion: exact integer product avoids double rounding.
+inline uint xenora_norm16(uint bits, bool signed_result) {
+    uint magnitude=bits&0x7fffffffu, sign=bits>>31u;
+    uint scale=signed_result?32767u:65535u;
+    if(magnitude>0x7f800000u || (sign!=0u && !signed_result)) return 0u;
+    if(magnitude>=0x3f800000u) return (sign!=0u ? (0u-scale):scale)&65535u;
+    uint exponent=magnitude>>23u;
+    if(exponent==0u) return 0u;
+    ulong product=ulong((magnitude&0x7fffffu)|0x800000u)*ulong(scale);
+    uint shift=150u-exponent;
+    if(shift>=64u) return 0u;
+    ulong q=product>>shift, remainder=product&((1ul<<shift)-1ul), midpoint=1ul<<(shift-1u);
+    q+=ulong(remainder>midpoint || (remainder==midpoint && (q&1ul)!=0ul));
+    return (sign!=0u ? 0u-uint(q):uint(q))&65535u;
+}
+inline uint xenora_half_rtz(uint bits) {
+    uint magnitude=bits&0x7fffffffu;
+    uint h=xenora_f32_half(bits);
+    if(magnitude>=0x7f800000u) return h;
+    if((xenora_half_f32(h)&0x7fffffffu)>magnitude) --h;
+    return h;
+}
+// Quarter-turn reduction is exact for finite binary32 inputs.
+inline uint xenora_trig(uint bits,bool cosine) {
+    uint magnitude=bits&0x7fffffffu;
+    if(magnitude>0x7f800000u) return bits|0x00400000u;
+    if(magnitude==0x7f800000u) return 0xffc00000u;
+    if(magnitude==0u) return cosine?0x3f800000u:bits;
+    if(magnitude>=0x4b000000u) return cosine?0x3f800000u:0u;
+    if(magnitude<0x00800000u) {
+        if(cosine) return 0x3f800000u;
+        float scaled=as_type<float>(xenora_uint_f32(magnitude))*6.2831853071795864769f;
+        return xenora_scale_f32(as_type<uint>(scaled),-149)|(bits&0x80000000u);
+    }
+    float x=as_type<float>(bits);
+    int quadrant=int(rint(x*4.0f));
+    float reduced=x-float(quadrant)*0.25f;
+    int q=(quadrant+(cosine?1:0))&3;
+    if(reduced==0.0f) return (q&1)==0?0u:(q==1?0x3f800000u:0xbf800000u);
+    float2 theta=xenora_ds_mul(float2(reduced,0.0f),float2(6.2831854820251464844f,-1.748455600074497029e-7f));
+    float2 square=xenora_ds_mul(theta,theta);
+    float2 sine_series=float2(2.8114573589663703623e-15f,-1.0462084976421929361e-22f);
+    sine_series=xenora_ds_add(xenora_ds_mul(square,sine_series),float2(-7.6471636098127127035e-13f,-1.2200710370204091864e-20f));
+    sine_series=xenora_ds_add(xenora_ds_mul(square,sine_series),float2(1.6059044372074282592e-10f,-5.3525266925084846222e-18f));
+    sine_series=xenora_ds_add(xenora_ds_mul(square,sine_series),float2(-2.5052107943679402524e-08f,-4.4176231769972644720e-16f));
+    sine_series=xenora_ds_add(xenora_ds_mul(square,sine_series),float2(2.7557318844628753141e-06f,3.7935713937038186006e-14f));
+    sine_series=xenora_ds_add(xenora_ds_mul(square,sine_series),float2(-1.9841270113829523325e-04f,2.7255968207233471912e-12f));
+    sine_series=xenora_ds_add(xenora_ds_mul(square,sine_series),float2(8.3333337679505348206e-03f,-4.3461720160287153902e-10f));
+    sine_series=xenora_ds_add(xenora_ds_mul(square,sine_series),float2(-1.6666667163372039795e-01f,4.9670537405344106219e-09f));
+    sine_series=xenora_ds_add(xenora_ds_mul(square,sine_series),float2(1.0000000000000000000e+00f,0.0000000000000000000e+00f));
+    float2 cosine_series=float2(4.7794772561329454397e-14f,7.6254439813775574153e-22f);
+    cosine_series=xenora_ds_add(xenora_ds_mul(square,cosine_series),float2(-1.1470745360508960431e-11f,-2.3722076407636240380e-19f));
+    cosine_series=xenora_ds_add(xenora_ds_mul(square,cosine_series),float2(2.0876755879584152353e-09f,1.1082839478332097329e-16f));
+    cosine_series=xenora_ds_add(xenora_ds_mul(square,cosine_series),float2(-2.7557319981497130357e-07f,7.5751124208094317361e-15f));
+    cosine_series=xenora_ds_add(xenora_ds_mul(square,cosine_series),float2(2.4801587642286904156e-05f,-3.4069960259041839890e-13f));
+    cosine_series=xenora_ds_add(xenora_ds_mul(square,cosine_series),float2(-1.3888889225199818611e-03f,3.3631092919220173521e-11f));
+    cosine_series=xenora_ds_add(xenora_ds_mul(square,cosine_series),float2(4.1666667908430099487e-02f,-1.2417634351336026555e-09f));
+    cosine_series=xenora_ds_add(xenora_ds_mul(square,cosine_series),float2(-5.0000000000000000000e-01f,0.0000000000000000000e+00f));
+    cosine_series=xenora_ds_add(xenora_ds_mul(square,cosine_series),float2(1.0000000000000000000e+00f,0.0000000000000000000e+00f));
+    float sine=xenora_ds_mul(theta,sine_series).x;
+    float cosine_value=cosine_series.x;
+    float result=(q&1)==0?sine:cosine_value;
+    if(q>=2)result=-result;
+    return as_type<uint>(result);
+}
 inline uint xenora_float_math(uint op,uint a,uint b,uint c) {
     bool h=(op>=468u && op<=479u)||(op>=306u&&op<=315u)||op==855u;
     if(op==785u) return (a&65535u)|(b<<16u);
+    if(op==437u || op==438u) return xenora_trig(a,op==438u);
+    if(op==480u || op==481u) return xenora_f32_half(xenora_trig(xenora_half_f32(a&65535u),op==481u));
+
+    if(op==482u) return uint(clamp(int(short(a&65535u)),0,255)) | (uint(clamp(int(short(a>>16u)),0,255))<<8u);
+    if(op==303u) return xenora_half_rtz(a)|(xenora_half_rtz(b)<<16u);
+    if(op==483u || op==484u) return xenora_norm16(xenora_half_f32(a&65535u),op==483u);
+    if(op==786u || op==787u) return xenora_norm16(xenora_half_f32(a&65535u),op==786u)|(xenora_norm16(xenora_half_f32(b&65535u),op==786u)<<16u);
+    if(op==872u || op==873u) return xenora_norm16(a,op==872u)|(xenora_norm16(b,op==872u)<<16u);
+
     if(op==263u) return xenora_mul_legacy(a,b);
     if(h){a&=65535u;b&=65535u;c&=65535u;}
     if(op==343u || op==855u) {
@@ -2759,6 +2833,59 @@ fn lift(
                     _ => (Binary::Xor, left, right),
                 };
                 (Some(dst), Op::Binary(operator, left, right))
+            }
+            Instruction::ScalarWide {
+                op,
+                dst,
+                src0,
+                src1,
+            } => {
+                if !op.compares() && dst < 8 {
+                    return Err(error(
+                        "wide scalar write would modify a resource descriptor",
+                    ));
+                }
+                let flag = if op.reads_scc() {
+                    scc.ok_or_else(|| error("wide scalar instruction reads uninitialized SCC"))?
+                } else {
+                    false
+                };
+                if op.code() == 6 && !flag {
+                    continue;
+                }
+                let pair = |reg: u8, wide: bool| -> Result<u64, CompileError> {
+                    let low = u64::from(read_scalar(ScalarSource::Register(reg))?);
+                    Ok(low
+                        | if wide {
+                            u64::from(read_scalar(ScalarSource::Register(reg + 1))?) << 32
+                        } else {
+                            0
+                        })
+                };
+                let a = pair(src0, op.first_pair())?;
+                let b = if op.binary() {
+                    pair(src1, op.second_pair())?
+                } else {
+                    0
+                };
+                let old = if op.reads_destination() {
+                    pair(dst, true)?
+                } else {
+                    0
+                };
+                let (value, condition) = op.evaluate(a, b, old, flag);
+                if !op.compares() {
+                    scalars[usize::from(dst)] = Some(value as u32);
+                    lane_scalars[usize::from(dst)] = None;
+                    if op.destination_pair() {
+                        scalars[usize::from(dst) + 1] = Some((value >> 32) as u32);
+                        lane_scalars[usize::from(dst) + 1] = None;
+                    }
+                }
+                if let Some(flag) = condition {
+                    scc = Some(flag);
+                }
+                continue;
             }
             Instruction::ScalarMoveB32 { dst, src } => {
                 let value = read_scalar(src)?;

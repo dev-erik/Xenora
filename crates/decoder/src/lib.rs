@@ -46,7 +46,57 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-const HANDWRITTEN_FORMS: [(&str, EncodingFamily); 299] = [
+const HANDWRITTEN_FORMS: [(&str, EncodingFamily); 349] = [
+    ("S_MOV_B64", EncodingFamily::Sop1),
+    ("S_CMOV_B64", EncodingFamily::Sop1),
+    ("S_NOT_B64", EncodingFamily::Sop1),
+    ("S_BREV_B64", EncodingFamily::Sop1),
+    ("S_BCNT0_I32_B64", EncodingFamily::Sop1),
+    ("S_BCNT1_I32_B64", EncodingFamily::Sop1),
+    ("S_FF0_I32_B64", EncodingFamily::Sop1),
+    ("S_FF1_I32_B64", EncodingFamily::Sop1),
+    ("S_FLBIT_I32_B64", EncodingFamily::Sop1),
+    ("S_FLBIT_I32_I64", EncodingFamily::Sop1),
+    ("S_BITSET0_B64", EncodingFamily::Sop1),
+    ("S_BITSET1_B64", EncodingFamily::Sop1),
+    ("S_BITREPLICATE_B64_B32", EncodingFamily::Sop1),
+    ("S_CSELECT_B64", EncodingFamily::Sop2),
+    ("S_AND_B64", EncodingFamily::Sop2),
+    ("S_OR_B64", EncodingFamily::Sop2),
+    ("S_XOR_B64", EncodingFamily::Sop2),
+    ("S_ANDN2_B64", EncodingFamily::Sop2),
+    ("S_ORN2_B64", EncodingFamily::Sop2),
+    ("S_NAND_B64", EncodingFamily::Sop2),
+    ("S_NOR_B64", EncodingFamily::Sop2),
+    ("S_XNOR_B64", EncodingFamily::Sop2),
+    ("S_LSHL_B64", EncodingFamily::Sop2),
+    ("S_LSHR_B64", EncodingFamily::Sop2),
+    ("S_ASHR_I64", EncodingFamily::Sop2),
+    ("S_BFM_B64", EncodingFamily::Sop2),
+    ("S_BFE_U64", EncodingFamily::Sop2),
+    ("S_BFE_I64", EncodingFamily::Sop2),
+    ("S_CMP_EQ_U64", EncodingFamily::Sopc),
+    ("S_CMP_LG_U64", EncodingFamily::Sopc),
+    ("V_SIN_F32", EncodingFamily::Vop1),
+    ("V_SIN_F32", EncodingFamily::Vop3),
+    ("V_COS_F32", EncodingFamily::Vop1),
+    ("V_COS_F32", EncodingFamily::Vop3),
+    ("V_SIN_F16", EncodingFamily::Vop1),
+    ("V_SIN_F16", EncodingFamily::Vop3),
+    ("V_COS_F16", EncodingFamily::Vop1),
+    ("V_COS_F16", EncodingFamily::Vop3),
+    ("V_SAT_PK_U8_I16", EncodingFamily::Vop1),
+    ("V_SAT_PK_U8_I16", EncodingFamily::Vop3),
+    ("V_CVT_NORM_I16_F16", EncodingFamily::Vop1),
+    ("V_CVT_NORM_I16_F16", EncodingFamily::Vop3),
+    ("V_CVT_NORM_U16_F16", EncodingFamily::Vop1),
+    ("V_CVT_NORM_U16_F16", EncodingFamily::Vop3),
+    ("V_CVT_PKNORM_I16_F16", EncodingFamily::Vop3),
+    ("V_CVT_PKNORM_U16_F16", EncodingFamily::Vop3),
+    ("V_CVT_PKNORM_I16_F32", EncodingFamily::Vop3),
+    ("V_CVT_PKNORM_U16_F32", EncodingFamily::Vop3),
+    ("V_CVT_PKRTZ_F16_F32", EncodingFamily::Vop2),
+    ("V_CVT_PKRTZ_F16_F32", EncodingFamily::Vop3),
     ("V_CVT_FLR_I32_F32", EncodingFamily::Vop1),
     ("V_CVT_FLR_I32_F32", EncodingFamily::Vop3),
     ("V_FRACT_F32", EncodingFamily::Vop1),
@@ -528,6 +578,40 @@ fn unsupported(mnemonic: &'static str, detail: &'static str) -> DecodeErrorKind 
 
 fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), DecodeErrorKind> {
     let first = word(bytes, 4)?;
+    let wide_code = if first >> 23 == 0x17d {
+        Some(((first >> 8) & 255) as u16)
+    } else if first >> 23 == 0x17e {
+        Some(512 + ((first >> 16) & 127) as u16)
+    } else if first >> 30 == 2 {
+        Some(256 + ((first >> 23) & 127) as u16)
+    } else {
+        None
+    };
+    if let Some(op) = wide_code.and_then(xenora_isa::ScalarWideOp::from_code) {
+        let dst = ((first >> 16) & 127) as u8;
+        let src0 = first as u8;
+        let src1 = (first >> 8) as u8;
+        let valid = |r: u8, p: bool| r <= 105 && (!p || r <= 104 && r.is_multiple_of(2));
+        if (!op.compares() && !valid(dst, op.destination_pair()))
+            || !valid(src0, op.first_pair())
+            || (op.binary() && !valid(src1, op.second_pair()))
+        {
+            return Err(unsupported(
+                op.mnemonic(),
+                "expected aligned normal SGPR pairs and normal 32-bit registers",
+            ));
+        }
+        return Ok((
+            Instruction::ScalarWide {
+                op,
+                dst,
+                src0,
+                src1,
+            },
+            4,
+        ));
+    }
+
     let math_opcode = if first >> 26 == 53 {
         Some(((first >> 16) & 1023) as u16)
     } else if first >> 25 == 63 {

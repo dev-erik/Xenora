@@ -11,11 +11,11 @@ For the Xbox Series X|S target and non-shader requirements, see the [master comp
 | Status | Forms | Meaning |
 | --- | ---: | --- |
 | Converted subset; fixture accepted | 122 | Translation is recorded and the status registry records accepted native fixture evidence; only the documented operand subset is covered. |
-| Converted subset; acceptance pending | 248 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
+| Converted subset; acceptance pending | 298 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
 | Decoded; translation evidence unrecorded | 5 | The decoder lists the form, but no translation evidence row is recorded. This is an evidence gap, not proof that lowering is absent. |
-| Not converted | 1090 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
+| Not converted | 1040 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
 
-**Decoder coverage: 375/1465. Not yet decoded: 1090.**
+**Decoder coverage: 425/1465. Not yet decoded: 1040.**
 
 No row means “all operand modes complete.” Sources, literals, modifiers, register widths, execution masks, graphics versus compute applicability, control-flow interactions and numerical behavior still require their own contracts and tests. This list covers the pinned inventory, not every future AMD instruction or every Xbox graphics method.
 
@@ -29,14 +29,14 @@ The partition below includes SOPP control flow and memory families alongside ari
 
 | Workstream | Total forms | Decoded | Not decoded |
 | --- | ---: | ---: | ---: |
-| S3.1 Arithmetic | 480 | 330 | 150 |
+| S3.1 Arithmetic | 480 | 380 | 100 |
 | S3.2 Control flow | 24 | 8 | 16 |
 | S3.3 Masks / comparisons | 419 | 12 | 407 |
 | S3.4 Wave / lane | 11 | 11 | 0 |
 | S3.5 Memory / interfaces | 509 | 14 | 495 |
 | State / assignment pending | 22 | 0 | 22 |
 
-**330/480 arithmetic forms decoded is not 330 accepted or fully converted forms.** This distinction corrects the earlier shorthand used in progress updates.
+**380/480 arithmetic forms decoded is not 380 accepted or fully converted forms.** This distinction corrects the earlier shorthand used in progress updates.
 
 ## Families
 
@@ -51,15 +51,15 @@ The partition below includes SOPP control flow and memory families alongside ari
 | [MUBUF](#mubuf) | 75 | 6 | 0 | 0 | 69 |
 | [SCRATCH](#scratch) | 22 | 0 | 0 | 0 | 22 |
 | [SMEM](#smem) | 14 | 0 | 0 | 0 | 14 |
-| [SOP1](#sop1) | 65 | 4 | 11 | 0 | 50 |
-| [SOP2](#sop2) | 51 | 3 | 33 | 0 | 15 |
-| [SOPC](#sopc) | 18 | 3 | 11 | 0 | 4 |
+| [SOP1](#sop1) | 65 | 4 | 24 | 0 | 37 |
+| [SOP2](#sop2) | 51 | 3 | 48 | 0 | 0 |
+| [SOPC](#sopc) | 18 | 3 | 13 | 0 | 2 |
 | [SOPK](#sopk) | 27 | 18 | 0 | 0 | 9 |
 | [SOPP](#sopp) | 36 | 7 | 2 | 0 | 27 |
 | [VINTRP](#vintrp) | 3 | 0 | 0 | 2 | 1 |
-| [VOP1](#vop1) | 81 | 7 | 41 | 0 | 33 |
-| [VOP2](#vop2) | 47 | 7 | 25 | 0 | 15 |
-| [VOP3](#vop3) | 416 | 64 | 93 | 0 | 259 |
+| [VOP1](#vop1) | 81 | 7 | 48 | 0 | 26 |
+| [VOP2](#vop2) | 47 | 7 | 26 | 0 | 14 |
+| [VOP3](#vop3) | 416 | 64 | 105 | 0 | 247 |
 | [VOP3P](#vop3p) | 29 | 0 | 20 | 0 | 9 |
 | [VOP3SDST](#vop3sdst) | 10 | 0 | 0 | 0 | 10 |
 | [VOPC](#vopc) | 190 | 0 | 12 | 0 | 178 |
@@ -617,33 +617,33 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | OP | Instruction | Conversion status | Recorded lowering | CPU evidence | GPU evidence |
 | ---: | --- | --- | --- | --- | --- |
 | 3 | `S_MOV_B32` | Converted subset; fixture accepted | resolved scalar state | fixture verified | fixture verified |
-| 4 | `S_MOV_B64` | Not converted | — | — | — |
+| 4 | `S_MOV_B64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 5 | `S_CMOV_B32` | Converted subset; fixture accepted | resolved compute and MSL graphics conditional scalar assignment | fixture verified | fixture verified |
-| 6 | `S_CMOV_B64` | Not converted | — | — | — |
+| 6 | `S_CMOV_B64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 7 | `S_NOT_B32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
-| 8 | `S_NOT_B64` | Not converted | — | — | — |
+| 8 | `S_NOT_B64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 9 | `S_WQM_B32` | Not converted | — | — | — |
 | 10 | `S_WQM_B64` | Not converted | — | — | — |
 | 11 | `S_BREV_B32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
-| 12 | `S_BREV_B64` | Not converted | — | — | — |
+| 12 | `S_BREV_B64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 13 | `S_BCNT0_I32_B32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
-| 14 | `S_BCNT0_I32_B64` | Not converted | — | — | — |
+| 14 | `S_BCNT0_I32_B64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 15 | `S_BCNT1_I32_B32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
-| 16 | `S_BCNT1_I32_B64` | Not converted | — | — | — |
+| 16 | `S_BCNT1_I32_B64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 17 | `S_FF0_I32_B32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
-| 18 | `S_FF0_I32_B64` | Not converted | — | — | — |
+| 18 | `S_FF0_I32_B64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 19 | `S_FF1_I32_B32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
-| 20 | `S_FF1_I32_B64` | Not converted | — | — | — |
+| 20 | `S_FF1_I32_B64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 21 | `S_FLBIT_I32_B32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
-| 22 | `S_FLBIT_I32_B64` | Not converted | — | — | — |
+| 22 | `S_FLBIT_I32_B64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 23 | `S_FLBIT_I32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
-| 24 | `S_FLBIT_I32_I64` | Not converted | — | — | — |
+| 24 | `S_FLBIT_I32_I64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 25 | `S_SEXT_I32_I8` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
 | 26 | `S_SEXT_I32_I16` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
 | 27 | `S_BITSET0_B32` | Converted subset; fixture accepted | resolved compute and MSL graphics masked bit clear retaining old destination | fixture verified | fixture verified |
-| 28 | `S_BITSET0_B64` | Not converted | — | — | — |
+| 28 | `S_BITSET0_B64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 29 | `S_BITSET1_B32` | Converted subset; fixture accepted | resolved compute and MSL graphics masked bit set retaining old destination | fixture verified | fixture verified |
-| 30 | `S_BITSET1_B64` | Not converted | — | — | — |
+| 30 | `S_BITSET1_B64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 31 | `S_GETPC_B64` | Not converted | — | — | — |
 | 32 | `S_SETPC_B64` | Not converted | — | — | — |
 | 33 | `S_SWAPPC_B64` | Not converted | — | — | — |
@@ -667,7 +667,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 56 | `S_ORN1_SAVEEXEC_B64` | Not converted | — | — | — |
 | 57 | `S_ANDN1_WREXEC_B64` | Not converted | — | — | — |
 | 58 | `S_ANDN2_WREXEC_B64` | Not converted | — | — | — |
-| 59 | `S_BITREPLICATE_B64_B32` | Not converted | — | — | — |
+| 59 | `S_BITREPLICATE_B64_B32` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 60 | `S_AND_SAVEEXEC_B32` | Not converted | — | — | — |
 | 61 | `S_OR_SAVEEXEC_B32` | Not converted | — | — | — |
 | 62 | `S_XOR_SAVEEXEC_B32` | Not converted | — | — | — |
@@ -697,36 +697,36 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 8 | `S_MAX_I32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
 | 9 | `S_MAX_U32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
 | 10 | `S_CSELECT_B32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
-| 11 | `S_CSELECT_B64` | Not converted | — | — | — |
+| 11 | `S_CSELECT_B64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 14 | `S_AND_B32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
-| 15 | `S_AND_B64` | Not converted | — | — | — |
+| 15 | `S_AND_B64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 16 | `S_OR_B32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
-| 17 | `S_OR_B64` | Not converted | — | — | — |
+| 17 | `S_OR_B64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 18 | `S_XOR_B32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
-| 19 | `S_XOR_B64` | Not converted | — | — | — |
+| 19 | `S_XOR_B64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 20 | `S_ANDN2_B32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
-| 21 | `S_ANDN2_B64` | Not converted | — | — | — |
+| 21 | `S_ANDN2_B64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 22 | `S_ORN2_B32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
-| 23 | `S_ORN2_B64` | Not converted | — | — | — |
+| 23 | `S_ORN2_B64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 24 | `S_NAND_B32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
-| 25 | `S_NAND_B64` | Not converted | — | — | — |
+| 25 | `S_NAND_B64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 26 | `S_NOR_B32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
-| 27 | `S_NOR_B64` | Not converted | — | — | — |
+| 27 | `S_NOR_B64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 28 | `S_XNOR_B32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
-| 29 | `S_XNOR_B64` | Not converted | — | — | — |
+| 29 | `S_XNOR_B64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 30 | `S_LSHL_B32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
-| 31 | `S_LSHL_B64` | Not converted | — | — | — |
+| 31 | `S_LSHL_B64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 32 | `S_LSHR_B32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
-| 33 | `S_LSHR_B64` | Not converted | — | — | — |
+| 33 | `S_LSHR_B64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 34 | `S_ASHR_I32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
-| 35 | `S_ASHR_I64` | Not converted | — | — | — |
+| 35 | `S_ASHR_I64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 36 | `S_BFM_B32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
-| 37 | `S_BFM_B64` | Not converted | — | — | — |
+| 37 | `S_BFM_B64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 38 | `S_MUL_I32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
 | 39 | `S_BFE_U32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
 | 40 | `S_BFE_I32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
-| 41 | `S_BFE_U64` | Not converted | — | — | — |
-| 42 | `S_BFE_I64` | Not converted | — | — | — |
+| 41 | `S_BFE_U64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
+| 42 | `S_BFE_I64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 44 | `S_ABSDIFF_I32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
 | 46 | `S_LSHL1_ADD_U32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
 | 47 | `S_LSHL2_ADD_U32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
@@ -758,8 +758,8 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 13 | `S_BITCMP1_B32` | Converted subset; fixture accepted | resolved compute and MSL graphics masked bit-one SCC test | fixture verified | fixture verified |
 | 14 | `S_BITCMP0_B64` | Not converted | — | — | — |
 | 15 | `S_BITCMP1_B64` | Not converted | — | — | — |
-| 18 | `S_CMP_EQ_U64` | Not converted | — | — | — |
-| 19 | `S_CMP_LG_U64` | Not converted | — | — | — |
+| 18 | `S_CMP_EQ_U64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
+| 19 | `S_CMP_LG_U64` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 
 ## SOPK
 
@@ -887,8 +887,8 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 49 | `V_RSQ_F64` | Not converted | — | — | — |
 | 51 | `V_SQRT_F32` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
 | 52 | `V_SQRT_F64` | Not converted | — | — | — |
-| 53 | `V_SIN_F32` | Not converted | — | — | — |
-| 54 | `V_COS_F32` | Not converted | — | — | — |
+| 53 | `V_SIN_F32` | Converted subset; acceptance pending | MSL exact quarter-turn reduction and compensated polynomial evaluation; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
+| 54 | `V_COS_F32` | Converted subset; acceptance pending | MSL exact quarter-turn reduction and compensated polynomial evaluation; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 55 | `V_NOT_B32` | Converted subset; fixture accepted | MSL uint complement; compute lane retention and graphics raw-word carrier | fixture verified | fixture verified |
 | 56 | `V_BFREV_B32` | Converted subset; fixture accepted | MSL uint bit reversal; compute lane retention and graphics raw-word carrier | fixture verified | fixture verified |
 | 57 | `V_FFBH_U32` | Converted subset; fixture accepted | MSL guarded leading-zero count; compute lane retention and graphics raw-word carrier | fixture verified | fixture verified |
@@ -920,11 +920,11 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 93 | `V_TRUNC_F16` | Converted subset; acceptance pending | MSL integer rounding/exponent extraction; compute and graphics; fixed numerical mode | local exhaustive binary16 test passed | acceptance pending |
 | 94 | `V_RNDNE_F16` | Converted subset; acceptance pending | MSL integer rounding/exponent extraction; compute and graphics; fixed numerical mode | local exhaustive binary16 test passed | acceptance pending |
 | 95 | `V_FRACT_F16` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
-| 96 | `V_SIN_F16` | Not converted | — | — | — |
-| 97 | `V_COS_F16` | Not converted | — | — | — |
-| 98 | `V_SAT_PK_U8_I16` | Not converted | — | — | — |
-| 99 | `V_CVT_NORM_I16_F16` | Not converted | — | — | — |
-| 100 | `V_CVT_NORM_U16_F16` | Not converted | — | — | — |
+| 96 | `V_SIN_F16` | Converted subset; acceptance pending | MSL exact quarter-turn reduction and compensated polynomial evaluation; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
+| 97 | `V_COS_F16` | Converted subset; acceptance pending | MSL exact quarter-turn reduction and compensated polynomial evaluation; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
+| 98 | `V_SAT_PK_U8_I16` | Converted subset; acceptance pending | MSL integer-exact conversion and packing helpers; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
+| 99 | `V_CVT_NORM_I16_F16` | Converted subset; acceptance pending | MSL integer-exact conversion and packing helpers; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
+| 100 | `V_CVT_NORM_U16_F16` | Converted subset; acceptance pending | MSL integer-exact conversion and packing helpers; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 101 | `V_SWAP_B32` | Not converted | — | — | — |
 | 104 | `V_SWAPREL_B32` | Not converted | — | — | — |
 
@@ -967,7 +967,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 43 | `V_FMAC_F32` | Not converted | — | — | — |
 | 44 | `V_FMAMK_F32` | Not converted | — | — | — |
 | 45 | `V_FMAAK_F32` | Not converted | — | — | — |
-| 47 | `V_CVT_PKRTZ_F16_F32` | Not converted | — | — | — |
+| 47 | `V_CVT_PKRTZ_F16_F32` | Converted subset; acceptance pending | MSL integer-exact conversion and packing helpers; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 50 | `V_ADD_F16` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
 | 51 | `V_SUB_F16` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
 | 52 | `V_SUBREV_F16` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
@@ -1202,7 +1202,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 294 | `V_SUB_NC_U32` | Converted subset; fixture accepted | MSL integer primitive; compute and graphics | fixture verified | fixture verified |
 | 295 | `V_SUBREV_NC_U32` | Converted subset; fixture accepted | MSL integer primitive; compute and graphics | fixture verified | fixture verified |
 | 299 | `V_FMAC_F32` | Not converted | — | — | — |
-| 303 | `V_CVT_PKRTZ_F16_F32` | Not converted | — | — | — |
+| 303 | `V_CVT_PKRTZ_F16_F32` | Converted subset; acceptance pending | MSL integer-exact conversion and packing helpers; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 306 | `V_ADD_F16` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
 | 307 | `V_SUB_F16` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
 | 308 | `V_SUBREV_F16` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
@@ -1300,8 +1300,8 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 433 | `V_RSQ_F64` | Not converted | — | — | — |
 | 435 | `V_SQRT_F32` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
 | 436 | `V_SQRT_F64` | Not converted | — | — | — |
-| 437 | `V_SIN_F32` | Not converted | — | — | — |
-| 438 | `V_COS_F32` | Not converted | — | — | — |
+| 437 | `V_SIN_F32` | Converted subset; acceptance pending | MSL exact quarter-turn reduction and compensated polynomial evaluation; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
+| 438 | `V_COS_F32` | Converted subset; acceptance pending | MSL exact quarter-turn reduction and compensated polynomial evaluation; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 439 | `V_NOT_B32` | Converted subset; fixture accepted | MSL integer primitive; compute and graphics | fixture verified | fixture verified |
 | 440 | `V_BFREV_B32` | Converted subset; fixture accepted | MSL integer primitive; compute and graphics | fixture verified | fixture verified |
 | 441 | `V_FFBH_U32` | Converted subset; fixture accepted | MSL integer primitive; compute and graphics | fixture verified | fixture verified |
@@ -1333,11 +1333,11 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 477 | `V_TRUNC_F16` | Converted subset; acceptance pending | MSL integer rounding/exponent extraction; compute and graphics; fixed numerical mode | local exhaustive binary16 test passed | acceptance pending |
 | 478 | `V_RNDNE_F16` | Converted subset; acceptance pending | MSL integer rounding/exponent extraction; compute and graphics; fixed numerical mode | local exhaustive binary16 test passed | acceptance pending |
 | 479 | `V_FRACT_F16` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
-| 480 | `V_SIN_F16` | Not converted | — | — | — |
-| 481 | `V_COS_F16` | Not converted | — | — | — |
-| 482 | `V_SAT_PK_U8_I16` | Not converted | — | — | — |
-| 483 | `V_CVT_NORM_I16_F16` | Not converted | — | — | — |
-| 484 | `V_CVT_NORM_U16_F16` | Not converted | — | — | — |
+| 480 | `V_SIN_F16` | Converted subset; acceptance pending | MSL exact quarter-turn reduction and compensated polynomial evaluation; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
+| 481 | `V_COS_F16` | Converted subset; acceptance pending | MSL exact quarter-turn reduction and compensated polynomial evaluation; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
+| 482 | `V_SAT_PK_U8_I16` | Converted subset; acceptance pending | MSL integer-exact conversion and packing helpers; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
+| 483 | `V_CVT_NORM_I16_F16` | Converted subset; acceptance pending | MSL integer-exact conversion and packing helpers; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
+| 484 | `V_CVT_NORM_U16_F16` | Converted subset; acceptance pending | MSL integer-exact conversion and packing helpers; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 512 | `V_INTERP_P1_F32` | Not converted | — | — | — |
 | 513 | `V_INTERP_P2_F32` | Not converted | — | — | — |
 | 514 | `V_INTERP_MOV_F32` | Not converted | — | — | — |
@@ -1356,8 +1356,8 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 781 | `V_ADD_NC_I16` | Converted subset; acceptance pending | MSL wrapping signed halfword arithmetic with retained destination; compute and graphics | local known-answer test passed | acceptance pending |
 | 782 | `V_SUB_NC_I16` | Converted subset; acceptance pending | MSL wrapping signed halfword arithmetic with retained destination; compute and graphics | local known-answer test passed | acceptance pending |
 | 785 | `V_PACK_B32_F16` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
-| 786 | `V_CVT_PKNORM_I16_F16` | Not converted | — | — | — |
-| 787 | `V_CVT_PKNORM_U16_F16` | Not converted | — | — | — |
+| 786 | `V_CVT_PKNORM_I16_F16` | Converted subset; acceptance pending | MSL integer-exact conversion and packing helpers; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
+| 787 | `V_CVT_PKNORM_U16_F16` | Converted subset; acceptance pending | MSL integer-exact conversion and packing helpers; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 788 | `V_LSHLREV_B16` | Converted subset; acceptance pending | MSL halfword arithmetic with old-destination snapshot; compute and graphics | local known-answer test passed | acceptance pending |
 | 832 | `V_MAD_U16` | Converted subset; acceptance pending | MSL integer expressions in compute and graphics | local known-answer test passed | acceptance pending |
 | 834 | `V_INTERP_P1LL_F16` | Not converted | — | — | — |
@@ -1386,8 +1386,8 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 868 | `V_BCNT_U32_B32` | Converted subset; fixture accepted | MSL uint population count plus wrapping accumulator; compute and graphics | fixture verified | fixture verified |
 | 869 | `V_MBCNT_LO_U32_B32` | Converted subset; fixture accepted | MSL count low-half SRC0 bits below the configured guest lane and add SRC1 with uint wrapping; lane-aware comparison recomputation | fixture verified | fixture verified |
 | 870 | `V_MBCNT_HI_U32_B32` | Converted subset; fixture accepted | MSL copy SRC1 under Wave32 or add high-half prefix count under Wave64; EXEC destination retention and lane-aware replay | fixture verified | fixture verified |
-| 872 | `V_CVT_PKNORM_I16_F32` | Not converted | — | — | — |
-| 873 | `V_CVT_PKNORM_U16_F32` | Not converted | — | — | — |
+| 872 | `V_CVT_PKNORM_I16_F32` | Converted subset; acceptance pending | MSL integer-exact conversion and packing helpers; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
+| 873 | `V_CVT_PKNORM_U16_F32` | Converted subset; acceptance pending | MSL integer-exact conversion and packing helpers; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 874 | `V_CVT_PK_U16_U32` | Converted subset; acceptance pending | MSL integer expressions in compute and graphics | local known-answer test passed | acceptance pending |
 | 875 | `V_CVT_PK_I16_I32` | Converted subset; acceptance pending | MSL integer expressions in compute and graphics | local known-answer test passed | acceptance pending |
 | 877 | `V_ADD3_U32` | Converted subset; fixture accepted | MSL uint wrapping three-input addition; compute lane retention and graphics raw-word carrier | fixture verified | fixture verified |

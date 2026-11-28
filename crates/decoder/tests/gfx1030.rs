@@ -477,6 +477,12 @@ fn reference_op(instruction: Instruction) -> Op {
         Instruction::ScalarConditionalMoveImmediateI32 { dst, immediate } => {
             Op::ScalarConditionalMoveImmediate(dst, immediate)
         }
+        Instruction::ScalarWide {
+            op,
+            dst,
+            src0,
+            src1,
+        } => Op::ScalarWide(op.code(), dst, src0, src1),
         Instruction::ScalarUnary { op, dst, src } => Op::ScalarUnary(
             match op {
                 ScalarUnaryOp::NotB32 => ScalarUnary::Not,
@@ -1052,6 +1058,9 @@ fn compares_fixture_instructions_against_llvm() {
         include_bytes!("../../../fixtures/rdna2/float-convert.bin"),
         include_bytes!("../../../fixtures/rdna2/float-select.bin"),
         include_bytes!("../../../fixtures/rdna2/float-math.bin"),
+        include_bytes!("../../../fixtures/rdna2/normalized-packing.bin"),
+        include_bytes!("../../../fixtures/rdna2/scalar-wide.bin"),
+        include_bytes!("../../../fixtures/rdna2/trig.bin"),
         include_bytes!("../../../fixtures/rdna2/vector-compare.bin"),
         high_registers,
         &matrix,
@@ -1071,7 +1080,7 @@ fn compares_fixture_instructions_against_llvm() {
         count += compare_against_llvm(fixture, &mut forms);
     }
     // VOP3 move canonicalizes to the existing e32 move IR mnemonic.
-    assert_eq!(forms.len(), 351, "forms compared: {forms:?}");
+    assert_eq!(forms.len(), 401, "forms compared: {forms:?}");
     eprintln!(
         "{count} three-way instruction comparisons across {} forms",
         forms.len()
