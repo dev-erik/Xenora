@@ -11,11 +11,11 @@ For the Xbox Series X|S target and non-shader requirements, see the [master comp
 | Status | Forms | Meaning |
 | --- | ---: | --- |
 | Converted subset; fixture accepted | 122 | Translation is recorded and the status registry records accepted native fixture evidence; only the documented operand subset is covered. |
-| Converted subset; acceptance pending | 158 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
+| Converted subset; acceptance pending | 178 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
 | Decoded; translation evidence unrecorded | 5 | The decoder lists the form, but no translation evidence row is recorded. This is an evidence gap, not proof that lowering is absent. |
-| Not converted | 1180 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
+| Not converted | 1160 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
 
-**Decoder coverage: 285/1465. Not yet decoded: 1180.**
+**Decoder coverage: 305/1465. Not yet decoded: 1160.**
 
 No row means “all operand modes complete.” Sources, literals, modifiers, register widths, execution masks, graphics versus compute applicability, control-flow interactions and numerical behavior still require their own contracts and tests. This list covers the pinned inventory, not every future AMD instruction or every Xbox graphics method.
 
@@ -29,14 +29,14 @@ The partition below includes SOPP control flow and memory families alongside ari
 
 | Workstream | Total forms | Decoded | Not decoded |
 | --- | ---: | ---: | ---: |
-| S3.1 Arithmetic | 480 | 240 | 240 |
+| S3.1 Arithmetic | 480 | 260 | 220 |
 | S3.2 Control flow | 24 | 8 | 16 |
 | S3.3 Masks / comparisons | 419 | 12 | 407 |
 | S3.4 Wave / lane | 11 | 11 | 0 |
 | S3.5 Memory / interfaces | 509 | 14 | 495 |
 | State / assignment pending | 22 | 0 | 22 |
 
-**240/480 arithmetic forms decoded is not 240 accepted or fully converted forms.** This distinction corrects the earlier shorthand used in progress updates.
+**260/480 arithmetic forms decoded is not 260 accepted or fully converted forms.** This distinction corrects the earlier shorthand used in progress updates.
 
 ## Families
 
@@ -57,9 +57,9 @@ The partition below includes SOPP control flow and memory families alongside ari
 | [SOPK](#sopk) | 27 | 18 | 0 | 0 | 9 |
 | [SOPP](#sopp) | 36 | 7 | 2 | 0 | 27 |
 | [VINTRP](#vintrp) | 3 | 0 | 0 | 2 | 1 |
-| [VOP1](#vop1) | 81 | 7 | 14 | 0 | 60 |
+| [VOP1](#vop1) | 81 | 7 | 24 | 0 | 50 |
 | [VOP2](#vop2) | 47 | 7 | 13 | 0 | 27 |
-| [VOP3](#vop3) | 416 | 64 | 42 | 0 | 310 |
+| [VOP3](#vop3) | 416 | 64 | 52 | 0 | 300 |
 | [VOP3P](#vop3p) | 29 | 0 | 20 | 0 | 9 |
 | [VOP3SDST](#vop3sdst) | 10 | 0 | 0 | 0 | 10 |
 | [VOPC](#vopc) | 190 | 0 | 12 | 0 | 178 |
@@ -851,12 +851,12 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 2 | `V_READFIRSTLANE_B32` | Converted subset; fixture accepted | MSL selected-lane snapshot replay under validated Wave32 or complete-wave Wave64 launch; captured scalar results; graphics rejected | fixture verified | fixture verified |
 | 3 | `V_CVT_I32_F64` | Not converted | — | — | — |
 | 4 | `V_CVT_F64_I32` | Not converted | — | — | — |
-| 5 | `V_CVT_F32_I32` | Not converted | — | — | — |
-| 6 | `V_CVT_F32_U32` | Not converted | — | — | — |
-| 7 | `V_CVT_U32_F32` | Not converted | — | — | — |
-| 8 | `V_CVT_I32_F32` | Not converted | — | — | — |
-| 10 | `V_CVT_F16_F32` | Not converted | — | — | — |
-| 11 | `V_CVT_F32_F16` | Not converted | — | — | — |
+| 5 | `V_CVT_F32_I32` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
+| 6 | `V_CVT_F32_U32` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
+| 7 | `V_CVT_U32_F32` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
+| 8 | `V_CVT_I32_F32` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
+| 10 | `V_CVT_F16_F32` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
+| 11 | `V_CVT_F32_F16` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
 | 12 | `V_CVT_RPI_I32_F32` | Not converted | — | — | — |
 | 13 | `V_CVT_FLR_I32_F32` | Not converted | — | — | — |
 | 14 | `V_CVT_OFF_F32_I4` | Converted subset; acceptance pending | MSL integer rounding or exact signed-nibble scaling; compute and graphics | local known-answer test passed | acceptance pending |
@@ -897,15 +897,15 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 60 | `V_FREXP_EXP_I32_F64` | Not converted | — | — | — |
 | 61 | `V_FREXP_MANT_F64` | Not converted | — | — | — |
 | 62 | `V_FRACT_F64` | Not converted | — | — | — |
-| 63 | `V_FREXP_EXP_I32_F32` | Not converted | — | — | — |
-| 64 | `V_FREXP_MANT_F32` | Not converted | — | — | — |
+| 63 | `V_FREXP_EXP_I32_F32` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
+| 64 | `V_FREXP_MANT_F32` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
 | 65 | `V_CLREXCP` | Not converted | — | — | — |
 | 66 | `V_MOVRELD_B32` | Not converted | — | — | — |
 | 67 | `V_MOVRELS_B32` | Not converted | — | — | — |
 | 68 | `V_MOVRELSD_B32` | Not converted | — | — | — |
 | 72 | `V_MOVRELSD_2_B32` | Not converted | — | — | — |
-| 80 | `V_CVT_F16_U16` | Not converted | — | — | — |
-| 81 | `V_CVT_F16_I16` | Not converted | — | — | — |
+| 80 | `V_CVT_F16_U16` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
+| 81 | `V_CVT_F16_I16` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
 | 82 | `V_CVT_U16_F16` | Not converted | — | — | — |
 | 83 | `V_CVT_I16_F16` | Not converted | — | — | — |
 | 84 | `V_RCP_F16` | Not converted | — | — | — |
@@ -1264,12 +1264,12 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 386 | `V_READFIRSTLANE_B32` | Converted subset; fixture accepted | MSL selected-lane snapshot replay sharing the VOP1 launch and execution contract | fixture verified | fixture verified |
 | 387 | `V_CVT_I32_F64` | Not converted | — | — | — |
 | 388 | `V_CVT_F64_I32` | Not converted | — | — | — |
-| 389 | `V_CVT_F32_I32` | Not converted | — | — | — |
-| 390 | `V_CVT_F32_U32` | Not converted | — | — | — |
-| 391 | `V_CVT_U32_F32` | Not converted | — | — | — |
-| 392 | `V_CVT_I32_F32` | Not converted | — | — | — |
-| 394 | `V_CVT_F16_F32` | Not converted | — | — | — |
-| 395 | `V_CVT_F32_F16` | Not converted | — | — | — |
+| 389 | `V_CVT_F32_I32` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
+| 390 | `V_CVT_F32_U32` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
+| 391 | `V_CVT_U32_F32` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
+| 392 | `V_CVT_I32_F32` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
+| 394 | `V_CVT_F16_F32` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
+| 395 | `V_CVT_F32_F16` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
 | 396 | `V_CVT_RPI_I32_F32` | Not converted | — | — | — |
 | 397 | `V_CVT_FLR_I32_F32` | Not converted | — | — | — |
 | 398 | `V_CVT_OFF_F32_I4` | Converted subset; acceptance pending | MSL integer rounding or exact signed-nibble scaling; compute and graphics | local known-answer test passed | acceptance pending |
@@ -1310,15 +1310,15 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 444 | `V_FREXP_EXP_I32_F64` | Not converted | — | — | — |
 | 445 | `V_FREXP_MANT_F64` | Not converted | — | — | — |
 | 446 | `V_FRACT_F64` | Not converted | — | — | — |
-| 447 | `V_FREXP_EXP_I32_F32` | Not converted | — | — | — |
-| 448 | `V_FREXP_MANT_F32` | Not converted | — | — | — |
+| 447 | `V_FREXP_EXP_I32_F32` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
+| 448 | `V_FREXP_MANT_F32` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
 | 449 | `V_CLREXCP` | Not converted | — | — | — |
 | 450 | `V_MOVRELD_B32` | Not converted | — | — | — |
 | 451 | `V_MOVRELS_B32` | Not converted | — | — | — |
 | 452 | `V_MOVRELSD_B32` | Not converted | — | — | — |
 | 456 | `V_MOVRELSD_2_B32` | Not converted | — | — | — |
-| 464 | `V_CVT_F16_U16` | Not converted | — | — | — |
-| 465 | `V_CVT_F16_I16` | Not converted | — | — | — |
+| 464 | `V_CVT_F16_U16` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
+| 465 | `V_CVT_F16_I16` | Converted subset; acceptance pending | MSL integer-bit conversion/decomposition; compute and graphics | local known-answer and boundary sweep tests passed | acceptance pending |
 | 466 | `V_CVT_U16_F16` | Not converted | — | — | — |
 | 467 | `V_CVT_I16_F16` | Not converted | — | — | — |
 | 468 | `V_RCP_F16` | Not converted | — | — | — |

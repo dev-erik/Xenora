@@ -1956,3 +1956,12 @@ Five unary operations (`V_FLOOR_F16`, `V_CEIL_F16`, `V_TRUNC_F16`,
 compute and graphics. They read the low source half and merge the result into
 an initialized destination's low half. The [numerical contract](shaders/msl.md#fixed-mode-binary16-rounding-and-exponent-extraction)
 defines subnormals, NaNs, exponent results and rejected mode changes.
+
+### Fixed-mode float conversions and decomposition
+
+Twenty e32/e64 default VGPR forms support signed/unsigned integer↔FP32,
+FP16↔FP32, signed/unsigned 16-bit integer→FP16, and FP32 frexp decomposition.
+The [conversion contract](shaders/msl.md#fixed-mode-float-conversions-and-decomposition)
+specifies nearest-even float results, saturating/truncating integer results,
+NaNs and denormals. Only binary16 outputs retain destination high halves.
+Guest numerical MODE and exception state remain unsupported.

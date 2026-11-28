@@ -309,6 +309,27 @@ impl VectorBitBinaryOp {
 /// Value-only three-source 32-bit vector operation.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum VectorTernaryOp {
+    /// `v_cvt_f32_i32`; default VGPR operands and fixed numerical mode.
+    CvtF32I32 { wide: bool },
+    /// `v_cvt_f32_u32`; default VGPR operands and fixed numerical mode.
+    CvtF32U32 { wide: bool },
+    /// `v_cvt_u32_f32`; default VGPR operands and fixed numerical mode.
+    CvtU32F32 { wide: bool },
+    /// `v_cvt_i32_f32`; default VGPR operands and fixed numerical mode.
+    CvtI32F32 { wide: bool },
+    /// `v_cvt_f16_f32`; default VGPR operands and fixed numerical mode.
+    CvtF16F32 { wide: bool },
+    /// `v_cvt_f32_f16`; default VGPR operands and fixed numerical mode.
+    CvtF32F16 { wide: bool },
+    /// `v_frexp_exp_i32_f32`; default VGPR operands and fixed numerical mode.
+    FrexpExpI32F32 { wide: bool },
+    /// `v_frexp_mant_f32`; default VGPR operands and fixed numerical mode.
+    FrexpMantF32 { wide: bool },
+    /// `v_cvt_f16_u16`; default VGPR operands and fixed numerical mode.
+    CvtF16U16 { wide: bool },
+    /// `v_cvt_f16_i16`; default VGPR operands and fixed numerical mode.
+    CvtF16I16 { wide: bool },
+
     /// `v_frexp_exp_i16_f16`; fixed numerical mode, retained destination high half.
     FrexpExpI16F16 { wide: bool },
     /// `v_floor_f16`; fixed numerical mode, retained destination high half.
@@ -430,6 +451,9 @@ impl VectorTernaryOp {
         matches!(
             self,
             Self::MadU16
+                | Self::CvtF16F32 { .. }
+                | Self::CvtF16U16 { .. }
+                | Self::CvtF16I16 { .. }
                 | Self::FrexpExpI16F16 { .. }
                 | Self::FloorF16 { .. }
                 | Self::CeilF16 { .. }
@@ -469,6 +493,26 @@ impl VectorTernaryOp {
             Self::TruncF16 { wide: true } => "v_trunc_f16_e64",
             Self::RoundEvenF16 { wide: false } => "v_rndne_f16_e32",
             Self::RoundEvenF16 { wide: true } => "v_rndne_f16_e64",
+            Self::CvtF32I32 { wide: false } => "v_cvt_f32_i32_e32",
+            Self::CvtF32I32 { wide: true } => "v_cvt_f32_i32_e64",
+            Self::CvtF32U32 { wide: false } => "v_cvt_f32_u32_e32",
+            Self::CvtF32U32 { wide: true } => "v_cvt_f32_u32_e64",
+            Self::CvtU32F32 { wide: false } => "v_cvt_u32_f32_e32",
+            Self::CvtU32F32 { wide: true } => "v_cvt_u32_f32_e64",
+            Self::CvtI32F32 { wide: false } => "v_cvt_i32_f32_e32",
+            Self::CvtI32F32 { wide: true } => "v_cvt_i32_f32_e64",
+            Self::CvtF16F32 { wide: false } => "v_cvt_f16_f32_e32",
+            Self::CvtF16F32 { wide: true } => "v_cvt_f16_f32_e64",
+            Self::CvtF32F16 { wide: false } => "v_cvt_f32_f16_e32",
+            Self::CvtF32F16 { wide: true } => "v_cvt_f32_f16_e64",
+            Self::FrexpExpI32F32 { wide: false } => "v_frexp_exp_i32_f32_e32",
+            Self::FrexpExpI32F32 { wide: true } => "v_frexp_exp_i32_f32_e64",
+            Self::FrexpMantF32 { wide: false } => "v_frexp_mant_f32_e32",
+            Self::FrexpMantF32 { wide: true } => "v_frexp_mant_f32_e64",
+            Self::CvtF16U16 { wide: false } => "v_cvt_f16_u16_e32",
+            Self::CvtF16U16 { wide: true } => "v_cvt_f16_u16_e64",
+            Self::CvtF16I16 { wide: false } => "v_cvt_f16_i16_e32",
+            Self::CvtF16I16 { wide: true } => "v_cvt_f16_i16_e64",
             Self::MadU16 => "v_mad_u16",
             Self::Min3I16 => "v_min3_i16",
             Self::Min3U16 => "v_min3_u16",
@@ -1251,6 +1295,16 @@ impl fmt::Display for Instruction {
                     | VectorTernaryOp::CeilF16 { .. }
                     | VectorTernaryOp::TruncF16 { .. }
                     | VectorTernaryOp::RoundEvenF16 { .. }
+                    | VectorTernaryOp::CvtF32I32 { .. }
+                    | VectorTernaryOp::CvtF32U32 { .. }
+                    | VectorTernaryOp::CvtU32F32 { .. }
+                    | VectorTernaryOp::CvtI32F32 { .. }
+                    | VectorTernaryOp::CvtF16F32 { .. }
+                    | VectorTernaryOp::CvtF32F16 { .. }
+                    | VectorTernaryOp::FrexpExpI32F32 { .. }
+                    | VectorTernaryOp::FrexpMantF32 { .. }
+                    | VectorTernaryOp::CvtF16U16 { .. }
+                    | VectorTernaryOp::CvtF16I16 { .. }
                     | VectorTernaryOp::OffsetF32I4 { .. }
                     | VectorTernaryOp::TruncF32 { .. }
                     | VectorTernaryOp::CeilF32 { .. }

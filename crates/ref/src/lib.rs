@@ -687,6 +687,86 @@ pub fn execute_with_wave_config(
     Ok(output)
 }
 
+// Public fixed numerical contract. This reference uses host arithmetic and a
+// nearest-value search for half precision, independently of the MSL bit paths.
+fn conversion_half_value(h: u32) -> f64 {
+    let exponent = (h >> 10) & 31;
+    let fraction = h & 1023;
+    if exponent == 0 {
+        f64::from(fraction) * 2f64.powi(-24)
+    } else {
+        f64::from(1024 + fraction) * 2f64.powi(exponent as i32 - 25)
+    }
+}
+fn conversion_to_half(bits: u32) -> u32 {
+    let sign = (bits >> 16) & 0x8000;
+    let x = f64::from(f32::from_bits(bits)).abs();
+    if x.is_nan() {
+        return sign | 0x7e00 | ((bits >> 13) & 1023);
+    }
+    if x >= 65520.0 {
+        return sign | 0x7c00;
+    }
+    let (mut lo, mut hi) = (0u32, 0x7bffu32);
+    while lo < hi {
+        let mid = (lo + hi).div_ceil(2);
+        if conversion_half_value(mid) <= x {
+            lo = mid;
+        } else {
+            hi = mid - 1;
+        }
+    }
+    if lo == 0x7bff {
+        return sign | lo;
+    }
+    let below = x - conversion_half_value(lo);
+    let above = conversion_half_value(lo + 1) - x;
+    sign | if above < below || (above == below && lo & 1 != 0) {
+        lo + 1
+    } else {
+        lo
+    }
+}
+fn execute_conversion(opcode: u8, a: u32) -> u32 {
+    let x = f32::from_bits(a);
+    match opcode {
+        5 => (a as i32 as f32).to_bits(),
+        6 => (a as f32).to_bits(),
+        7 => x as u32,
+        8 => x as i32 as u32,
+        10 => conversion_to_half(a),
+        11 => {
+            let h = a & 65535;
+            let sign = (h & 0x8000) << 16;
+            if h & 0x7c00 == 0x7c00 {
+                sign | 0x7f800000
+                    | if h & 1023 == 0 {
+                        0
+                    } else {
+                        0x400000 | ((h & 1023) << 13)
+                    }
+            } else {
+                sign | (conversion_half_value(h & 0x7fff) as f32).to_bits()
+            }
+        }
+        63 | 64 => {
+            if x == 0.0 || !x.is_finite() {
+                if opcode == 63 { 0 } else { a }
+            } else {
+                let exponent = f64::from(x).abs().log2().floor() as i32 + 1;
+                if opcode == 63 {
+                    exponent as u32
+                } else {
+                    ((f64::from(x) / 2f64.powi(exponent)) as f32).to_bits()
+                }
+            }
+        }
+        80 => conversion_to_half((a as u16 as f32).to_bits()),
+        81 => conversion_to_half((a as i16 as f32).to_bits()),
+        _ => unreachable!("conversion opcode"),
+    }
+}
+
 fn error(offset: usize, detail: &'static str) -> ReferenceError {
     ReferenceError { offset, detail }
 }
@@ -717,8 +797,8 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
             .map(|b| u32::from_le_bytes(b.try_into().unwrap()));
         let (op, length) = match bytes {
             _ if unary_word.is_some_and(|w| {
-                (w >> 25 == 63 && matches!((w >> 9) & 255, 14 | 33..=36 | 90..=94))
-                    || (w >> 26 == 53 && matches!((w >> 16) & 1023, 398 | 417..=420 | 474..=478))
+                (w >> 25 == 63 && matches!((w >> 9) & 255, 5..=8 | 10..=11 | 14 | 33..=36 | 63..=64 | 80..=81 | 90..=94))
+                    || (w >> 26 == 53 && matches!((w >> 16) & 1023, 389..=392 | 394..=395 | 398 | 417..=420 | 447..=448 | 464..=465 | 474..=478))
             }) =>
             {
                 let w = unary_word.unwrap();
@@ -2696,7 +2776,14 @@ fn execute_wave(
                             total as u32
                         }
                         Op::VectorTernary(VectorTernary::FloatUnary(opcode), ..) => {
-                            if opcode >= 90 {
+                            if matches!(opcode,5..=8|10..=11|63..=64|80..=81) {
+                                let result = execute_conversion(opcode, a);
+                                if matches!(opcode, 10 | 80 | 81) {
+                                    (read(lane, dst)? & 0xffff0000) | result
+                                } else {
+                                    result
+                                }
+                            } else if opcode >= 90 {
                                 let h = a & 65535;
                                 let sign = h & 0x8000;
                                 let mag = h & 0x7fff;

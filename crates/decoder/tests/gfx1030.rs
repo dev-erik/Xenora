@@ -694,6 +694,36 @@ fn reference_op(instruction: Instruction) -> Op {
                 xenora_decoder::VectorTernaryOp::RoundEvenF16 { .. } => {
                     xenora_ref::VectorTernary::FloatUnary(94)
                 }
+                xenora_decoder::VectorTernaryOp::CvtF32I32 { .. } => {
+                    xenora_ref::VectorTernary::FloatUnary(5)
+                }
+                xenora_decoder::VectorTernaryOp::CvtF32U32 { .. } => {
+                    xenora_ref::VectorTernary::FloatUnary(6)
+                }
+                xenora_decoder::VectorTernaryOp::CvtU32F32 { .. } => {
+                    xenora_ref::VectorTernary::FloatUnary(7)
+                }
+                xenora_decoder::VectorTernaryOp::CvtI32F32 { .. } => {
+                    xenora_ref::VectorTernary::FloatUnary(8)
+                }
+                xenora_decoder::VectorTernaryOp::CvtF16F32 { .. } => {
+                    xenora_ref::VectorTernary::FloatUnary(10)
+                }
+                xenora_decoder::VectorTernaryOp::CvtF32F16 { .. } => {
+                    xenora_ref::VectorTernary::FloatUnary(11)
+                }
+                xenora_decoder::VectorTernaryOp::FrexpExpI32F32 { .. } => {
+                    xenora_ref::VectorTernary::FloatUnary(63)
+                }
+                xenora_decoder::VectorTernaryOp::FrexpMantF32 { .. } => {
+                    xenora_ref::VectorTernary::FloatUnary(64)
+                }
+                xenora_decoder::VectorTernaryOp::CvtF16U16 { .. } => {
+                    xenora_ref::VectorTernary::FloatUnary(80)
+                }
+                xenora_decoder::VectorTernaryOp::CvtF16I16 { .. } => {
+                    xenora_ref::VectorTernary::FloatUnary(81)
+                }
                 xenora_decoder::VectorTernaryOp::OffsetF32I4 { .. } => {
                     xenora_ref::VectorTernary::FloatUnary(14)
                 }
@@ -994,6 +1024,7 @@ fn compares_fixture_instructions_against_llvm() {
         include_bytes!("../../../fixtures/rdna2/halfword-ternary.bin"),
         include_bytes!("../../../fixtures/rdna2/float-round.bin"),
         include_bytes!("../../../fixtures/rdna2/half-round.bin"),
+        include_bytes!("../../../fixtures/rdna2/float-convert.bin"),
         include_bytes!("../../../fixtures/rdna2/vector-compare.bin"),
         high_registers,
         &matrix,
@@ -1013,7 +1044,7 @@ fn compares_fixture_instructions_against_llvm() {
         count += compare_against_llvm(fixture, &mut forms);
     }
     // VOP3 move canonicalizes to the existing e32 move IR mnemonic.
-    assert_eq!(forms.len(), 261, "forms compared: {forms:?}");
+    assert_eq!(forms.len(), 281, "forms compared: {forms:?}");
     eprintln!(
         "{count} three-way instruction comparisons across {} forms",
         forms.len()

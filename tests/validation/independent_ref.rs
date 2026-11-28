@@ -958,7 +958,14 @@ fn lane_step(
                 (read_vgpr(lane, dst, offset)? / 65536) * 65536 + value.rem_euclid(65536) as u32
             }
             Insn::VFloatUnary(opcode, ..) => {
-                if opcode >= 90 {
+                if matches!(opcode,5..=8|10..=11|63..=64|80..=81) {
+                    let result = conversion_result(opcode, a);
+                    if matches!(opcode, 10 | 80 | 81) {
+                        (read_vgpr(lane, dst, offset)? / 65536) * 65536 + result
+                    } else {
+                        result
+                    }
+                } else if opcode >= 90 {
                     let h = a % 65536;
                     let negative = h >= 32768;
                     let mag = h % 32768;
@@ -1868,8 +1875,12 @@ fn decode_one(code: &[u8], offset: usize) -> Result<(Insn, usize), String> {
         ));
     }
     let short = (first / 512) % 256;
-    let wide = first / 67108864 == 53 && matches!(opcode, 398 | 417..=420 | 474..=478);
-    if wide || (first / 33554432 == 63 && matches!(short, 14 | 33..=36 | 90..=94)) {
+    let wide = first / 67108864 == 53
+        && matches!(opcode, 389..=392 | 394..=395 | 398 | 417..=420 | 447..=448 | 464..=465 | 474..=478);
+    if wide
+        || (first / 33554432 == 63
+            && matches!(short, 5..=8 | 10..=11 | 14 | 33..=36 | 63..=64 | 80..=81 | 90..=94))
+    {
         let (op, dst, src, len) = if wide {
             let second = word(code, offset + 4)?;
             if (first / 256) % 256 != 0 || second / 512 != 65664 {
@@ -2819,5 +2830,143 @@ mod cmpk_tests {
                 assert!(decode(&code[..length]).is_err());
             }
         }
+    }
+}
+
+// Independent mathematical format quantization. No ISA or compiler helpers.
+fn conversion_value(word: u32, half: bool) -> f64 {
+    let (width, bias) = if half {
+        (10u32, 15i32)
+    } else {
+        (23u32, 127i32)
+    };
+    let sign_bit = if half { 32768 } else { 2147483648 };
+    let fraction_unit = 2u32.pow(width);
+    let magnitude = word % sign_bit;
+    let exponent = magnitude / fraction_unit;
+    let fraction = magnitude % fraction_unit;
+    let significand = fraction + if exponent == 0 { 0 } else { fraction_unit };
+    let power = if exponent == 0 {
+        1 - bias
+    } else {
+        exponent as i32 - bias
+    } - width as i32;
+    f64::from(significand) * 2f64.powi(power) * if word & sign_bit == 0 { 1.0 } else { -1.0 }
+}
+fn quantize_conversion(value: f64, half: bool) -> u32 {
+    let sign = if value.is_sign_negative() {
+        if half { 32768 } else { 2147483648 }
+    } else {
+        0
+    };
+    let magnitude = value.abs();
+    if magnitude == 0.0 {
+        return sign;
+    }
+    let (width, bias) = if half { (10, 15) } else { (23, 127) };
+    if half && magnitude >= 65520.0 {
+        return sign + 31744;
+    }
+    if half && magnitude < 2f64.powi(-14) {
+        return sign + (magnitude * 2f64.powi(24)).round_ties_even() as u32;
+    }
+    let mut exponent = magnitude.log2().floor() as i32;
+    let mut significand = (magnitude * 2f64.powi(width - exponent)).round_ties_even() as u32;
+    if significand == 2u32.pow((width + 1) as u32) {
+        exponent += 1;
+        significand /= 2;
+    }
+    sign + (exponent + bias) as u32 * 2u32.pow(width as u32) + significand - 2u32.pow(width as u32)
+}
+fn conversion_result(opcode: u8, a: u32) -> u32 {
+    let nan = a % 2147483648 > 2139095040;
+    let infinity = a % 2147483648 == 2139095040;
+    let x = conversion_value(a, false);
+    match opcode {
+        5 => quantize_conversion(
+            if a >= 2147483648 {
+                f64::from(a) - 4294967296.0
+            } else {
+                f64::from(a)
+            },
+            false,
+        ),
+        6 => quantize_conversion(f64::from(a), false),
+        7 | 8 => {
+            if nan {
+                0
+            } else {
+                let (lower, upper) = if opcode == 7 {
+                    (0.0, 4294967295.0)
+                } else {
+                    (-2147483648.0, 2147483647.0)
+                };
+                x.trunc().max(lower).min(upper) as i64 as u32
+            }
+        }
+        10 => {
+            if nan {
+                ((a / 65536) & 32768) | 32256 | ((a / 8192) % 1024)
+            } else if infinity {
+                ((a / 65536) & 32768) | 31744
+            } else {
+                quantize_conversion(x, true)
+            }
+        }
+        11 => {
+            let h = a % 65536;
+            if (h / 1024) % 32 == 31 {
+                (h / 32768) * 2147483648
+                    + 2139095040
+                    + if h.is_multiple_of(1024) {
+                        0
+                    } else {
+                        ((h % 1024) * 8192) | 4194304
+                    }
+            } else {
+                (conversion_value(h, true) as f32).to_bits()
+            }
+        }
+        63 | 64 => {
+            if a.is_multiple_of(2147483648) || nan || infinity {
+                if opcode == 63 { 0 } else { a }
+            } else {
+                let mut magnitude = x.abs();
+                let mut exponent = 0i32;
+                while magnitude >= 1.0 {
+                    magnitude /= 2.0;
+                    exponent += 1;
+                }
+                while magnitude < 0.5 {
+                    magnitude *= 2.0;
+                    exponent -= 1;
+                }
+                if opcode == 63 {
+                    exponent as u32
+                } else {
+                    quantize_conversion(
+                        if a >= 2147483648 {
+                            -magnitude
+                        } else {
+                            magnitude
+                        },
+                        false,
+                    )
+                }
+            }
+        }
+        80 => quantize_conversion(f64::from(a % 65536), true),
+        81 => {
+            let half = a % 65536;
+            quantize_conversion(
+                if half >= 32768 {
+                    f64::from(half) - 65536.0
+                } else {
+                    f64::from(half)
+                },
+                true,
+            )
+        }
+        _ => unreachable!("conversion opcode"),
     }
 }

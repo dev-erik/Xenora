@@ -2235,3 +2235,69 @@ export MTL_SHADER_VALIDATION_REPORT_TO_STDERR=1 MTL_SHADER_VALIDATION_ABORT_ON_F
 cargo test -p xenora-semantic-review --test half_round -- --include-ignored --test-threads=1
 cargo test -p xenora-metal --features gpu-tests --test native_compute half_round_graphics
 ```
+
+## Stage 3.1 batch: float conversions and decomposition
+
+28 November 2026. Added twenty e32/e64 forms covering `V_CVT_F32_I32`,
+`V_CVT_F32_U32`, `V_CVT_U32_F32`, `V_CVT_I32_F32`, `V_CVT_F16_F32`,
+`V_CVT_F32_F16`, `V_FREXP_EXP_I32_F32`, `V_FREXP_MANT_F32`,
+`V_CVT_F16_U16` and `V_CVT_F16_I16`.
+S3.1 now has **260/480 decoded, 220 undecoded**; the full inventory has
+**305/1465 decoded**. These are implemented operand subsets, not exhaustive
+mode coverage or independent acceptance.
+
+The [fixed conversion contract](../shaders/msl.md#fixed-mode-float-conversions-and-decomposition)
+defines nearest-even float results, truncating/saturating integer results,
+NaN handling and retained halves. Metal uses integer register-bit operations.
+Guest MODE changes, exception state and non-default operands remain unsupported.
+
+Local evidence:
+
+- Decoder tests failed before implementation. Final tests cover all 512 source
+  selectors, four destination boundaries, lengths and modifiers, plus **80 exact
+  LLVM encoding rows** for the twenty forms.
+- **44 original literal answer rows** cover signed/unsigned limits, zeros,
+  subnormal boundaries, overflow, NaN payloads and round-to-even ties. Expected
+  words were calculated independently of the Rust references and production MSL.
+- For FP16→FP32 and both 16-bit integer→FP16 operations, both encodings test all
+  **65,536 low-half input patterns**, with varied upper source halves.
+- Each full-width operation checks **22,528 inputs**: every exponent with twelve
+  fraction boundaries and both signs, plus 16,384 deterministic full-word samples.
+  FP32→FP16 additionally checks every midpoint between adjacent finite positive
+  binary16 values, its neighboring FP32 words and corresponding negative values:
+  **212,986 total inputs per encoding**. Overflow ties have literal answers.
+- The primary reference uses host arithmetic and a nearest-value search for half
+  conversion. The secondary reconstructs mathematical values and quantizes them
+  separately. Neither interpreter shares the MSL integer conversion helpers.
+- **452 native compute dispatches** pass with Metal API and shader validation:
+  180 fixed-answer cases for aliasing, high destinations and full/sparse/empty EXEC,
+  plus 272 sweep dispatches. Partial final waves are included.
+- **1,760 exact R32Uint graphics readbacks** pass. Separate compute and graphics
+  tests require initialized upper destination halves only for binary16 outputs;
+  full-word results can write an uninitialized destination under full EXEC.
+- Deliberately reversing the FP32→FP16 tie-parity rule fails native opcode 10
+  readback. The source was restored byte-for-byte before final native validation.
+- Five-package CPU regression: **1,045 passed, 0 failed, 97 ignored**. Ignored
+  tests are not native evidence. Workspace all-target/all-feature Clippy passes.
+  Three lint-only reference expressions were simplified after that CPU run;
+  the conversion CPU/native tests were rerun after those equivalent edits.
+- The full **34-test LLVM oracle** passes, including 281 canonical fixture names.
+  Generated documentation, fixture assembly, formatting, whitespace, 22 claims
+  and dependency direction for five graphics crates also pass.
+
+Independent semantic acceptance remains pending. This is synthetic validation
+against a public-source numerical contract, not Xbox hardware evidence. The full
+workspace test suite and full GPU wrapper were not run for this batch. Local logs
+are under `artifacts/s31-float-convert/`.
+
+Reproduce from the repository root:
+
+```sh
+export CARGO_BUILD_TARGET=aarch64-apple-darwin CARGO_BUILD_JOBS=2
+cargo test -p xenora-decoder --test float_convert -- --include-ignored
+cargo test -p xenora-semantic-review --test float_convert
+export MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1
+export MTL_SHADER_VALIDATION_REPORT_TO_STDERR=1 MTL_SHADER_VALIDATION_ABORT_ON_FAULT=1
+cargo test -p xenora-semantic-review --test float_convert -- --include-ignored --test-threads=1
+cargo test -p xenora-metal --features gpu-tests --test native_compute float_convert_graphics
+```

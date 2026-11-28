@@ -67,3 +67,35 @@ corroborate the retained high half and 16-bit result type. These sources were
 consulted as public semantic evidence; no LLVM implementation was copied.
 See the [local checkpoint](../testing/local-graphics-checkpoint.md#stage-31-batch-binary16-rounding-and-exponents)
 for bounded synthetic validation. Independent acceptance remains pending.
+
+## Fixed-mode float conversions and decomposition
+
+Twenty default VGPR forms (e32 and e64 for ten operations) add integer/float
+conversions and FP32 decomposition. Both compute and graphics lower these
+operations through integer bit manipulation; native host float conversion,
+fast-math and half subnormal behavior do not determine the result.
+
+| Operations | Fixed synthetic numerical semantics |
+| --- | --- |
+| `V_CVT_F32_I32`, `V_CVT_F32_U32` | Interpret the full signed/unsigned input word and round to nearest-even FP32. |
+| `V_CVT_I32_F32`, `V_CVT_U32_F32` | Truncate toward zero, saturate out-of-range values and infinities to destination bounds, convert NaN to zero. |
+| `V_CVT_F16_F32` | Nearest-even binary16, including gradual underflow and overflow to infinity; preserve sign and representable high payload bits while quieting NaNs. |
+| `V_CVT_F32_F16` | Exact widening of the low halfword, including subnormals and signed zero; widen NaN payload and set the quiet bit. |
+| `V_CVT_F16_U16`, `V_CVT_F16_I16` | Interpret the low unsigned/signed halfword, then nearest-even conversion to binary16. |
+| `V_FREXP_EXP_I32_F32` | Signed exponent for a significand of magnitude [0.5, 1); zero for zero, infinity and NaN. |
+| `V_FREXP_MANT_F32` | Normalized signed significand; zero, infinity and NaN pass through with their original bits. |
+
+Only the three binary16-output operations retain the initialized upper half of
+the destination. Full-word outputs need no prior destination under full EXEC.
+Aliasing captures operands before writes; inactive compute lanes preserve the
+whole destination word. Source/output modifiers, SGPR/literal operands, DPP/SDWA,
+guest MODE changes and exception state remain unsupported. This is a bounded
+numerical contract, not exhaustive console floating-point mode compatibility.
+
+Public basis: AMD's [RDNA2 ISA guide](https://docs.amd.com/v/u/en-US/rdna2-shader-instruction-set-architecture),
+VOP1 opcodes 5–8, 10–11, 63–64 and 80–81. LLVM's
+[VOP1 operand/result definitions](https://github.com/llvm/llvm-project/blob/main/llvm/lib/Target/AMDGPU/VOP1Instructions.td)
+and [gfx10 high-half handling](https://llvm.org/doxygen/GCNSubtarget_8cpp_source.html)
+corroborate format sizes and retained-half behavior. No upstream implementation
+was copied. The [local checkpoint](../testing/local-graphics-checkpoint.md#stage-31-batch-float-conversions-and-decomposition)
+records evidence separately from pending independent acceptance.

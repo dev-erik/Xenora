@@ -46,7 +46,27 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-const HANDWRITTEN_FORMS: [(&str, EncodingFamily); 209] = [
+const HANDWRITTEN_FORMS: [(&str, EncodingFamily); 229] = [
+    ("V_CVT_F32_I32", EncodingFamily::Vop1),
+    ("V_CVT_F32_I32", EncodingFamily::Vop3),
+    ("V_CVT_F32_U32", EncodingFamily::Vop1),
+    ("V_CVT_F32_U32", EncodingFamily::Vop3),
+    ("V_CVT_U32_F32", EncodingFamily::Vop1),
+    ("V_CVT_U32_F32", EncodingFamily::Vop3),
+    ("V_CVT_I32_F32", EncodingFamily::Vop1),
+    ("V_CVT_I32_F32", EncodingFamily::Vop3),
+    ("V_CVT_F16_F32", EncodingFamily::Vop1),
+    ("V_CVT_F16_F32", EncodingFamily::Vop3),
+    ("V_CVT_F32_F16", EncodingFamily::Vop1),
+    ("V_CVT_F32_F16", EncodingFamily::Vop3),
+    ("V_FREXP_EXP_I32_F32", EncodingFamily::Vop1),
+    ("V_FREXP_EXP_I32_F32", EncodingFamily::Vop3),
+    ("V_FREXP_MANT_F32", EncodingFamily::Vop1),
+    ("V_FREXP_MANT_F32", EncodingFamily::Vop3),
+    ("V_CVT_F16_U16", EncodingFamily::Vop1),
+    ("V_CVT_F16_U16", EncodingFamily::Vop3),
+    ("V_CVT_F16_I16", EncodingFamily::Vop1),
+    ("V_CVT_F16_I16", EncodingFamily::Vop3),
     ("V_FREXP_EXP_I16_F16", EncodingFamily::Vop1),
     ("V_FREXP_EXP_I16_F16", EncodingFamily::Vop3),
     ("V_FLOOR_F16", EncodingFamily::Vop1),
@@ -489,8 +509,10 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
         ));
     }
     let short_op = (first >> 9) & 255;
-    let is_short = first >> 25 == 63 && matches!(short_op, 14 | 33..=36 | 90..=94);
-    let is_wide = first >> 26 == 53 && matches!(opcode, 398 | 417..=420 | 474..=478);
+    let is_short = first >> 25 == 63
+        && matches!(short_op, 5..=8 | 10..=11 | 14 | 33..=36 | 63..=64 | 80..=81 | 90..=94);
+    let is_wide = first >> 26 == 53
+        && matches!(opcode, 389..=392 | 394..=395 | 398 | 417..=420 | 447..=448 | 464..=465 | 474..=478);
     if is_short || is_wide {
         let (op, dst, src, len) = if is_wide {
             let second = word(bytes, 8)?;
@@ -508,6 +530,16 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
             return Err(unsupported("float unary", "requires VGPR source"));
         }
         let op = match op {
+            5 => VectorTernaryOp::CvtF32I32 { wide: is_wide },
+            6 => VectorTernaryOp::CvtF32U32 { wide: is_wide },
+            7 => VectorTernaryOp::CvtU32F32 { wide: is_wide },
+            8 => VectorTernaryOp::CvtI32F32 { wide: is_wide },
+            10 => VectorTernaryOp::CvtF16F32 { wide: is_wide },
+            11 => VectorTernaryOp::CvtF32F16 { wide: is_wide },
+            63 => VectorTernaryOp::FrexpExpI32F32 { wide: is_wide },
+            64 => VectorTernaryOp::FrexpMantF32 { wide: is_wide },
+            80 => VectorTernaryOp::CvtF16U16 { wide: is_wide },
+            81 => VectorTernaryOp::CvtF16I16 { wide: is_wide },
             90 => VectorTernaryOp::FrexpExpI16F16 { wide: is_wide },
             91 => VectorTernaryOp::FloorF16 { wide: is_wide },
             92 => VectorTernaryOp::CeilF16 { wide: is_wide },

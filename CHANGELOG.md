@@ -10,6 +10,10 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Added twenty integer/float conversion and FP32 decomposition forms for compute
+  and graphics, with explicit rounding, saturation, NaN and retained-half semantics.
+  Local native tests cover binary16 inputs and conversion boundaries; independent
+  acceptance and arbitrary guest numerical modes remain open.
 - Added ten binary16 rounding and exponent-extraction forms for compute and
   graphics, preserving the destination high half. The fixed numerical subset
   has exhaustive local binary16 validation; independent acceptance remains pending.

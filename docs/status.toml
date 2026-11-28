@@ -3414,3 +3414,243 @@ gpu = "acceptance pending"
 recognized = true
 decoded = true
 llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_f32_i32_e32"
+encoding = "VOP1; VGPR source; modifiers rejected"
+representation = "4 B; fixed numerical mode; half outputs retain upper destination bits"
+lowering = "MSL integer-bit conversion/decomposition; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_f32_i32_e64"
+encoding = "VOP3; VGPR source; modifiers rejected"
+representation = "8 B; fixed numerical mode; half outputs retain upper destination bits"
+lowering = "MSL integer-bit conversion/decomposition; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_f32_u32_e32"
+encoding = "VOP1; VGPR source; modifiers rejected"
+representation = "4 B; fixed numerical mode; half outputs retain upper destination bits"
+lowering = "MSL integer-bit conversion/decomposition; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_f32_u32_e64"
+encoding = "VOP3; VGPR source; modifiers rejected"
+representation = "8 B; fixed numerical mode; half outputs retain upper destination bits"
+lowering = "MSL integer-bit conversion/decomposition; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_u32_f32_e32"
+encoding = "VOP1; VGPR source; modifiers rejected"
+representation = "4 B; fixed numerical mode; half outputs retain upper destination bits"
+lowering = "MSL integer-bit conversion/decomposition; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_u32_f32_e64"
+encoding = "VOP3; VGPR source; modifiers rejected"
+representation = "8 B; fixed numerical mode; half outputs retain upper destination bits"
+lowering = "MSL integer-bit conversion/decomposition; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_i32_f32_e32"
+encoding = "VOP1; VGPR source; modifiers rejected"
+representation = "4 B; fixed numerical mode; half outputs retain upper destination bits"
+lowering = "MSL integer-bit conversion/decomposition; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_i32_f32_e64"
+encoding = "VOP3; VGPR source; modifiers rejected"
+representation = "8 B; fixed numerical mode; half outputs retain upper destination bits"
+lowering = "MSL integer-bit conversion/decomposition; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_f16_f32_e32"
+encoding = "VOP1; VGPR source; modifiers rejected"
+representation = "4 B; fixed numerical mode; half outputs retain upper destination bits"
+lowering = "MSL integer-bit conversion/decomposition; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_f16_f32_e64"
+encoding = "VOP3; VGPR source; modifiers rejected"
+representation = "8 B; fixed numerical mode; half outputs retain upper destination bits"
+lowering = "MSL integer-bit conversion/decomposition; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_f32_f16_e32"
+encoding = "VOP1; VGPR source; modifiers rejected"
+representation = "4 B; fixed numerical mode; half outputs retain upper destination bits"
+lowering = "MSL integer-bit conversion/decomposition; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_f32_f16_e64"
+encoding = "VOP3; VGPR source; modifiers rejected"
+representation = "8 B; fixed numerical mode; half outputs retain upper destination bits"
+lowering = "MSL integer-bit conversion/decomposition; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_frexp_exp_i32_f32_e32"
+encoding = "VOP1; VGPR source; modifiers rejected"
+representation = "4 B; fixed numerical mode; half outputs retain upper destination bits"
+lowering = "MSL integer-bit conversion/decomposition; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_frexp_exp_i32_f32_e64"
+encoding = "VOP3; VGPR source; modifiers rejected"
+representation = "8 B; fixed numerical mode; half outputs retain upper destination bits"
+lowering = "MSL integer-bit conversion/decomposition; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_frexp_mant_f32_e32"
+encoding = "VOP1; VGPR source; modifiers rejected"
+representation = "4 B; fixed numerical mode; half outputs retain upper destination bits"
+lowering = "MSL integer-bit conversion/decomposition; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_frexp_mant_f32_e64"
+encoding = "VOP3; VGPR source; modifiers rejected"
+representation = "8 B; fixed numerical mode; half outputs retain upper destination bits"
+lowering = "MSL integer-bit conversion/decomposition; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_f16_u16_e32"
+encoding = "VOP1; VGPR source; modifiers rejected"
+representation = "4 B; fixed numerical mode; half outputs retain upper destination bits"
+lowering = "MSL integer-bit conversion/decomposition; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_f16_u16_e64"
+encoding = "VOP3; VGPR source; modifiers rejected"
+representation = "8 B; fixed numerical mode; half outputs retain upper destination bits"
+lowering = "MSL integer-bit conversion/decomposition; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_f16_i16_e32"
+encoding = "VOP1; VGPR source; modifiers rejected"
+representation = "4 B; fixed numerical mode; half outputs retain upper destination bits"
+lowering = "MSL integer-bit conversion/decomposition; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_cvt_f16_i16_e64"
+encoding = "VOP3; VGPR source; modifiers rejected"
+representation = "8 B; fixed numerical mode; half outputs retain upper destination bits"
+lowering = "MSL integer-bit conversion/decomposition; compute and graphics"
+reference = "implemented"
+cpu = "local known-answer and boundary sweep tests passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"

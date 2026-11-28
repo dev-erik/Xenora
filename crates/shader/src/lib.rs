@@ -782,6 +782,93 @@ inline uint xenora_round_f16(uint x, uint mode) {
 }
 "#;
 
+fn float_convert_helper(decoded: &[DecodedInstruction]) -> &'static str {
+    if decoded.iter().any(|i| {
+        matches!(
+            i.instruction,
+            Instruction::VectorTernary {
+                op: VectorTernaryOp::CvtF32I32 { .. }
+                    | VectorTernaryOp::CvtF32U32 { .. }
+                    | VectorTernaryOp::CvtU32F32 { .. }
+                    | VectorTernaryOp::CvtI32F32 { .. }
+                    | VectorTernaryOp::CvtF16F32 { .. }
+                    | VectorTernaryOp::CvtF32F16 { .. }
+                    | VectorTernaryOp::FrexpExpI32F32 { .. }
+                    | VectorTernaryOp::FrexpMantF32 { .. }
+                    | VectorTernaryOp::CvtF16U16 { .. }
+                    | VectorTernaryOp::CvtF16I16 { .. },
+                ..
+            }
+        )
+    }) {
+        FLOAT_CONVERT_MSL
+    } else {
+        ""
+    }
+}
+const FLOAT_CONVERT_MSL: &str = r#"
+// Fixed nearest-even conversions implemented over integer register bits.
+inline uint xenora_uint_f32(uint x) {
+    if (x == 0u) return 0u;
+    uint exponent = 31u - clz(x), significand;
+    if (exponent <= 23u) significand = x << (23u - exponent);
+    else {
+        uint shift = exponent - 23u, step = 1u << shift;
+        significand = x >> shift;
+        uint remainder = x & (step - 1u);
+        if (remainder > step / 2u || (remainder == step / 2u && (significand & 1u))) ++significand;
+        if (significand == 0x1000000u) { significand >>= 1u; ++exponent; }
+    }
+    return ((exponent + 127u) << 23u) | (significand & 0x7fffffu);
+}
+inline uint xenora_int_f32(uint x) {
+    bool negative = (x & 0x80000000u) != 0u;
+    return (negative ? 0x80000000u : 0u) | xenora_uint_f32(negative ? 0u - x : x);
+}
+inline uint xenora_f32_int(uint x, bool signed_result) {
+    uint mag = x & 0x7fffffffu;
+    bool negative = (x & 0x80000000u) != 0u;
+    if (mag > 0x7f800000u || mag < 0x3f800000u) return 0u;
+    if (signed_result && mag >= 0x4f000000u) return negative ? 0x80000000u : 0x7fffffffu;
+    if (!signed_result && negative) return 0u;
+    if (!signed_result && mag >= 0x4f800000u) return 0xffffffffu;
+    uint exponent = (mag >> 23u) - 127u, significand = 0x800000u | (mag & 0x7fffffu);
+    uint result = exponent >= 23u ? significand << (exponent - 23u) : significand >> (23u - exponent);
+    return negative ? 0u - result : result;
+}
+inline uint xenora_f32_half(uint x) {
+    uint sign = (x >> 16u) & 0x8000u, exponent = (x >> 23u) & 255u, fraction = x & 0x7fffffu;
+    if (exponent == 255u) return sign | 0x7c00u | (fraction == 0u ? 0u : (fraction >> 13u) | 0x200u);
+    if (exponent >= 143u) return sign | 0x7c00u;
+    if (exponent < 102u) return sign;
+    uint significand = exponent >= 113u ? fraction : fraction | 0x800000u;
+    uint shift = exponent >= 113u ? 13u : 126u - exponent;
+    uint result = (exponent >= 113u ? (exponent - 112u) << 10u : 0u) | (significand >> shift);
+    uint step = 1u << shift, remainder = significand & (step - 1u);
+    if (remainder > step / 2u || (remainder == step / 2u && (result & 1u))) ++result;
+    return sign | result;
+}
+inline uint xenora_half_f32(uint x) {
+    uint sign = (x & 0x8000u) << 16u, exponent = (x >> 10u) & 31u, fraction = x & 1023u;
+    if (exponent == 31u) return sign | 0x7f800000u | (fraction == 0u ? 0u : (fraction << 13u) | 0x400000u);
+    if (exponent != 0u) return sign | ((exponent + 112u) << 23u) | (fraction << 13u);
+    if (fraction == 0u) return sign;
+    int power = -14;
+    while (fraction < 1024u) {fraction <<= 1u; --power;}
+    return sign | (uint(power + 127) << 23u) | ((fraction & 1023u) << 13u);
+}
+inline uint xenora_frexp_f32(uint x, bool mantissa) {
+    uint mag = x & 0x7fffffffu, exponent = mag >> 23u, fraction = mag & 0x7fffffu;
+    if (mag == 0u || exponent == 255u) return mantissa ? x : 0u;
+    int power = int(exponent) - 126;
+    if (exponent == 0u) {
+        power = -125;
+        while (fraction < 0x800000u) {fraction <<= 1u; --power;}
+    }
+    return mantissa ? ((x & 0x80000000u) | 0x3f000000u | (fraction & 0x7fffffu)) : uint(power);
+}
+"#;
+
 fn vector_ternary_expression(op: VectorTernaryOp, a: &str, b: &str, c: &str) -> String {
     match op {
         VectorTernaryOp::FrexpExpI16F16 {..} => format!("xenora_frexp_exp_f16({a})"),
@@ -789,6 +876,16 @@ fn vector_ternary_expression(op: VectorTernaryOp, a: &str, b: &str, c: &str) -> 
         VectorTernaryOp::CeilF16 {..} => format!("xenora_round_f16({a}, 1u)"),
         VectorTernaryOp::TruncF16 {..} => format!("xenora_round_f16({a}, 0u)"),
         VectorTernaryOp::RoundEvenF16 {..} => format!("xenora_round_f16({a}, 2u)"),
+        VectorTernaryOp::CvtF32I32 {..} => format!("xenora_int_f32({a})"),
+        VectorTernaryOp::CvtF32U32 {..} => format!("xenora_uint_f32({a})"),
+        VectorTernaryOp::CvtU32F32 {..} => format!("xenora_f32_int({a}, false)"),
+        VectorTernaryOp::CvtI32F32 {..} => format!("xenora_f32_int({a}, true)"),
+        VectorTernaryOp::CvtF16F32 {..} => format!("xenora_f32_half({a})"),
+        VectorTernaryOp::CvtF32F16 {..} => format!("xenora_half_f32({a})"),
+        VectorTernaryOp::FrexpExpI32F32 {..} => format!("xenora_frexp_f32({a}, false)"),
+        VectorTernaryOp::FrexpMantF32 {..} => format!("xenora_frexp_f32({a}, true)"),
+        VectorTernaryOp::CvtF16U16 {..} => format!("xenora_f32_half(xenora_uint_f32(({a}) & 65535u))"),
+        VectorTernaryOp::CvtF16I16 {..} => format!("xenora_f32_half(xenora_int_f32(((({a}) & 65535u) ^ 32768u) - 32768u))"),
         VectorTernaryOp::OffsetF32I4 {..} => format!("as_type<uint>(float(int(({a}) & 15u) - ((({a}) & 8u) != 0u ? 16 : 0)) * 0.0625f)"),
         VectorTernaryOp::TruncF32 {..} => format!("xenora_round_f32({a}, 0u)"),
         VectorTernaryOp::CeilF32 {..} => format!("xenora_round_f32({a}, 1u)"),
@@ -1156,8 +1253,9 @@ pub fn compile_with_wave_config(
     };
     let float_round = float_round_helper(&decoded);
     let half_round = half_round_helper(&decoded);
+    let float_convert = float_convert_helper(&decoded);
     let mut msl = format!(
-        "#include <metal_stdlib>\nusing namespace metal;\n{float_round}{half_round}kernel void {ENTRY_POINT}(\n    device const uint* input [[buffer(0)]],\n    device uint* output [[buffer(1)]],\n    uint index [[thread_position_in_grid]]{grid}) {{\n"
+        "#include <metal_stdlib>\nusing namespace metal;\n{float_round}{half_round}{float_convert}kernel void {ENTRY_POINT}(\n    device const uint* input [[buffer(0)]],\n    device uint* output [[buffer(1)]],\n    uint index [[thread_position_in_grid]]{grid}) {{\n"
     );
     if config.launch == WaveLaunch::FullWavesRequired {
         append_msl(
