@@ -14,6 +14,8 @@ either path. The [changelog](../CHANGELOG.md) records notable changes.
 
 - [Compatibility feasibility research](research/compatibility-feasibility.md) — Public findings, architecture alternatives, eight prioritized research tasks and validation limits.
 
+- [Three remaining arithmetic contracts](research/remaining-arithmetic.md) — Confirmed encodings, unresolved semantics and the evidence needed for implementation.
+
 ## Architecture and technical design
 
 - [Original guest graphics calls](graphics-call-v1.md) — Versioned synthetic resource, pipeline, transfer and command descriptors.

@@ -10,6 +10,9 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Identify the three unresolved arithmetic instructions in decoder errors, preserve
+  truncated-input diagnostics, and record exact LLVM encoding checks and the
+  remaining numerical research. No additional Metal support is claimed.
 - Added 47 bounded forms for relative-register moves, swaps, multiword SAD and multiply-add,
   packed/mixed arithmetic, division scaling, and integer-based binary64 operations. Pair and flag
   updates capture source values before writes. Native validation exposed and

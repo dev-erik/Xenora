@@ -1078,6 +1078,27 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
         ));
     }
     let opcode = (first >> 16) & 1023;
+    if first >> 26 == 53 && matches!(opcode, 336 | 350 | 372) {
+        // Identify known encodings without claiming executable semantics. Check
+        // the second word first so incomplete input still reports truncation.
+        word(bytes, 8)?;
+        let (mnemonic, detail) = match opcode {
+            336 => (
+                "v_mullit_f32",
+                "unresolved lighting multiply special values and third-source semantics",
+            ),
+            350 => (
+                "v_cvt_pk_u8_f32",
+                "unresolved byte conversion rounding, range and exceptional inputs",
+            ),
+            _ => (
+                "v_trig_preop_f64",
+                "unresolved 2/pi table alignment, segment bounds and scaling",
+            ),
+        };
+        return Err(unsupported(mnemonic, detail));
+    }
+
     let short = (first >> 25) & 63;
     let wide = first >> 26 == 53 && matches!(opcode, 271 | 272 | 313 | 314 | 337 | 340 | 849 | 852);
     if wide || (first >> 31 == 0 && matches!(short, 15 | 16 | 57 | 58)) {

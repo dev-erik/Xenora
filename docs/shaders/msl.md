@@ -342,3 +342,7 @@ and its pinned XML inventory have not established those complete contracts in
 this work. These forms reject; no guessed numerical implementation is counted.
 Finishing them does not remove the wider operand, numerical-mode, stage and
 independent-acceptance work for the already decoded forms.
+
+The [remaining-arithmetic research record](../research/remaining-arithmetic.md)
+records the operand discrepancy, encoding checks and discriminating numerical
+cases. Named decoder errors identify these blockers without admitting the forms.
