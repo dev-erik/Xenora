@@ -47,7 +47,8 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-const HANDWRITTEN_FORMS: [(&str, EncodingFamily); 446] = [
+const HANDWRITTEN_FORMS: [(&str, EncodingFamily); 447] = [
+    ("V_TRIG_PREOP_F64", EncodingFamily::Vop3),
     ("V_DOT2C_F32_F16", EncodingFamily::Vop2),
     ("V_PK_FMA_F16", EncodingFamily::Vop3p),
     ("V_DOT2_F32_F16", EncodingFamily::Vop3p),
@@ -852,8 +853,9 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
             let b = (t >> 9) & 511;
             if first & 0xff00 != 0
                 || t >> 27 != 0
-                || ((t >> 18) & 511 != 128 && !(pair_op == 360 && (t >> 18) & 511 == 0))
-                || (pair_op < 767 && pair_op != 360 && b != 128)
+                || ((t >> 18) & 511 != 128
+                    && !(matches!(pair_op, 360 | 372) && (t >> 18) & 511 == 0))
+                || (pair_op < 767 && !matches!(pair_op, 360 | 372) && b != 128)
             {
                 return Err(unsupported("vector pair", "non-default fields"));
             }
@@ -861,7 +863,7 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
         } else {
             (((first >> 17) & 255) as u8, first & 511, 128, 4)
         };
-        if (pair_op == 360 && !(256..=511).contains(&b))
+        if (matches!(pair_op, 360 | 372) && !(256..=511).contains(&b))
             || a < 256
             || (xenora_isa::wide_input_pair(pair_op) && a == 511)
             || (xenora_isa::wide_output_pair(pair_op) && dst == 255)
@@ -1078,7 +1080,7 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
         ));
     }
     let opcode = (first >> 16) & 1023;
-    if first >> 26 == 53 && matches!(opcode, 336 | 350 | 372) {
+    if first >> 26 == 53 && matches!(opcode, 336 | 350) {
         // Identify known encodings without claiming executable semantics. Check
         // the second word first so incomplete input still reports truncation.
         word(bytes, 8)?;
@@ -1087,13 +1089,9 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
                 "v_mullit_f32",
                 "unresolved lighting multiply special values and third-source semantics",
             ),
-            350 => (
+            _ => (
                 "v_cvt_pk_u8_f32",
                 "unresolved byte conversion rounding, range and exceptional inputs",
-            ),
-            _ => (
-                "v_trig_preop_f64",
-                "unresolved 2/pi table alignment, segment bounds and scaling",
             ),
         };
         return Err(unsupported(mnemonic, detail));

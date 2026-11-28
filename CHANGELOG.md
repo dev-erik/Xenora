@@ -10,6 +10,11 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Added bounded compute support for TRIG_PREOP_F64 segments 0–2, with exact
+  integer table extraction, pair snapshots and an independent LLVM numerical
+  oracle. Larger segments, graphics, modifiers and independent acceptance remain
+  open. Public research narrows the two remaining arithmetic contracts without
+  claiming support for lighting multiply or packed-byte conversion.
 - Identify the three unresolved arithmetic instructions in decoder errors, preserve
   truncated-input diagnostics, and record exact LLVM encoding checks and the
   remaining numerical research. No additional Metal support is claimed.

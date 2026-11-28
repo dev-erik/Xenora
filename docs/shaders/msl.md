@@ -331,18 +331,29 @@ before its sole rounding. These explicit interpretations await independent
 acceptance; exception state, other scalar flag destinations, graphics and runtime
 branch-region uses remain unsupported.
 
-### Three arithmetic forms still unsupported
+### Trigonometric preprocessing and remaining arithmetic
 
-`V_MULLIT_F32` names special infinity, NaN and overflow rules without defining
-all of them. `V_CVT_PK_U8_F32` invokes an underspecified byte conversion; rounding,
-range and exceptional inputs need an authoritative contract. `V_TRIG_PREOP_F64`
-needs a verified 2/pi bit-table layout, segment extraction and scaling oracle.
-The [public RDNA2 guide](https://docs.amd.com/v/u/en-US/rdna2-shader-instruction-set-architecture)
-and its pinned XML inventory have not established those complete contracts in
-this work. These forms reject; no guessed numerical implementation is counted.
-Finishing them does not remove the wider operand, numerical-mode, stage and
-independent-acceptance work for the already decoded forms.
+`V_TRIG_PREOP_F64` is implemented for compute with default VGPR pair input,
+VGPR scalar selector and pair output. The selector's low five bits must be
+proven constant and in 0..2; upper bits are ignored. Input sign and mantissa do
+not affect this contract, including exponent 2047. Pair reads are captured
+before writes; normal pending-resource and EXEC preservation checks apply.
+Runtime selectors, larger segments, graphics, modifiers and exception state
+remain unsupported.
 
-The [remaining-arithmetic research record](../research/remaining-arithmetic.md)
-records the operand discrepancy, encoding checks and discriminating numerical
-cases. Named decoder errors identify these blockers without admitting the forms.
+The implementation extracts 53 fractional bits of 2/pi from offset
+`53 * segment + max(raw_exponent - 1077, 0)` and scales that unsigned integer by
+`2^(-53-offset+128*(raw_exponent>=1968))`. All admitted results are exactly
+representable normal binary64 values or zero. The mathematical constant is
+generated from Machin's identity; runtime MSL uses integer operations only.
+The reference uses individual bit extraction and exact host power-of-two scaling.
+`python3 scripts/qa/trig_preop_oracle.py` compares against LLVM gfx1030 constant
+evaluation across every exponent, sign/mantissa variations and selector aliases.
+This is compiler agreement and local Metal evidence, not Xbox hardware validation.
+
+`V_MULLIT_F32` and `V_CVT_PK_U8_F32` remain rejected. The
+[research record](../research/remaining-arithmetic.md) documents the new legacy
+lighting predicate, vendor byte-saturation specification, and unresolved
+rounding/exception rules. The same record explains why TRIG segments beyond
+the admitted subset are still excluded. Finishing the instruction inventory
+will not close broader operands, numerical modes, stages or acceptance work.

@@ -14,7 +14,7 @@ either path. The [changelog](../CHANGELOG.md) records notable changes.
 
 - [Compatibility feasibility research](research/compatibility-feasibility.md) — Public findings, architecture alternatives, eight prioritized research tasks and validation limits.
 
-- [Three remaining arithmetic contracts](research/remaining-arithmetic.md) — Confirmed encodings, unresolved semantics and the evidence needed for implementation.
+- [Final arithmetic contracts](research/remaining-arithmetic.md) — Bounded TRIG implementation, compiler oracle, and the two remaining numerical contracts.
 
 ## Architecture and technical design
 
@@ -28,6 +28,9 @@ either path. The [changelog](../CHANGELOG.md) records notable changes.
 - [Full S3 roadmap and effort map](shaders/stage3-roadmap.md) — All shader stages, remaining work packages and shared prerequisites.
 
 ## Native Metal graphics
+
+- [Bounded trigonometric preprocessing](testing/local-graphics-checkpoint.md#stage-31-bounded-trigonometric-preprocessing) — Exact compiler-oracle and native compute results for TRIG segments 0–2; broader semantics remain open.
+
 
 - [Full-word MAD16 literal validation](testing/local-graphics-checkpoint.md#stage-31-increment-full-word-mad16-literals) — Negative and shared literals with operand-specific widths, native checks and pending independent review.
 

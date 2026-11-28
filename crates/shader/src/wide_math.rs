@@ -218,12 +218,36 @@ inline ulong xenora_wide_ldexp(ulong a, uint exponent_bits) {
     if (e < -1022) return sign | xenora_wide_rshift(m, uint(-1022 - e));
     return sign | (ulong(e + 1023) << 52) | (m & 0x000ffffffffffffful);
 }
+// First 1152 fractional bits of 2/pi, generated using Machin's identity.
+// Public AMD RDNA2 scaling, checked against LLVM gfx1030 constant evaluation.
+// Caller proves (segment & 31)<=2. Larger segments are not admitted.
+constant uint xenora_two_over_pi[36] = {
+    0xa2f9836eu, 0x4e441529u, 0xfc2757d1u, 0xf534ddc0u, 0xdb629599u, 0x3c439041u,
+    0xfe5163abu, 0xdebbc561u, 0xb7246e3au, 0x424dd2e0u, 0x06492eeau, 0x09d1921cu,
+    0xfe1deb1cu, 0xb129a73eu, 0xe88235f5u, 0x2ebb4484u, 0xe99c7026u, 0xb45f7e41u,
+    0x3991d639u, 0x835339f4u, 0x9c845f8bu, 0xbdf9283bu, 0x1ff897ffu, 0xde05980fu,
+    0xef2f118bu, 0x5a0a6d1fu, 0x6d367ecfu, 0x27cb09b7u, 0x4f463f66u, 0x9e5fea2du,
+    0x7527bac7u, 0xebe5f17bu, 0x3d0739f7u, 0x8a5292eau, 0x6bfb5fb1u, 0x1f8d5d08u
+};
+inline ulong xenora_trig_preop(ulong a, uint segment) {
+    uint e = uint(a >> 52) & 2047u;
+    uint start = 53u * (segment & 31u) + (e > 1077u ? e - 1077u : 0u);
+    uint word = start / 32u, bit = start % 32u;
+    ulong window = (ulong(xenora_two_over_pi[word]) << 32u) | ulong(xenora_two_over_pi[word+1u]);
+    if (bit != 0u) window = (window << bit) | (ulong(xenora_two_over_pi[word+2u]) >> (32u-bit));
+    ulong m = window >> 11u;
+    int scale = -53-int(start)+(e >= 1968u ? 128 : 0);
+    // The admitted domain produces exact normal values or zero; no rounding.
+    return xenora_wide_pack(m, scale);
+}
+
 inline ulong xenora_wide_math(uint op, ulong a, ulong b) {
     switch (op) {
         case 431u:return xenora_wide_rcp(a);
         case 433u:return xenora_wide_rcp(xenora_wide_sqrt(a));
         case 436u:return xenora_wide_sqrt(a);
         case 360u: return xenora_wide_ldexp(a, uint(b));
+        case 372u: return xenora_trig_preop(a, uint(b));
         case 387u: return xenora_wide_to_int(a, true);
         case 388u: return xenora_wide_int(uint(a), true);
         case 399u: return xenora_wide_to_f32(a);

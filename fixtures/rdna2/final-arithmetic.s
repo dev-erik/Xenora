@@ -47,3 +47,5 @@ v_div_scale_f32 v8, vcc_lo, v1, v1, v3
 v_div_scale_f64 v[8:9], vcc_lo, v[1:2], v[1:2], v[3:4]
 v_div_fmas_f32 v8, v1, v2, v3
 v_div_fmas_f64 v[8:9], v[1:2], v[3:4], v[5:6]
+
+v_trig_preop_f64 v[8:9], v[1:2], v3

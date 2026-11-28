@@ -1956,8 +1956,8 @@ impl fmt::Display for Instruction {
                     reg(dst, wide_output_pair(opcode)),
                     reg(src0, wide_input_pair(opcode))
                 )?;
-                if opcode == 360 || opcode >= 767 {
-                    write!(formatter, ", {}", reg(src1, opcode != 360))?;
+                if matches!(opcode, 360 | 372) || opcode >= 767 {
+                    write!(formatter, ", {}", reg(src1, !matches!(opcode, 360 | 372)))?;
                 }
                 Ok(())
             }

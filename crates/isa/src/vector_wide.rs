@@ -8,7 +8,8 @@ pub const fn wide_output_pair(op: u16) -> bool {
 pub const fn wide_opcode(op: u16) -> bool {
     matches!(
         op,
-        360 | 431
+        360 | 372
+            | 431
             | 433
             | 436
             | 387
@@ -48,6 +49,7 @@ pub const fn wide_mnemonic(op: u16, wide: bool) -> &'static str {
         (358, true) => "v_min_f64",
         (359, true) => "v_max_f64",
         (360, true) => "v_ldexp_f64",
+        (372, true) => "v_trig_preop_f64",
         (387, false) => "v_cvt_i32_f64_e32",
         (387, true) => "v_cvt_i32_f64_e64",
         (388, false) => "v_cvt_f64_i32_e32",

@@ -11,11 +11,11 @@ For the Xbox Series X|S target and non-shader requirements, see the [master comp
 | Status | Forms | Meaning |
 | --- | ---: | --- |
 | Converted subset; fixture accepted | 122 | Translation is recorded and the status registry records accepted native fixture evidence; only the documented operand subset is covered. |
-| Converted subset; acceptance pending | 395 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
+| Converted subset; acceptance pending | 396 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
 | Decoded; translation evidence unrecorded | 5 | The decoder lists the form, but no translation evidence row is recorded. This is an evidence gap, not proof that lowering is absent. |
-| Not converted | 943 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
+| Not converted | 942 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
 
-**Decoder coverage: 522/1465. Not yet decoded: 943.**
+**Decoder coverage: 523/1465. Not yet decoded: 942.**
 
 No row means “all operand modes complete.” Sources, literals, modifiers, register widths, execution masks, graphics versus compute applicability, control-flow interactions and numerical behavior still require their own contracts and tests. This list covers the pinned inventory, not every future AMD instruction or every Xbox graphics method.
 
@@ -29,14 +29,14 @@ The partition below includes SOPP control flow and memory families alongside ari
 
 | Workstream | Total forms | Decoded | Not decoded |
 | --- | ---: | ---: | ---: |
-| S3.1 Arithmetic | 480 | 477 | 3 |
+| S3.1 Arithmetic | 480 | 478 | 2 |
 | S3.2 Control flow | 24 | 8 | 16 |
 | S3.3 Masks / comparisons | 419 | 12 | 407 |
 | S3.4 Wave / lane | 11 | 11 | 0 |
 | S3.5 Memory / interfaces | 509 | 14 | 495 |
 | State / assignment pending | 22 | 0 | 22 |
 
-**477/480 arithmetic forms decoded is not 477 accepted or fully converted forms.** This distinction corrects the earlier shorthand used in progress updates.
+**478/480 arithmetic forms decoded is not 478 accepted or fully converted forms.** This distinction corrects the earlier shorthand used in progress updates.
 
 ## Families
 
@@ -59,7 +59,7 @@ The partition below includes SOPP control flow and memory families alongside ari
 | [VINTRP](#vintrp) | 3 | 0 | 0 | 2 | 1 |
 | [VOP1](#vop1) | 81 | 7 | 71 | 0 | 3 |
 | [VOP2](#vop2) | 47 | 7 | 36 | 0 | 4 |
-| [VOP3](#vop3) | 416 | 64 | 149 | 0 | 203 |
+| [VOP3](#vop3) | 416 | 64 | 150 | 0 | 202 |
 | [VOP3P](#vop3p) | 29 | 0 | 29 | 0 | 0 |
 | [VOP3SDST](#vop3sdst) | 10 | 0 | 4 | 0 | 6 |
 | [VOPC](#vopc) | 190 | 0 | 12 | 0 | 178 |
@@ -1256,7 +1256,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 369 | `V_MSAD_U8` | Converted subset; fixture accepted | MSL unsigned integer compute and graphics; documented bounded sources and masks | fixture verified | fixture verified |
 | 370 | `V_QSAD_PK_U16_U8` | Converted subset; acceptance pending | MSL integer windows or extended multiply-add, captured pairs and explicit lane masks | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 371 | `V_MQSAD_PK_U16_U8` | Converted subset; acceptance pending | MSL integer windows or extended multiply-add, captured pairs and explicit lane masks | local regression and literal checks passed; independent acceptance pending | acceptance pending |
-| 372 | `V_TRIG_PREOP_F64` | Not converted | — | — | — |
+| 372 | `V_TRIG_PREOP_F64` | Converted subset; acceptance pending | MSL original integer 2/pi segment extraction and exact binary64 scaling; raw exponent only | LLVM numerical oracle and local boundary checks; independent acceptance pending | acceptance pending |
 | 373 | `V_MQSAD_U32_U8` | Converted subset; acceptance pending | MSL integer windows or extended multiply-add, captured pairs and explicit lane masks | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 376 | `V_XOR3_B32` | Converted subset; fixture accepted | MSL uint three-input bitwise XOR; compute and graphics | fixture verified | fixture verified |
 | 384 | `V_NOP` | Not converted | — | — | — |

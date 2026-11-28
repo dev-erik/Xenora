@@ -1480,6 +1480,9 @@ fn lift(
                 src1,
                 ..
             } if !exporting => {
+                if opcode == 372 {
+                    return Err(error("TRIG_PREOP is compute-only"));
+                }
                 if !loops.is_empty() {
                     return Err(error(
                         "register-pair operations in graphics loops unsupported",

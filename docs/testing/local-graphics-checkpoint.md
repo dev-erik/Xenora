@@ -2638,3 +2638,36 @@ Logs are in local ignored `artifacts/arithmetic-IZpZVK/`. Workspace/all-target/
 all-feature Clippy, formatting, 22 claims and five graphics dependency boundaries
 also passed. These checks cover the documented bounded forms; three arithmetic
 forms and independent acceptance remain outstanding.
+
+## Stage 3.1 bounded trigonometric preprocessing
+
+`V_TRIG_PREOP_F64` now has a compute implementation for default VGPR operands
+and a selector whose low five bits are proven to be 0, 1 or 2. This increases
+arithmetic coverage to **478/480** and total inventory coverage to **523/1465**.
+The [research record](../research/remaining-arithmetic.md) defines the numerical
+contract, compiler evidence, table-end disagreement and two remaining opcodes.
+Broader selectors, modifiers, graphics and independent acceptance remain open.
+
+The integrated `./scripts/validate-arithmetic.sh` run passed with 1,170 CPU tests
+(132 ignored tests excluded), 50 LLVM/decoder checks, one separately requested
+reference-oracle test and 24 native Metal compute/graphics tests. Logs are in
+ignored `artifacts/arithmetic-daEBSU/`; all fixtures and generated-document checks
+passed. Full workspace/all-target/all-feature Clippy, formatting, 22 claim checks
+and five graphics dependency boundaries passed.
+
+The new native tests include 1,536 translated programs spanning literal
+boundaries, aliases, selector masks and EXEC states, and 98,304 runtime helper
+input combinations. Both binary64 result words are compared exactly. The
+reference-oracle test checks all 6,144 exponent/segment pairs independently of
+Metal. API/shader validation was enabled; no skipped test is included as passed.
+The runtime sweep runs in batches within the harness's 4,096-word limit.
+
+`python3 scripts/qa/trig_preop_oracle.py` performs 24,576 LLVM gfx1030 numerical
+comparisons and checks the constant against two original derivations: Machin's
+arctangent identity and independently developed rational Chudnovsky bounds.
+A separate research check matched 49,152 exponent/sign/mantissa/segment cases
+and a standalone Rust reference matched 6,144 cases. These additional local
+research artifacts are in `/private/tmp`, not required by the reproduction
+script. A read-only integration review found no blocking bounds, admission or
+source-capture defect. These are implementation-team checks, not the repository's
+independent acceptance gate or an AMD/Xbox hardware measurement.

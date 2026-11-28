@@ -1313,7 +1313,7 @@ fn fp64_expression(op: u16, high: bool, args: [String; 6]) -> String {
 
 fn vector_ternary_expression(op: VectorTernaryOp, a: &str, b: &str, c: &str) -> String {
     match op {
-        VectorTernaryOp::WidePart {opcode,high} => { let args=if opcode>=767 {format!("ulong({a}), ulong({b}) | (ulong({c}) << 32u)")}else if opcode==360 {format!("ulong({a}) | (ulong({b}) << 32u), ulong({c})")}else{format!("ulong({a}) | (ulong({b}) << 32u), 0ul")}; format!("uint(xenora_wide_math({opcode}u, {args}){} )",if high {" >> 32u"}else{""}) },
+        VectorTernaryOp::WidePart {opcode,high} => { let args=if opcode>=767 {format!("ulong({a}), ulong({b}) | (ulong({c}) << 32u)")}else if matches!(opcode,360|372) {format!("ulong({a}) | (ulong({b}) << 32u), ulong({c})")}else{format!("ulong({a}) | (ulong({b}) << 32u), 0ul")}; format!("uint(xenora_wide_math({opcode}u, {args}){} )",if high {" >> 32u"}else{""}) },
         VectorTernaryOp::Fused {opcode: opcode @ (258 | 351 | 863 | 1014 | 1019 | 1032..=1034),..} => format!("extra_math({opcode}u, {a}, {b}, {c})"),
         VectorTernaryOp::Fused {opcode,..} => format!("xenora_fused_math({opcode}u, {a}, {b}, {c})"),
         VectorTernaryOp::FloatMath {op,..} => format!("xenora_float_math({}u, {a}, {b}, {c})",op.opcode()),
@@ -3868,13 +3868,20 @@ fn lift(
                 } else {
                     constant(&mut operations, &mut facts, offset, 0)
                 };
-                let c = if opcode == 360 {
+                let c = if matches!(opcode, 360 | 372) {
                     read(src1)?
                 } else if opcode >= 767 {
                     read(src1 + 1)?
                 } else {
                     constant(&mut operations, &mut facts, offset, 0)
                 };
+                if opcode == 372
+                    && ((facts[c.0].zero | facts[c.0].one) & 31 != 31 || facts[c.0].one & 31 > 2)
+                {
+                    return Err(error(
+                        "TRIG_PREOP requires a proven segment 0..2 after masking",
+                    ));
+                }
                 let count = if xenora_decoder::wide_output_pair(opcode) {
                     2
                 } else {

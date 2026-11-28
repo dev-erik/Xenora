@@ -9,6 +9,7 @@ pub mod texture_sampling;
 
 mod division;
 mod fused;
+mod trig_preop;
 use std::fmt;
 
 const MAX_CODE_BYTES: usize = 1024;
@@ -937,8 +938,8 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
                     let a = t & 511;
                     let b = (t >> 9) & 511;
                     if w & 0xff00 != 0 || t >> 27 != 0
-                        || ((t >> 18) & 511 != 128 && !(kind == 360 && (t >> 18) & 511 == 0))
-                        || (kind < 767 && kind != 360 && b != 128) {
+                        || ((t >> 18) & 511 != 128 && !(matches!(kind, 360 | 372) && (t >> 18) & 511 == 0))
+                        || (kind < 767 && !matches!(kind, 360 | 372) && b != 128) {
                         return Err(error(offset, "noncanonical vector pair fields"));
                     }
                     (w & 255, a, b, 8)
@@ -947,14 +948,14 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
                 };
                 let pair_in = !matches!(kind, 388 | 400 | 406 | 767..=769);
                 let pair_out = !matches!(kind, 387 | 399 | 405 | 444);
-                if (kind == 360 && !(256..=511).contains(&b))
+                if (matches!(kind, 360 | 372) && !(256..=511).contains(&b))
                     || !(256..=511).contains(&a) || (pair_in && a == 511)
                     || (pair_out && dst == 255)
                     || (kind >= 767 && !(256..=510).contains(&b)) {
                     return Err(error(offset, "invalid vector pair register"));
                 }
                 (Op::VectorWide(kind, dst as u8, (a - 256) as u8,
-                    if kind == 360 || kind >= 767 { (b - 256) as u8 } else { 0 }), length)
+                    if matches!(kind, 360 | 372) || kind >= 767 { (b - 256) as u8 } else { 0 }), length)
             }
             _ if unary_word.and_then(reference_wide_code).is_some()=>{
                 let w=unary_word.unwrap();let kind=reference_wide_code(w).unwrap();
@@ -3501,13 +3502,16 @@ fn execute_wave(
                             } else {
                                 0
                             };
-                        let y = if kind == 360 {
+                        let y = if matches!(kind, 360 | 372) {
                             u64::from(read(lane, b)?)
                         } else if kind >= 767 {
                             u64::from(read(lane, b)?) | u64::from(read(lane, b + 1)?) << 32
                         } else {
                             0
                         };
+                        if kind == 372 && y & 31 > 2 {
+                            return Err(error(offset, "TRIG_PREOP supports segments 0..2 only"));
+                        }
                         if exec != full_exec {
                             read(lane, dst)?;
                             if pair_out {
@@ -4701,7 +4705,7 @@ fn reference_vector_wide_code(word: u32) -> Option<u16> {
     match opcode {
         431 | 433 | 436 | 387 | 388 | 399 | 400 | 405 | 406 | 407 | 408 | 409 | 410 | 444 | 445
         | 446 => Some(opcode as u16),
-        360 | 767..=769 if wide => Some(opcode as u16),
+        360 | 372 | 767..=769 if wide => Some(opcode as u16),
         _ => None,
     }
 }
@@ -4725,6 +4729,7 @@ fn reference_vector_wide_value(op: u16, bits: u64, rhs: u64) -> u64 {
     // Rust float-to-integer casts truncate and saturate, with NaN mapping to zero.
     match op {
         360 => return reference_ldexp_f64(bits, rhs as u32 as i32),
+        372 => return trig_preop::evaluate(bits, rhs as u32),
         387 => return x as i32 as u32 as u64,
         388 => return f64::from(bits as i32).to_bits(),
         399 => return u64::from((x as f32).to_bits()),

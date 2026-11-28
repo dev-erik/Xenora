@@ -43,8 +43,11 @@ tests() {
 }
 echo "Logs: $logs"
 tests cpu cargo test --locked -p xenora-decoder -p xenora-isa -p xenora-shader -p xenora-ref -p xenora-semantic-review --no-fail-fast
-tests llvm cargo test --locked -p xenora-decoder --test gfx1030 --test final_packed --test relative_moves --test multiword_llvm --test fp64_arithmetic --test division_arithmetic --no-fail-fast -- --include-ignored
+tests llvm cargo test --locked -p xenora-decoder --test gfx1030 --test final_packed --test relative_moves --test multiword_llvm --test fp64_arithmetic --test division_arithmetic --test trig_preop --test unresolved_arithmetic --no-fail-fast -- --include-ignored
 tests compute cargo test --locked -p xenora-semantic-review --test final_packed --test fp64_unary --test relative_moves --test multiword_sad --test mad64 native_ -- --include-ignored --test-threads=1
+run trig-oracle python3 scripts/qa/trig_preop_oracle.py
+tests trig-ref cargo test --locked -p xenora-ref --test trig_preop -- --include-ignored
+tests trig cargo test --locked -p xenora-metal --features gpu-tests --test trig_preop -- --include-ignored --test-threads=1
 tests fp64 cargo test --locked -p xenora-metal --features gpu-tests --test fp64_arithmetic --test division_arithmetic -- --include-ignored --test-threads=1
 tests graphics-packed cargo test --locked -p xenora-metal --features gpu-tests --test native_compute final_packed_graphics -- --test-threads=1
 tests graphics-fp64 cargo test --locked -p xenora-metal --features gpu-tests --test native_compute final_fp64_graphics -- --test-threads=1

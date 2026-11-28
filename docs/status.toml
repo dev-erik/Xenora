@@ -6258,3 +6258,15 @@ gpu = "acceptance pending"
 recognized = true
 decoded = true
 llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_trig_preop_f64"
+encoding = "VOP3; default VGPR pair and scalar selector"
+representation = "Compute only; selector low five bits must prove 0..2; pair snapshots; no source/output modifiers or exception state"
+lowering = "MSL original integer 2/pi segment extraction and exact binary64 scaling; raw exponent only"
+reference = "implemented"
+cpu = "LLVM numerical oracle and local boundary checks; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"

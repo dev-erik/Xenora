@@ -515,7 +515,7 @@ fn reference_op(instruction: Instruction) -> Op {
             opcode,
             dst,
             src0,
-            if opcode == 360 || opcode >= 767 {
+            if matches!(opcode, 360 | 372) || opcode >= 767 {
                 src1
             } else {
                 0
@@ -1134,7 +1134,7 @@ fn compares_fixture_instructions_against_llvm() {
         count += compare_against_llvm(fixture, &mut forms);
     }
     // VOP3 move canonicalizes to the existing e32 move IR mnemonic.
-    assert_eq!(forms.len(), 498, "forms compared: {forms:?}");
+    assert_eq!(forms.len(), 499, "forms compared: {forms:?}");
     eprintln!(
         "{count} three-way instruction comparisons across {} forms",
         forms.len()
