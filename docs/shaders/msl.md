@@ -41,3 +41,29 @@ opcodes 14, 33–36). The NaN policy is the stated IEEE-propagation contract;
 no Xbox hardware validation or exhaustive mode compatibility is asserted.
 The [local checkpoint](../testing/local-graphics-checkpoint.md#stage-31-batch-fp32-rounding-and-signed-nibble-conversion)
 contains exact readback evidence and reproduction commands.
+
+## Fixed-mode binary16 rounding and exponent extraction
+
+`V_FLOOR_F16`, `V_CEIL_F16`, `V_TRUNC_F16`, `V_RNDNE_F16` and
+`V_FREXP_EXP_I16_F16` support e32/e64 VGPR sources with default fields.
+They consume the low halfword and preserve the initialized destination's high
+halfword, including when source and destination alias. Compute EXEC preserves
+inactive words. Both compute and graphics use integer MSL, avoiding native half
+rounding and flush-to-zero dependencies.
+
+Rounding retains signed zero and infinities, preserves subnormal inputs and
+quiets NaNs while retaining sign and payload. Exponent extraction returns a
+signed 16-bit frexp exponent: zero for either zero, infinity or NaN; -23 for the
+smallest subnormal; -13 for the smallest normal; 16 for the largest finite value.
+These are the fixed synthetic numerical-mode semantics. Guest MODE changes,
+exception flags, source modifiers, output modifiers, SGPR/literal inputs and
+DPP/SDWA remain unsupported. The upper source half has no effect on the result.
+
+The public basis is AMD's [RDNA2 ISA guide](https://docs.amd.com/v/u/en-US/rdna2-shader-instruction-set-architecture),
+VOP1 opcodes 90–94 and its frexp definition. LLVM's
+[gfx10 destination handling](https://llvm.org/doxygen/GCNSubtarget_8cpp_source.html)
+and [VOP1 definitions](https://github.com/llvm/llvm-project/blob/main/llvm/lib/Target/AMDGPU/VOP1Instructions.td)
+corroborate the retained high half and 16-bit result type. These sources were
+consulted as public semantic evidence; no LLVM implementation was copied.
+See the [local checkpoint](../testing/local-graphics-checkpoint.md#stage-31-batch-binary16-rounding-and-exponents)
+for bounded synthetic validation. Independent acceptance remains pending.

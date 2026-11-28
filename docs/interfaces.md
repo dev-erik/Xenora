@@ -1948,3 +1948,11 @@ encodings. The [numerical contract](shaders/msl.md#fixed-mode-fp32-rounding-and-
 fixes denormal preservation and IEEE NaN quieting/propagation; guest MODE writes,
 exceptions and operand modifiers remain outside this subset. This is separate
 from the exact-normal restriction on FP32 addition/multiplication.
+
+### Fixed-mode unary binary16 operations
+
+Five unary operations (`V_FLOOR_F16`, `V_CEIL_F16`, `V_TRUNC_F16`,
+`V_RNDNE_F16`, `V_FREXP_EXP_I16_F16`) accept default VGPR e32/e64 forms in
+compute and graphics. They read the low source half and merge the result into
+an initialized destination's low half. The [numerical contract](shaders/msl.md#fixed-mode-binary16-rounding-and-exponent-extraction)
+defines subnormals, NaNs, exponent results and rejected mode changes.

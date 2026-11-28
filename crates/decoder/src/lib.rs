@@ -46,7 +46,17 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-const HANDWRITTEN_FORMS: [(&str, EncodingFamily); 199] = [
+const HANDWRITTEN_FORMS: [(&str, EncodingFamily); 209] = [
+    ("V_FREXP_EXP_I16_F16", EncodingFamily::Vop1),
+    ("V_FREXP_EXP_I16_F16", EncodingFamily::Vop3),
+    ("V_FLOOR_F16", EncodingFamily::Vop1),
+    ("V_FLOOR_F16", EncodingFamily::Vop3),
+    ("V_CEIL_F16", EncodingFamily::Vop1),
+    ("V_CEIL_F16", EncodingFamily::Vop3),
+    ("V_TRUNC_F16", EncodingFamily::Vop1),
+    ("V_TRUNC_F16", EncodingFamily::Vop3),
+    ("V_RNDNE_F16", EncodingFamily::Vop1),
+    ("V_RNDNE_F16", EncodingFamily::Vop3),
     ("V_CVT_OFF_F32_I4", EncodingFamily::Vop1),
     ("V_CVT_OFF_F32_I4", EncodingFamily::Vop3),
     ("V_TRUNC_F32", EncodingFamily::Vop1),
@@ -479,8 +489,8 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
         ));
     }
     let short_op = (first >> 9) & 255;
-    let is_short = first >> 25 == 63 && matches!(short_op, 14 | 33..=36);
-    let is_wide = first >> 26 == 53 && matches!(opcode, 398 | 417..=420);
+    let is_short = first >> 25 == 63 && matches!(short_op, 14 | 33..=36 | 90..=94);
+    let is_wide = first >> 26 == 53 && matches!(opcode, 398 | 417..=420 | 474..=478);
     if is_short || is_wide {
         let (op, dst, src, len) = if is_wide {
             let second = word(bytes, 8)?;
@@ -498,6 +508,11 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
             return Err(unsupported("float unary", "requires VGPR source"));
         }
         let op = match op {
+            90 => VectorTernaryOp::FrexpExpI16F16 { wide: is_wide },
+            91 => VectorTernaryOp::FloorF16 { wide: is_wide },
+            92 => VectorTernaryOp::CeilF16 { wide: is_wide },
+            93 => VectorTernaryOp::TruncF16 { wide: is_wide },
+            94 => VectorTernaryOp::RoundEvenF16 { wide: is_wide },
             14 => VectorTernaryOp::OffsetF32I4 { wide: is_wide },
             33 => VectorTernaryOp::TruncF32 { wide: is_wide },
             34 => VectorTernaryOp::CeilF32 { wide: is_wide },

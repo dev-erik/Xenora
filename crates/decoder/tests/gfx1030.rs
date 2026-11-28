@@ -679,6 +679,21 @@ fn reference_op(instruction: Instruction) -> Op {
                 xenora_decoder::VectorTernaryOp::PackI16 => {
                     xenora_ref::VectorTernary::PackInteger(true)
                 }
+                xenora_decoder::VectorTernaryOp::FrexpExpI16F16 { .. } => {
+                    xenora_ref::VectorTernary::FloatUnary(90)
+                }
+                xenora_decoder::VectorTernaryOp::FloorF16 { .. } => {
+                    xenora_ref::VectorTernary::FloatUnary(91)
+                }
+                xenora_decoder::VectorTernaryOp::CeilF16 { .. } => {
+                    xenora_ref::VectorTernary::FloatUnary(92)
+                }
+                xenora_decoder::VectorTernaryOp::TruncF16 { .. } => {
+                    xenora_ref::VectorTernary::FloatUnary(93)
+                }
+                xenora_decoder::VectorTernaryOp::RoundEvenF16 { .. } => {
+                    xenora_ref::VectorTernary::FloatUnary(94)
+                }
                 xenora_decoder::VectorTernaryOp::OffsetF32I4 { .. } => {
                     xenora_ref::VectorTernary::FloatUnary(14)
                 }
@@ -978,6 +993,7 @@ fn compares_fixture_instructions_against_llvm() {
         include_bytes!("../../../fixtures/rdna2/byte-float-signed-halfword.bin"),
         include_bytes!("../../../fixtures/rdna2/halfword-ternary.bin"),
         include_bytes!("../../../fixtures/rdna2/float-round.bin"),
+        include_bytes!("../../../fixtures/rdna2/half-round.bin"),
         include_bytes!("../../../fixtures/rdna2/vector-compare.bin"),
         high_registers,
         &matrix,
@@ -997,7 +1013,7 @@ fn compares_fixture_instructions_against_llvm() {
         count += compare_against_llvm(fixture, &mut forms);
     }
     // VOP3 move canonicalizes to the existing e32 move IR mnemonic.
-    assert_eq!(forms.len(), 251, "forms compared: {forms:?}");
+    assert_eq!(forms.len(), 261, "forms compared: {forms:?}");
     eprintln!(
         "{count} three-way instruction comparisons across {} forms",
         forms.len()

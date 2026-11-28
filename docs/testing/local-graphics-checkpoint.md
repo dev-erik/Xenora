@@ -2176,3 +2176,62 @@ export MTL_SHADER_VALIDATION_REPORT_TO_STDERR=1 MTL_SHADER_VALIDATION_ABORT_ON_F
 cargo test -p xenora-semantic-review --test float_round -- --include-ignored --test-threads=1
 cargo test -p xenora-metal --features gpu-tests --test native_compute float_round_graphics
 ```
+
+## Stage 3.1 batch: binary16 rounding and exponents
+
+28 November 2026. Added `V_FREXP_EXP_I16_F16`, `V_FLOOR_F16`, `V_CEIL_F16`,
+`V_TRUNC_F16` and `V_RNDNE_F16` in e32/e64: **ten encoding forms**.
+S3.1 now has **240/480 decoded, 240 undecoded**; the full inventory has
+**285/1465 decoded**. Decoded counts do not imply full operand-mode coverage
+or independent acceptance.
+
+The [fixed numerical contract](../shaders/msl.md#fixed-mode-binary16-rounding-and-exponent-extraction)
+retains destination high halves, preserves subnormal inputs, propagates and
+quiets NaNs for rounding, and defines signed frexp exponent results. Default
+VGPR operands are supported in compute and graphics; modifiers and guest MODE
+changes remain rejected. No exception state or Xbox hardware behavior is claimed.
+
+Local evidence:
+
+- Decoder tests failed on unsupported forms before implementation. The final
+  decoder tests cover all 512 source selectors, four destination boundaries,
+  truncated encodings and modifier rejection; **40 exact LLVM encoding rows** pass.
+- Original literal known answers cover zero, subnormal/normal boundaries,
+  half-integer ties, signs, infinities and signaling/quiet NaNs. They were
+  calculated from binary16 mathematical values, not a production evaluator.
+- Both separately implemented references agree over all **65,536 binary16
+  patterns for every encoding form**. The primary reference uses host floating
+  rounding; the second uses integer quotients and remainders. Production MSL
+  operates on unsigned bits.
+- **250 native compute dispatches** pass with Metal API and shader validation:
+  160 exhaustive sweep dispatches of 4,096 words and 90 fixed-answer dispatches
+  covering both encodings, aliased/high destinations and full/sparse/empty EXEC.
+- **640 exact R32Uint pixel readbacks** pass. Compute and graphics explicitly
+  reject uninitialized retained destination halves.
+- An intentional off-by-one exponent mutation fails native opcode 90 readback.
+  The source was restored byte-for-byte, and final native compute and graphics
+  tests pass. Mutation and restored-test logs are retained separately.
+- Five-package CPU regression: **1,035 passed, 0 failed, 95 ignored**. Ignored
+  tests are not counted as GPU evidence. The **34-test LLVM oracle** passes;
+  fixture comparison now covers 261 canonical instruction names.
+- Workspace all-target/all-feature Clippy passes. A redundant literal expression
+  in the new fixture was simplified after the CPU suite; targeted CPU/native
+  tests were rerun with the identical resulting words.
+- Generated documentation, fixture reassembly, formatting, whitespace, 22 claims
+  and dependency direction for five graphics crates all pass.
+
+Independent semantic acceptance remains pending. The full workspace test suite
+and full GPU wrapper were not run for this batch. Local logs are under
+`artifacts/s31-half-round/`.
+
+Reproduce from the repository root:
+
+```sh
+export CARGO_BUILD_TARGET=aarch64-apple-darwin CARGO_BUILD_JOBS=2
+cargo test -p xenora-decoder --test half_round -- --include-ignored
+cargo test -p xenora-semantic-review --test half_round
+export MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1
+export MTL_SHADER_VALIDATION_REPORT_TO_STDERR=1 MTL_SHADER_VALIDATION_ABORT_ON_FAULT=1
+cargo test -p xenora-semantic-review --test half_round -- --include-ignored --test-threads=1
+cargo test -p xenora-metal --features gpu-tests --test native_compute half_round_graphics
+```

@@ -733,8 +733,62 @@ inline uint xenora_round_f32(uint x, uint mode) {
 }
 "#;
 
+fn half_round_helper(decoded: &[DecodedInstruction]) -> &'static str {
+    if decoded.iter().any(|i| {
+        matches!(
+            i.instruction,
+            Instruction::VectorTernary {
+                op: VectorTernaryOp::FrexpExpI16F16 { .. }
+                    | VectorTernaryOp::TruncF16 { .. }
+                    | VectorTernaryOp::CeilF16 { .. }
+                    | VectorTernaryOp::RoundEvenF16 { .. }
+                    | VectorTernaryOp::FloorF16 { .. },
+                ..
+            }
+        )
+    }) {
+        HALF_ROUND_MSL
+    } else {
+        ""
+    }
+}
+const HALF_ROUND_MSL: &str = r#"
+inline uint xenora_frexp_exp_f16(uint x) {
+    uint mag = x & 0x7fffu;
+    if (mag == 0u || mag >= 0x7c00u) return 0u;
+    if (mag >= 0x400u) return uint(int(mag >> 10u) - 14) & 65535u;
+    int exponent = -14;
+    while (mag < 0x400u) { mag <<= 1u; --exponent; }
+    return uint(exponent + 1) & 65535u;
+}
+inline uint xenora_round_f16(uint x, uint mode) {
+    x &= 65535u;
+    uint sign = x & 0x8000u, mag = x & 0x7fffu;
+    if (mag > 0x7c00u) return x | 0x0200u;
+    if (mag >= 0x6400u) return x;
+    if (mag < 0x3c00u) {
+        bool one = (mode == 1u && sign == 0u && mag != 0u)
+                || (mode == 3u && sign != 0u && mag != 0u)
+                || (mode == 2u && mag > 0x3800u);
+        return sign | (one ? 0x3c00u : 0u);
+    }
+    uint step = 1u << (25u - (mag >> 10u));
+    uint fraction = mag & (step - 1u), base = mag & ~(step - 1u);
+    bool up = (mode == 1u && sign == 0u && fraction != 0u)
+           || (mode == 3u && sign != 0u && fraction != 0u)
+           || (mode == 2u && (fraction > step / 2u
+               || (fraction == step / 2u && (base & step) != 0u)));
+    return sign | (base + (up ? step : 0u));
+}
+"#;
+
 fn vector_ternary_expression(op: VectorTernaryOp, a: &str, b: &str, c: &str) -> String {
     match op {
+        VectorTernaryOp::FrexpExpI16F16 {..} => format!("xenora_frexp_exp_f16({a})"),
+        VectorTernaryOp::FloorF16 {..} => format!("xenora_round_f16({a}, 3u)"),
+        VectorTernaryOp::CeilF16 {..} => format!("xenora_round_f16({a}, 1u)"),
+        VectorTernaryOp::TruncF16 {..} => format!("xenora_round_f16({a}, 0u)"),
+        VectorTernaryOp::RoundEvenF16 {..} => format!("xenora_round_f16({a}, 2u)"),
         VectorTernaryOp::OffsetF32I4 {..} => format!("as_type<uint>(float(int(({a}) & 15u) - ((({a}) & 8u) != 0u ? 16 : 0)) * 0.0625f)"),
         VectorTernaryOp::TruncF32 {..} => format!("xenora_round_f32({a}, 0u)"),
         VectorTernaryOp::CeilF32 {..} => format!("xenora_round_f32({a}, 1u)"),
@@ -1101,8 +1155,9 @@ pub fn compile_with_wave_config(
         ""
     };
     let float_round = float_round_helper(&decoded);
+    let half_round = half_round_helper(&decoded);
     let mut msl = format!(
-        "#include <metal_stdlib>\nusing namespace metal;\n{float_round}kernel void {ENTRY_POINT}(\n    device const uint* input [[buffer(0)]],\n    device uint* output [[buffer(1)]],\n    uint index [[thread_position_in_grid]]{grid}) {{\n"
+        "#include <metal_stdlib>\nusing namespace metal;\n{float_round}{half_round}kernel void {ENTRY_POINT}(\n    device const uint* input [[buffer(0)]],\n    device uint* output [[buffer(1)]],\n    uint index [[thread_position_in_grid]]{grid}) {{\n"
     );
     if config.launch == WaveLaunch::FullWavesRequired {
         append_msl(

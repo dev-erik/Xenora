@@ -958,7 +958,68 @@ fn lane_step(
                 (read_vgpr(lane, dst, offset)? / 65536) * 65536 + value.rem_euclid(65536) as u32
             }
             Insn::VFloatUnary(opcode, ..) => {
-                if opcode == 14 {
+                if opcode >= 90 {
+                    let h = a % 65536;
+                    let negative = h >= 32768;
+                    let mag = h % 32768;
+                    let exponent = mag / 1024;
+                    let low = if opcode == 90 {
+                        if mag == 0 || exponent == 31 {
+                            0
+                        } else {
+                            let mut significand = if exponent == 0 {
+                                mag
+                            } else {
+                                1024 + mag % 1024
+                            };
+                            let mut power = if exponent == 0 {
+                                -24i32
+                            } else {
+                                exponent as i32 - 25
+                            };
+                            while significand > 1 {
+                                significand /= 2;
+                                power += 1;
+                            }
+                            (power + 1).rem_euclid(65536) as u32
+                        }
+                    } else if exponent == 31 {
+                        if mag % 1024 != 0 { h | 512 } else { h }
+                    } else if exponent >= 25 {
+                        h
+                    } else {
+                        let significand = if exponent == 0 {
+                            mag
+                        } else {
+                            1024 + mag % 1024
+                        };
+                        let divisor = 2u32.pow(if exponent == 0 { 24 } else { 25 - exponent });
+                        let whole = significand / divisor;
+                        let remainder = significand % divisor;
+                        let up = match opcode {
+                            91 => negative && remainder != 0,
+                            92 => !negative && remainder != 0,
+                            93 => false,
+                            94 => {
+                                remainder * 2 > divisor
+                                    || (remainder * 2 == divisor && !whole.is_multiple_of(2))
+                            }
+                            _ => unreachable!(),
+                        };
+                        let integer = whole + u32::from(up);
+                        let mut power = 0;
+                        while (1u32 << (power + 1)) <= integer {
+                            power += 1;
+                        }
+                        let magnitude = if integer == 0 {
+                            0
+                        } else {
+                            (power + 15) * 1024 + (integer - (1 << power)) * 1024 / (1 << power)
+                        };
+                        magnitude + if negative { 32768 } else { 0 }
+                    };
+                    (read_vgpr(lane, dst, offset)? / 65536) * 65536 + low
+                } else if opcode == 14 {
                     const BITS: [u32; 16] = [
                         0, 0x3d800000, 0x3e000000, 0x3e400000, 0x3e800000, 0x3ea00000, 0x3ec00000,
                         0x3ee00000, 0xbf000000, 0xbee00000, 0xbec00000, 0xbea00000, 0xbe800000,
@@ -1807,8 +1868,8 @@ fn decode_one(code: &[u8], offset: usize) -> Result<(Insn, usize), String> {
         ));
     }
     let short = (first / 512) % 256;
-    let wide = first / 67108864 == 53 && matches!(opcode, 398 | 417..=420);
-    if wide || (first / 33554432 == 63 && matches!(short, 14 | 33..=36)) {
+    let wide = first / 67108864 == 53 && matches!(opcode, 398 | 417..=420 | 474..=478);
+    if wide || (first / 33554432 == 63 && matches!(short, 14 | 33..=36 | 90..=94)) {
         let (op, dst, src, len) = if wide {
             let second = word(code, offset + 4)?;
             if (first / 256) % 256 != 0 || second / 512 != 65664 {

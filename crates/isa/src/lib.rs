@@ -309,6 +309,17 @@ impl VectorBitBinaryOp {
 /// Value-only three-source 32-bit vector operation.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum VectorTernaryOp {
+    /// `v_frexp_exp_i16_f16`; fixed numerical mode, retained destination high half.
+    FrexpExpI16F16 { wide: bool },
+    /// `v_floor_f16`; fixed numerical mode, retained destination high half.
+    FloorF16 { wide: bool },
+    /// `v_ceil_f16`; fixed numerical mode, retained destination high half.
+    CeilF16 { wide: bool },
+    /// `v_trunc_f16`; fixed numerical mode, retained destination high half.
+    TruncF16 { wide: bool },
+    /// `v_rndne_f16`; fixed numerical mode, retained destination high half.
+    RoundEvenF16 { wide: bool },
+
     /// `v_cvt_off_f32_i4` under the fixed IEEE-preserving numerical contract.
     OffsetF32I4 { wide: bool },
     /// `v_trunc_f32` under the fixed IEEE-preserving numerical contract.
@@ -419,6 +430,11 @@ impl VectorTernaryOp {
         matches!(
             self,
             Self::MadU16
+                | Self::FrexpExpI16F16 { .. }
+                | Self::FloorF16 { .. }
+                | Self::CeilF16 { .. }
+                | Self::TruncF16 { .. }
+                | Self::RoundEvenF16 { .. }
                 | Self::Min3I16
                 | Self::Min3U16
                 | Self::Max3I16
@@ -443,6 +459,16 @@ impl VectorTernaryOp {
                 (3, true) => "v_cvt_f32_ubyte3_e64",
                 _ => panic!("decoder validates byte position"),
             },
+            Self::FrexpExpI16F16 { wide: false } => "v_frexp_exp_i16_f16_e32",
+            Self::FrexpExpI16F16 { wide: true } => "v_frexp_exp_i16_f16_e64",
+            Self::FloorF16 { wide: false } => "v_floor_f16_e32",
+            Self::FloorF16 { wide: true } => "v_floor_f16_e64",
+            Self::CeilF16 { wide: false } => "v_ceil_f16_e32",
+            Self::CeilF16 { wide: true } => "v_ceil_f16_e64",
+            Self::TruncF16 { wide: false } => "v_trunc_f16_e32",
+            Self::TruncF16 { wide: true } => "v_trunc_f16_e64",
+            Self::RoundEvenF16 { wide: false } => "v_rndne_f16_e32",
+            Self::RoundEvenF16 { wide: true } => "v_rndne_f16_e64",
             Self::MadU16 => "v_mad_u16",
             Self::Min3I16 => "v_min3_i16",
             Self::Min3U16 => "v_min3_u16",
@@ -1220,6 +1246,11 @@ impl fmt::Display for Instruction {
             Self::VectorTernary {
                 op:
                     VectorTernaryOp::ByteToFloat { .. }
+                    | VectorTernaryOp::FrexpExpI16F16 { .. }
+                    | VectorTernaryOp::FloorF16 { .. }
+                    | VectorTernaryOp::CeilF16 { .. }
+                    | VectorTernaryOp::TruncF16 { .. }
+                    | VectorTernaryOp::RoundEvenF16 { .. }
                     | VectorTernaryOp::OffsetF32I4 { .. }
                     | VectorTernaryOp::TruncF32 { .. }
                     | VectorTernaryOp::CeilF32 { .. }

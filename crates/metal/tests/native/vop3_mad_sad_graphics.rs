@@ -1360,3 +1360,58 @@ fn float_round_graphics() {
         }
     }
 }
+
+#[path = "../../../../fixtures/rdna2/half-round-cases.rs"]
+mod half_round_cases;
+#[test]
+fn half_round_graphics() {
+    let gpu = NativeCompute::new().unwrap();
+    for op in 90..=94 {
+        for wide in [false, true] {
+            for dst in [8, 255] {
+                for &(a, answers) in half_round_cases::ROWS {
+                    let mut ps = pixel(op + 384, dst, [264, 128, 128], None, false);
+                    if !wide {
+                        ps.splice(
+                            16..24,
+                            (0x7e000000u32 | dst << 17 | op << 9 | 264).to_le_bytes(),
+                        );
+                    }
+                    let old = if dst == 8 { a } else { 0x13579bdf };
+                    if dst == 255 {
+                        ps.splice(
+                            16..16,
+                            [0x7ffe02ffu32, old].into_iter().flat_map(u32::to_le_bytes),
+                        );
+                    }
+                    let want = (old & 0xffff0000) | answers[(op - 90) as usize];
+                    assert_eq!(
+                        render(&gpu, &ps, [a, 0, 0, 0, 0, 0, 0, 0]),
+                        vec![want.to_le_bytes().to_vec()],
+                        "op={op} wide={wide} dst={dst} a={a:x}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn half_round_graphics_requires_initialized_retained_half() {
+    let mut types = GraphicsPipelineTypes::default();
+    types.colors[0] = GraphicsExportType::Uint;
+    for op in 90..=94 {
+        for wide in [false, true] {
+            let mut ps = pixel(op + 384, 255, [264, 128, 128], None, false);
+            if !wide {
+                ps.splice(
+                    16..24,
+                    (0x7e000000u32 | 255 << 17 | op << 9 | 264).to_le_bytes(),
+                );
+            }
+            assert!(
+                compile_graphics_pipeline_typed(Architecture::Gfx1030, VS, &ps, types).is_err()
+            );
+        }
+    }
+}

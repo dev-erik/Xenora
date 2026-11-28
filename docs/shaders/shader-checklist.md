@@ -11,11 +11,11 @@ For the Xbox Series X|S target and non-shader requirements, see the [master comp
 | Status | Forms | Meaning |
 | --- | ---: | --- |
 | Converted subset; fixture accepted | 122 | Translation is recorded and the status registry records accepted native fixture evidence; only the documented operand subset is covered. |
-| Converted subset; acceptance pending | 148 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
+| Converted subset; acceptance pending | 158 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
 | Decoded; translation evidence unrecorded | 5 | The decoder lists the form, but no translation evidence row is recorded. This is an evidence gap, not proof that lowering is absent. |
-| Not converted | 1190 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
+| Not converted | 1180 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
 
-**Decoder coverage: 275/1465. Not yet decoded: 1190.**
+**Decoder coverage: 285/1465. Not yet decoded: 1180.**
 
 No row means “all operand modes complete.” Sources, literals, modifiers, register widths, execution masks, graphics versus compute applicability, control-flow interactions and numerical behavior still require their own contracts and tests. This list covers the pinned inventory, not every future AMD instruction or every Xbox graphics method.
 
@@ -29,14 +29,14 @@ The partition below includes SOPP control flow and memory families alongside ari
 
 | Workstream | Total forms | Decoded | Not decoded |
 | --- | ---: | ---: | ---: |
-| S3.1 Arithmetic | 480 | 230 | 250 |
+| S3.1 Arithmetic | 480 | 240 | 240 |
 | S3.2 Control flow | 24 | 8 | 16 |
 | S3.3 Masks / comparisons | 419 | 12 | 407 |
 | S3.4 Wave / lane | 11 | 11 | 0 |
 | S3.5 Memory / interfaces | 509 | 14 | 495 |
 | State / assignment pending | 22 | 0 | 22 |
 
-**230/480 arithmetic forms decoded is not 230 accepted or fully converted forms.** This distinction corrects the earlier shorthand used in progress updates.
+**240/480 arithmetic forms decoded is not 240 accepted or fully converted forms.** This distinction corrects the earlier shorthand used in progress updates.
 
 ## Families
 
@@ -57,9 +57,9 @@ The partition below includes SOPP control flow and memory families alongside ari
 | [SOPK](#sopk) | 27 | 18 | 0 | 0 | 9 |
 | [SOPP](#sopp) | 36 | 7 | 2 | 0 | 27 |
 | [VINTRP](#vintrp) | 3 | 0 | 0 | 2 | 1 |
-| [VOP1](#vop1) | 81 | 7 | 9 | 0 | 65 |
+| [VOP1](#vop1) | 81 | 7 | 14 | 0 | 60 |
 | [VOP2](#vop2) | 47 | 7 | 13 | 0 | 27 |
-| [VOP3](#vop3) | 416 | 64 | 37 | 0 | 315 |
+| [VOP3](#vop3) | 416 | 64 | 42 | 0 | 310 |
 | [VOP3P](#vop3p) | 29 | 0 | 20 | 0 | 9 |
 | [VOP3SDST](#vop3sdst) | 10 | 0 | 0 | 0 | 10 |
 | [VOPC](#vopc) | 190 | 0 | 12 | 0 | 178 |
@@ -914,11 +914,11 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 87 | `V_LOG_F16` | Not converted | — | — | — |
 | 88 | `V_EXP_F16` | Not converted | — | — | — |
 | 89 | `V_FREXP_MANT_F16` | Not converted | — | — | — |
-| 90 | `V_FREXP_EXP_I16_F16` | Not converted | — | — | — |
-| 91 | `V_FLOOR_F16` | Not converted | — | — | — |
-| 92 | `V_CEIL_F16` | Not converted | — | — | — |
-| 93 | `V_TRUNC_F16` | Not converted | — | — | — |
-| 94 | `V_RNDNE_F16` | Not converted | — | — | — |
+| 90 | `V_FREXP_EXP_I16_F16` | Converted subset; acceptance pending | MSL integer rounding/exponent extraction; compute and graphics; fixed numerical mode | local exhaustive binary16 test passed | acceptance pending |
+| 91 | `V_FLOOR_F16` | Converted subset; acceptance pending | MSL integer rounding/exponent extraction; compute and graphics; fixed numerical mode | local exhaustive binary16 test passed | acceptance pending |
+| 92 | `V_CEIL_F16` | Converted subset; acceptance pending | MSL integer rounding/exponent extraction; compute and graphics; fixed numerical mode | local exhaustive binary16 test passed | acceptance pending |
+| 93 | `V_TRUNC_F16` | Converted subset; acceptance pending | MSL integer rounding/exponent extraction; compute and graphics; fixed numerical mode | local exhaustive binary16 test passed | acceptance pending |
+| 94 | `V_RNDNE_F16` | Converted subset; acceptance pending | MSL integer rounding/exponent extraction; compute and graphics; fixed numerical mode | local exhaustive binary16 test passed | acceptance pending |
 | 95 | `V_FRACT_F16` | Not converted | — | — | — |
 | 96 | `V_SIN_F16` | Not converted | — | — | — |
 | 97 | `V_COS_F16` | Not converted | — | — | — |
@@ -1327,11 +1327,11 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 471 | `V_LOG_F16` | Not converted | — | — | — |
 | 472 | `V_EXP_F16` | Not converted | — | — | — |
 | 473 | `V_FREXP_MANT_F16` | Not converted | — | — | — |
-| 474 | `V_FREXP_EXP_I16_F16` | Not converted | — | — | — |
-| 475 | `V_FLOOR_F16` | Not converted | — | — | — |
-| 476 | `V_CEIL_F16` | Not converted | — | — | — |
-| 477 | `V_TRUNC_F16` | Not converted | — | — | — |
-| 478 | `V_RNDNE_F16` | Not converted | — | — | — |
+| 474 | `V_FREXP_EXP_I16_F16` | Converted subset; acceptance pending | MSL integer rounding/exponent extraction; compute and graphics; fixed numerical mode | local exhaustive binary16 test passed | acceptance pending |
+| 475 | `V_FLOOR_F16` | Converted subset; acceptance pending | MSL integer rounding/exponent extraction; compute and graphics; fixed numerical mode | local exhaustive binary16 test passed | acceptance pending |
+| 476 | `V_CEIL_F16` | Converted subset; acceptance pending | MSL integer rounding/exponent extraction; compute and graphics; fixed numerical mode | local exhaustive binary16 test passed | acceptance pending |
+| 477 | `V_TRUNC_F16` | Converted subset; acceptance pending | MSL integer rounding/exponent extraction; compute and graphics; fixed numerical mode | local exhaustive binary16 test passed | acceptance pending |
+| 478 | `V_RNDNE_F16` | Converted subset; acceptance pending | MSL integer rounding/exponent extraction; compute and graphics; fixed numerical mode | local exhaustive binary16 test passed | acceptance pending |
 | 479 | `V_FRACT_F16` | Not converted | — | — | — |
 | 480 | `V_SIN_F16` | Not converted | — | — | — |
 | 481 | `V_COS_F16` | Not converted | — | — | — |

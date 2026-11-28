@@ -717,8 +717,8 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
             .map(|b| u32::from_le_bytes(b.try_into().unwrap()));
         let (op, length) = match bytes {
             _ if unary_word.is_some_and(|w| {
-                (w >> 25 == 63 && matches!((w >> 9) & 255, 14 | 33..=36))
-                    || (w >> 26 == 53 && matches!((w >> 16) & 1023, 398 | 417..=420))
+                (w >> 25 == 63 && matches!((w >> 9) & 255, 14 | 33..=36 | 90..=94))
+                    || (w >> 26 == 53 && matches!((w >> 16) & 1023, 398 | 417..=420 | 474..=478))
             }) =>
             {
                 let w = unary_word.unwrap();
@@ -2696,7 +2696,43 @@ fn execute_wave(
                             total as u32
                         }
                         Op::VectorTernary(VectorTernary::FloatUnary(opcode), ..) => {
-                            if opcode == 14 {
+                            if opcode >= 90 {
+                                let h = a & 65535;
+                                let sign = h & 0x8000;
+                                let mag = h & 0x7fff;
+                                let e = (mag >> 10) as i32;
+                                let x = if e == 0 {
+                                    f64::from(mag) * 2f64.powi(-24)
+                                } else {
+                                    f64::from(1024 + (mag & 1023)) * 2f64.powi(e - 25)
+                                };
+                                let low = if opcode == 90 {
+                                    if mag == 0 || e == 31 {
+                                        0
+                                    } else {
+                                        (x.log2().floor() as i32 + 1) as u16 as u32
+                                    }
+                                } else if e == 31 {
+                                    h | if mag & 1023 != 0 { 0x200 } else { 0 }
+                                } else {
+                                    let x = if sign != 0 { -x } else { x };
+                                    let y = match opcode {
+                                        91 => x.floor(),
+                                        92 => x.ceil(),
+                                        93 => x.trunc(),
+                                        94 => x.round_ties_even(),
+                                        _ => unreachable!(),
+                                    }
+                                    .abs() as f32;
+                                    let bits = y.to_bits();
+                                    sign | if y == 0.0 {
+                                        0
+                                    } else {
+                                        (((bits >> 23) - 112) << 10) | ((bits >> 13) & 1023)
+                                    }
+                                };
+                                (read(lane, dst)? & 0xffff0000) | low
+                            } else if opcode == 14 {
                                 let nibble = (a & 15) as i32;
                                 ((if nibble >= 8 { nibble - 16 } else { nibble }) as f32 / 16.0)
                                     .to_bits()

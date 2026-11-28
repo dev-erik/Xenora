@@ -10,6 +10,9 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Added ten binary16 rounding and exponent-extraction forms for compute and
+  graphics, preserving the destination high half. The fixed numerical subset
+  has exhaustive local binary16 validation; independent acceptance remains pending.
 - Added signed low-half add/subtract and eight byte-to-FP32 conversion forms
   across VOP1/VOP3, with exact byte conversion and retained-half integer results.
   The initial VGPR-only subsets have local Metal evidence; wider operand modes

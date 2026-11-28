@@ -3294,3 +3294,123 @@ gpu = "acceptance pending"
 recognized = true
 decoded = true
 llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_frexp_exp_i16_f16_e32"
+encoding = "VOP1; VGPR source; modifiers rejected"
+representation = "4 B; low binary16 input; retained destination high half"
+lowering = "MSL integer rounding/exponent extraction; compute and graphics; fixed numerical mode"
+reference = "implemented"
+cpu = "local exhaustive binary16 test passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_frexp_exp_i16_f16_e64"
+encoding = "VOP3; VGPR source; modifiers rejected"
+representation = "8 B; low binary16 input; retained destination high half"
+lowering = "MSL integer rounding/exponent extraction; compute and graphics; fixed numerical mode"
+reference = "implemented"
+cpu = "local exhaustive binary16 test passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_floor_f16_e32"
+encoding = "VOP1; VGPR source; modifiers rejected"
+representation = "4 B; low binary16 input; retained destination high half"
+lowering = "MSL integer rounding/exponent extraction; compute and graphics; fixed numerical mode"
+reference = "implemented"
+cpu = "local exhaustive binary16 test passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_floor_f16_e64"
+encoding = "VOP3; VGPR source; modifiers rejected"
+representation = "8 B; low binary16 input; retained destination high half"
+lowering = "MSL integer rounding/exponent extraction; compute and graphics; fixed numerical mode"
+reference = "implemented"
+cpu = "local exhaustive binary16 test passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_ceil_f16_e32"
+encoding = "VOP1; VGPR source; modifiers rejected"
+representation = "4 B; low binary16 input; retained destination high half"
+lowering = "MSL integer rounding/exponent extraction; compute and graphics; fixed numerical mode"
+reference = "implemented"
+cpu = "local exhaustive binary16 test passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_ceil_f16_e64"
+encoding = "VOP3; VGPR source; modifiers rejected"
+representation = "8 B; low binary16 input; retained destination high half"
+lowering = "MSL integer rounding/exponent extraction; compute and graphics; fixed numerical mode"
+reference = "implemented"
+cpu = "local exhaustive binary16 test passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_trunc_f16_e32"
+encoding = "VOP1; VGPR source; modifiers rejected"
+representation = "4 B; low binary16 input; retained destination high half"
+lowering = "MSL integer rounding/exponent extraction; compute and graphics; fixed numerical mode"
+reference = "implemented"
+cpu = "local exhaustive binary16 test passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_trunc_f16_e64"
+encoding = "VOP3; VGPR source; modifiers rejected"
+representation = "8 B; low binary16 input; retained destination high half"
+lowering = "MSL integer rounding/exponent extraction; compute and graphics; fixed numerical mode"
+reference = "implemented"
+cpu = "local exhaustive binary16 test passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_rndne_f16_e32"
+encoding = "VOP1; VGPR source; modifiers rejected"
+representation = "4 B; low binary16 input; retained destination high half"
+lowering = "MSL integer rounding/exponent extraction; compute and graphics; fixed numerical mode"
+reference = "implemented"
+cpu = "local exhaustive binary16 test passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
+
+[[instruction]]
+form = "v_rndne_f16_e64"
+encoding = "VOP3; VGPR source; modifiers rejected"
+representation = "8 B; low binary16 input; retained destination high half"
+lowering = "MSL integer rounding/exponent extraction; compute and graphics; fixed numerical mode"
+reference = "implemented"
+cpu = "local exhaustive binary16 test passed"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact encoding checks passed"
