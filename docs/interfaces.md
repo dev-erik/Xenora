@@ -1,5 +1,14 @@
 # Interfaces
 
+## Half-precision and unsigned CMPX extension
+
+The [current CMPX contract](shaders/vector-compare.md#current-contract-half-precision-and-unsigned-exec-comparisons)
+adds U32 predicates, F16 predicates and CLASS_F16 in both encodings (50 forms).
+F16 consumes low halves and ignores upper-word data; U32 consumes the full
+unsigned word. CLASS_F16 consumes the low half of SRC0 and low ten class bits
+of SRC1. The bounded runtime EXEC, restoration and Wave32 EXEC_HI restrictions
+below remain unchanged.
+
 ## CMPX runtime EXEC compute subset
 
 The [EXEC-writing comparison contract](shaders/vector-compare.md#current-contract-exec-writing-comparisons)

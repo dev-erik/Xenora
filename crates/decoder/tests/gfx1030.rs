@@ -1156,6 +1156,7 @@ fn compares_fixture_instructions_against_llvm() {
         include_bytes!("../../../fixtures/rdna2/comparison-float.bin"),
         include_bytes!("../../../fixtures/rdna2/comparison-wide.bin"),
         include_bytes!("../../../fixtures/rdna2/comparison-exec.bin"),
+        include_bytes!("../../../fixtures/rdna2/comparison-exec-half.bin"),
         include_bytes!("../../../fixtures/rdna2/scalar-mask.bin"),
         include_bytes!("../../../fixtures/rdna2/vector-compare.bin"),
         high_registers,
@@ -1176,7 +1177,7 @@ fn compares_fixture_instructions_against_llvm() {
         count += compare_against_llvm(fixture, &mut forms);
     }
     // VOP3 move canonicalizes to the existing e32 move IR mnemonic.
-    assert_eq!(forms.len(), 751, "forms compared: {forms:?}");
+    assert_eq!(forms.len(), 801, "forms compared: {forms:?}");
     eprintln!(
         "{count} three-way instruction comparisons across {} forms",
         forms.len()
@@ -1433,7 +1434,7 @@ fn llvm_disassemble(fixture: &[u8]) -> std::process::Output {
 #[ignore = "requires LLVM with the gfx1030 AMDGPU target"]
 fn distinguishes_llvm_invalid_encodings_from_xenora_subset_rejections() {
     // The first comparison batch now admits the previously rejected F/T pair.
-    for word in [0x7d00_0501u32, 0x7d0e_0501] {
+    for word in [0x7d00_0501u32, 0x7d0e_0501, 0x7da2_0501] {
         let bytes = word.to_le_bytes();
         assert!(decode(Architecture::Gfx1030, &bytes).is_ok());
         assert!(llvm_disassemble(&bytes).status.success());
@@ -1447,16 +1448,16 @@ fn distinguishes_llvm_invalid_encodings_from_xenora_subset_rejections() {
     ];
     let outside_subset: &[&[u32]] = &[
         &[0x7e04_027c],                                        // VOP1 M0 remains unsupported
-        &[0x7da2_0501],                                        // v_cmpx_eq_u32_e32
-        &[0xd482_006a, 0x0002_0501],                           // v_cmp_lt_i32_e64
-        &[0x8788_0908],                                        // s_and_b64
-        &[0x8008_ffff, 0x1234_5678],                           // SOP2 with two literal sources
-        &[0x806c_0908],                                        // SOP2 TTMP destination
-        &[0x807e_0908],                                        // SOP2 EXEC_LO destination
-        &[0x806a_0908],                                        // SOP2 VCC_LO destination
-        &[0x8008_097c],                                        // SOP2 M0 remains unsupported
-        &[0x3803_fefa, 0xff00_e401],                           // OR DPP
-        &[0x3803_fef9, 0x0606_0601],                           // OR SDWA
+        &[0x7d32_0501],              // v_cmpx_lt_i16_e32 remains unsupported
+        &[0xd482_006a, 0x0002_0501], // v_cmp_lt_i32_e64
+        &[0x8788_0908],              // s_and_b64
+        &[0x8008_ffff, 0x1234_5678], // SOP2 with two literal sources
+        &[0x806c_0908],              // SOP2 TTMP destination
+        &[0x807e_0908],              // SOP2 EXEC_LO destination
+        &[0x806a_0908],              // SOP2 VCC_LO destination
+        &[0x8008_097c],              // SOP2 M0 remains unsupported
+        &[0x3803_fefa, 0xff00_e401], // OR DPP
+        &[0x3803_fef9, 0x0606_0601], // OR SDWA
         &[0xd503_8001, 0x0202_0501], // FP ADD e64 clamp remains unsupported
         &[0x2dff_fefa, 0xff00_e401], // Shift DPP
         &[0x3402_04f9, 0x0606_0601], // Shift SDWA

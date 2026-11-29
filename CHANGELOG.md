@@ -10,6 +10,13 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Added 50 bounded CMPX forms: all U32 and F16 predicates plus CLASS_F16,
+  in e32/e64 encodings. They reuse runtime EXEC intersection and inactive-lane
+  preservation; F16 ignores upper-word data and U32 uses unsigned ordering.
+  Existing VGPR-only, mask restoration, launch and graphics restrictions remain.
+  S3.3 reaches 312/419 (107 remaining), overall 825/1465 (640 remaining).
+  Local CPU/LLVM tests, exhaustive binary16 reference sweeps and 450 native
+  Metal dispatches passed; independent acceptance remains pending.
 - Added 50 bounded compute CMPX forms: all F32 and I32 predicates plus
   CLASS_F32 in e32/e64 encodings. They update EXEC while preserving VCC/SCC,
   support chained comparisons and inactive-lane merges, and require explicit

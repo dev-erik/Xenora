@@ -1912,9 +1912,9 @@ mod review {
             assert!(compile(Architecture::Gfx1030, &code).is_ok());
             assert_eq!(xenora_ref::execute(&code, &[0, 1]).unwrap(), expected);
         }
-        // v_cmpx still requires dynamic EXEC; nondefault VOP3 SRC2 is rejected.
+        // I16 CMPX remains outside the contract; nondefault VOP3 SRC2 is rejected.
         {
-            let word = vopc(210, 257, 3);
+            let word = vopc(153, 257, 3);
             let mut code = base.clone();
             code[0x14..0x18].copy_from_slice(&word.to_le_bytes());
             rejected_at(&code, 0x14);

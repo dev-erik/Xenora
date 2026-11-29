@@ -42,11 +42,11 @@ tests() {
     fi
 }
 echo "Logs: $logs"
-tests cpu cargo test --locked -p xenora-decoder -p xenora-shader -p xenora-ref --test comparison_batch --test comparison_float --test comparison_wide --test scalar_mask --test comparison_exec --no-fail-fast
+tests cpu cargo test --locked -p xenora-decoder -p xenora-shader -p xenora-ref --test comparison_batch --test comparison_float --test comparison_wide --test scalar_mask --test comparison_exec --test comparison_exec_half --no-fail-fast
 tests fixtures-decoder cargo test --locked -p xenora-decoder --test semantic_forms
 tests masks cargo test --locked -p xenora-semantic-review --test branch_mask_nonzero --test wave64_independent --test wave64_limits --no-fail-fast
-tests llvm cargo test --locked -p xenora-decoder --test comparison_batch --test comparison_float --test comparison_wide --test scalar_mask --test comparison_exec -- --include-ignored
-tests metal cargo test --locked -p xenora-metal --features gpu-tests --test comparison_batch --test comparison_float --test comparison_wide --test scalar_mask --test comparison_exec -- --include-ignored --test-threads=1
+tests llvm cargo test --locked -p xenora-decoder --test comparison_batch --test comparison_float --test comparison_wide --test scalar_mask --test comparison_exec --test comparison_exec_half -- --include-ignored
+tests metal cargo test --locked -p xenora-metal --features gpu-tests --test comparison_batch --test comparison_float --test comparison_wide --test scalar_mask --test comparison_exec --test comparison_exec_half -- --include-ignored --test-threads=1
 run fixtures scripts/assemble-fixture.sh --check
 run status python3 scripts/audit/status.py --check
 run semantics python3 scripts/audit/semantic_coverage.py --check

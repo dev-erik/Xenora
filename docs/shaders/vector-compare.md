@@ -1,5 +1,36 @@
 # Execution contract: bounded vector comparisons
 
+## Current contract: half-precision and unsigned EXEC comparisons
+
+This increment adds 50 CMPX forms: eight U32 predicates (opcodes 208–215),
+sixteen F16 predicates (216–223 and 248–255), and CLASS_F16 (159), each in
+VOPC and VOP3. S3.3 reaches 312/419 forms (107 remaining); overall coverage
+reaches 825/1465 (640 remaining). These are bounded implementation counts,
+not full operand coverage or Xbox compatibility. Local CPU/LLVM tests and 450
+native Metal dispatches passed; independent acceptance remains pending. See the
+[batch checkpoint](../testing/local-graphics-checkpoint.md#stage-33-half-precision-and-unsigned-exec-comparisons).
+
+The existing [runtime EXEC contract](#current-contract-exec-writing-comparisons)
+applies without broadening its operand, consumer or control-flow limits.
+F16 comparisons consume the low sixteen bits of each VGPR and ignore upper
+bits. CLASS_F16 classifies the low half of SRC0 against the low ten class bits
+of SRC1. U32 compares the full unsigned word. Normalized predicate identities
+reuse the already implemented normal-comparison lowering and independent
+reference predicates. CMPX updates only EXEC, preserving VCC and SCC; it
+cannot reactivate inactive lanes. Sources are captured before mask publication.
+
+Tests distinguish signed zeros, subnormals, finite bounds, infinities, quiet and
+signaling NaNs, unrelated upper-word bits, each class bit, unsigned boundaries,
+and chained mask updates. Wave32 EXEC_HI remains unknown after CMPX until an
+explicit write; full Wave64 and partial Wave32 use the existing launch rules.
+Memory still requires restoring EXEC to a compiler-known full value. This does
+not enable arbitrary divergent shaders, graphics CMPX or general reconvergence.
+
+The detailed AMD RDNA2 §12.9 Table 61 instruction entries and §13.3.3 remain
+the public specification basis; native LLVM checks both encodings in both wave
+modes. The [earlier contract](#current-contract-exec-writing-comparisons) links
+the primary sources and explains the summary-table inconsistencies.
+
 ## Current contract: EXEC-writing comparisons
 
 This increment adds 50 CMPX forms: all sixteen F32 predicates (opcodes

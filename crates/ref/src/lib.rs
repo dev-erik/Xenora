@@ -1444,14 +1444,14 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
                     8,
                 )
             }
-            [dst, flags, opcode @ (16..=31 | 144..=152), 0xd4, tail @ ..] => {
+            [dst, flags, opcode @ (16..=31 | 144..=152 | 159 | 208..=223 | 248..=255), 0xd4, tail @ ..] => {
                 let raw = tail.get(..4)
                     .ok_or_else(|| error(offset, "truncated VOP3 CMPX"))?;
                 let fields = u32::from_le_bytes(raw.try_into().unwrap());
                 let a = fields & 511;
                 let b = (fields >> 9) & 511;
                 // LLVM gfx1030 emits EXEC_LO (126), not VCC or zero.
-                // AMD RDNA2: two VGPRs, no modifiers, unused SRC2=128.
+                // Xenora subset: two VGPRs, no modifiers, unused SRC2=128.
                 if *dst != 126 || *flags != 0 || fields >> 18 != 128 || a < 256 || b < 256 {
                     return Err(error(offset, "unsupported VOP3 CMPX fields"));
                 }
@@ -2008,7 +2008,7 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
                 (Op::Add(*dst, *lo, src1), 8)
             }
             [lo, packed, upper, tag @ 0x7c..=0x7d, ..]
-                if matches!((u16::from(*tag & 1) << 7) | u16::from(*upper >> 1), 16..=31 | 144..=152) =>
+                if matches!((u16::from(*tag & 1) << 7) | u16::from(*upper >> 1), 16..=31 | 144..=152 | 159 | 208..=223 | 248..=255) =>
             {
                 if packed & 1 == 0 {
                     return Err(error(offset, "CMPX requires VGPR SRC0"));

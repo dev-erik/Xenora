@@ -2953,3 +2953,74 @@ coverage checks with:
 ```
 
 The script includes the previous comparison/scalar-mask batches as regressions.
+
+
+## Stage 3.3: half-precision and unsigned EXEC comparisons
+
+This increment adds 50 CMPX forms: eight U32 predicates (208–215), sixteen
+F16 predicates (216–223 and 248–255), and CLASS_F16 (159), in both VOPC and
+VOP3. S3.3 reaches 312/419, with 107 forms remaining; overall implementation
+coverage reaches 825/1465, with 640 remaining. The [current contract](../shaders/vector-compare.md#current-contract-half-precision-and-unsigned-exec-comparisons)
+retains the prior bounded runtime EXEC scope.
+
+The production change extends typed identities and independent raw decoding;
+it reuses the existing normalized comparison predicates and mask lowering.
+There is no new general divergence, memory-under-runtime-EXEC, graphics CMPX,
+modifier or arbitrary scalar-source support. Wave32 EXEC_HI remains unknown
+until explicitly initialized. Independent acceptance is still pending.
+
+Local evidence on native Apple M4 Max, aarch64-apple-darwin:
+
+- `artifacts/comparison-exec-half-red.log`: the new admission tests first failed
+  on unsupported forms (three failures), then passed after implementation.
+- `artifacts/comparison-exec-half-llvm.log`: 42 tests passed, including exact
+  bytes for all 50 forms in both wave modes, metadata consistency and the
+  expanded 801-form fixture/reference/LLVM corpus. Encoding agreement is not
+  execution evidence.
+- `artifacts/comparison-exec-half-shader.log`: three CPU tests passed, covering
+  all 50 forms in both wave modes, initialized/ready sources (including constant
+  predicates) and whole-stream graphics rejection even when branch-skipped.
+- `artifacts/comparison-exec-half-metal.log`: 11 tests passed. One native GPU
+  test completed **302 shader cases and 450 dispatches**: 148 full Wave32,
+  154 full Wave64 and 148 partial Wave32. Each mode covers all 50 forms.
+  API and shader validation, reporting and abort-on-fault were enabled. The
+  other ten tests are CPU checks; they are not counted as GPU execution.
+- `artifacts/comparison-exec-half-clippy.log`: workspace/all-target/all-feature
+  strict lint passed.
+
+The test-owned half oracle converts finite binary16 values exactly to host
+f64 and uses host comparisons; class expectations use the original exponent,
+fraction and sign fields. It imports no production predicate or decoder helper.
+CPU tests sweep all 65,536 half patterns for every F16 predicate/encoding against
+six selected RHS values, and all class bits 0–9 plus a high-bits-only mask.
+These sweeps are exhaustive in the input halfword, not every pair or guest
+numerical mode. Separate boundary cross-products cover upper-word noise,
+signed zero, subnormals, finite extremes, infinities, quiet/signaling NaNs,
+all 32 class-mask bit positions, U32 sign-boundary values, preserved VCC/SCC,
+inactive VGPRs, sparse/empty masks, chaining and mask restoration.
+Native pipelines batch RHS values into separate guest waves and test partial
+Wave32 launches separately, using the same test-owned expected-value oracle.
+No Xbox hardware agreement or commercial-game compatibility is claimed.
+
+Run the new batch and earlier comparison/scalar-mask regressions with:
+
+```sh
+./scripts/validate-comparisons.sh
+```
+
+Review strengthened the ordinary-CMP observation to retain both the masked
+move and VCC result, and added native preservation checks for false SCC as
+well as true SCC. All 11 batch tests passed again, including the expanded
+450 native dispatches. The integrated comparison script passed before these
+test-strengthening edits (`artifacts/comparisons-Pyy3Gx`); production code was
+unchanged afterward. An obsolete rejection probe now uses unsupported I16
+CMPX instead of newly supported U32 CMPX, preserving its exact-offset checks.
+
+Final default-feature workspace validation passed: **1,965 tests passed,
+0 failed, 267 ignored**, including doc tests
+(`artifacts/comparison-exec-half-workspace.log`). Ignored tests are not GPU
+verification; native evidence is the separate 450-dispatch run above. The
+workspace build began before the final test-strengthening edits; the native
+batch rerun also executed all ten updated CPU checks. Strict workspace lint
+with all targets/features passed again after those edits. Formatting, diff
+whitespace, claims and dependency-direction checks passed.

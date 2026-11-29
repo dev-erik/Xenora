@@ -10,7 +10,7 @@ pub struct TypedVectorCompareOp(u8);
 impl TypedVectorCompareOp {
     /// Recognized comparison opcode; operand admission remains decoder-specific.
     pub fn from_opcode(opcode: u8) -> Option<Self> {
-        matches!(opcode, 0..=31 | 32..=47 | 128..=152 | 160..=174 | 192..=207 | 224..=239)
+        matches!(opcode, 0..=31 | 32..=47 | 128..=152 | 159 | 160..=174 | 192..=239 | 248..=255)
             .then_some(Self(opcode))
     }
 
@@ -21,7 +21,7 @@ impl TypedVectorCompareOp {
 
     /// RDNA2 CMPX writes EXEC and preserves VCC.
     pub fn writes_exec(self) -> bool {
-        matches!(self.0, 16..=31 | 144..=152)
+        matches!(self.0, 16..=31 | 144..=152 | 159 | 208..=223 | 248..=255)
     }
 
     /// Predicate identity independent of its mask destination.
@@ -46,6 +46,56 @@ impl TypedVectorCompareOp {
     /// Assembly spelling for the selected encoding.
     pub fn mnemonic(self, wide: bool) -> &'static str {
         match (self.0, wide) {
+            (159, false) => "v_cmpx_class_f16_e32",
+            (159, true) => "v_cmpx_class_f16_e64",
+            (208, false) => "v_cmpx_f_u32_e32",
+            (208, true) => "v_cmpx_f_u32_e64",
+            (209, false) => "v_cmpx_lt_u32_e32",
+            (209, true) => "v_cmpx_lt_u32_e64",
+            (210, false) => "v_cmpx_eq_u32_e32",
+            (210, true) => "v_cmpx_eq_u32_e64",
+            (211, false) => "v_cmpx_le_u32_e32",
+            (211, true) => "v_cmpx_le_u32_e64",
+            (212, false) => "v_cmpx_gt_u32_e32",
+            (212, true) => "v_cmpx_gt_u32_e64",
+            (213, false) => "v_cmpx_ne_u32_e32",
+            (213, true) => "v_cmpx_ne_u32_e64",
+            (214, false) => "v_cmpx_ge_u32_e32",
+            (214, true) => "v_cmpx_ge_u32_e64",
+            (215, false) => "v_cmpx_t_u32_e32",
+            (215, true) => "v_cmpx_t_u32_e64",
+            (216, false) => "v_cmpx_f_f16_e32",
+            (216, true) => "v_cmpx_f_f16_e64",
+            (217, false) => "v_cmpx_lt_f16_e32",
+            (217, true) => "v_cmpx_lt_f16_e64",
+            (218, false) => "v_cmpx_eq_f16_e32",
+            (218, true) => "v_cmpx_eq_f16_e64",
+            (219, false) => "v_cmpx_le_f16_e32",
+            (219, true) => "v_cmpx_le_f16_e64",
+            (220, false) => "v_cmpx_gt_f16_e32",
+            (220, true) => "v_cmpx_gt_f16_e64",
+            (221, false) => "v_cmpx_lg_f16_e32",
+            (221, true) => "v_cmpx_lg_f16_e64",
+            (222, false) => "v_cmpx_ge_f16_e32",
+            (222, true) => "v_cmpx_ge_f16_e64",
+            (223, false) => "v_cmpx_o_f16_e32",
+            (223, true) => "v_cmpx_o_f16_e64",
+            (248, false) => "v_cmpx_u_f16_e32",
+            (248, true) => "v_cmpx_u_f16_e64",
+            (249, false) => "v_cmpx_nge_f16_e32",
+            (249, true) => "v_cmpx_nge_f16_e64",
+            (250, false) => "v_cmpx_nlg_f16_e32",
+            (250, true) => "v_cmpx_nlg_f16_e64",
+            (251, false) => "v_cmpx_ngt_f16_e32",
+            (251, true) => "v_cmpx_ngt_f16_e64",
+            (252, false) => "v_cmpx_nle_f16_e32",
+            (252, true) => "v_cmpx_nle_f16_e64",
+            (253, false) => "v_cmpx_neq_f16_e32",
+            (253, true) => "v_cmpx_neq_f16_e64",
+            (254, false) => "v_cmpx_nlt_f16_e32",
+            (254, true) => "v_cmpx_nlt_f16_e64",
+            (255, false) => "v_cmpx_tru_f16_e32",
+            (255, true) => "v_cmpx_tru_f16_e64",
             (16, false) => "v_cmpx_f_f32_e32",
             (16, true) => "v_cmpx_f_f32_e64",
             (17, false) => "v_cmpx_lt_f32_e32",
