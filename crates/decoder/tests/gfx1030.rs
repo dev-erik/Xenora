@@ -924,7 +924,7 @@ fn reference_op(instruction: Instruction) -> Op {
         },
         Instruction::VectorCompareTyped { op, src0, src1, .. } => {
             use xenora_ref::VectorComparison;
-            let opcode = op.opcode();
+            let opcode = op.comparison_opcode();
             let comparison = Comparison {
                 offset: opcode & 7,
                 signed: opcode < 143,
@@ -948,7 +948,11 @@ fn reference_op(instruction: Instruction) -> Op {
                 137..=142 | 169..=174 => VectorComparison::Integer16(comparison),
                 _ => VectorComparison::Integer32(comparison),
             };
-            Op::VectorCompare(kind, reference_vector_source(src0), src1)
+            if op.writes_exec() {
+                Op::CompareExec(kind, reference_vector_source(src0), src1)
+            } else {
+                Op::VectorCompare(kind, reference_vector_source(src0), src1)
+            }
         }
         Instruction::VectorCompare { op, src0, src1 } => Op::Compare(
             Comparison {
@@ -1151,6 +1155,7 @@ fn compares_fixture_instructions_against_llvm() {
         include_bytes!("../../../fixtures/rdna2/comparison-batch.bin"),
         include_bytes!("../../../fixtures/rdna2/comparison-float.bin"),
         include_bytes!("../../../fixtures/rdna2/comparison-wide.bin"),
+        include_bytes!("../../../fixtures/rdna2/comparison-exec.bin"),
         include_bytes!("../../../fixtures/rdna2/scalar-mask.bin"),
         include_bytes!("../../../fixtures/rdna2/vector-compare.bin"),
         high_registers,
@@ -1171,7 +1176,7 @@ fn compares_fixture_instructions_against_llvm() {
         count += compare_against_llvm(fixture, &mut forms);
     }
     // VOP3 move canonicalizes to the existing e32 move IR mnemonic.
-    assert_eq!(forms.len(), 701, "forms compared: {forms:?}");
+    assert_eq!(forms.len(), 751, "forms compared: {forms:?}");
     eprintln!(
         "{count} three-way instruction comparisons across {} forms",
         forms.len()

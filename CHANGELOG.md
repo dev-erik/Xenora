@@ -10,6 +10,16 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Added 50 bounded compute CMPX forms: all F32 and I32 predicates plus
+  CLASS_F32 in e32/e64 encodings. They update EXEC while preserving VCC/SCC,
+  support chained comparisons and inactive-lane merges, and require explicit
+  restoration before memory access. Sources are plain VGPRs; VOP3 fields must
+  match the canonical LLVM encoding. Wave32 EXEC_HI becomes unknown until
+  explicitly initialized because its stored value is unresolved in public
+  documentation. General runtime mask consumers, graphics and reconvergence
+  remain unsupported. S3.3 reaches 262/419 (157 remaining), overall 775/1465
+  (690 remaining). Local CPU/LLVM checks and 432 native Metal dispatches passed;
+  independent acceptance remains pending.
 - Added the current 100-form bounded compute batch: 78 comparisons (eight
   remaining e64 F16 predicates, CLASS F16/F32/F64 in both encodings, and all
   I64/U64 and F64 predicates in both encodings) plus 22 SOP1 WQM/SAVEEXEC forms.

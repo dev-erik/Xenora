@@ -128,6 +128,8 @@ pub enum Op {
     Compare(Comparison, CompareSource, u8),
     /// Additional bounded vector comparison forms.
     VectorCompare(VectorComparison, CompareSource, u8),
+    /// RDNA2 CMPX writes EXEC only; VCC and SCC retain their prior state.
+    CompareExec(VectorComparison, CompareSource, u8),
     /// SOP2 operation writing an SGPR, and SCC for some forms.
     Scalar(ScalarAlu, u8, Source, Source),
     /// SOPC `s_cmp_eq_{i32,u32}` (opcodes 0 and 6, identical per guide 12.4).
@@ -1442,6 +1444,20 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
                     8,
                 )
             }
+            [dst, flags, opcode @ (16..=31 | 144..=152), 0xd4, tail @ ..] => {
+                let raw = tail.get(..4)
+                    .ok_or_else(|| error(offset, "truncated VOP3 CMPX"))?;
+                let fields = u32::from_le_bytes(raw.try_into().unwrap());
+                let a = fields & 511;
+                let b = (fields >> 9) & 511;
+                // LLVM gfx1030 emits EXEC_LO (126), not VCC or zero.
+                // AMD RDNA2: two VGPRs, no modifiers, unused SRC2=128.
+                if *dst != 126 || *flags != 0 || fields >> 18 != 128 || a < 256 || b < 256 {
+                    return Err(error(offset, "unsupported VOP3 CMPX fields"));
+                }
+                let comparison = VectorComparison::from_opcode(u16::from(*opcode) - 16).unwrap();
+                (Op::CompareExec(comparison, CompareSource::Vector(a as u8), b as u8), 8)
+            }
             [dst, flags, opcode, 0xd4, tail @ ..]
                 if matches!(*opcode, 0..=15 | 32..=47 | 128..=143 | 160..=174 | 192..=207 | 224..=239) =>
             {
@@ -1990,6 +2006,16 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
             [dst, 0, 0x25, 0xd5, lo, middle, hi @ 2..=3, 0x02, ..] if middle & 1 == 1 => {
                 let src1 = (middle >> 1) | ((hi & 1) << 7);
                 (Op::Add(*dst, *lo, src1), 8)
+            }
+            [lo, packed, upper, tag @ 0x7c..=0x7d, ..]
+                if matches!((u16::from(*tag & 1) << 7) | u16::from(*upper >> 1), 16..=31 | 144..=152) =>
+            {
+                if packed & 1 == 0 {
+                    return Err(error(offset, "CMPX requires VGPR SRC0"));
+                }
+                let opcode = (u16::from(*tag & 1) << 7) | u16::from(*upper >> 1);
+                let comparison = VectorComparison::from_opcode(opcode - 16).unwrap();
+                (Op::CompareExec(comparison, CompareSource::Vector(*lo), (packed >> 1) | ((upper & 1) << 7)), 4)
             }
             // VOPC (bits 31-25 = 0b0111110): SRC0 bits 0-8, VSRC1 bits 9-16, OP bits 17-24.
             [lo, packed, upper, tag @ 0x7c..=0x7d, tail @ ..]
@@ -2567,6 +2593,7 @@ fn execute_wave(
     let mut scalars = [None; 128];
     let mut lane_scalars = [None::<u32>; 106];
     let mut exec = full_exec;
+    let mut runtime_exec = [false; 2];
     scalars[EXEC_LO] = Some(exec as u32);
     // Wave32 does not establish an initial high-half value.
     scalars[127] = if width == 64 { Some(u32::MAX) } else { None };
@@ -2582,6 +2609,38 @@ fn execute_wave(
     for (position, &DecodedInstruction { offset, op, .. }) in program.iter().enumerate() {
         if offset < target {
             continue;
+        }
+        let dynamic_exec = runtime_exec[0] || (width == 64 && runtime_exec[1]);
+        if dynamic_exec
+            && !matches!(
+                op,
+                Op::Move(..)
+                    | Op::MoveScalar(..)
+                    | Op::Add(..)
+                    | Op::Vector(
+                        VectorAlu::ShiftLeft
+                            | VectorAlu::ShiftRight
+                            | VectorAlu::ArithmeticShiftRight
+                            | VectorAlu::And
+                            | VectorAlu::Or
+                            | VectorAlu::Xor,
+                        ..
+                    )
+                    | Op::VectorInteger(VectorInteger::Add, ..)
+                    | Op::Compare(..)
+                    | Op::VectorCompare(..)
+                    | Op::CompareExec(..)
+                    | Op::ScalarMove(..)
+                    | Op::End
+                    | Op::WaitRead
+                    | Op::WaitWrite
+                    | Op::WaitLgkm
+            )
+        {
+            return Err(error(
+                offset,
+                "instruction unsupported under runtime EXEC; restore EXEC first",
+            ));
         }
         let scalar_write = match op {
             Op::ScalarMove(dst, _)
@@ -2599,6 +2658,9 @@ fn execute_wave(
             *dst = None;
         }
         let read_scalar = |source| match source {
+            Source::Register(reg @ (126 | 127)) if runtime_exec[usize::from(reg - 126)] => {
+                Err(error(offset, "runtime EXEC scalar source unsupported"))
+            }
             Source::Register(reg @ (106 | 107)) if lane_derived_vcc[usize::from(reg - 106)] => {
                 Err(error(offset, "runtime mask scalar ALU source unsupported"))
             }
@@ -2625,7 +2687,7 @@ fn execute_wave(
         };
         // Lanes that execute a vector ALU instruction under the current EXEC.
         let executes = |lane: usize| exec & (1 << lane) != 0;
-        if exec != full_exec {
+        if dynamic_exec || exec != full_exec {
             match op {
                 Op::Move(dst, _)
                 | Op::MoveScalar(dst, _)
@@ -2639,7 +2701,7 @@ fn execute_wave(
                 | Op::VectorBinaryAlias(_, dst, ..)
                 | Op::VectorInteger(_, dst, ..)
                 | Op::VectorUnary(_, dst, _) => {
-                    if exec != 0
+                    if (dynamic_exec || exec != 0)
                         && registers
                             .iter()
                             .any(|lane| lane[usize::from(dst)].is_none())
@@ -2648,7 +2710,7 @@ fn execute_wave(
                     }
                     // As in translation, an SGPR source must be known even for an inactive lane.
                     if let Op::MoveScalar(_, src) = op
-                        && exec != 0
+                        && (dynamic_exec || exec != 0)
                         && scalars[usize::from(src)].is_none()
                         && (src > 105 || lane_scalars[usize::from(src)].is_none())
                     {
@@ -2657,6 +2719,31 @@ fn execute_wave(
                 }
                 Op::Load { .. } | Op::LoadNarrow { .. } | Op::Store { .. } => {
                     return Err(error(offset, "vector memory requires full Wave32 EXEC"));
+                }
+                _ => {}
+            }
+        }
+        if dynamic_exec {
+            // Admission depends on provenance, not on this input's actual mask.
+            // Even an empty runtime mask cannot hide an uninitialized source.
+            let check = |r| (0..lanes).try_for_each(|lane| read(lane, r).map(|_| ()));
+            let check_source = |src| match src {
+                CompareSource::Vector(r) => check(r),
+                CompareSource::Scalar(r) => read_vector_scalar(Source::Register(r)).map(|_| ()),
+                CompareSource::Immediate(_) => Ok(()),
+            };
+            match op {
+                Op::Move(_, Source::Register(r)) => check(r)?,
+                Op::MoveScalar(_, r) => {
+                    read_vector_scalar(Source::Register(r))?;
+                }
+                Op::Add(_, a, b) => {
+                    check(a)?;
+                    check(b)?;
+                }
+                Op::Vector(_, _, a, b) | Op::VectorInteger(_, _, a, b) => {
+                    check_source(a)?;
+                    check(b)?;
                 }
                 _ => {}
             }
@@ -3572,7 +3659,7 @@ fn execute_wave(
                         let lhs = read(lane, a)?;
                         let rhs = read(lane, b)?;
                         let acc = u64::from(read(lane, c)?) | (u64::from(read(lane, c + 1)?) << 32);
-                        if exec != full_exec {
+                        if dynamic_exec || exec != full_exec {
                             read(lane, dst)?;
                             read(lane, dst + 1)?;
                         }
@@ -3626,7 +3713,7 @@ fn execute_wave(
                     let mut acc = [0u32; 4];
                     for (part, value) in acc.iter_mut().enumerate().take(count) {
                         *value = read(lane, c + part as u8)?;
-                        if exec != full_exec {
+                        if dynamic_exec || exec != full_exec {
                             read(lane, dst + part as u8)?;
                         }
                     }
@@ -3701,7 +3788,7 @@ fn execute_wave(
                                 0
                             };
                     }
-                    if exec != full_exec {
+                    if dynamic_exec || exec != full_exec {
                         read(lane, dst)?;
                         if pair {
                             read(lane, dst + 1)?;
@@ -3751,7 +3838,7 @@ fn execute_wave(
                         args[i] = u64::from(read(lane, sources[i])?)
                             | u64::from(read(lane, sources[i] + 1)?) << 32;
                     }
-                    if exec != full_exec {
+                    if dynamic_exec || exec != full_exec {
                         read(lane, dst)?;
                         read(lane, dst + 1)?;
                     }
@@ -3797,7 +3884,7 @@ fn execute_wave(
                         if kind == 372 && y & 31 > 2 {
                             return Err(error(offset, "TRIG_PREOP supports segments 0..2 only"));
                         }
-                        if exec != full_exec {
+                        if dynamic_exec || exec != full_exec {
                             read(lane, dst)?;
                             if pair_out {
                                 read(lane, dst + 1)?;
@@ -3925,9 +4012,11 @@ fn execute_wave(
                 }
                 let value = read_scalar(src)?;
                 if usize::from(dst) == EXEC_LO {
+                    runtime_exec[0] = false;
                     exec = (exec & !u64::from(u32::MAX)) | u64::from(value);
                 }
                 if dst == 127 && width == 64 {
+                    runtime_exec[1] = false;
                     exec = (exec & u64::from(u32::MAX)) | (u64::from(value) << 32);
                 }
                 if matches!(dst, 106 | 107) {
@@ -4146,14 +4235,16 @@ fn execute_wave(
                 }
             }
             // RDNA 2 ISA section 3.9: VCC[n] = EXEC[n] & test(n), fully written.
-            Op::Compare(_, src0, src1) | Op::VectorCompare(_, src0, src1) => {
+            Op::Compare(_, src0, src1)
+            | Op::VectorCompare(_, src0, src1)
+            | Op::CompareExec(_, src0, src1) => {
                 let comparison = match op {
                     Op::Compare(c, _, _) => VectorComparison::Integer32(c),
-                    Op::VectorCompare(c, _, _) => c,
+                    Op::VectorCompare(c, _, _) | Op::CompareExec(c, _, _) => c,
                     _ => unreachable!(),
                 };
                 let mut mask = 0u64;
-                if exec != 0 {
+                if dynamic_exec || exec != 0 {
                     // Sources are checked once for the wave, even if no present lane is active.
                     let check = |register: u8| {
                         (0..lanes).try_for_each(|lane| read(lane, register).map(|_| ()))
@@ -4203,6 +4294,20 @@ fn execute_wave(
                         }
                     }
                 }
+                // CMPX intersects old EXEC, never writes VCC or SCC (RDNA2).
+                if matches!(op, Op::CompareExec(..)) {
+                    let dynamic = dynamic_exec || exec != 0;
+                    exec = mask;
+                    runtime_exec = [dynamic, width == 64 && dynamic];
+                    scalars[EXEC_LO] = Some(mask as u32);
+                    if width == 64 {
+                        scalars[127] = Some((mask >> 32) as u32);
+                    } else {
+                        // AMD does not settle stored Wave32 EXEC_HI: fail closed.
+                        scalars[127] = None;
+                    }
+                    continue;
+                }
                 // Publish both halves only after every lane has evaluated its inputs.
                 scalars[VCC_LO] = Some(mask as u32);
                 scalars[VCC_HI] = if width == 64 {
@@ -4210,7 +4315,10 @@ fn execute_wave(
                 } else {
                     None
                 };
-                lane_derived_vcc = [exec != 0, width == 64 && exec != 0];
+                lane_derived_vcc = [
+                    dynamic_exec || exec != 0,
+                    width == 64 && (dynamic_exec || exec != 0),
+                ];
             }
             Op::Branch {
                 target: destination,

@@ -22,7 +22,7 @@ STATUS = Path("docs/status.toml")
 REPORT = Path("docs/shaders/semantic-coverage.md")
 
 DECODER_HEADER = re.compile(
-    r'const HANDWRITTEN_FORMS: \[\(&str, EncodingFamily\); (\d+)\] = \['
+    r'static HANDWRITTEN_FORMS: \[\(&str, EncodingFamily\); (\d+)\] = \['
 )
 # The decoder's full list is its hand-written forms plus every registry form.
 DECODER_TOTAL = re.compile(
@@ -88,7 +88,7 @@ def parse_decoder(source):
     if sum(bool(DECODER_TOTAL.fullmatch(line.strip())) for line in lines) != 1:
         raise ValueError(f"{DECODER}: expected SEMANTIC_FORMS = hand-written + registry forms")
     starts = [i for i, line in enumerate(lines)
-              if re.match(r"\s*const HANDWRITTEN_FORMS\b", line)]
+              if re.match(r"\s*static HANDWRITTEN_FORMS\b", line)]
     if len(starts) != 1:
         raise ValueError(f"{DECODER}: expected one HANDWRITTEN_FORMS declaration")
     start = starts[0]

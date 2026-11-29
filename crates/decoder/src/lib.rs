@@ -47,7 +47,57 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-const HANDWRITTEN_FORMS: [(&str, EncodingFamily); 649] = [
+static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 699] = [
+    ("V_CMPX_F_F32", EncodingFamily::Vopc),
+    ("V_CMPX_LT_F32", EncodingFamily::Vopc),
+    ("V_CMPX_EQ_F32", EncodingFamily::Vopc),
+    ("V_CMPX_LE_F32", EncodingFamily::Vopc),
+    ("V_CMPX_GT_F32", EncodingFamily::Vopc),
+    ("V_CMPX_LG_F32", EncodingFamily::Vopc),
+    ("V_CMPX_GE_F32", EncodingFamily::Vopc),
+    ("V_CMPX_O_F32", EncodingFamily::Vopc),
+    ("V_CMPX_U_F32", EncodingFamily::Vopc),
+    ("V_CMPX_NGE_F32", EncodingFamily::Vopc),
+    ("V_CMPX_NLG_F32", EncodingFamily::Vopc),
+    ("V_CMPX_NGT_F32", EncodingFamily::Vopc),
+    ("V_CMPX_NLE_F32", EncodingFamily::Vopc),
+    ("V_CMPX_NEQ_F32", EncodingFamily::Vopc),
+    ("V_CMPX_NLT_F32", EncodingFamily::Vopc),
+    ("V_CMPX_TRU_F32", EncodingFamily::Vopc),
+    ("V_CMPX_F_I32", EncodingFamily::Vopc),
+    ("V_CMPX_LT_I32", EncodingFamily::Vopc),
+    ("V_CMPX_EQ_I32", EncodingFamily::Vopc),
+    ("V_CMPX_LE_I32", EncodingFamily::Vopc),
+    ("V_CMPX_GT_I32", EncodingFamily::Vopc),
+    ("V_CMPX_NE_I32", EncodingFamily::Vopc),
+    ("V_CMPX_GE_I32", EncodingFamily::Vopc),
+    ("V_CMPX_T_I32", EncodingFamily::Vopc),
+    ("V_CMPX_CLASS_F32", EncodingFamily::Vopc),
+    ("V_CMPX_F_F32", EncodingFamily::Vop3),
+    ("V_CMPX_LT_F32", EncodingFamily::Vop3),
+    ("V_CMPX_EQ_F32", EncodingFamily::Vop3),
+    ("V_CMPX_LE_F32", EncodingFamily::Vop3),
+    ("V_CMPX_GT_F32", EncodingFamily::Vop3),
+    ("V_CMPX_LG_F32", EncodingFamily::Vop3),
+    ("V_CMPX_GE_F32", EncodingFamily::Vop3),
+    ("V_CMPX_O_F32", EncodingFamily::Vop3),
+    ("V_CMPX_U_F32", EncodingFamily::Vop3),
+    ("V_CMPX_NGE_F32", EncodingFamily::Vop3),
+    ("V_CMPX_NLG_F32", EncodingFamily::Vop3),
+    ("V_CMPX_NGT_F32", EncodingFamily::Vop3),
+    ("V_CMPX_NLE_F32", EncodingFamily::Vop3),
+    ("V_CMPX_NEQ_F32", EncodingFamily::Vop3),
+    ("V_CMPX_NLT_F32", EncodingFamily::Vop3),
+    ("V_CMPX_TRU_F32", EncodingFamily::Vop3),
+    ("V_CMPX_F_I32", EncodingFamily::Vop3),
+    ("V_CMPX_LT_I32", EncodingFamily::Vop3),
+    ("V_CMPX_EQ_I32", EncodingFamily::Vop3),
+    ("V_CMPX_LE_I32", EncodingFamily::Vop3),
+    ("V_CMPX_GT_I32", EncodingFamily::Vop3),
+    ("V_CMPX_NE_I32", EncodingFamily::Vop3),
+    ("V_CMPX_GE_I32", EncodingFamily::Vop3),
+    ("V_CMPX_T_I32", EncodingFamily::Vop3),
+    ("V_CMPX_CLASS_F32", EncodingFamily::Vop3),
     ("S_WQM_B32", EncodingFamily::Sop1),
     ("S_WQM_B64", EncodingFamily::Sop1),
     ("S_AND_SAVEEXEC_B64", EncodingFamily::Sop1),
@@ -895,19 +945,22 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
         let mnemonic = op.mnemonic(compare_wide);
         let (src0, src1, len) = if compare_wide {
             let second = word(bytes, 8)?;
-            if first & 0xffff != 106
+            if first & 0xffff != if op.writes_exec() { 126 } else { 106 }
                 || second >> 18 != 128
                 || second & 0x100 == 0
                 || second & (0x100 << 9) == 0
             {
                 return Err(unsupported(
                     mnemonic,
-                    "comparison requires VCC, plain VGPR sources and unused inline-zero SRC2",
+                    "comparison requires its fixed mask destination, plain VGPR sources and unused inline-zero SRC2",
                 ));
             }
             (VectorSource::Register(second as u8), (second >> 9) as u8, 8)
         } else {
-            if (compare_opcode >= 200 || op.is_pair() || matches!(compare_opcode, 136 | 143))
+            if (op.writes_exec()
+                || compare_opcode >= 200
+                || op.is_pair()
+                || matches!(compare_opcode, 136 | 143))
                 && first & 0x100 == 0
             {
                 return Err(unsupported(

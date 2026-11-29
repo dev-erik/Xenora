@@ -4,15 +4,15 @@
 <rect width="1040" height="1630" fill="#0d1117"/>
 <g font-family="system-ui,sans-serif" fill="#e6edf3">
 <text x="24" y="30" font-size="20">RDNA2 conversion checklist · 1,465 forms</text>
-<text x="24" y="55" font-size="14">725 decoded · 740 not converted · operand subsets only</text>
+<text x="24" y="55" font-size="14">775 decoded · 690 not converted · operand subsets only</text>
 <rect x="24" y="68" width="10" height="10" fill="#238636"/>
 <text x="42" y="78" font-size="12">Converted subset; fixture accepted: 122</text>
 <rect x="524" y="68" width="10" height="10" fill="#bf8700"/>
-<text x="542" y="78" font-size="12">Converted subset; acceptance pending: 598</text>
+<text x="542" y="78" font-size="12">Converted subset; acceptance pending: 648</text>
 <rect x="24" y="90" width="10" height="10" fill="#1f6feb"/>
 <text x="42" y="100" font-size="12">Decoded; translation evidence unrecorded: 5</text>
 <rect x="524" y="90" width="10" height="10" fill="#6e7681"/>
-<text x="542" y="100" font-size="12">Not converted: 740</text>
+<text x="542" y="100" font-size="12">Not converted: 690</text>
 <text x="24" y="135" font-size="17">S3 workstreams · all stages open</text>
 <text x="24" y="158" font-size="12">Provisional desktop inventory · decoded counts are not completion percentages</text>
 <text x="24" y="184" font-size="13">S3.1 Arithmetic</text>
@@ -20,7 +20,7 @@
 <text x="24" y="210" font-size="13">S3.2 Control flow</text>
 <text x="330" y="210" font-size="13">8/24 decoded · 16 not decoded</text>
 <text x="24" y="236" font-size="13">S3.3 Masks / comparisons</text>
-<text x="330" y="236" font-size="13">212/419 decoded · 207 not decoded</text>
+<text x="330" y="236" font-size="13">262/419 decoded · 157 not decoded</text>
 <text x="24" y="262" font-size="13">S3.4 Wave / lane</text>
 <text x="330" y="262" font-size="13">11/11 decoded · 0 not decoded</text>
 <text x="24" y="288" font-size="13">S3.5 Memory / interfaces</text>
@@ -884,22 +884,22 @@
 <rect x="193" y="1339" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMP_NEQ_F32 OP 13: Converted subset; acceptance pending</title></rect>
 <rect x="206" y="1339" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMP_NLT_F32 OP 14: Converted subset; acceptance pending</title></rect>
 <rect x="219" y="1339" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMP_TRU_F32 OP 15: Converted subset; acceptance pending</title></rect>
-<rect x="232" y="1339" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_F_F32 OP 16: Not converted</title></rect>
-<rect x="245" y="1339" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_LT_F32 OP 17: Not converted</title></rect>
-<rect x="258" y="1339" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_EQ_F32 OP 18: Not converted</title></rect>
-<rect x="271" y="1339" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_LE_F32 OP 19: Not converted</title></rect>
-<rect x="284" y="1339" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_GT_F32 OP 20: Not converted</title></rect>
-<rect x="297" y="1339" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_LG_F32 OP 21: Not converted</title></rect>
-<rect x="310" y="1339" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_GE_F32 OP 22: Not converted</title></rect>
-<rect x="323" y="1339" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_O_F32 OP 23: Not converted</title></rect>
-<rect x="336" y="1339" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_U_F32 OP 24: Not converted</title></rect>
-<rect x="349" y="1339" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_NGE_F32 OP 25: Not converted</title></rect>
-<rect x="362" y="1339" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_NLG_F32 OP 26: Not converted</title></rect>
-<rect x="375" y="1339" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_NGT_F32 OP 27: Not converted</title></rect>
-<rect x="388" y="1339" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_NLE_F32 OP 28: Not converted</title></rect>
-<rect x="401" y="1339" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_NEQ_F32 OP 29: Not converted</title></rect>
-<rect x="414" y="1339" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_NLT_F32 OP 30: Not converted</title></rect>
-<rect x="427" y="1339" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_TRU_F32 OP 31: Not converted</title></rect>
+<rect x="232" y="1339" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_F_F32 OP 16: Converted subset; acceptance pending</title></rect>
+<rect x="245" y="1339" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_LT_F32 OP 17: Converted subset; acceptance pending</title></rect>
+<rect x="258" y="1339" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_EQ_F32 OP 18: Converted subset; acceptance pending</title></rect>
+<rect x="271" y="1339" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_LE_F32 OP 19: Converted subset; acceptance pending</title></rect>
+<rect x="284" y="1339" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_GT_F32 OP 20: Converted subset; acceptance pending</title></rect>
+<rect x="297" y="1339" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_LG_F32 OP 21: Converted subset; acceptance pending</title></rect>
+<rect x="310" y="1339" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_GE_F32 OP 22: Converted subset; acceptance pending</title></rect>
+<rect x="323" y="1339" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_O_F32 OP 23: Converted subset; acceptance pending</title></rect>
+<rect x="336" y="1339" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_U_F32 OP 24: Converted subset; acceptance pending</title></rect>
+<rect x="349" y="1339" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_NGE_F32 OP 25: Converted subset; acceptance pending</title></rect>
+<rect x="362" y="1339" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_NLG_F32 OP 26: Converted subset; acceptance pending</title></rect>
+<rect x="375" y="1339" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_NGT_F32 OP 27: Converted subset; acceptance pending</title></rect>
+<rect x="388" y="1339" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_NLE_F32 OP 28: Converted subset; acceptance pending</title></rect>
+<rect x="401" y="1339" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_NEQ_F32 OP 29: Converted subset; acceptance pending</title></rect>
+<rect x="414" y="1339" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_NLT_F32 OP 30: Converted subset; acceptance pending</title></rect>
+<rect x="427" y="1339" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_TRU_F32 OP 31: Converted subset; acceptance pending</title></rect>
 <rect x="440" y="1339" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMP_F_F64 OP 32: Converted subset; acceptance pending</title></rect>
 <rect x="453" y="1339" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMP_LT_F64 OP 33: Converted subset; acceptance pending</title></rect>
 <rect x="466" y="1339" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMP_EQ_F64 OP 34: Converted subset; acceptance pending</title></rect>
@@ -948,15 +948,15 @@
 <rect x="193" y="1352" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMP_NE_I16 OP 141: Converted subset; acceptance pending</title></rect>
 <rect x="206" y="1352" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMP_GE_I16 OP 142: Converted subset; acceptance pending</title></rect>
 <rect x="219" y="1352" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMP_CLASS_F16 OP 143: Converted subset; acceptance pending</title></rect>
-<rect x="232" y="1352" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_F_I32 OP 144: Not converted</title></rect>
-<rect x="245" y="1352" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_LT_I32 OP 145: Not converted</title></rect>
-<rect x="258" y="1352" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_EQ_I32 OP 146: Not converted</title></rect>
-<rect x="271" y="1352" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_LE_I32 OP 147: Not converted</title></rect>
-<rect x="284" y="1352" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_GT_I32 OP 148: Not converted</title></rect>
-<rect x="297" y="1352" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_NE_I32 OP 149: Not converted</title></rect>
-<rect x="310" y="1352" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_GE_I32 OP 150: Not converted</title></rect>
-<rect x="323" y="1352" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_T_I32 OP 151: Not converted</title></rect>
-<rect x="336" y="1352" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_CLASS_F32 OP 152: Not converted</title></rect>
+<rect x="232" y="1352" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_F_I32 OP 144: Converted subset; acceptance pending</title></rect>
+<rect x="245" y="1352" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_LT_I32 OP 145: Converted subset; acceptance pending</title></rect>
+<rect x="258" y="1352" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_EQ_I32 OP 146: Converted subset; acceptance pending</title></rect>
+<rect x="271" y="1352" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_LE_I32 OP 147: Converted subset; acceptance pending</title></rect>
+<rect x="284" y="1352" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_GT_I32 OP 148: Converted subset; acceptance pending</title></rect>
+<rect x="297" y="1352" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_NE_I32 OP 149: Converted subset; acceptance pending</title></rect>
+<rect x="310" y="1352" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_GE_I32 OP 150: Converted subset; acceptance pending</title></rect>
+<rect x="323" y="1352" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_T_I32 OP 151: Converted subset; acceptance pending</title></rect>
+<rect x="336" y="1352" width="10" height="10" fill="#bf8700"><title>VOP3 V_CMPX_CLASS_F32 OP 152: Converted subset; acceptance pending</title></rect>
 <rect x="349" y="1352" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_LT_I16 OP 153: Not converted</title></rect>
 <rect x="362" y="1352" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_EQ_I16 OP 154: Not converted</title></rect>
 <rect x="375" y="1352" width="10" height="10" fill="#6e7681"><title>VOP3 V_CMPX_LE_I16 OP 155: Not converted</title></rect>
@@ -1342,22 +1342,22 @@
 <rect x="193" y="1561" width="10" height="10" fill="#bf8700"><title>VOPC V_CMP_NEQ_F32 OP 13: Converted subset; acceptance pending</title></rect>
 <rect x="206" y="1561" width="10" height="10" fill="#bf8700"><title>VOPC V_CMP_NLT_F32 OP 14: Converted subset; acceptance pending</title></rect>
 <rect x="219" y="1561" width="10" height="10" fill="#bf8700"><title>VOPC V_CMP_TRU_F32 OP 15: Converted subset; acceptance pending</title></rect>
-<rect x="232" y="1561" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_F_F32 OP 16: Not converted</title></rect>
-<rect x="245" y="1561" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_LT_F32 OP 17: Not converted</title></rect>
-<rect x="258" y="1561" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_EQ_F32 OP 18: Not converted</title></rect>
-<rect x="271" y="1561" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_LE_F32 OP 19: Not converted</title></rect>
-<rect x="284" y="1561" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_GT_F32 OP 20: Not converted</title></rect>
-<rect x="297" y="1561" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_LG_F32 OP 21: Not converted</title></rect>
-<rect x="310" y="1561" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_GE_F32 OP 22: Not converted</title></rect>
-<rect x="323" y="1561" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_O_F32 OP 23: Not converted</title></rect>
-<rect x="336" y="1561" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_U_F32 OP 24: Not converted</title></rect>
-<rect x="349" y="1561" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_NGE_F32 OP 25: Not converted</title></rect>
-<rect x="362" y="1561" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_NLG_F32 OP 26: Not converted</title></rect>
-<rect x="375" y="1561" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_NGT_F32 OP 27: Not converted</title></rect>
-<rect x="388" y="1561" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_NLE_F32 OP 28: Not converted</title></rect>
-<rect x="401" y="1561" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_NEQ_F32 OP 29: Not converted</title></rect>
-<rect x="414" y="1561" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_NLT_F32 OP 30: Not converted</title></rect>
-<rect x="427" y="1561" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_TRU_F32 OP 31: Not converted</title></rect>
+<rect x="232" y="1561" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_F_F32 OP 16: Converted subset; acceptance pending</title></rect>
+<rect x="245" y="1561" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_LT_F32 OP 17: Converted subset; acceptance pending</title></rect>
+<rect x="258" y="1561" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_EQ_F32 OP 18: Converted subset; acceptance pending</title></rect>
+<rect x="271" y="1561" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_LE_F32 OP 19: Converted subset; acceptance pending</title></rect>
+<rect x="284" y="1561" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_GT_F32 OP 20: Converted subset; acceptance pending</title></rect>
+<rect x="297" y="1561" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_LG_F32 OP 21: Converted subset; acceptance pending</title></rect>
+<rect x="310" y="1561" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_GE_F32 OP 22: Converted subset; acceptance pending</title></rect>
+<rect x="323" y="1561" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_O_F32 OP 23: Converted subset; acceptance pending</title></rect>
+<rect x="336" y="1561" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_U_F32 OP 24: Converted subset; acceptance pending</title></rect>
+<rect x="349" y="1561" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_NGE_F32 OP 25: Converted subset; acceptance pending</title></rect>
+<rect x="362" y="1561" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_NLG_F32 OP 26: Converted subset; acceptance pending</title></rect>
+<rect x="375" y="1561" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_NGT_F32 OP 27: Converted subset; acceptance pending</title></rect>
+<rect x="388" y="1561" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_NLE_F32 OP 28: Converted subset; acceptance pending</title></rect>
+<rect x="401" y="1561" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_NEQ_F32 OP 29: Converted subset; acceptance pending</title></rect>
+<rect x="414" y="1561" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_NLT_F32 OP 30: Converted subset; acceptance pending</title></rect>
+<rect x="427" y="1561" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_TRU_F32 OP 31: Converted subset; acceptance pending</title></rect>
 <rect x="440" y="1561" width="10" height="10" fill="#bf8700"><title>VOPC V_CMP_F_F64 OP 32: Converted subset; acceptance pending</title></rect>
 <rect x="453" y="1561" width="10" height="10" fill="#bf8700"><title>VOPC V_CMP_LT_F64 OP 33: Converted subset; acceptance pending</title></rect>
 <rect x="466" y="1561" width="10" height="10" fill="#bf8700"><title>VOPC V_CMP_EQ_F64 OP 34: Converted subset; acceptance pending</title></rect>
@@ -1406,15 +1406,15 @@
 <rect x="193" y="1574" width="10" height="10" fill="#bf8700"><title>VOPC V_CMP_NE_I16 OP 141: Converted subset; acceptance pending</title></rect>
 <rect x="206" y="1574" width="10" height="10" fill="#bf8700"><title>VOPC V_CMP_GE_I16 OP 142: Converted subset; acceptance pending</title></rect>
 <rect x="219" y="1574" width="10" height="10" fill="#bf8700"><title>VOPC V_CMP_CLASS_F16 OP 143: Converted subset; acceptance pending</title></rect>
-<rect x="232" y="1574" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_F_I32 OP 144: Not converted</title></rect>
-<rect x="245" y="1574" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_LT_I32 OP 145: Not converted</title></rect>
-<rect x="258" y="1574" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_EQ_I32 OP 146: Not converted</title></rect>
-<rect x="271" y="1574" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_LE_I32 OP 147: Not converted</title></rect>
-<rect x="284" y="1574" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_GT_I32 OP 148: Not converted</title></rect>
-<rect x="297" y="1574" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_NE_I32 OP 149: Not converted</title></rect>
-<rect x="310" y="1574" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_GE_I32 OP 150: Not converted</title></rect>
-<rect x="323" y="1574" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_T_I32 OP 151: Not converted</title></rect>
-<rect x="336" y="1574" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_CLASS_F32 OP 152: Not converted</title></rect>
+<rect x="232" y="1574" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_F_I32 OP 144: Converted subset; acceptance pending</title></rect>
+<rect x="245" y="1574" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_LT_I32 OP 145: Converted subset; acceptance pending</title></rect>
+<rect x="258" y="1574" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_EQ_I32 OP 146: Converted subset; acceptance pending</title></rect>
+<rect x="271" y="1574" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_LE_I32 OP 147: Converted subset; acceptance pending</title></rect>
+<rect x="284" y="1574" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_GT_I32 OP 148: Converted subset; acceptance pending</title></rect>
+<rect x="297" y="1574" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_NE_I32 OP 149: Converted subset; acceptance pending</title></rect>
+<rect x="310" y="1574" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_GE_I32 OP 150: Converted subset; acceptance pending</title></rect>
+<rect x="323" y="1574" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_T_I32 OP 151: Converted subset; acceptance pending</title></rect>
+<rect x="336" y="1574" width="10" height="10" fill="#bf8700"><title>VOPC V_CMPX_CLASS_F32 OP 152: Converted subset; acceptance pending</title></rect>
 <rect x="349" y="1574" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_LT_I16 OP 153: Not converted</title></rect>
 <rect x="362" y="1574" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_EQ_I16 OP 154: Not converted</title></rect>
 <rect x="375" y="1574" width="10" height="10" fill="#6e7681"><title>VOPC V_CMPX_LE_I16 OP 155: Not converted</title></rect>

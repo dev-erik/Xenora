@@ -113,6 +113,8 @@ fn vop3_rejects_every_nondefault_field_and_truncation() {
     for n in 1..8 {
         assert!(decode(&bytes(&valid)[..n]).is_err());
     }
+    // CMPX opcodes 16/31 are now admitted with EXEC_LO destination 126;
+    // these deliberately retain destination VCC_LO and must still fail.
     for op in [16, 31, 153, 175] {
         assert!(decode(&bytes(&compare(op, true, 257, 1))).is_err());
     }

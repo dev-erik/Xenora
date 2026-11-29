@@ -1,5 +1,50 @@
 # Execution contract: bounded vector comparisons
 
+## Current contract: EXEC-writing comparisons
+
+This increment adds 50 CMPX forms: all sixteen F32 predicates (opcodes
+16–31), eight I32 predicates (144–151), and CLASS_F32 (152), each in VOPC
+and VOP3 encodings. S3.3 implementation coverage becomes 262/419, with
+157 forms remaining; overall coverage becomes 775/1465, with 690 remaining.
+These are bounded implementation counts, not full operand coverage or Xbox
+compatibility measurements. Local CPU/LLVM checks and 432 native Metal
+dispatches passed; independent acceptance remains pending. See the
+[batch checkpoint](../testing/local-graphics-checkpoint.md#stage-33-exec-writing-comparisons).
+
+CMPX intersects the predicate mask with incoming EXEC and participating lanes.
+It writes EXEC only, preserving VCC and SCC. Repeated comparisons can narrow
+the mask; they cannot reactivate an inactive lane. Ordinary CMP instructions
+can consume the resulting mask and still write VCC. The compiler captures
+source values before changing either mask and preserves initialized VGPR values
+for inactive lanes during admitted vector operations.
+
+Both sources must be plain VGPRs. VOP3 requires canonical destination 126,
+zero modifiers and unused SRC2=128. Other source classes and numerical modes
+remain unsupported. Floating comparisons use the existing integer-bit predicate
+and class implementation, including signed zero, subnormals, infinities and
+NaNs. CLASS uses the low ten bits of its mask operand.
+
+Runtime EXEC is bounded to compute comparisons, basic 32-bit vector moves and
+integer operations, plus explicitly supported scalar restoration. Memory accesses
+require EXEC to be restored to a compiler-known full mask. DS/wave transfers,
+general scalar mask arithmetic, dynamic control flow, graphics/helper lanes and
+general reconvergence are outside this increment and fail explicitly.
+Wave32 permits partial populations; Wave64 requires complete waves.
+The public sources do not settle the stored EXEC_HI value after Wave32 CMPX:
+it becomes unknown, and a read requires an explicit subsequent initialization.
+
+Primary evidence: AMD RDNA2 ISA §12.9 Table 61 and §13.3.3
+([public guide](https://docs.amd.com/api/khub/documents/Et~wpu9g~Ffl7d9q0QZ~Og/content)),
+and pinned [LLVM gfx10 CMPX definitions](https://github.com/llvm/llvm-project/blob/3ab799e5ae47f23fe8f1253079d9ccad35036c4d/llvm/lib/Target/AMDGPU/VOPCInstructions.td#L416-L449).
+AMD summary Tables 58/60 have misleading opcode ranges and destination wording;
+the detailed entries and LLVM distinguish EXEC-only CMPX. LLVM's
+[encoder](https://github.com/llvm/llvm-project/blob/3ab799e5ae47f23fe8f1253079d9ccad35036c4d/llvm/lib/Target/AMDGPU/MCTargetDesc/AMDGPUMCCodeEmitter.cpp#L783-L812)
+emits destination 126 and unused SRC2=128. Restricting these fields is an
+implementation choice; it does not establish that every alternative is invalid
+on AMD hardware. No Xbox hardware validation is claimed.
+
+The previous checkpoints below retain their original scope and counts.
+
 ## Current contract: wide comparisons and scalar masks
 
 The current 100-form batch adds 78 vector comparisons and 22 SOP1 scalar mask

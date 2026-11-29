@@ -2889,3 +2889,67 @@ Reproduce the current comparison and scalar-mask suites on native Apple Silicon:
 ```sh
 ./scripts/validate-comparisons.sh
 ```
+
+
+## Stage 3.3: EXEC-writing comparisons
+
+This checkpoint adds 50 CMPX forms: F32 predicates (16–31), I32 predicates
+(144–151) and CLASS_F32 (152), in both VOPC and VOP3. S3.3 reaches 262/419
+(157 remaining); overall implementation coverage reaches 775/1465
+(690 remaining). See the [bounded contract](../shaders/vector-compare.md#current-contract-exec-writing-comparisons).
+
+CMPX writes EXEC only. Tests check VCC/SCC preservation, sparse and empty
+incoming masks, repeated intersections, ordinary comparisons consuming new EXEC,
+inactive VGPR preservation, independent half restoration and restoration before
+memory access. Wave32 EXEC_HI is unknown until explicitly rewritten. Runtime
+memory, general branches, DS operations and scalar mask ALU remain rejected;
+graphics rejects the forms even in skipped instructions. Numerical tests cover
+signed-zero equality, subnormals, infinities, signaling/quiet NaNs, all float
+predicates, I32 bounds and all class mask bits.
+
+Local evidence on native Apple M4 Max, aarch64-apple-darwin:
+
+- `artifacts/comparison-exec-decoder-red.log`: new admission tests failed before
+  decoder implementation (four failures), then passed after implementation.
+- `artifacts/comparison-exec-llvm.log`: 42 tests passed, including all 50 exact
+  encodings in both wave modes, declared-form consistency and the 751-form
+  fixture/reference/LLVM corpus. Encoding agreement is not execution evidence.
+- `artifacts/comparison-exec-cpu.log`: 737 ISA/decoder/reference/shader CPU tests
+  passed, 59 explicitly ignored. Ignored tests are not passing evidence.
+- `artifacts/comparison-exec-metal.log`: 10 tests passed, including one native
+  GPU test with **290 shader cases and 432 successful dispatches**. All 50
+  forms ran in full Wave32, full Wave64 and partial Wave32. Counts: 142 full
+  Wave32, 148 full Wave64, 142 partial Wave32 dispatches. API and GPU shader
+  validation were enabled. The other tests in that target are CPU checks and
+  are not counted as GPU execution.
+- `artifacts/comparison-exec-workspace.log`: the full workspace/all-feature
+  suite passed with 2472 tests and 161 ignored, with all four Metal validation
+  variables enabled and `--test-threads=1`. This includes existing native
+  graphics regressions. An initial run without those variables stopped on two
+  explicit environment assertions; the corrected full run passed.
+- `artifacts/comparison-exec-integrated.log` and
+  `artifacts/comparisons-hc12YJ/`: the user-facing comparison script passed,
+  including previous-batch native Metal regressions, LLVM fixture regeneration
+  and all three generated coverage checks. Formatting, 22 claims and five
+  dependency-boundary checks also passed.
+- `artifacts/comparison-exec-clippy.log`: strict workspace/all-target/all-feature
+  lint passed. The enlarged registry is stored as shared static data, and its
+  coverage parser was updated accordingly.
+
+Expected GPU values come from test-owned host predicates and raw byte builders,
+not the production decoder, shader predicate helper or generated Metal. Native
+pipelines test multiple RHS values in separate guest waves, including FP32
+specials and class masks; partial launches run separately. Reference execution
+has its own raw decoder and independently tracks runtime mask provenance.
+A focused read-only source review found no actionable correctness issue; this
+implementation-team review is **not independent acceptance certification**.
+No Xbox hardware agreement or game compatibility is claimed.
+
+Reproduce comparison admission, reference, LLVM, native Metal, fixture and
+coverage checks with:
+
+```sh
+./scripts/validate-comparisons.sh
+```
+
+The script includes the previous comparison/scalar-mask batches as regressions.

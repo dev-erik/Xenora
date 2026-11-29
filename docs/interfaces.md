@@ -1,5 +1,16 @@
 # Interfaces
 
+## CMPX runtime EXEC compute subset
+
+The [EXEC-writing comparison contract](shaders/vector-compare.md#current-contract-exec-writing-comparisons)
+adds 50 VGPR-only CMPX forms. They intersect incoming EXEC with a predicate mask,
+preserve VCC/SCC and support bounded inactive-lane merges. Restore EXEC to a
+known full value before memory access. Broader runtime mask consumers and
+reconvergence remain unsupported. Wave32 CMPX invalidates knowledge of stored
+EXEC_HI until explicitly initialized because public sources do not settle it.
+This extends the static-mask baseline described below; it is not general dynamic
+shader control flow or console compatibility.
+
 ## gfx1030 compute fixtures
 
 The first input is little-endian gfx1030 machine code for a compute fixture with optional statically resolved forward scalar branches. The synthetic ABI starts with full Wave32 EXEC and reserves vector general-purpose register (VGPR) 0 for the grid index used by buffer accesses. Resource operands select documented synthetic bindings. The parser must require explicit target identification and validate all lengths before allocating. Console containers and AMDHSA initialization require separate contracts.

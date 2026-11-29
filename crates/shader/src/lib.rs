@@ -292,6 +292,11 @@ enum Op {
     MadSad(VectorMadSadOp, bool, Value, Value, Value),
     SadPart(u16, usize, [Value; 4]),
     Mad64Part(bool, usize, [Value; 4]),
+    MergeExec {
+        mask: MaskValue,
+        active: Value,
+        inactive: Value,
+    },
     MergeLanes {
         mask: u64,
         active: Value,
@@ -357,6 +362,14 @@ impl Op {
             Self::MergeLanes {
                 active, inactive, ..
             } => vec![active, inactive],
+            Self::MergeExec {
+                mask,
+                active,
+                inactive,
+            } => [active, inactive, mask.lo]
+                .into_iter()
+                .chain(mask.hi)
+                .collect(),
             Self::Store(value) => vec![value],
             Self::LaneMask {
                 src0,
@@ -542,6 +555,21 @@ impl Op {
                 name(active),
                 name(inactive)
             ),
+            Self::MergeExec {
+                mask,
+                active,
+                inactive,
+            } => {
+                let bits = match mask.hi {
+                    Some(hi) => format!("(({lane}) < 32u ? {} : {})", name(mask.lo), name(hi)),
+                    None => name(mask.lo),
+                };
+                format!(
+                    "((({bits}) >> (({lane}) & 31u)) & 1u) != 0u ? {} : {}",
+                    name(active),
+                    name(inactive)
+                )
+            }
             Self::JoinVcc {
                 condition,
                 mask,
@@ -566,7 +594,7 @@ impl Op {
 }
 
 fn compare_expression(op: TypedVectorCompareOp, left: &str, right: &str) -> String {
-    let opcode = op.opcode();
+    let opcode = op.comparison_opcode();
     if matches!(opcode, 136 | 143 | 168) {
         let (magnitude, infinity, normal, quiet, sign) = if opcode == 143 {
             ("0x7fffu", "0x7c00u", "0x400u", "0x200u", "0x8000u")
@@ -1923,6 +1951,7 @@ pub fn compile_with_wave_config(
             | Op::Load(_)
             | Op::Gather { .. }
             | Op::Scatter { .. }
+            | Op::MergeExec { .. }
             | Op::MergeLanes { .. }
             | Op::WriteLane { .. }
             | Op::BitBinary(
@@ -2088,6 +2117,17 @@ pub fn compile_with_wave_config(
                 inactive,
             } => (
                 format!("{dest} = merge.lanes mask=0x{mask:08x}, {active}, {inactive}"),
+                format!(
+                    "uint {dest} = {};",
+                    operation.expression(&thread, "", &lane, config.size)
+                ),
+            ),
+            Op::MergeExec {
+                mask,
+                active,
+                inactive,
+            } => (
+                format!("{dest} = merge.exec {mask}, {active}, {inactive}"),
                 format!(
                     "uint {dest} = {};",
                     operation.expression(&thread, "", &lane, config.size)
@@ -2718,10 +2758,65 @@ fn lift(
         if offset < skip_before {
             continue;
         }
-        let mut exec = u64::from(scalars[126].expect("static EXEC low"));
-        if wave == WaveSize::Wave64 {
-            exec |= u64::from(scalars[127].expect("static EXEC high")) << 32;
+        let runtime_exec = lane_scalars[126].is_some()
+            || (wave == WaveSize::Wave64 && lane_scalars[127].is_some());
+        if runtime_exec
+            && !matches!(
+                instruction.instruction,
+                Instruction::MoveB32 { .. }
+                    | Instruction::AddNoCarryU32 { .. }
+                    | Instruction::VectorLshlrevB32 { .. }
+                    | Instruction::VectorLshrrevB32 { .. }
+                    | Instruction::VectorAshrrevI32 { .. }
+                    | Instruction::VectorAndB32 { .. }
+                    | Instruction::VectorOrB32 { .. }
+                    | Instruction::VectorXorB32 { .. }
+                    | Instruction::VectorCompare { .. }
+                    | Instruction::VectorCompareTyped { .. }
+                    | Instruction::ScalarMoveB32 { .. }
+                    | Instruction::EndProgram
+                    | Instruction::WaitLoad
+                    | Instruction::WaitVmcnt
+                    | Instruction::WaitStore
+                    | Instruction::WaitLgkm
+            )
+        {
+            return Err(error(
+                "instruction unsupported under runtime EXEC; restore EXEC first",
+            ));
         }
+        // Static EXEC is an upper bound only for a half with runtime provenance.
+        let exec_half = |slot: usize| match (scalars[slot], lane_scalars[slot]) {
+            (_, Some(_)) => Ok(u32::MAX),
+            (Some(bits), None) => Ok(bits),
+            (None, None) => Err(error("EXEC half has no known or runtime value")),
+        };
+        let mut exec = u64::from(exec_half(126)?);
+        if wave == WaveSize::Wave64 {
+            exec |= u64::from(exec_half(127)?) << 32;
+        }
+        let exec_value = if runtime_exec {
+            let mut projection = |slot: usize| {
+                lane_scalars[slot].unwrap_or_else(|| {
+                    constant(
+                        &mut operations,
+                        &mut facts,
+                        offset,
+                        (exec >> ((slot - 126) * 32)) as u32,
+                    )
+                })
+            };
+            Some(MaskValue {
+                lo: projection(126),
+                hi: if wave == WaveSize::Wave64 {
+                    Some(projection(127))
+                } else {
+                    None
+                },
+            })
+        } else {
+            None
+        };
         // Constant scalar writes invalidate any older lane-derived value. Untaken
         // conditional writes preserve both pieces of scalar state.
         let scalar_write = match instruction.instruction {
@@ -3189,7 +3284,7 @@ fn lift(
                         "move writes the index register or replaces a pending load",
                     ));
                 }
-                registers[slot] = Some(merge_lanes(
+                registers[slot] = Some(merge_exec(
                     &mut operations,
                     &mut facts,
                     offset,
@@ -3197,6 +3292,7 @@ fn lift(
                     value,
                     registers[slot],
                     wave,
+                    exec_value,
                 )?);
                 continue;
             }
@@ -3207,7 +3303,7 @@ fn lift(
             Instruction::MoveB32 {
                 dst,
                 src: VectorSource::Scalar(register),
-            } if matches!(register, 106 | 107)
+            } if matches!(register, 106 | 107 | 126 | 127)
                 && let Some(mask) = lane_scalars[usize::from(register)] =>
             {
                 let slot = usize::from(dst);
@@ -3219,7 +3315,7 @@ fn lift(
                         "move writes the index register or replaces a pending load",
                     ));
                 }
-                registers[slot] = Some(merge_lanes(
+                registers[slot] = Some(merge_exec(
                     &mut operations,
                     &mut facts,
                     offset,
@@ -3227,6 +3323,7 @@ fn lift(
                     mask,
                     registers[slot],
                     wave,
+                    exec_value,
                 )?);
                 continue;
             }
@@ -3246,7 +3343,7 @@ fn lift(
                         "move writes the index register or replaces a pending load",
                     ));
                 }
-                registers[slot] = Some(merge_lanes(
+                registers[slot] = Some(merge_exec(
                     &mut operations,
                     &mut facts,
                     offset,
@@ -3254,6 +3351,7 @@ fn lift(
                     value,
                     registers[slot],
                     wave,
+                    exec_value,
                 )?);
                 continue;
             }
@@ -3276,7 +3374,7 @@ fn lift(
             | Instruction::VectorXorB32 { dst, src0, src1 } => {
                 let left = match src0 {
                     VectorSource::Register(register) => read(register)?,
-                    VectorSource::Scalar(register) if matches!(register, 106 | 107) => {
+                    VectorSource::Scalar(register) if matches!(register, 106 | 107 | 126 | 127) => {
                         match (
                             lane_scalars[usize::from(register)],
                             scalars[usize::from(register)],
@@ -3286,7 +3384,11 @@ fn lift(
                                 constant(&mut operations, &mut facts, offset, bits)
                             }
                             (None, None) => {
-                                return Err(error("vector integer reads uninitialized VCC_LO"));
+                                return Err(error(if register >= 126 {
+                                    "scalar source has no known value"
+                                } else {
+                                    "vector integer reads uninitialized VCC_LO"
+                                }));
                             }
                         }
                     }
@@ -3490,7 +3592,19 @@ fn lift(
             }
             // docs/shaders/vector-compare.md sections 3 and 5.
             Instruction::VectorCompareTyped { op, src0, src1, .. } => {
+                let (lo, hi) = if op.writes_exec() {
+                    (126, 127)
+                } else {
+                    (VCC_LO, VCC_HI)
+                };
                 if exec == 0 {
+                    if op.writes_exec() {
+                        if wave == WaveSize::Wave32 {
+                            scalars[127] = None;
+                            lane_scalars[127] = None;
+                        }
+                        continue;
+                    }
                     scalars[VCC_HI] = None;
                     scalars[VCC_LO] = Some(0);
                     lane_scalars[VCC_LO] = None;
@@ -3530,7 +3644,7 @@ fn lift(
                 };
                 let src0 = match src0 {
                     VectorSource::Register(register) => read(register)?,
-                    VectorSource::Scalar(register) if matches!(register, 106 | 107) => {
+                    VectorSource::Scalar(register) if matches!(register, 106 | 107 | 126 | 127) => {
                         match (
                             lane_scalars[usize::from(register)],
                             scalars[usize::from(register)],
@@ -3538,7 +3652,11 @@ fn lift(
                             (Some(mask), _) => mask,
                             (None, Some(bits)) => constant(&mut operations, &mut facts, bits),
                             (None, None) => {
-                                return Err(error("compare reads uninitialized VCC_LO"));
+                                return Err(error(if register >= 126 {
+                                    "scalar source has no known value"
+                                } else {
+                                    "compare reads uninitialized VCC_LO"
+                                }));
                             }
                         }
                     }
@@ -3582,10 +3700,33 @@ fn lift(
                 } else {
                     None
                 };
-                scalars[VCC_LO] = None;
-                scalars[VCC_HI] = None;
-                lane_scalars[VCC_LO] = Some(mask);
-                lane_scalars[VCC_HI] = high;
+                if op.writes_exec() && wave == WaveSize::Wave32 {
+                    // Public RDNA2 documentation leaves the stored high half unspecified.
+                    scalars[127] = None;
+                    lane_scalars[127] = None;
+                }
+                let mut masks = [Some(mask), high];
+                for (part, slot) in [lo, hi]
+                    .into_iter()
+                    .enumerate()
+                    .take(if wave == WaveSize::Wave64 { 2 } else { 1 })
+                {
+                    if let Some(incoming) = scalar_sources[126 + part] {
+                        let combined = Value(operations.len());
+                        operations.push((
+                            offset,
+                            Op::Binary(Binary::And, masks[part].unwrap(), incoming),
+                        ));
+                        facts.push(KnownBits::UNKNOWN);
+                        masks[part] = Some(combined);
+                    }
+                    scalars[slot] = None;
+                    lane_scalars[slot] = masks[part];
+                }
+                if !op.writes_exec() && wave == WaveSize::Wave32 {
+                    scalars[VCC_HI] = None;
+                    lane_scalars[VCC_HI] = None;
+                }
                 continue;
             }
             Instruction::BranchVccZero { target } | Instruction::BranchVccNonZero { target }
@@ -4398,7 +4539,7 @@ fn lift(
                     "instruction writes the index register or replaces a pending load",
                 ));
             }
-            registers[slot] = Some(merge_lanes(
+            registers[slot] = Some(merge_exec(
                 &mut operations,
                 &mut facts,
                 offset,
@@ -4406,6 +4547,7 @@ fn lift(
                 produced,
                 registers[slot],
                 wave,
+                exec_value,
             )?);
         }
     }
@@ -4426,6 +4568,38 @@ fn constant(
     operations.push((offset, Op::Constant(bits)));
     facts.push(KnownBits::constant(bits));
     value
+}
+
+// Runtime masks are captured before instruction writes and are replay dependencies.
+#[allow(clippy::too_many_arguments)]
+fn merge_exec(
+    operations: &mut Vec<(usize, Op)>,
+    facts: &mut Vec<KnownBits>,
+    offset: usize,
+    mask: u64,
+    active: Value,
+    inactive: Option<Value>,
+    wave: WaveSize,
+    runtime: Option<MaskValue>,
+) -> Result<Value, CompileError> {
+    let Some(mask) = runtime else {
+        return merge_lanes(operations, facts, offset, mask, active, inactive, wave);
+    };
+    let inactive = inactive.ok_or(CompileError::Verify {
+        offset,
+        reason: "runtime EXEC requires an initialized vector destination",
+    })?;
+    let value = Value(operations.len());
+    operations.push((
+        offset,
+        Op::MergeExec {
+            mask,
+            active,
+            inactive,
+        },
+    ));
+    facts.push(KnownBits::UNKNOWN);
+    Ok(value)
 }
 
 // Keeping a value for inactive lanes requires a previously initialized destination.

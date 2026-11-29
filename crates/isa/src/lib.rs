@@ -2040,6 +2040,9 @@ impl fmt::Display for Instruction {
                     write!(formatter, "v{src1}")
                 }
             }
+            Self::VectorCompareTyped { op, src0, src1, .. } if op.writes_exec() => {
+                write!(formatter, " {src0}, v{src1}")
+            }
             Self::VectorCompare { src0, src1, .. }
             | Self::VectorCompareTyped { src0, src1, .. } => {
                 write!(formatter, " vcc_lo, {src0}, v{src1}")
