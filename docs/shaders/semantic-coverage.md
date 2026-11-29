@@ -24,7 +24,7 @@ acceptance remain outside the verified count. All results concern synthetic fixt
 | MUBUF | 75 | 6 | 0 | 6 | 6 | 6 | 6 | 6 | 0 |
 | SCRATCH | 22 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | SMEM | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| SOP1 | 65 | 15 | 11 | 33 | 33 | 33 | 4 | 4 | 10 |
+| SOP1 | 65 | 15 | 11 | 55 | 55 | 55 | 4 | 4 | 10 |
 | SOP2 | 51 | 36 | 36 | 51 | 51 | 51 | 3 | 3 | 11 |
 | SOPC | 18 | 14 | 12 | 18 | 18 | 18 | 3 | 3 | 6 |
 | SOPK | 27 | 18 | 0 | 18 | 18 | 18 | 18 | 18 | 0 |
@@ -32,11 +32,11 @@ acceptance remain outside the verified count. All results concern synthetic fixt
 | VINTRP | 3 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
 | VOP1 | 81 | 7 | 5 | 78 | 78 | 78 | 7 | 7 | 6 |
 | VOP2 | 47 | 20 | 12 | 43 | 43 | 43 | 7 | 7 | 6 |
-| VOP3 | 416 | 63 | 0 | 268 | 268 | 268 | 64 | 64 | 0 |
+| VOP3 | 416 | 63 | 0 | 311 | 311 | 311 | 64 | 64 | 0 |
 | VOP3P | 29 | 0 | 0 | 29 | 29 | 29 | 0 | 0 | 0 |
 | VOP3SDST | 10 | 0 | 0 | 4 | 4 | 4 | 0 | 0 | 0 |
-| VOPC | 190 | 12 | 0 | 60 | 60 | 60 | 0 | 0 | 0 |
-| **Total** | 1465 | 203 | 76 | 625 | 620 | 620 | 122 | 122 | 39 |
+| VOPC | 190 | 12 | 0 | 95 | 95 | 95 | 0 | 0 | 0 |
+| **Total** | 1465 | 203 | 76 | 725 | 720 | 720 | 122 | 122 | 39 |
 
 ## Unsupported operand variants
 

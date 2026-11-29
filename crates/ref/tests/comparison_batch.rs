@@ -113,7 +113,7 @@ fn vop3_rejects_every_nondefault_field_and_truncation() {
     for n in 1..8 {
         assert!(decode(&bytes(&valid)[..n]).is_err());
     }
-    for op in [16, 31, 136, 143, 153, 168, 175, 207, 232, 238] {
+    for op in [16, 31, 153, 175] {
         assert!(decode(&bytes(&compare(op, true, 257, 1))).is_err());
     }
 }

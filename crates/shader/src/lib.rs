@@ -308,6 +308,8 @@ enum Op {
         op: TypedVectorCompareOp,
         src0: Value,
         src1: Value,
+        src0_hi: Option<Value>,
+        src1_hi: Option<Value>,
         exec: u64,
         half: u32,
     },
@@ -356,7 +358,17 @@ impl Op {
                 active, inactive, ..
             } => vec![active, inactive],
             Self::Store(value) => vec![value],
-            Self::LaneMask { src0, src1, .. } => vec![src0, src1],
+            Self::LaneMask {
+                src0,
+                src1,
+                src0_hi,
+                src1_hi,
+                ..
+            } => [src0, src1]
+                .into_iter()
+                .chain(src0_hi)
+                .chain(src1_hi)
+                .collect(),
             Self::RuntimeBranch { mask, .. } => std::iter::once(mask.lo).chain(mask.hi).collect(),
             Self::JoinVcc {
                 mask,
@@ -555,6 +567,82 @@ impl Op {
 
 fn compare_expression(op: TypedVectorCompareOp, left: &str, right: &str) -> String {
     let opcode = op.opcode();
+    if matches!(opcode, 136 | 143 | 168) {
+        let (magnitude, infinity, normal, quiet, sign) = if opcode == 143 {
+            ("0x7fffu", "0x7c00u", "0x400u", "0x200u", "0x8000u")
+        } else if opcode == 168 {
+            (
+                "0x7ffffffffffffffful",
+                "0x7ff0000000000000ul",
+                "0x10000000000000ul",
+                "0x8000000000000ul",
+                "0x8000000000000000ul",
+            )
+        } else {
+            (
+                "0x7fffffffu",
+                "0x7f800000u",
+                "0x800000u",
+                "0x400000u",
+                "0x80000000u",
+            )
+        };
+        let abs = format!("(({left}) & {magnitude})");
+        let negative = format!("((({left}) & {sign}) != 0u)");
+        let class = format!(
+            "({abs} > {infinity} ? ((({left}) & {quiet}) != 0u ? 1u : 0u) : \
+             {abs} == {infinity} ? ({negative} ? 2u : 9u) : \
+             {abs} == 0u ? ({negative} ? 5u : 6u) : \
+             {abs} < {normal} ? ({negative} ? 4u : 7u) : ({negative} ? 3u : 8u))"
+        );
+        return format!("((({right}) >> {class}) & 1u) != 0u");
+    }
+    if op.is_pair() {
+        let float = (32..=47).contains(&opcode);
+        let predicate = if float { opcode - 32 } else { opcode & 7 };
+        if predicate == 0 {
+            return "false".into();
+        }
+        if predicate == (if float { 15 } else { 7 }) {
+            return "true".into();
+        }
+        if float {
+            let ordered = format!(
+                "((({left}) & 0x7ffffffffffffffful) <= 0x7ff0000000000000ul && \
+                 (({right}) & 0x7ffffffffffffffful) <= 0x7ff0000000000000ul)"
+            );
+            if predicate == 7 {
+                return ordered;
+            }
+            if predicate == 8 {
+                return format!("!{ordered}");
+            }
+            let relation = if predicate > 8 {
+                15 - predicate
+            } else {
+                predicate
+            };
+            let symbol = ["", "<", "==", "<=", ">", "!=", ">="][relation as usize];
+            let key = |v: &str| {
+                let v = format!("((({v}) & 0x7ffffffffffffffful) == 0ul ? 0ul : ({v}))");
+                format!(
+                    "(({v}) ^ ((({v}) & 0x8000000000000000ul) != 0ul ? 0xfffffffffffffffful : 0x8000000000000000ul))"
+                )
+            };
+            let comparison = format!("({ordered} && {} {symbol} {})", key(left), key(right));
+            return if predicate > 8 {
+                format!("!{comparison}")
+            } else {
+                comparison
+            };
+        }
+        let symbol = ["", "<", "==", "<=", ">", "!=", ">="][predicate as usize];
+        return if (160..=167).contains(&opcode) {
+            format!("as_type<long>({left}) {symbol} as_type<long>({right})")
+        } else {
+            format!("{left} {symbol} {right}")
+        };
+    }
     if !(16..200).contains(&opcode) {
         let half = opcode >= 200;
         let predicate = if half {
@@ -2024,6 +2112,8 @@ pub fn compile_with_wave_config(
                 op,
                 src0,
                 src1,
+                src0_hi,
+                src1_hi,
                 exec,
                 half,
             } => {
@@ -2040,6 +2130,8 @@ pub fn compile_with_wave_config(
                     op,
                     src0,
                     src1,
+                    src0_hi,
+                    src1_hi,
                     exec,
                     half,
                     &mut replay_nodes,
@@ -2351,6 +2443,8 @@ fn emit_lane_mask(
     op: TypedVectorCompareOp,
     src0: Value,
     src1: Value,
+    src0_hi: Option<Value>,
+    src1_hi: Option<Value>,
     exec: u64,
     half: u32,
     nodes: &mut ReplayBudget,
@@ -2379,6 +2473,18 @@ fn emit_lane_mask(
     replay.multiplier = 32;
     let a = replay.value(src0, 0, 0)?;
     let b = replay.value(src1, 0, 0)?;
+    let a = if let Some(high) = src0_hi {
+        let high = replay.value(high, 0, 0)?;
+        format!("((ulong({high}) << 32u) | ulong({a}))")
+    } else {
+        a
+    };
+    let b = if let Some(high) = src1_hi {
+        let high = replay.value(high, 0, 0)?;
+        format!("((ulong({high}) << 32u) | ulong({b}))")
+    } else {
+        b
+    };
     let accumulation = if wave == WaveSize::Wave32 {
         format!("((0x{exec:08x}u >> lane) & pass) << lane")
     } else {
@@ -2440,6 +2546,12 @@ fn lift(
     for (index, instruction) in decoded.iter().enumerate() {
         let offset = instruction.offset;
         let reason = match instruction.instruction {
+            Instruction::ScalarMask { op, .. }
+                if !matches!(op.opcode(), 9 | 10) && op.is_64() != (wave == WaveSize::Wave64) =>
+            {
+                "SAVEEXEC operand width must match the configured wave width"
+            }
+
             Instruction::ReadLaneB32 { dst, lane, .. }
                 if wave == WaveSize::Wave64 && dst == lane =>
             {
@@ -3303,6 +3415,35 @@ fn lift(
                 }
                 continue;
             }
+            Instruction::ScalarMask { op, dst, src } => {
+                if region.is_some() {
+                    return Err(error("scalar mask operation in runtime branch region"));
+                }
+                let low = read_scalar(ScalarSource::Register(src))?;
+                let source = if op.is_64() {
+                    u64::from(low)
+                        | (u64::from(read_scalar(ScalarSource::Register(src + 1))?) << 32)
+                } else {
+                    u64::from(low)
+                };
+                let (destination, new_exec, flag) = op.evaluate(source, exec);
+                scalars[usize::from(dst)] = Some(destination as u32);
+                lane_scalars[usize::from(dst)] = None;
+                if op.is_64() {
+                    scalars[usize::from(dst + 1)] = Some((destination >> 32) as u32);
+                    lane_scalars[usize::from(dst + 1)] = None;
+                }
+                if !matches!(op.opcode(), 9 | 10) {
+                    scalars[126] = Some(new_exec as u32);
+                    lane_scalars[126] = None;
+                    if wave == WaveSize::Wave64 {
+                        scalars[127] = Some((new_exec >> 32) as u32);
+                        lane_scalars[127] = None;
+                    }
+                }
+                scc = Some(flag);
+                continue;
+            }
             Instruction::ScalarUnary { op, dst, src } => {
                 let src = read_scalar(src)?;
                 if dst < 8 {
@@ -3366,6 +3507,27 @@ fn lift(
                         facts.push(KnownBits::constant(bits));
                         value
                     };
+                // Capture both high words before publishing either VCC projection.
+                // The same read check covers initialization and pending memory hazards.
+                let (src0_hi, src1_hi) = if op.is_pair() {
+                    let VectorSource::Register(start) = src0 else {
+                        return Err(error("wide comparison requires VGPR sources"));
+                    };
+                    let high0 = start
+                        .checked_add(1)
+                        .ok_or_else(|| error("comparison source pair exceeds VGPR file"))?;
+                    let high1 = if op.src1_is_pair() {
+                        let high = src1
+                            .checked_add(1)
+                            .ok_or_else(|| error("comparison source pair exceeds VGPR file"))?;
+                        Some(read(high)?)
+                    } else {
+                        None
+                    };
+                    (Some(read(high0)?), high1)
+                } else {
+                    (None, None)
+                };
                 let src0 = match src0 {
                     VectorSource::Register(register) => read(register)?,
                     VectorSource::Scalar(register) if matches!(register, 106 | 107) => {
@@ -3394,6 +3556,8 @@ fn lift(
                         op,
                         src0,
                         src1,
+                        src0_hi,
+                        src1_hi,
                         exec,
                         half: 0,
                     },
@@ -3407,6 +3571,8 @@ fn lift(
                             op,
                             src0,
                             src1,
+                            src0_hi,
+                            src1_hi,
                             exec,
                             half: 32,
                         },
@@ -3760,6 +3926,8 @@ fn lift(
                                 .into(),
                                 src0: flag,
                                 src1: zero,
+                                src0_hi: None,
+                                src1_hi: None,
                                 exec,
                                 half: part as u32 * 32,
                             },
@@ -3878,6 +4046,8 @@ fn lift(
                             .into(),
                             src0: carry,
                             src1: zero,
+                            src0_hi: None,
+                            src1_hi: None,
                             exec,
                             half: part as u32 * 32,
                         },

@@ -26,7 +26,7 @@ DECODER_HEADER = re.compile(
 )
 # The decoder's full list is its hand-written forms plus every registry form.
 DECODER_TOTAL = re.compile(
-    r'pub const SEMANTIC_FORMS: \[\(&str, EncodingFamily\); '
+    r'pub static SEMANTIC_FORMS: \[\(&str, EncodingFamily\); '
     r'HANDWRITTEN_FORMS\.len\(\) \+ FORM_IDS\.len\(\)\] ='
 )
 DECODER_ENTRY = re.compile(r'\("([A-Z0-9_]+)", EncodingFamily::([A-Za-z0-9]+)\),')

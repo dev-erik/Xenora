@@ -79,9 +79,32 @@ not acceptance results. See the [floating comparison checkpoint](../testing/loca
 E32 F32 retains the existing scalar/inline/literal source domain. E32 F16
 requires VGPR sources only. All e64 comparisons require two plain VGPR sources,
 VCC destination 106, zero flags/modifiers/reserved fields and unused SRC2=128.
-F16 compares low16 bits and ignores upper bits. F16 e64 opcodes 207 and
-232–238 remain unsupported; broader modifiers and SGPR destinations are future
+F16 compares low16 bits and ignores upper bits. At that checkpoint, F16 e64 opcodes 207 and
+232–238 were unsupported (included in the current batch below); broader modifiers and SGPR destinations are future
 work. This is a local synthetic gfx1030 contract, not Xbox verification.
+
+## Current batch: wide comparisons and scalar masks
+
+The current batch adds exactly 100 forms: 78 comparisons (eight remaining
+e64 F16 predicates, six CLASS forms, 32 I64/U64 forms and 32 F64 forms) and
+22 SOP1 WQM/SAVEEXEC forms. See the
+[current contract](vector-compare.md#current-contract-wide-comparisons-and-scalar-masks)
+for exact opcodes and operand limits. New comparisons are VGPR-only; 64-bit
+VGPR pairs may start at odd indices through 254, while scalar pairs must be
+even-aligned through 104. CLASS_F64 uses one data pair and one word mask.
+F64 uses integer bits, with no Metal double requirement.
+
+SAVEEXEC64 is Wave64-only, SAVEEXEC32 Wave32-only; both WQM widths support
+both wave modes. Scalar sources must be compiler-known normal SGPRs 0–105,
+with destinations 8–105. Source capture precedes aliased writes; SAVEEXEC
+saves old EXEC and tests new EXEC for SCC, while WQM preserves EXEC.
+Runtime branch regions, graphics and dynamic EXEC remain outside this batch.
+
+S3.3 moves from 112 to 212/419 (207 remaining), and total implementation
+coverage from 625 to 725/1465 (740 remaining). Missing VOPC forms fall from
+130 to 95, VOP3 from 139 to 96 and SOP1 from 28 to 6. CPU, LLVM and native
+Metal checks passed; independent acceptance remains pending. The [batch checkpoint](../testing/local-graphics-checkpoint.md#stage-33-wide-comparisons-and-scalar-masks)
+records evidence separately from these implementation counts.
 
 ## Whole-stage map
 
@@ -89,12 +112,12 @@ work. This is a local synthetic gfx1030 contract, not Xbox verification.
 | --- | ---: | ---: | --- | --- |
 | S3.1 Arithmetic | 480 / 480 | 0 | Broader source/modifier and numerical modes; independent acceptance | XL |
 | S3.2 Control flow | 8 / 24 | 16 | Compute loops, calls/returns, divergence, debug/trap/halt and termination protocols | L–XL |
-| S3.3 Masks and comparisons | 112 / 419 | 307 | Comparison predicates/types, dynamic EXEC, divergent lane state and reconvergence | XL |
+| S3.3 Masks and comparisons | 212 / 419 | 207 | Comparison predicates/types, dynamic EXEC, divergent lane state and reconvergence | XL |
 | S3.4 Wave and lane | 11 / 11 | 0 | Broader operands, dynamic masks, partial populations, graphics/helper lanes and disputed semantics | L–XL |
 | S3.5 Memory and interfaces | 14 / 509 | 495 | Address spaces, descriptors, LDS, atomics, images, ordering and stage interfaces | XL |
 | S3.6 Numerical correctness | Cross-cutting | Not a separate instruction bucket | Rounding, special values, denormals, precision and differential tests | L–XL |
 | State operations awaiting assignment | 0 / 22 | 22 | Classify ownership, define state/runtime contracts and implement | Uncertain |
-| Inventory total | 625 / 1465 | 840 | Includes the state bucket; excludes a second count for S3.6 | Not additive |
+| Inventory total | 725 / 1465 | 740 | Includes the state bucket; excludes a second count for S3.6 | Not additive |
 
 Effort bands are planning judgments, not measured completion percentages or
 calendar promises. **L** means several substantial implementation-and-validation
@@ -123,7 +146,7 @@ control-flow forms and unresolved wave-operation semantics explicitly.
 
 ## What drives the workload
 
-The 840 undecoded forms share implementation prerequisites. Shared
+The 740 undecoded forms share implementation prerequisites. Shared
 semantics and representations can cover many variants, but their encoding and
 boundary tests still need evidence.
 
@@ -132,7 +155,7 @@ boundary tests still need evidence.
   controls. Broader operands, modifiers, guest numerical modes, stage coverage
   and independent acceptance remain open. See the
   [final arithmetic contracts](../research/remaining-arithmetic.md).
-- Masks/comparisons: 130 missing VOPC and 139 VOP3 forms dominate the count.
+- Masks/comparisons: 95 missing VOPC, 96 VOP3 and 6 SOP1 forms dominate the count.
   Shared comparison semantics help; dynamic EXEC and reconvergence are separate
   architectural work, not repetitive opcode additions.
 - Memory/interfaces: 120 memory DS, 54 FLAT, 57 GLOBAL, 22 SCRATCH, 14 SMEM and

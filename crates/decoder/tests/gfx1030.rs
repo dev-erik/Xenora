@@ -917,6 +917,11 @@ fn reference_op(instruction: Instruction) -> Op {
             panic!("compute reference matrix received a graphics/image instruction")
         }
 
+        Instruction::ScalarMask { op, dst, src } => Op::ScalarMask {
+            opcode: op.opcode(),
+            dst,
+            src,
+        },
         Instruction::VectorCompareTyped { op, src0, src1, .. } => {
             use xenora_ref::VectorComparison;
             let opcode = op.opcode();
@@ -926,6 +931,18 @@ fn reference_op(instruction: Instruction) -> Op {
             };
             let kind = match opcode {
                 0..=15 => VectorComparison::Float32(opcode),
+                32..=47 => VectorComparison::Float64(opcode - 32),
+                136 => VectorComparison::Class32,
+                143 => VectorComparison::Class16,
+                168 => VectorComparison::Class64,
+                160..=167 => VectorComparison::Integer64(Comparison {
+                    offset: opcode - 160,
+                    signed: true,
+                }),
+                224..=231 => VectorComparison::Integer64(Comparison {
+                    offset: opcode - 224,
+                    signed: false,
+                }),
                 200..=207 => VectorComparison::Float16(opcode - 200),
                 232..=239 => VectorComparison::Float16(opcode - 224),
                 137..=142 | 169..=174 => VectorComparison::Integer16(comparison),
@@ -1133,6 +1150,8 @@ fn compares_fixture_instructions_against_llvm() {
         include_bytes!("../../../fixtures/rdna2/final-arithmetic.bin"),
         include_bytes!("../../../fixtures/rdna2/comparison-batch.bin"),
         include_bytes!("../../../fixtures/rdna2/comparison-float.bin"),
+        include_bytes!("../../../fixtures/rdna2/comparison-wide.bin"),
+        include_bytes!("../../../fixtures/rdna2/scalar-mask.bin"),
         include_bytes!("../../../fixtures/rdna2/vector-compare.bin"),
         high_registers,
         &matrix,
@@ -1152,7 +1171,7 @@ fn compares_fixture_instructions_against_llvm() {
         count += compare_against_llvm(fixture, &mut forms);
     }
     // VOP3 move canonicalizes to the existing e32 move IR mnemonic.
-    assert_eq!(forms.len(), 601, "forms compared: {forms:?}");
+    assert_eq!(forms.len(), 701, "forms compared: {forms:?}");
     eprintln!(
         "{count} three-way instruction comparisons across {} forms",
         forms.len()

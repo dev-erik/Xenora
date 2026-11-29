@@ -10,6 +10,23 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Added the current 100-form bounded compute batch: 78 comparisons (eight
+  remaining e64 F16 predicates, CLASS F16/F32/F64 in both encodings, and all
+  I64/U64 and F64 predicates in both encodings) plus 22 SOP1 WQM/SAVEEXEC forms.
+  New comparisons are VGPR-only; 64-bit pairs may start at any index through
+  254. CLASS_F64 uses a data pair and one mask word. F64 uses integer bits
+  without Metal double. Scalar sources must be compiler-known normal SGPRs
+  0–105, destinations 8–105, with even 64-bit pairs through 104. SAVEEXEC64
+  is Wave64-only, SAVEEXEC32 Wave32-only, and both WQM widths support both
+  wave modes. Sources are captured before aliased writes; SAVEEXEC saves old
+  EXEC and sets SCC from new EXEC, while WQM leaves EXEC unchanged. Runtime
+  branch regions, graphics and dynamic EXEC remain unsupported. S3.3 moves
+  from 112 to 212/419 (207 remaining), overall from 625 to 725/1465 (740
+  remaining); missing VOPC/VOP3/SOP1 forms fall from 130/139/28 to 95/96/6.
+  Local CPU, LLVM and native Metal checks passed; independent acceptance
+  remains pending. The reference preserves Wave32 EXEC_HI state across SAVEEXEC32.
+  The expanded instruction inventory uses shared static storage. See the
+  [batch checkpoint](docs/testing/local-graphics-checkpoint.md#stage-33-wide-comparisons-and-scalar-masks).
 - Added the next fifty bounded compute comparison forms: e32 F32 opcodes 0
   and 7–15, e64 F32 0–15, e32 F16 200–207 and 232–239, and e64 F16
   200–206 and 239. IEEE predicates preserve subnormals without exceptions;

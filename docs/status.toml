@@ -7494,3 +7494,1203 @@ gpu = "acceptance pending"
 recognized = true
 decoded = true
 llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_f_i64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_lt_i64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_eq_i64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_le_i64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_gt_i64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_ne_i64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_ge_i64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_t_i64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_f_u64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_lt_u64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_eq_u64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_le_u64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_gt_u64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_ne_u64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_ge_u64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_t_u64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_f_f64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_lt_f64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_eq_f64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_le_f64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_gt_f64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_lg_f64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_ge_f64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_o_f64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_u_f64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_nge_f64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_nlg_f64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_ngt_f64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_nle_f64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_neq_f64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_nlt_f64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_tru_f64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_class_f32_e32"
+encoding = "VOPC; plain VGPR sources; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_class_f16_e32"
+encoding = "VOPC; plain VGPR sources; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_class_f64_e32"
+encoding = "VOPC; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_f_i64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_lt_i64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_eq_i64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_le_i64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_gt_i64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_ne_i64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_ge_i64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_t_i64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_f_u64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_lt_u64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_eq_u64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_le_u64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_gt_u64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_ne_u64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_ge_u64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_t_u64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_f_f64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_lt_f64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_eq_f64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_le_f64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_gt_f64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_lg_f64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_ge_f64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_o_f64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_u_f64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_nge_f64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_nlg_f64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_ngt_f64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_nle_f64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_neq_f64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_nlt_f64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_tru_f64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_class_f32_e64"
+encoding = "VOP3; plain VGPR sources; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_class_f16_e64"
+encoding = "VOP3; plain VGPR sources; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_class_f64_e64"
+encoding = "VOP3; plain VGPR sources; consecutive low/high pairs must end by v255; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_o_f16_e64"
+encoding = "VOP3; plain VGPR sources; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_u_f16_e64"
+encoding = "VOP3; plain VGPR sources; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_nge_f16_e64"
+encoding = "VOP3; plain VGPR sources; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_nlg_f16_e64"
+encoding = "VOP3; plain VGPR sources; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_ngt_f16_e64"
+encoding = "VOP3; plain VGPR sources; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_nle_f16_e64"
+encoding = "VOP3; plain VGPR sources; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_neq_f16_e64"
+encoding = "VOP3; plain VGPR sources; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmp_nlt_f16_e64"
+encoding = "VOP3; plain VGPR sources; VCC destination, no modifiers, unused SRC2=128"
+representation = "TypedVectorCompareOp; static EXEC Wave32/64 compute contract"
+lowering = "MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_wqm_b32"
+encoding = "SOP1; normal SGPR sources 0..105, destination 8..105; 64-bit pairs aligned and ending by s105"
+representation = "ScalarMaskOp; known scalar values only, SAVEEXEC width matches wave, WQM both wave modes"
+lowering = "MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_wqm_b64"
+encoding = "SOP1; normal SGPR sources 0..105, destination 8..105; 64-bit pairs aligned and ending by s105"
+representation = "ScalarMaskOp; known scalar values only, SAVEEXEC width matches wave, WQM both wave modes"
+lowering = "MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_and_saveexec_b64"
+encoding = "SOP1; normal SGPR sources 0..105, destination 8..105; 64-bit pairs aligned and ending by s105"
+representation = "ScalarMaskOp; known scalar values only, SAVEEXEC width matches wave, WQM both wave modes"
+lowering = "MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_or_saveexec_b64"
+encoding = "SOP1; normal SGPR sources 0..105, destination 8..105; 64-bit pairs aligned and ending by s105"
+representation = "ScalarMaskOp; known scalar values only, SAVEEXEC width matches wave, WQM both wave modes"
+lowering = "MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_xor_saveexec_b64"
+encoding = "SOP1; normal SGPR sources 0..105, destination 8..105; 64-bit pairs aligned and ending by s105"
+representation = "ScalarMaskOp; known scalar values only, SAVEEXEC width matches wave, WQM both wave modes"
+lowering = "MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_andn2_saveexec_b64"
+encoding = "SOP1; normal SGPR sources 0..105, destination 8..105; 64-bit pairs aligned and ending by s105"
+representation = "ScalarMaskOp; known scalar values only, SAVEEXEC width matches wave, WQM both wave modes"
+lowering = "MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_orn2_saveexec_b64"
+encoding = "SOP1; normal SGPR sources 0..105, destination 8..105; 64-bit pairs aligned and ending by s105"
+representation = "ScalarMaskOp; known scalar values only, SAVEEXEC width matches wave, WQM both wave modes"
+lowering = "MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_nand_saveexec_b64"
+encoding = "SOP1; normal SGPR sources 0..105, destination 8..105; 64-bit pairs aligned and ending by s105"
+representation = "ScalarMaskOp; known scalar values only, SAVEEXEC width matches wave, WQM both wave modes"
+lowering = "MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_nor_saveexec_b64"
+encoding = "SOP1; normal SGPR sources 0..105, destination 8..105; 64-bit pairs aligned and ending by s105"
+representation = "ScalarMaskOp; known scalar values only, SAVEEXEC width matches wave, WQM both wave modes"
+lowering = "MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_xnor_saveexec_b64"
+encoding = "SOP1; normal SGPR sources 0..105, destination 8..105; 64-bit pairs aligned and ending by s105"
+representation = "ScalarMaskOp; known scalar values only, SAVEEXEC width matches wave, WQM both wave modes"
+lowering = "MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_andn1_saveexec_b64"
+encoding = "SOP1; normal SGPR sources 0..105, destination 8..105; 64-bit pairs aligned and ending by s105"
+representation = "ScalarMaskOp; known scalar values only, SAVEEXEC width matches wave, WQM both wave modes"
+lowering = "MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_orn1_saveexec_b64"
+encoding = "SOP1; normal SGPR sources 0..105, destination 8..105; 64-bit pairs aligned and ending by s105"
+representation = "ScalarMaskOp; known scalar values only, SAVEEXEC width matches wave, WQM both wave modes"
+lowering = "MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_and_saveexec_b32"
+encoding = "SOP1; normal SGPR sources 0..105, destination 8..105; 64-bit pairs aligned and ending by s105"
+representation = "ScalarMaskOp; known scalar values only, SAVEEXEC width matches wave, WQM both wave modes"
+lowering = "MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_or_saveexec_b32"
+encoding = "SOP1; normal SGPR sources 0..105, destination 8..105; 64-bit pairs aligned and ending by s105"
+representation = "ScalarMaskOp; known scalar values only, SAVEEXEC width matches wave, WQM both wave modes"
+lowering = "MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_xor_saveexec_b32"
+encoding = "SOP1; normal SGPR sources 0..105, destination 8..105; 64-bit pairs aligned and ending by s105"
+representation = "ScalarMaskOp; known scalar values only, SAVEEXEC width matches wave, WQM both wave modes"
+lowering = "MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_andn2_saveexec_b32"
+encoding = "SOP1; normal SGPR sources 0..105, destination 8..105; 64-bit pairs aligned and ending by s105"
+representation = "ScalarMaskOp; known scalar values only, SAVEEXEC width matches wave, WQM both wave modes"
+lowering = "MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_orn2_saveexec_b32"
+encoding = "SOP1; normal SGPR sources 0..105, destination 8..105; 64-bit pairs aligned and ending by s105"
+representation = "ScalarMaskOp; known scalar values only, SAVEEXEC width matches wave, WQM both wave modes"
+lowering = "MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_nand_saveexec_b32"
+encoding = "SOP1; normal SGPR sources 0..105, destination 8..105; 64-bit pairs aligned and ending by s105"
+representation = "ScalarMaskOp; known scalar values only, SAVEEXEC width matches wave, WQM both wave modes"
+lowering = "MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_nor_saveexec_b32"
+encoding = "SOP1; normal SGPR sources 0..105, destination 8..105; 64-bit pairs aligned and ending by s105"
+representation = "ScalarMaskOp; known scalar values only, SAVEEXEC width matches wave, WQM both wave modes"
+lowering = "MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_xnor_saveexec_b32"
+encoding = "SOP1; normal SGPR sources 0..105, destination 8..105; 64-bit pairs aligned and ending by s105"
+representation = "ScalarMaskOp; known scalar values only, SAVEEXEC width matches wave, WQM both wave modes"
+lowering = "MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_andn1_saveexec_b32"
+encoding = "SOP1; normal SGPR sources 0..105, destination 8..105; 64-bit pairs aligned and ending by s105"
+representation = "ScalarMaskOp; known scalar values only, SAVEEXEC width matches wave, WQM both wave modes"
+lowering = "MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_orn1_saveexec_b32"
+encoding = "SOP1; normal SGPR sources 0..105, destination 8..105; 64-bit pairs aligned and ending by s105"
+representation = "ScalarMaskOp; known scalar values only, SAVEEXEC width matches wave, WQM both wave modes"
+lowering = "MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"

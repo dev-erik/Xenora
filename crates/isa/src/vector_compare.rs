@@ -3,14 +3,14 @@
 
 use crate::VectorCompareOp;
 
-/// Integer 16/32-bit or floating 16/32-bit comparison writing a VCC mask.
+/// Integer or floating 16/32/64-bit comparison writing a VCC mask.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct TypedVectorCompareOp(u8);
 
 impl TypedVectorCompareOp {
     /// Recognized comparison opcode; operand admission remains decoder-specific.
     pub fn from_opcode(opcode: u8) -> Option<Self> {
-        matches!(opcode, 0..=15 | 128..=135 | 137..=142 | 169..=174 | 192..=207 | 232..=239)
+        matches!(opcode, 0..=15 | 32..=47 | 128..=143 | 160..=174 | 192..=207 | 224..=239)
             .then_some(Self(opcode))
     }
 
@@ -19,9 +19,90 @@ impl TypedVectorCompareOp {
         self.0
     }
 
+    /// Whether source zero occupies a consecutive low/high VGPR pair.
+    pub fn is_pair(self) -> bool {
+        matches!(self.0, 32..=47 | 160..=168 | 224..=231)
+    }
+
+    /// Whether source one is a pair (CLASS_F64 instead uses a word mask).
+    pub fn src1_is_pair(self) -> bool {
+        self.is_pair() && self.0 != 168
+    }
+
     /// Assembly spelling for the selected encoding.
     pub fn mnemonic(self, wide: bool) -> &'static str {
         match (self.0, wide) {
+            (160, false) => "v_cmp_f_i64_e32",
+            (161, false) => "v_cmp_lt_i64_e32",
+            (162, false) => "v_cmp_eq_i64_e32",
+            (163, false) => "v_cmp_le_i64_e32",
+            (164, false) => "v_cmp_gt_i64_e32",
+            (165, false) => "v_cmp_ne_i64_e32",
+            (166, false) => "v_cmp_ge_i64_e32",
+            (167, false) => "v_cmp_t_i64_e32",
+            (224, false) => "v_cmp_f_u64_e32",
+            (225, false) => "v_cmp_lt_u64_e32",
+            (226, false) => "v_cmp_eq_u64_e32",
+            (227, false) => "v_cmp_le_u64_e32",
+            (228, false) => "v_cmp_gt_u64_e32",
+            (229, false) => "v_cmp_ne_u64_e32",
+            (230, false) => "v_cmp_ge_u64_e32",
+            (231, false) => "v_cmp_t_u64_e32",
+            (32, false) => "v_cmp_f_f64_e32",
+            (33, false) => "v_cmp_lt_f64_e32",
+            (34, false) => "v_cmp_eq_f64_e32",
+            (35, false) => "v_cmp_le_f64_e32",
+            (36, false) => "v_cmp_gt_f64_e32",
+            (37, false) => "v_cmp_lg_f64_e32",
+            (38, false) => "v_cmp_ge_f64_e32",
+            (39, false) => "v_cmp_o_f64_e32",
+            (40, false) => "v_cmp_u_f64_e32",
+            (41, false) => "v_cmp_nge_f64_e32",
+            (42, false) => "v_cmp_nlg_f64_e32",
+            (43, false) => "v_cmp_ngt_f64_e32",
+            (44, false) => "v_cmp_nle_f64_e32",
+            (45, false) => "v_cmp_neq_f64_e32",
+            (46, false) => "v_cmp_nlt_f64_e32",
+            (47, false) => "v_cmp_tru_f64_e32",
+            (136, false) => "v_cmp_class_f32_e32",
+            (143, false) => "v_cmp_class_f16_e32",
+            (168, false) => "v_cmp_class_f64_e32",
+            (160, true) => "v_cmp_f_i64_e64",
+            (161, true) => "v_cmp_lt_i64_e64",
+            (162, true) => "v_cmp_eq_i64_e64",
+            (163, true) => "v_cmp_le_i64_e64",
+            (164, true) => "v_cmp_gt_i64_e64",
+            (165, true) => "v_cmp_ne_i64_e64",
+            (166, true) => "v_cmp_ge_i64_e64",
+            (167, true) => "v_cmp_t_i64_e64",
+            (224, true) => "v_cmp_f_u64_e64",
+            (225, true) => "v_cmp_lt_u64_e64",
+            (226, true) => "v_cmp_eq_u64_e64",
+            (227, true) => "v_cmp_le_u64_e64",
+            (228, true) => "v_cmp_gt_u64_e64",
+            (229, true) => "v_cmp_ne_u64_e64",
+            (230, true) => "v_cmp_ge_u64_e64",
+            (231, true) => "v_cmp_t_u64_e64",
+            (32, true) => "v_cmp_f_f64_e64",
+            (33, true) => "v_cmp_lt_f64_e64",
+            (34, true) => "v_cmp_eq_f64_e64",
+            (35, true) => "v_cmp_le_f64_e64",
+            (36, true) => "v_cmp_gt_f64_e64",
+            (37, true) => "v_cmp_lg_f64_e64",
+            (38, true) => "v_cmp_ge_f64_e64",
+            (39, true) => "v_cmp_o_f64_e64",
+            (40, true) => "v_cmp_u_f64_e64",
+            (41, true) => "v_cmp_nge_f64_e64",
+            (42, true) => "v_cmp_nlg_f64_e64",
+            (43, true) => "v_cmp_ngt_f64_e64",
+            (44, true) => "v_cmp_nle_f64_e64",
+            (45, true) => "v_cmp_neq_f64_e64",
+            (46, true) => "v_cmp_nlt_f64_e64",
+            (47, true) => "v_cmp_tru_f64_e64",
+            (136, true) => "v_cmp_class_f32_e64",
+            (143, true) => "v_cmp_class_f16_e64",
+            (168, true) => "v_cmp_class_f64_e64",
+
             (0, false) => "v_cmp_f_f32_e32",
             (0, true) => "v_cmp_f_f32_e64",
             (7, false) => "v_cmp_o_f32_e32",

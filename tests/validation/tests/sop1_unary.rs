@@ -493,6 +493,9 @@ fn other_sop1_opcodes_stay_unsupported() {
         .map(|&(form, _)| form as u32)
         .chain([3, 5, 27, 29])
         .chain([4, 6, 8, 12, 14, 16, 18, 20, 22, 24, 28, 30, 59]) // scalar_wide coverage
+        .chain([9, 10, 55, 56]) // scalar_mask coverage, including strict wave-width admission
+        .chain(36..=43)
+        .chain(60..=69)
         .collect();
     for op in (0..=255).filter(|op| !supported.contains(op)) {
         let code = program(&[(8, 1)], false, &[sop1(op, 10, 8)], 10);

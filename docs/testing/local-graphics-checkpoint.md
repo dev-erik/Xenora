@@ -2818,3 +2818,74 @@ CMPX, graphics/helper lanes and guest floating-point exception/MODE state remain
 outside this increment. Implementation-team review found no concrete mismatch
 between the decoder admission, reference semantics and Metal predicates; it does
 not replace independent acceptance.
+
+## Stage 3.3 wide comparisons and scalar masks
+
+29 November 2026, local native ARM64 Apple M4 Max. This increment implements
+**100 additional forms**: 78 vector comparisons and 22 scalar mask operations.
+S3.3 is **212/419**, with **207** undecoded; the full inventory is **725/1465**,
+with **740** undecoded. These are bounded implementation counts, not independent
+acceptance or Xbox compatibility results.
+
+The [current contract](../shaders/vector-compare.md#current-contract-wide-comparisons-and-scalar-masks)
+lists exact opcodes and admission limits. The comparison additions complete
+F16 predicates in e64, add CLASS for F16/F32/F64, and add all I64/U64/F64
+predicates in e32/e64. New comparison operands are plain VGPRs; 64-bit values
+use captured consecutive low/high words. CLASS_F64 takes a word-sized mask.
+The new scalar forms are WQM32/64 and ten SAVEEXEC relations per width. They
+require known normal SGPRs, preserve source/destination aliasing and reject
+runtime branch regions. SAVEEXEC width must match the configured wave width;
+WQM supports both waves. Graphics, runtime EXEC, CMPX and reconvergence remain
+outside this batch.
+
+The new comparison fixture failed decoding before implementation
+(`artifacts/comparison-wide-before.log`). Validation afterward:
+
+- **1,250 CPU tests passed, 136 ignored**, none failed, across ISA, decoder,
+  reference, shader and semantic-review packages
+  (`artifacts/comparison-100-cpu-final.log`). An older SOP1 rejection test was
+  updated to exclude the newly supported operations; dedicated mask tests
+  verify their positive behavior and remaining operand restrictions.
+- **53 LLVM/oracle tests passed**, including exact new encodings and the
+  expanded **701-form** fixture comparison
+  (`artifacts/comparison-100-llvm.log`).
+- `scripts/validate-comparisons.sh` passed all four targets (two prior batches,
+  wide comparisons and scalar masks), mask regressions, inventory equality,
+  fixture assembly and generated-document checks. Logs:
+  `artifacts/comparison-100-integrated.log` and
+  `artifacts/comparisons-H7oXRO/`.
+- All **78 new comparisons** executed in native Metal readbacks with both
+  Wave32 and Wave64. Tests exercise both VCC halves, source aliases, full,
+  sparse and empty EXEC, partial Wave32, low-word tie breaking, signed integer
+  boundaries, signed zeros, infinities, subnormals, NaNs and class masks.
+  Expected comparisons use host integer/F64 arithmetic and independently
+  decoded class fields, not production lowering helpers. The wide target
+  passed three tests: one native and two host checks.
+- All **22 scalar mask forms** executed natively. Independent per-bit truth
+  tables check saved destination words, resulting active lanes, SCC branches,
+  zero/full/sparse masks and source aliases. WQM also checks high-only inputs.
+- Final review corrected an independent-reference mismatch: SAVEEXEC32 must
+  preserve explicitly initialized EXEC_HI and leave an unknown initial high
+  half unknown. Focused reference/shader regressions passed, followed by
+  native partial-Wave32 readbacks for all ten SAVEEXEC32 forms. The final
+  scalar Metal target passed three tests (two native, one host):
+  `artifacts/comparison-100-scalar-cpu-final.log` and
+  `artifacts/comparison-100-scalar-metal-final.log`.
+- Workspace all-target/all-feature Clippy passed without warnings
+  (`artifacts/comparison-100-clippy.log`). Formatting, generated documents,
+  22 claims and dependency-direction checks passed. The larger decoder
+  inventory now uses shared static storage; its audit parser checks that
+  declaration.
+
+Native runs enabled Metal API validation, shader validation, stderr reporting
+and abort-on-fault. Ignored tests in CPU suites are not GPU evidence. Boundary
+and cross-product cases do not exhaust every possible pair of 64-bit operands.
+Implementation-team source reviews found no remaining concrete discrepancy;
+independent acceptance remains pending. No AMD or Xbox hardware verification
+is claimed.
+
+Reproduce the current comparison and scalar-mask suites on native Apple Silicon:
+
+```sh
+./scripts/validate-comparisons.sh
+```

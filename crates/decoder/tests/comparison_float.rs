@@ -137,11 +137,10 @@ fn vopc_retains_source_domain_and_literal_length() {
 #[test]
 fn unsupported_neighbors_and_half_sources_stay_rejected() {
     for wide in [false, true] {
-        for op in [16, 208, 231, 240].into_iter().chain(if wide {
-            vec![207, 232, 233, 234, 235, 236, 237, 238]
-        } else {
-            vec![]
-        }) {
+        for op in [231, 207, 232, 233, 234, 235, 236, 237, 238] {
+            assert!(decode(Gfx1030, &bytes(&encoding(wide, op, 257, 258))).is_ok());
+        }
+        for op in [16, 208, 240] {
             assert!(
                 decode(Gfx1030, &bytes(&encoding(wide, op, 257, 258))).is_err(),
                 "wide={wide} op={op}"

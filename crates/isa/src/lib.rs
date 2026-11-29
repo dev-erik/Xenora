@@ -11,6 +11,8 @@ use std::fmt;
 
 pub mod meta;
 pub mod primitive;
+mod scalar_mask;
+pub use scalar_mask::ScalarMaskOp;
 mod rdna2;
 pub mod semantics;
 #[rustfmt::skip]
@@ -1467,6 +1469,12 @@ pub enum Instruction {
     },
     /// SOP1 32-bit unary integer operation writing a normal SGPR (s0-s105) and,
     /// for some operations, SCC.
+    /// Static normal-SGPR WQM/SAVEEXEC subset.
+    ScalarMask {
+        op: ScalarMaskOp,
+        dst: u8,
+        src: u8,
+    },
     ScalarUnary {
         op: ScalarUnaryOp,
         dst: u8,
@@ -1740,6 +1748,7 @@ impl Instruction {
             Self::ScalarBitCompareB32 { value: true, .. } => "s_bitcmp1_b32",
             Self::ScalarConditionalMoveB32 { .. } => "s_cmov_b32",
             Self::ScalarConditionalMoveImmediateI32 { .. } => "s_cmovk_i32",
+            Self::ScalarMask { op, .. } => op.mnemonic(),
             Self::ScalarUnary { op, .. } => op.mnemonic(),
             Self::ScalarAlu { op, .. } => op.mnemonic(),
             Self::ScalarCompare { op, .. } => op.mnemonic(),
@@ -2011,6 +2020,26 @@ impl fmt::Display for Instruction {
                 dst, src0, src1, ..
             } => write!(formatter, " {}, {src0}, {src1}", ScalarDestination(dst)),
             Self::ScalarCompare { src0, src1, .. } => write!(formatter, " {src0}, {src1}"),
+            Self::ScalarMask { op, dst, src } => {
+                if op.is_64() {
+                    write!(formatter, " s[{}:{}], s[{}:{}]", dst, dst + 1, src, src + 1)
+                } else {
+                    write!(formatter, " s{dst}, s{src}")
+                }
+            }
+            Self::VectorCompareTyped {
+                op,
+                src0: VectorSource::Register(src0),
+                src1,
+                ..
+            } if op.is_pair() => {
+                write!(formatter, " vcc_lo, v[{}:{}], ", src0, u16::from(src0) + 1)?;
+                if op.src1_is_pair() {
+                    write!(formatter, "v[{}:{}]", src1, u16::from(src1) + 1)
+                } else {
+                    write!(formatter, "v{src1}")
+                }
+            }
             Self::VectorCompare { src0, src1, .. }
             | Self::VectorCompareTyped { src0, src1, .. } => {
                 write!(formatter, " vcc_lo, {src0}, v{src1}")

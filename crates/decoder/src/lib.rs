@@ -4,7 +4,7 @@ use std::fmt;
 
 pub use xenora_isa::{
     Architecture, BufferLoadKind, CompareRelation, ExportTarget, Instruction, InterpolationPhase,
-    PackedBinaryOp, ScalarAluOp, ScalarCompareOp, ScalarSource, ScalarUnaryOp,
+    PackedBinaryOp, ScalarAluOp, ScalarCompareOp, ScalarMaskOp, ScalarSource, ScalarUnaryOp,
     TypedVectorCompareOp, VectorAluOp, VectorBinaryOp, VectorBitBinaryOp, VectorClampOp,
     VectorCompareOp, VectorMadSadOp, VectorProductOp, VectorSource, VectorTernaryOp, VectorUnaryOp,
     wide_input_pair, wide_output_pair,
@@ -29,7 +29,7 @@ pub use xenora_isa::semantics::VectorBinary;
 /// the semantic registry ([`xenora_isa::semantics::FORM_IDS`]). Operand
 /// restrictions are listed in docs/status.toml; every other form in
 /// [`xenora_isa::meta::FORMS`] is rejected as unsupported.
-pub const SEMANTIC_FORMS: [(&str, EncodingFamily); HANDWRITTEN_FORMS.len() + FORM_IDS.len()] =
+pub static SEMANTIC_FORMS: [(&str, EncodingFamily); HANDWRITTEN_FORMS.len() + FORM_IDS.len()] =
     concat_forms();
 
 const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
@@ -47,7 +47,107 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-const HANDWRITTEN_FORMS: [(&str, EncodingFamily); 549] = [
+const HANDWRITTEN_FORMS: [(&str, EncodingFamily); 649] = [
+    ("S_WQM_B32", EncodingFamily::Sop1),
+    ("S_WQM_B64", EncodingFamily::Sop1),
+    ("S_AND_SAVEEXEC_B64", EncodingFamily::Sop1),
+    ("S_OR_SAVEEXEC_B64", EncodingFamily::Sop1),
+    ("S_XOR_SAVEEXEC_B64", EncodingFamily::Sop1),
+    ("S_ANDN2_SAVEEXEC_B64", EncodingFamily::Sop1),
+    ("S_ORN2_SAVEEXEC_B64", EncodingFamily::Sop1),
+    ("S_NAND_SAVEEXEC_B64", EncodingFamily::Sop1),
+    ("S_NOR_SAVEEXEC_B64", EncodingFamily::Sop1),
+    ("S_XNOR_SAVEEXEC_B64", EncodingFamily::Sop1),
+    ("S_ANDN1_SAVEEXEC_B64", EncodingFamily::Sop1),
+    ("S_ORN1_SAVEEXEC_B64", EncodingFamily::Sop1),
+    ("S_AND_SAVEEXEC_B32", EncodingFamily::Sop1),
+    ("S_OR_SAVEEXEC_B32", EncodingFamily::Sop1),
+    ("S_XOR_SAVEEXEC_B32", EncodingFamily::Sop1),
+    ("S_ANDN2_SAVEEXEC_B32", EncodingFamily::Sop1),
+    ("S_ORN2_SAVEEXEC_B32", EncodingFamily::Sop1),
+    ("S_NAND_SAVEEXEC_B32", EncodingFamily::Sop1),
+    ("S_NOR_SAVEEXEC_B32", EncodingFamily::Sop1),
+    ("S_XNOR_SAVEEXEC_B32", EncodingFamily::Sop1),
+    ("S_ANDN1_SAVEEXEC_B32", EncodingFamily::Sop1),
+    ("S_ORN1_SAVEEXEC_B32", EncodingFamily::Sop1),
+    ("V_CMP_F_I64", EncodingFamily::Vopc),
+    ("V_CMP_LT_I64", EncodingFamily::Vopc),
+    ("V_CMP_EQ_I64", EncodingFamily::Vopc),
+    ("V_CMP_LE_I64", EncodingFamily::Vopc),
+    ("V_CMP_GT_I64", EncodingFamily::Vopc),
+    ("V_CMP_NE_I64", EncodingFamily::Vopc),
+    ("V_CMP_GE_I64", EncodingFamily::Vopc),
+    ("V_CMP_T_I64", EncodingFamily::Vopc),
+    ("V_CMP_F_U64", EncodingFamily::Vopc),
+    ("V_CMP_LT_U64", EncodingFamily::Vopc),
+    ("V_CMP_EQ_U64", EncodingFamily::Vopc),
+    ("V_CMP_LE_U64", EncodingFamily::Vopc),
+    ("V_CMP_GT_U64", EncodingFamily::Vopc),
+    ("V_CMP_NE_U64", EncodingFamily::Vopc),
+    ("V_CMP_GE_U64", EncodingFamily::Vopc),
+    ("V_CMP_T_U64", EncodingFamily::Vopc),
+    ("V_CMP_F_F64", EncodingFamily::Vopc),
+    ("V_CMP_LT_F64", EncodingFamily::Vopc),
+    ("V_CMP_EQ_F64", EncodingFamily::Vopc),
+    ("V_CMP_LE_F64", EncodingFamily::Vopc),
+    ("V_CMP_GT_F64", EncodingFamily::Vopc),
+    ("V_CMP_LG_F64", EncodingFamily::Vopc),
+    ("V_CMP_GE_F64", EncodingFamily::Vopc),
+    ("V_CMP_O_F64", EncodingFamily::Vopc),
+    ("V_CMP_U_F64", EncodingFamily::Vopc),
+    ("V_CMP_NGE_F64", EncodingFamily::Vopc),
+    ("V_CMP_NLG_F64", EncodingFamily::Vopc),
+    ("V_CMP_NGT_F64", EncodingFamily::Vopc),
+    ("V_CMP_NLE_F64", EncodingFamily::Vopc),
+    ("V_CMP_NEQ_F64", EncodingFamily::Vopc),
+    ("V_CMP_NLT_F64", EncodingFamily::Vopc),
+    ("V_CMP_TRU_F64", EncodingFamily::Vopc),
+    ("V_CMP_CLASS_F32", EncodingFamily::Vopc),
+    ("V_CMP_CLASS_F16", EncodingFamily::Vopc),
+    ("V_CMP_CLASS_F64", EncodingFamily::Vopc),
+    ("V_CMP_F_I64", EncodingFamily::Vop3),
+    ("V_CMP_LT_I64", EncodingFamily::Vop3),
+    ("V_CMP_EQ_I64", EncodingFamily::Vop3),
+    ("V_CMP_LE_I64", EncodingFamily::Vop3),
+    ("V_CMP_GT_I64", EncodingFamily::Vop3),
+    ("V_CMP_NE_I64", EncodingFamily::Vop3),
+    ("V_CMP_GE_I64", EncodingFamily::Vop3),
+    ("V_CMP_T_I64", EncodingFamily::Vop3),
+    ("V_CMP_F_U64", EncodingFamily::Vop3),
+    ("V_CMP_LT_U64", EncodingFamily::Vop3),
+    ("V_CMP_EQ_U64", EncodingFamily::Vop3),
+    ("V_CMP_LE_U64", EncodingFamily::Vop3),
+    ("V_CMP_GT_U64", EncodingFamily::Vop3),
+    ("V_CMP_NE_U64", EncodingFamily::Vop3),
+    ("V_CMP_GE_U64", EncodingFamily::Vop3),
+    ("V_CMP_T_U64", EncodingFamily::Vop3),
+    ("V_CMP_F_F64", EncodingFamily::Vop3),
+    ("V_CMP_LT_F64", EncodingFamily::Vop3),
+    ("V_CMP_EQ_F64", EncodingFamily::Vop3),
+    ("V_CMP_LE_F64", EncodingFamily::Vop3),
+    ("V_CMP_GT_F64", EncodingFamily::Vop3),
+    ("V_CMP_LG_F64", EncodingFamily::Vop3),
+    ("V_CMP_GE_F64", EncodingFamily::Vop3),
+    ("V_CMP_O_F64", EncodingFamily::Vop3),
+    ("V_CMP_U_F64", EncodingFamily::Vop3),
+    ("V_CMP_NGE_F64", EncodingFamily::Vop3),
+    ("V_CMP_NLG_F64", EncodingFamily::Vop3),
+    ("V_CMP_NGT_F64", EncodingFamily::Vop3),
+    ("V_CMP_NLE_F64", EncodingFamily::Vop3),
+    ("V_CMP_NEQ_F64", EncodingFamily::Vop3),
+    ("V_CMP_NLT_F64", EncodingFamily::Vop3),
+    ("V_CMP_TRU_F64", EncodingFamily::Vop3),
+    ("V_CMP_CLASS_F32", EncodingFamily::Vop3),
+    ("V_CMP_CLASS_F16", EncodingFamily::Vop3),
+    ("V_CMP_CLASS_F64", EncodingFamily::Vop3),
+    ("V_CMP_O_F16", EncodingFamily::Vop3),
+    ("V_CMP_U_F16", EncodingFamily::Vop3),
+    ("V_CMP_NGE_F16", EncodingFamily::Vop3),
+    ("V_CMP_NLG_F16", EncodingFamily::Vop3),
+    ("V_CMP_NGT_F16", EncodingFamily::Vop3),
+    ("V_CMP_NLE_F16", EncodingFamily::Vop3),
+    ("V_CMP_NEQ_F16", EncodingFamily::Vop3),
+    ("V_CMP_NLT_F16", EncodingFamily::Vop3),
     ("V_CMP_F_F32", EncodingFamily::Vopc),
     ("V_CMP_O_F32", EncodingFamily::Vopc),
     ("V_CMP_U_F32", EncodingFamily::Vopc),
@@ -791,7 +891,6 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
         && compare_opcode <= 255
         && let Some(op) = TypedVectorCompareOp::from_opcode(compare_opcode as u8)
         && (compare_wide || !matches!(compare_opcode, 129..=134 | 193..=198))
-        && (!compare_wide || !matches!(compare_opcode, 207 | 232..=238))
     {
         let mnemonic = op.mnemonic(compare_wide);
         let (src0, src1, len) = if compare_wide {
@@ -808,15 +907,22 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
             }
             (VectorSource::Register(second as u8), (second >> 9) as u8, 8)
         } else {
-            if compare_opcode >= 200 && first & 0x100 == 0 {
+            if (compare_opcode >= 200 || op.is_pair() || matches!(compare_opcode, 136 | 143))
+                && first & 0x100 == 0
+            {
                 return Err(unsupported(
                     mnemonic,
-                    "FP16 comparison requires plain VGPR sources",
+                    "comparison requires plain VGPR sources",
                 ));
             }
             let (src0, len) = vector_src0(first, bytes, mnemonic)?;
             (src0, (first >> 9) as u8, len)
         };
+        if (op.is_pair() && matches!(src0, VectorSource::Register(255)))
+            || (op.src1_is_pair() && src1 == 255)
+        {
+            return Err(unsupported(mnemonic, "comparison source pair exceeds v255"));
+        }
         return Ok((
             Instruction::VectorCompareTyped {
                 op,
@@ -826,6 +932,23 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
             },
             len,
         ));
+    }
+    if first & 0xff80_0000 == 0xbe80_0000
+        && let Some(op) = ScalarMaskOp::from_opcode((first >> 8) as u8)
+    {
+        let dst = ((first >> 16) & 127) as u8;
+        let src = first as u8;
+        if !(8..=105).contains(&dst)
+            || src > 105
+            || (op.is_64()
+                && (dst > 104 || src > 104 || !dst.is_multiple_of(2) || !src.is_multiple_of(2)))
+        {
+            return Err(unsupported(
+                op.mnemonic(),
+                "mask operation requires normal SGPRs and aligned pairs; destination s8 or higher",
+            ));
+        }
+        return Ok((Instruction::ScalarMask { op, dst, src }, 4));
     }
     let scalar_relative = ((first >> 8) & 255) as u8;
     if first & 0xff80_0000 == 0xbe80_0000 && matches!(scalar_relative, 46..=49 | 73) {

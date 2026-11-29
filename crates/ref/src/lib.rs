@@ -111,6 +111,11 @@ pub enum Op {
     VectorFp64(u16, u8, [u8; 3]),
     VectorDivision(u16, u8, [u8; 3]),
     ScalarMove(u8, Source),
+    ScalarMask {
+        opcode: u8,
+        dst: u8,
+        src: u8,
+    },
     ScalarBitSet(u8, ScalarSource, bool),
     ScalarBitCompare(ScalarSource, ScalarSource, bool),
     ScalarConditionalMove(u8, ScalarSource),
@@ -300,6 +305,11 @@ pub enum VectorComparison {
     Integer16(Comparison),
     Float32(u8),
     Float16(u8),
+    Integer64(Comparison),
+    Float64(u8),
+    Class64,
+    Class32,
+    Class16,
 }
 
 impl VectorComparison {
@@ -310,6 +320,12 @@ impl VectorComparison {
             signed,
         };
         match opcode {
+            32..=47 => Some(Self::Float64((opcode - 32) as u8)),
+            168 => Some(Self::Class64),
+            136 => Some(Self::Class32),
+            143 => Some(Self::Class16),
+            160..=167 => Some(Self::Integer64(relation(160, true))),
+            224..=231 => Some(Self::Integer64(relation(224, false))),
             0..=15 => Some(Self::Float32(opcode as u8)),
             200..=207 => Some(Self::Float16((opcode - 200) as u8)),
             232..=239 => Some(Self::Float16((opcode - 224) as u8)),
@@ -321,8 +337,123 @@ impl VectorComparison {
         }
     }
 
+    /// Whether SRC0 occupies a low-word-first VGPR pair.
+    pub fn is_pair(self) -> bool {
+        matches!(self, Self::Integer64(_) | Self::Float64(_) | Self::Class64)
+    }
+
+    /// Whether SRC1 occupies a VGPR pair (CLASS masks are one word).
+    pub fn src1_is_pair(self) -> bool {
+        matches!(self, Self::Integer64(_) | Self::Float64(_))
+    }
+
+    fn holds_pair(self, a: u64, b: u64) -> bool {
+        if self == Self::Class64 {
+            let magnitude = a & 0x7fffffffffffffff;
+            let negative = a >> 63 != 0;
+            let class = if magnitude > 0x7ff0000000000000 {
+                if a & 0x8000000000000 == 0 { 0 } else { 1 }
+            } else if magnitude == 0x7ff0000000000000 {
+                if negative { 2 } else { 9 }
+            } else if magnitude == 0 {
+                if negative { 5 } else { 6 }
+            } else if magnitude < 0x10000000000000 {
+                if negative { 4 } else { 7 }
+            } else if negative {
+                3
+            } else {
+                8
+            };
+            return b & (1 << class) != 0;
+        }
+        let unordered = matches!(self, Self::Float64(_))
+            && ((a & 0x7fffffffffffffff) > 0x7ff0000000000000
+                || (b & 0x7fffffffffffffff) > 0x7ff0000000000000);
+        let (less, equal, greater) = match self {
+            Self::Integer64(c) => {
+                let order = if c.signed {
+                    (a as i64).cmp(&(b as i64))
+                } else {
+                    a.cmp(&b)
+                };
+                (order.is_lt(), order.is_eq(), order.is_gt())
+            }
+            Self::Float64(_) => {
+                let sign = 1u64 << 63;
+                let (am, bm) = (a & (sign - 1), b & (sign - 1));
+
+                let equal = a == b || (am == 0 && bm == 0);
+                let less = !equal
+                    && if (a ^ b) & sign != 0 {
+                        a & sign != 0
+                    } else if a & sign != 0 {
+                        am > bm
+                    } else {
+                        am < bm
+                    };
+                (less, equal, !less && !equal)
+            }
+            _ => unreachable!("pair comparison"),
+        };
+        let predicate = match self {
+            Self::Integer64(c) => c.offset,
+            Self::Float64(p) => p,
+            _ => unreachable!(),
+        };
+        let (less, equal, greater) = (
+            less && !unordered,
+            equal && !unordered,
+            greater && !unordered,
+        );
+        match predicate {
+            0 => false,
+            1 => less,
+            2 => equal,
+            3 => less || equal,
+            4 => greater,
+            5 => less || greater,
+            6 => greater || equal,
+            7 => !unordered,
+            8 => unordered,
+            9 => !(greater || equal),
+            10 => !(less || greater),
+            11 => !greater,
+            12 => !(less || equal),
+            13 => !equal,
+            14 => !less,
+            15 => true,
+            _ => unreachable!(),
+        }
+    }
+
     fn holds(self, a: u32, b: u32) -> bool {
         match self {
+            Self::Integer64(_) | Self::Float64(_) | Self::Class64 => {
+                unreachable!("pair requires both words")
+            }
+            Self::Class32 | Self::Class16 => {
+                let (a, sign, infinity, quiet, normal) = if self == Self::Class16 {
+                    (a & 0xffff, 0x8000, 0x7c00, 0x200, 0x400)
+                } else {
+                    (a, 0x80000000, 0x7f800000, 0x400000, 0x800000)
+                };
+                let magnitude = a & (sign - 1);
+                let negative = a & sign != 0;
+                let class = if magnitude > infinity {
+                    if a & quiet == 0 { 0 } else { 1 }
+                } else if magnitude == infinity {
+                    if negative { 2 } else { 9 }
+                } else if magnitude == 0 {
+                    if negative { 5 } else { 6 }
+                } else if magnitude < normal {
+                    if negative { 4 } else { 7 }
+                } else if negative {
+                    3
+                } else {
+                    8
+                };
+                b & (1 << class) != 0
+            }
             Self::Integer32(c) => match c.offset {
                 0 => false,
                 7 => true,
@@ -716,8 +847,24 @@ pub fn execute_with_wave_config(
     }
     let program = decode(code)?;
     for instruction in &program {
+        if config.size == WaveSize::Wave32
+            && matches!(
+                instruction.op,
+                Op::ScalarMask {
+                    opcode: 36..=43 | 55 | 56,
+                    ..
+                }
+            )
+        {
+            return Err(error(instruction.offset, "SAVEEXEC_B64 requires Wave64"));
+        }
         if config.size == WaveSize::Wave64 {
             match instruction.op {
+                Op::ScalarMask {
+                    opcode: 60..=69, ..
+                } => {
+                    return Err(error(instruction.offset, "SAVEEXEC_B32 requires Wave32"));
+                }
                 Op::ReadLane {
                     dst,
                     index: Some(index),
@@ -1296,7 +1443,7 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
                 )
             }
             [dst, flags, opcode, 0xd4, tail @ ..]
-                if matches!(*opcode, 0..=15 | 128..=135 | 137..=142 | 169..=174 | 192..=199 | 200..=206 | 239) =>
+                if matches!(*opcode, 0..=15 | 32..=47 | 128..=143 | 160..=174 | 192..=207 | 224..=239) =>
             {
                 let raw = tail
                     .get(..4)
@@ -1309,9 +1456,13 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
                 if *dst != 106 || *flags != 0 || fields >> 18 != 128 || a < 256 || b < 256 {
                     return Err(error(offset, "unsupported VOP3 comparison fields"));
                 }
+                let comparison = VectorComparison::from_opcode(u16::from(*opcode)).unwrap();
+                if (comparison.is_pair() && a == 511) || (comparison.src1_is_pair() && b == 511) {
+                    return Err(error(offset, "comparison pair overflows VGPR file"));
+                }
                 (
                     Op::VectorCompare(
-                        VectorComparison::from_opcode(u16::from(*opcode)).unwrap(),
+                        comparison,
                         CompareSource::Vector(a as u8),
                         b as u8,
                     ),
@@ -1606,6 +1757,15 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
             [0x00, 0x00, 0x7d, 0xbc, ..] => (Op::WaitRead, 4),
             [0x00, 0x00, 0xfd, 0xbb, ..] => (Op::WaitWrite, 4),
             [0x00, 0x00, 0x81, 0xbf, ..] => (Op::End, 4),
+            [src, opcode @ (9 | 10 | 36..=43 | 55 | 56 | 60..=69), destination, 0xbe, ..] => {
+                let dst = destination & 0x7f;
+                let pair = matches!(*opcode, 10 | 36..=43 | 55 | 56);
+                if destination & 0x80 == 0 || !(8..=105).contains(&dst) || *src > 105
+                    || (pair && (dst > 104 || *src > 104 || dst % 2 != 0 || src % 2 != 0)) {
+                    return Err(error(offset, "unsupported scalar mask operands"));
+                }
+                (Op::ScalarMask { opcode: *opcode, dst, src: *src }, 4)
+            }
             [
                 source,
                 3,
@@ -1835,17 +1995,20 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
             [lo, packed, upper, tag @ 0x7c..=0x7d, tail @ ..]
                 if matches!(
                     (u16::from(*tag & 1) << 7) | u16::from(*upper >> 1),
-                    0..=15 | 128..=135 | 137..=142 | 169..=174 | 192..=207 | 232..=239
+                    0..=15 | 32..=47 | 128..=143 | 160..=174 | 192..=207 | 224..=239
                 ) =>
             {
                 let opcode = (u16::from(*tag & 1) << 7) | u16::from(*upper >> 1);
                 let comparison = VectorComparison::from_opcode(opcode).unwrap();
-                if matches!(comparison, VectorComparison::Float16(_)) && packed & 1 == 0 {
+                if (comparison.is_pair() || matches!(comparison, VectorComparison::Float16(_) | VectorComparison::Class16 | VectorComparison::Class32)) && packed & 1 == 0 {
                     return Err(error(offset, "FP16 VOPC requires VGPR SRC0"));
                 }
                 let vsrc1 = (packed >> 1) | ((upper & 1) << 7);
                 let (src0, length) =
                     decode_vector_source(*lo, *packed, tail, offset, "unsupported VOPC source")?;
+                if (comparison.is_pair() && *lo == 255) || (comparison.src1_is_pair() && vsrc1 == 255) {
+                    return Err(error(offset, "comparison pair overflows VGPR file"));
+                }
                 let op = match comparison {
                     VectorComparison::Integer32(c) if (1..=6).contains(&c.offset) => {
                         Op::Compare(c, src0, vsrc1)
@@ -3702,6 +3865,60 @@ fn execute_wave(
                     scc = Some(flag);
                 }
             }
+            Op::ScalarMask { opcode, dst, src } => {
+                let pair = matches!(opcode, 10 | 36..=43 | 55 | 56);
+                // Read before writes, including when destination aliases source.
+                let source = u64::from(read_scalar(Source::Register(src))?)
+                    | if pair {
+                        u64::from(read_scalar(Source::Register(src + 1))?) << 32
+                    } else {
+                        0
+                    };
+                let result = if matches!(opcode, 9 | 10) {
+                    let mut expanded = 0;
+                    for quad in 0..if pair { 16 } else { 8 } {
+                        if source & (15u64 << (quad * 4)) != 0 {
+                            expanded |= 15u64 << (quad * 4);
+                        }
+                    }
+                    scc = Some(expanded != 0);
+                    expanded
+                } else {
+                    let old = exec;
+                    let relation = match opcode {
+                        36..=43 => opcode - 36,
+                        55..=56 => opcode - 47,
+                        60..=69 => opcode - 60,
+                        _ => unreachable!(),
+                    };
+                    let updated = match relation {
+                        0 => source & old,
+                        1 => source | old,
+                        2 => source ^ old,
+                        3 => source & !old,
+                        4 => source | !old,
+                        5 => !(source & old),
+                        6 => !(source | old),
+                        7 => !(source ^ old),
+                        8 => !source & old,
+                        9 => !source | old,
+                        _ => unreachable!(),
+                    };
+                    exec = updated & full_exec;
+                    scalars[EXEC_LO] = Some(exec as u32);
+                    if width == 64 {
+                        scalars[127] = Some((exec >> 32) as u32);
+                    }
+                    scc = Some(exec != 0);
+                    old
+                };
+                scalars[usize::from(dst)] = Some(result as u32);
+                lane_scalars[usize::from(dst)] = None;
+                if pair {
+                    scalars[usize::from(dst) + 1] = Some((result >> 32) as u32);
+                    lane_scalars[usize::from(dst) + 1] = None;
+                }
+            }
             Op::ScalarMove(dst, src) => {
                 if dst < 8 {
                     return Err(error(offset, "write to a reserved resource SGPR"));
@@ -3942,13 +4159,21 @@ fn execute_wave(
                         (0..lanes).try_for_each(|lane| read(lane, register).map(|_| ()))
                     };
                     match src0 {
-                        CompareSource::Vector(register) => check(register)?,
+                        CompareSource::Vector(register) => {
+                            check(register)?;
+                            if comparison.is_pair() {
+                                check(register + 1)?;
+                            }
+                        }
                         CompareSource::Scalar(register) => {
                             read_vector_scalar(Source::Register(register))?;
                         }
                         CompareSource::Immediate(_) => {}
                     }
                     check(src1)?;
+                    if comparison.src1_is_pair() {
+                        check(src1 + 1)?;
+                    }
                     for lane in (0..lanes).filter(|&lane| executes(lane)) {
                         let s0 = match src0 {
                             CompareSource::Vector(register) => read(lane, register)?,
@@ -3957,7 +4182,23 @@ fn execute_wave(
                             }
                             CompareSource::Immediate(bits) => bits,
                         };
-                        if comparison.holds(s0, read(lane, src1)?) {
+                        let yes = if comparison.is_pair() {
+                            let CompareSource::Vector(first) = src0 else {
+                                unreachable!()
+                            };
+                            comparison.holds_pair(
+                                u64::from(s0) | u64::from(read(lane, first + 1)?) << 32,
+                                u64::from(read(lane, src1)?)
+                                    | if comparison.src1_is_pair() {
+                                        u64::from(read(lane, src1 + 1)?) << 32
+                                    } else {
+                                        0
+                                    },
+                            )
+                        } else {
+                            comparison.holds(s0, read(lane, src1)?)
+                        };
+                        if yes {
                             mask |= 1 << lane;
                         }
                     }

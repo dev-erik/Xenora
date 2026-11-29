@@ -165,9 +165,10 @@ fn vopc_retains_source_domain_and_literal_length() {
 #[test]
 fn unsupported_neighbors_stay_rejected_and_old_twelve_still_decode() {
     for wide in [false, true] {
-        for op in [136, 143, 168, 175] {
-            assert!(decode(Gfx1030, &bytes(&encoding(wide, op, 257, 258))).is_err());
+        for op in [136, 143, 168] {
+            assert!(decode(Gfx1030, &bytes(&encoding(wide, op, 257, 258))).is_ok());
         }
+        assert!(decode(Gfx1030, &bytes(&encoding(wide, 175, 257, 258))).is_err());
     }
     for op in (129..=134).chain(193..=198) {
         assert!(decode(Gfx1030, &bytes(&encoding(false, op, 257, 258))).is_ok());

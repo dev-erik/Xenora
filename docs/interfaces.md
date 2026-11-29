@@ -1997,9 +1997,44 @@ describes known-M0 addressing, multiword results, exact mixed/fused arithmetic,
 integer-based binary64 operations and their remaining operand/stage restrictions.
 
 
+### Wide comparisons and scalar masks
+
+The [current 100-form contract](shaders/vector-compare.md#current-contract-wide-comparisons-and-scalar-masks)
+adds 78 comparisons: e64 F16 opcodes 207 and 232–238; CLASS F16/F32/F64
+143/136/168 in both encodings; I64/U64 160–167/224–231 in both encodings;
+and F64 32–47 in both encodings. All new comparison sources are plain VGPRs.
+A 64-bit value uses consecutive VGPR words, low first, starting at 0–254;
+odd starts are allowed. CLASS_F64 takes a SRC0 pair and a single SRC1 mask
+word. E64 retains VCC destination 106, zero modifiers/reserved fields and
+unused SRC2=128. Integer-bit F64 evaluation requires no Metal double.
+Existing static EXEC, operand readiness, VCC updates, captured-source replay
+and wave-launch rules remain in force.
+
+The other 22 forms are SOP1 WQM_B32/B64 (9/10), SAVEEXEC_B64 (36–43, 55, 56)
+and SAVEEXEC_B32 (60–69). Normal SGPR sources are limited to 0–105 and
+destinations to 8–105; 64-bit pairs must start even and at most 104.
+Sources must be compiler-known. SAVEEXEC64 is Wave64-only and SAVEEXEC32
+Wave32-only; both WQM widths work in both wave modes. Capture sources before
+aliased writes. SAVEEXEC returns old EXEC to its destination and sets SCC
+from new EXEC; B32 saves/tests the low half and preserves the existing EXEC_HI
+scalar state, including an unknown initial value. Wave32 lane activity ignores
+that high half. N1 complements source and N2 complements
+old EXEC. WQM expands source quads into the destination, sets SCC from that
+result and does not change EXEC. Runtime branch regions, graphics and dynamic
+EXEC are unsupported for these additions.
+
+S3.3 is 212/419 (207 remaining), including 190 comparisons and 22 scalar
+mask forms; overall implementation coverage is 725/1465 (740 remaining).
+Local CPU, LLVM and native Metal checks passed; independent acceptance remains
+pending. See the
+[batch checkpoint](testing/local-graphics-checkpoint.md#stage-33-wide-comparisons-and-scalar-masks).
+
 ### Bounded integer and ordered FP32 comparisons
 
-The [current comparison contract](shaders/vector-compare.md#current-contract-fifty-additional-comparison-forms)
+This heading and the earlier batch descriptions are retained for existing links.
+The current contract above extends their comparison types and scalar-mask scope.
+
+The [earlier comparison contract](shaders/vector-compare.md#current-contract-fifty-additional-comparison-forms)
 includes the first fifty forms added to the twelve original VOPC I32/U32 relations:
 twelve VOPC I16/U16 relations, four VOPC I32/U32 F/T forms, twenty-eight VOP3
 integer forms and six ordered F32 e32 predicates (LT, EQ, LE, GT, LG, GE).
@@ -2037,8 +2072,8 @@ not acceptance results. See the [floating comparison checkpoint](testing/local-g
 E32 F32 retains the existing scalar/inline/literal source domain. E32 F16
 requires VGPR sources only. All e64 comparisons require two plain VGPR sources,
 VCC destination 106, zero flags/modifiers/reserved fields and unused SRC2=128.
-F16 compares low16 bits and ignores upper bits. F16 e64 opcodes 207 and
-232–238 remain unsupported; broader modifiers and SGPR destinations are future
+F16 compares low16 bits and ignores upper bits. At that checkpoint, F16 e64 opcodes 207 and
+232–238 were unsupported (now included above); broader modifiers and SGPR destinations are future
 work. This is a local synthetic gfx1030 contract, not Xbox verification.
 
 F32 e32/e64 and F16 e32 admit all sixteen IEEE predicates; F16 e64 admits

@@ -167,6 +167,6 @@ fn bounded_sources_modifiers_lengths_and_unadmitted_half_forms() {
         }
     }
     for op in (207..=238).filter(|op| !(208..=231).contains(op)) {
-        assert!(decode(&bytes(&instruction(op, true, 257))).is_err());
+        assert!(decode(&bytes(&instruction(op, true, 257))).is_ok());
     }
 }

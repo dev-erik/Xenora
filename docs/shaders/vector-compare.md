@@ -1,10 +1,73 @@
 # Execution contract: bounded vector comparisons
 
+## Current contract: wide comparisons and scalar masks
+
+The current 100-form batch adds 78 vector comparisons and 22 SOP1 scalar mask
+forms. This brings vector comparisons to 190 forms and S3.3 to 212/419
+(207 remaining), from 112/419. Overall implementation coverage moves from
+625 to 725/1465 (740 remaining). These counts do not establish validation or
+independent acceptance. Local CPU, LLVM encoding and native Metal checks passed;
+independent acceptance remains pending. See the
+[batch checkpoint](../testing/local-graphics-checkpoint.md#stage-33-wide-comparisons-and-scalar-masks).
+
+| Added comparison family | Opcodes (decimal) | Encodings | Count |
+| --- | --- | --- | ---: |
+| Remaining F16 predicates | 207, 232–238 | e64 | 8 |
+| CLASS F16 / F32 / F64 | 143 / 136 / 168 | e32 and e64 | 6 |
+| I64 / U64 predicates | 160–167 / 224–231 | e32 and e64 | 32 |
+| F64 predicates | 32–47 | e32 and e64 | 32 |
+| Total vector comparison additions | | | 78 |
+
+All 78 new comparison forms require plain VGPR sources. Each 64-bit value
+uses two consecutive VGPRs, low word first, with a starting index at most 254;
+odd starting indices are allowed. CLASS_F64 reads SRC0 as a pair and SRC1 as
+one 32-bit class-mask word, not a second pair. Existing e64 requirements remain:
+VCC destination 106, zero modifiers/reserved fields and unused SRC2=128.
+This restriction does not narrow the older forms' source domains below.
+
+F64 comparison and classification operate on integer bits and require no Metal
+`double`. The fixed numerical contract preserves subnormals, treats signed
+zeros as equal and handles unordered NaN predicates explicitly. F16 now has
+all sixteen predicates in both encodings. Existing static EXEC, source
+readiness, captured-source replay and Wave32/complete-Wave64 launch rules apply.
+Comparisons replace the applicable VCC mask with the predicate masked by
+active/present lanes, preserving EXEC and SCC.
+
+### Scalar mask admission and effects
+
+The 22 SOP1 forms are WQM_B32/B64 (opcodes 9/10), ten SAVEEXEC_B64 forms
+(36–43, 55, 56) and ten SAVEEXEC_B32 forms (60–69). Sources must be normal
+SGPRs 0–105 and destinations normal SGPRs 8–105. A 64-bit SGPR pair must
+start at an even index no greater than 104. Sources must be compiler-known;
+these rules differ deliberately from the comparison VGPR-pair rules.
+
+SAVEEXEC_B64 is admitted only in Wave64; SAVEEXEC_B32 only in Wave32.
+WQM_B32 and WQM_B64 are admitted in both wave modes. Capture all source
+words before aliased destination writes. SAVEEXEC writes old EXEC to the
+SGPR destination, computes the new EXEC and sets SCC from that new mask.
+The B32 operation uses EXEC_LO, preserves EXEC_HI and tests only its low result
+for SCC. Wave32 ignores high bits for lane activity and preserves the existing
+EXEC_HI scalar state, including an unknown initial value.
+N1 complements the source; N2 complements old EXEC. WQM expands each nonzero
+source nibble to four set bits in its destination, sets SCC from that
+destination and leaves EXEC unchanged.
+
+These additions do not admit runtime branch regions, graphics, dynamic EXEC,
+V_CMPX or reconvergence. The scalar helper's ability to evaluate other wave/
+width combinations does not broaden decoder/compiler admission. The
+[AMD SOP1 definitions](https://www.amd.com/content/dam/amd/en/documents/radeon-tech-docs/instruction-set-architectures/rdna2-shader-instruction-set-architecture.pdf)
+§12.3 and [pinned metadata](../../crates/isa/data/rdna2.jsonl) supply the public
+semantic and encoding references; no new hardware-validation claim is made.
+
 ## Current contract: fifty additional comparison forms
 
-The current compute subset contains 112 comparison forms: the original twelve
+This heading is retained for existing links. The following describes the two
+earlier fifty-form batches; the current section above extends their scope.
+
+The compute subset at that checkpoint contained 112 comparison forms: the original twelve
 VOPC I32/U32 relations, the first fifty in the table below and the next fifty.
-Native validation and independent acceptance for the next fifty remain pending.
+Local results for the second batch are recorded below; independent acceptance
+remains pending.
 This section supersedes the
 historical Wave32-only scope and rejection list preserved below. Implementation
 coverage is separate from independent acceptance. For the first fifty only, local Apple M4 Max readbacks
@@ -29,8 +92,8 @@ not acceptance results. See the [floating comparison checkpoint](../testing/loca
 E32 F32 retains the existing scalar/inline/literal source domain. E32 F16
 requires VGPR sources only. All e64 comparisons require two plain VGPR sources,
 VCC destination 106, zero flags/modifiers/reserved fields and unused SRC2=128.
-F16 compares low16 bits and ignores upper bits. F16 e64 opcodes 207 and
-232–238 remain unsupported; broader modifiers and SGPR destinations are future
+F16 compares low16 bits and ignores upper bits. At that checkpoint, F16 e64 opcodes 207 and
+232–238 were unsupported (now included above); broader modifiers and SGPR destinations are future
 work. This is a local synthetic gfx1030 contract, not Xbox verification.
 
 ### Admission and operands
@@ -126,8 +189,8 @@ acceptance, not numerical behavior or hardware verification.
 
 Run `./scripts/validate-comparisons.sh` from the repository root for CPU, LLVM
 and native Metal checks for both fifty-form batches (`comparison_batch` and
-`comparison_float`). The script also checks fixture reassembly. Its full gate
-result remains pending while native validation runs. Local readback is separate from independent acceptance,
+`comparison_float`). The script also checks fixture reassembly. That gate covers the earlier batches; it does not establish results for the
+current 100-form batch. Local readback is separate from independent acceptance,
 which remains pending. Historical results below cover only their original subset.
 
 ## Historical contract: issue #186 (superseded scope)

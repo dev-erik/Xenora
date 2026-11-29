@@ -243,6 +243,8 @@ fn wave64_comparison_halves_have_separate_memos_and_additive_work() {
             op.into(),
             Value(0),
             Value(0),
+            None,
+            None,
             u64::MAX,
             half,
             &mut budget,

@@ -764,13 +764,14 @@ fn lift(
     for decoded in decoded {
         if matches!(
             decoded.instruction,
-            Instruction::ScalarRelative { .. }
+            Instruction::ScalarMask { .. }
+                | Instruction::ScalarRelative { .. }
                 | Instruction::VectorRelative { .. }
                 | Instruction::ScalarMoveB32 { dst: 124, .. }
         ) {
             return Err(CompileError::Verify {
                 offset: decoded.offset,
-                reason: "relative registers and M0 have no graphics contract",
+                reason: "scalar masks, relative registers and M0 have no graphics contract",
             });
         }
 
