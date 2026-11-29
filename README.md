@@ -42,8 +42,8 @@ pending acceptance, evidence gaps and forms not yet converted. The checklist
 separates decoder support from recorded translation and native validation;
 a decoded instruction is not automatically fully implemented.
 
-The first two [S3.5 byte-memory batches](docs/shader-memory.md) add 100 bounded
-transfer and integer atomic forms. Memory/interface coverage is 114/509; the complete
+The first three [S3.5 byte-memory batches](docs/shader-memory.md) add 150 bounded
+transfer, integer atomic and exclusive local-memory forms. Memory/interface coverage is 164/509; the complete
 [visual instruction map](docs/shaders/shader-checklist.md) distinguishes
 implementation from acceptance. Run `./scripts/validate-memory.sh` for this batch.
 

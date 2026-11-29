@@ -147,7 +147,7 @@ pub struct AtomicMemoryOp {
 impl AtomicMemoryOp {
     pub const fn from_opcode(space: MemorySpace, opcode: u8) -> Option<Self> {
         if matches!(space, MemorySpace::Flat | MemorySpace::Global)
-            && matches!(opcode,48..=51 | 53..=61 | 80..=83)
+            && matches!(opcode,48..=51 | 53..=61 | 80..=83 | 85..=93)
         {
             Some(Self { space, opcode })
         } else {
@@ -189,6 +189,15 @@ impl AtomicMemoryOp {
             (MemorySpace::Flat, 81) => "flat_atomic_cmpswap_x2",
             (MemorySpace::Flat, 82) => "flat_atomic_add_x2",
             (MemorySpace::Flat, 83) => "flat_atomic_sub_x2",
+            (MemorySpace::Flat, 85) => "flat_atomic_smin_x2",
+            (MemorySpace::Flat, 86) => "flat_atomic_umin_x2",
+            (MemorySpace::Flat, 87) => "flat_atomic_smax_x2",
+            (MemorySpace::Flat, 88) => "flat_atomic_umax_x2",
+            (MemorySpace::Flat, 89) => "flat_atomic_and_x2",
+            (MemorySpace::Flat, 90) => "flat_atomic_or_x2",
+            (MemorySpace::Flat, 91) => "flat_atomic_xor_x2",
+            (MemorySpace::Flat, 92) => "flat_atomic_inc_x2",
+            (MemorySpace::Flat, 93) => "flat_atomic_dec_x2",
             (MemorySpace::Global, 48) => "global_atomic_swap",
             (MemorySpace::Global, 49) => "global_atomic_cmpswap",
             (MemorySpace::Global, 50) => "global_atomic_add",
@@ -206,6 +215,91 @@ impl AtomicMemoryOp {
             (MemorySpace::Global, 81) => "global_atomic_cmpswap_x2",
             (MemorySpace::Global, 82) => "global_atomic_add_x2",
             (MemorySpace::Global, 83) => "global_atomic_sub_x2",
+            (MemorySpace::Global, 85) => "global_atomic_smin_x2",
+            (MemorySpace::Global, 86) => "global_atomic_umin_x2",
+            (MemorySpace::Global, 87) => "global_atomic_smax_x2",
+            (MemorySpace::Global, 88) => "global_atomic_umax_x2",
+            (MemorySpace::Global, 89) => "global_atomic_and_x2",
+            (MemorySpace::Global, 90) => "global_atomic_or_x2",
+            (MemorySpace::Global, 91) => "global_atomic_xor_x2",
+            (MemorySpace::Global, 92) => "global_atomic_inc_x2",
+            (MemorySpace::Global, 93) => "global_atomic_dec_x2",
+            _ => unreachable!(),
+        }
+    }
+}
+
+/// Validated identity for 32 bounded LDS forms. Addressing and waits are caller policy.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LocalMemoryOp {
+    opcode: u8,
+}
+impl LocalMemoryOp {
+    pub const fn from_opcode(opcode: u8) -> Option<Self> {
+        if matches!(opcode, 0..=13 | 32..=44 | 54 | 57..=60) {
+            Some(Self { opcode })
+        } else {
+            None
+        }
+    }
+    pub const fn opcode(self) -> u8 {
+        self.opcode
+    }
+    /// Memory access width, independent of the single-word VGPR result.
+    pub const fn bytes(self) -> u8 {
+        match self.opcode {
+            57 | 58 => 1,
+            59 | 60 => 2,
+            _ => 4,
+        }
+    }
+    /// Pure DS reads; read-modify-write atomics are classified as writes.
+    pub const fn is_read(self) -> bool {
+        matches!(self.opcode, 54 | 57..=60)
+    }
+    pub const fn is_write(self) -> bool {
+        !self.is_read()
+    }
+    pub const fn returns(self) -> bool {
+        self.opcode >= 32
+    }
+    pub const fn uses_data1(self) -> bool {
+        matches!(self.opcode, 12 | 44)
+    }
+    pub const fn mnemonic(self) -> &'static str {
+        match self.opcode {
+            0 => "ds_add_u32",
+            1 => "ds_sub_u32",
+            2 => "ds_rsub_u32",
+            3 => "ds_inc_u32",
+            4 => "ds_dec_u32",
+            5 => "ds_min_i32",
+            6 => "ds_max_i32",
+            7 => "ds_min_u32",
+            8 => "ds_max_u32",
+            9 => "ds_and_b32",
+            10 => "ds_or_b32",
+            11 => "ds_xor_b32",
+            12 => "ds_mskor_b32",
+            13 => "ds_write_b32",
+            32 => "ds_add_rtn_u32",
+            33 => "ds_sub_rtn_u32",
+            34 => "ds_rsub_rtn_u32",
+            35 => "ds_inc_rtn_u32",
+            36 => "ds_dec_rtn_u32",
+            37 => "ds_min_rtn_i32",
+            38 => "ds_max_rtn_i32",
+            39 => "ds_min_rtn_u32",
+            40 => "ds_max_rtn_u32",
+            41 => "ds_and_rtn_b32",
+            42 => "ds_or_rtn_b32",
+            43 => "ds_xor_rtn_b32",
+            44 => "ds_mskor_rtn_b32",
+            54 => "ds_read_b32",
+            57 => "ds_read_i8",
+            58 => "ds_read_u8",
+            59 => "ds_read_i16",
+            60 => "ds_read_u16",
             _ => unreachable!(),
         }
     }

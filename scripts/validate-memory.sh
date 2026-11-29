@@ -3,7 +3,7 @@
 set -euo pipefail
 if [[ ${1:-} == --help ]]; then
     echo 'Usage: scripts/validate-memory.sh'
-    echo 'Validates the first 100 S3.5 memory forms: CPU/reference, LLVM encodings and native Metal byte transfers.'
+    echo 'Validates the first 150 S3.5 memory forms: CPU/reference, LLVM encodings and native Metal byte transfers.'
     echo 'Requires native arm64 macOS, the repository Rust toolchain and LLVM.'
     echo 'Logs are saved under artifacts/memory-*. No rendering window opens.'
     exit 0
@@ -42,9 +42,9 @@ tests() {
     fi
 }
 echo "Logs: $logs"
-tests cpu cargo test --locked -p xenora-decoder -p xenora-shader -p xenora-ref --test memory_batch --test memory_batch2 --no-fail-fast
-tests llvm cargo test --locked -p xenora-decoder --test memory_batch --test memory_batch2 --test gfx1030 -- --include-ignored
-tests metal cargo test --locked -p xenora-metal --features gpu-tests --test memory_batch --test memory_batch2 -- --include-ignored --test-threads=1
+tests cpu cargo test --locked -p xenora-decoder -p xenora-shader -p xenora-ref --test memory_batch --test memory_batch2 --test memory_batch3 --no-fail-fast
+tests llvm cargo test --locked -p xenora-decoder --test memory_batch --test memory_batch2 --test memory_batch3 --test gfx1030 -- --include-ignored
+tests metal cargo test --locked -p xenora-metal --features gpu-tests --test memory_batch --test memory_batch2 --test memory_batch3 -- --include-ignored --test-threads=1
 run fixtures scripts/assemble-fixture.sh --check
 run status python3 scripts/audit/status.py --check
 run semantics python3 scripts/audit/semantic_coverage.py --check

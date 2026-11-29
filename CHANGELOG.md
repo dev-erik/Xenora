@@ -10,6 +10,11 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Added 50 bounded S3.5 forms: 18 additional 64-bit integer GLOBAL/FLAT
+  atomics and 32 local-memory read, write and integer-update forms. Local
+  memory uses exclusive per-lane slices with captured operands and LGKM
+  readiness checks; shared LDS and contended atomics remain unsupported.
+  S3.5 reaches 164/509 forms (345 remaining); independent acceptance is pending.
 - Added another 50 bounded S3.5 forms: the remaining 16 SCRATCH transfers and
   34 integer GLOBAL/FLAT atomics. Both return modes, captured operands,
   compare-and-swap, signed comparisons and 32/64-bit wrapping execute under

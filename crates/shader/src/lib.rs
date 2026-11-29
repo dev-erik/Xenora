@@ -1891,7 +1891,9 @@ pub fn compile_with_wave_config(
     if decoded.iter().any(|line| {
         matches!(
             line.instruction,
-            Instruction::Memory { .. } | Instruction::AtomicMemory { .. }
+            Instruction::Memory { .. }
+                | Instruction::AtomicMemory { .. }
+                | Instruction::LocalMemory { .. }
         )
     }) {
         return memory::compile(&decoded, bytes, config);

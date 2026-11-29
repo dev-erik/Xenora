@@ -92,7 +92,8 @@ fn unsupported_atomics_and_canonical_fields_fail_closed() {
             let code = cases::words_bytes(&cases::atomic(segment, op, 3, Some(8), 0));
             assert_eq!(
                 xenora_ref::decode(&code).is_ok(),
-                matches!(segment, 0 | 2) && cases::ATOMICS.contains(&op),
+                matches!(segment, 0 | 2)
+                    && (cases::ATOMICS.contains(&op) || (85..=93).contains(&op)),
                 "seg={segment} op={op}"
             );
         }

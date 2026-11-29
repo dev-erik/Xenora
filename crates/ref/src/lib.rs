@@ -60,6 +60,15 @@ pub enum Op {
         dst: Option<u8>,
         displacement: i16,
     },
+    /// Independent DS fields for exclusive per-lane local storage.
+    LocalMemory {
+        opcode: u8,
+        address: u8,
+        data: u8,
+        data1: u8,
+        dst: Option<u8>,
+        offset: u8,
+    },
     ScalarRelative(u8, u8, u8),
     VectorRelative(u8, u8, u8),
     DsPermuteB32 {
@@ -861,10 +870,12 @@ pub fn execute_with_wave_config(
         return Err(error(0, "instruction stream exceeds reference limit"));
     }
     let program = decode(code)?;
-    if program
-        .iter()
-        .any(|instruction| matches!(instruction.op, Op::Memory { .. } | Op::AtomicMemory { .. }))
-    {
+    if program.iter().any(|instruction| {
+        matches!(
+            instruction.op,
+            Op::Memory { .. } | Op::AtomicMemory { .. } | Op::LocalMemory { .. }
+        )
+    }) {
         return memory::execute(&program, code, input, config);
     }
     if config.launch == WaveLaunch::FullWavesRequired && !input.len().is_multiple_of(width) {
@@ -1099,6 +1110,8 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
             .map(|b| u32::from_le_bytes(b.try_into().unwrap()));
         let (op, length) = match bytes {
             _ if unary_word.is_some_and(|word| word >> 26 == 55) => memory::decode(bytes, offset)?,
+            _ if unary_word.is_some_and(|word| word >> 26 == 54
+                && matches!((word >> 18) & 255, 0..=13 | 32..=44 | 54 | 57..=60)) => memory::decode_local(bytes, offset)?,
             _ if unary_word.is_some_and(|w| matches!(w / 0x2000000, 1 | 40..=42) || matches!(w / 65536, 0xd501 | 0xd528..=0xd52a | 0xd70f | 0xd710 | 0xd719)) => {
                 let w = unary_word.unwrap();
                 let wide = w >= 0xd0000000;
@@ -2803,7 +2816,7 @@ fn execute_wave(
         // Per-lane results of a vector ALU instruction, applied after all lanes read.
         let mut results: Vec<Option<(u8, u32)>> = vec![None; lanes];
         match op {
-            Op::Memory { .. } | Op::AtomicMemory { .. } => {
+            Op::Memory { .. } | Op::AtomicMemory { .. } | Op::LocalMemory { .. } => {
                 return Err(error(offset, "memory operation requires frame interpreter"));
             }
             Op::ScalarRelative(kind, destination, source) => {

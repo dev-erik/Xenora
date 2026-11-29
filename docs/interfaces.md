@@ -2148,3 +2148,12 @@ Programs without these transfers retain their previous word ABI. See the
 [complete memory contract](shader-memory.md) for address, register, alignment
 and synchronization admission. This ABI cannot be mixed with the legacy
 word-buffer, graphics or general wave-control contracts.
+
+### Exclusive local-memory frames
+
+Admitted DS programs use the same 24-word stride with a separate layout:
+64 exclusive local bytes per logical lane and 32 preserved bytes. They reject
+mixing with GLOBAL/FLAT/SCRATCH operations. Known v2 byte offsets, natural
+alignment, captured inputs and LGKM completion are enforced. This exposes
+no shared workgroup memory or contended atomics. See the
+[local-memory contract](shader-memory.md#exclusive-local-memory).

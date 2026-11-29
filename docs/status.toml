@@ -12378,3 +12378,603 @@ gpu = "acceptance pending"
 recognized = true
 decoded = true
 llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_smin_x2"
+encoding = "GLOBAL/FLAT; canonical null scalar address, bounded VGPR spans and exclusive lane window; both GLC modes"
+representation = "AtomicMemoryOp; captured 64-bit inputs and pending old-value pair"
+lowering = "MSL 64-bit integer read-modify-write in exclusive global window; no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "global_atomic_umin_x2"
+encoding = "GLOBAL/FLAT; canonical null scalar address, bounded VGPR spans and exclusive lane window; both GLC modes"
+representation = "AtomicMemoryOp; captured 64-bit inputs and pending old-value pair"
+lowering = "MSL 64-bit integer read-modify-write in exclusive global window; no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "global_atomic_smax_x2"
+encoding = "GLOBAL/FLAT; canonical null scalar address, bounded VGPR spans and exclusive lane window; both GLC modes"
+representation = "AtomicMemoryOp; captured 64-bit inputs and pending old-value pair"
+lowering = "MSL 64-bit integer read-modify-write in exclusive global window; no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "global_atomic_umax_x2"
+encoding = "GLOBAL/FLAT; canonical null scalar address, bounded VGPR spans and exclusive lane window; both GLC modes"
+representation = "AtomicMemoryOp; captured 64-bit inputs and pending old-value pair"
+lowering = "MSL 64-bit integer read-modify-write in exclusive global window; no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "global_atomic_and_x2"
+encoding = "GLOBAL/FLAT; canonical null scalar address, bounded VGPR spans and exclusive lane window; both GLC modes"
+representation = "AtomicMemoryOp; captured 64-bit inputs and pending old-value pair"
+lowering = "MSL 64-bit integer read-modify-write in exclusive global window; no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "global_atomic_or_x2"
+encoding = "GLOBAL/FLAT; canonical null scalar address, bounded VGPR spans and exclusive lane window; both GLC modes"
+representation = "AtomicMemoryOp; captured 64-bit inputs and pending old-value pair"
+lowering = "MSL 64-bit integer read-modify-write in exclusive global window; no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "global_atomic_xor_x2"
+encoding = "GLOBAL/FLAT; canonical null scalar address, bounded VGPR spans and exclusive lane window; both GLC modes"
+representation = "AtomicMemoryOp; captured 64-bit inputs and pending old-value pair"
+lowering = "MSL 64-bit integer read-modify-write in exclusive global window; no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "global_atomic_inc_x2"
+encoding = "GLOBAL/FLAT; canonical null scalar address, bounded VGPR spans and exclusive lane window; both GLC modes"
+representation = "AtomicMemoryOp; captured 64-bit inputs and pending old-value pair"
+lowering = "MSL 64-bit integer read-modify-write in exclusive global window; no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "global_atomic_dec_x2"
+encoding = "GLOBAL/FLAT; canonical null scalar address, bounded VGPR spans and exclusive lane window; both GLC modes"
+representation = "AtomicMemoryOp; captured 64-bit inputs and pending old-value pair"
+lowering = "MSL 64-bit integer read-modify-write in exclusive global window; no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "flat_atomic_smin_x2"
+encoding = "GLOBAL/FLAT; canonical null scalar address, bounded VGPR spans and exclusive lane window; both GLC modes"
+representation = "AtomicMemoryOp; captured 64-bit inputs and pending old-value pair"
+lowering = "MSL 64-bit integer read-modify-write in exclusive global window; no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "flat_atomic_umin_x2"
+encoding = "GLOBAL/FLAT; canonical null scalar address, bounded VGPR spans and exclusive lane window; both GLC modes"
+representation = "AtomicMemoryOp; captured 64-bit inputs and pending old-value pair"
+lowering = "MSL 64-bit integer read-modify-write in exclusive global window; no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "flat_atomic_smax_x2"
+encoding = "GLOBAL/FLAT; canonical null scalar address, bounded VGPR spans and exclusive lane window; both GLC modes"
+representation = "AtomicMemoryOp; captured 64-bit inputs and pending old-value pair"
+lowering = "MSL 64-bit integer read-modify-write in exclusive global window; no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "flat_atomic_umax_x2"
+encoding = "GLOBAL/FLAT; canonical null scalar address, bounded VGPR spans and exclusive lane window; both GLC modes"
+representation = "AtomicMemoryOp; captured 64-bit inputs and pending old-value pair"
+lowering = "MSL 64-bit integer read-modify-write in exclusive global window; no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "flat_atomic_and_x2"
+encoding = "GLOBAL/FLAT; canonical null scalar address, bounded VGPR spans and exclusive lane window; both GLC modes"
+representation = "AtomicMemoryOp; captured 64-bit inputs and pending old-value pair"
+lowering = "MSL 64-bit integer read-modify-write in exclusive global window; no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "flat_atomic_or_x2"
+encoding = "GLOBAL/FLAT; canonical null scalar address, bounded VGPR spans and exclusive lane window; both GLC modes"
+representation = "AtomicMemoryOp; captured 64-bit inputs and pending old-value pair"
+lowering = "MSL 64-bit integer read-modify-write in exclusive global window; no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "flat_atomic_xor_x2"
+encoding = "GLOBAL/FLAT; canonical null scalar address, bounded VGPR spans and exclusive lane window; both GLC modes"
+representation = "AtomicMemoryOp; captured 64-bit inputs and pending old-value pair"
+lowering = "MSL 64-bit integer read-modify-write in exclusive global window; no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "flat_atomic_inc_x2"
+encoding = "GLOBAL/FLAT; canonical null scalar address, bounded VGPR spans and exclusive lane window; both GLC modes"
+representation = "AtomicMemoryOp; captured 64-bit inputs and pending old-value pair"
+lowering = "MSL 64-bit integer read-modify-write in exclusive global window; no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "flat_atomic_dec_x2"
+encoding = "GLOBAL/FLAT; canonical null scalar address, bounded VGPR spans and exclusive lane window; both GLC modes"
+representation = "AtomicMemoryOp; captured 64-bit inputs and pending old-value pair"
+lowering = "MSL 64-bit integer read-modify-write in exclusive global window; no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_add_u32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_sub_u32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_rsub_u32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_inc_u32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_dec_u32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_min_i32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_max_i32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_min_u32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_max_u32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_and_b32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_or_b32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_xor_b32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_mskor_b32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_write_b32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_add_rtn_u32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_sub_rtn_u32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_rsub_rtn_u32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_inc_rtn_u32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_dec_rtn_u32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_min_rtn_i32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_max_rtn_i32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_min_rtn_u32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_max_rtn_u32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_and_rtn_b32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_or_rtn_b32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_xor_rtn_b32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_mskor_rtn_b32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_read_b32"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_read_i8"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_read_u8"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_read_i16"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true
+
+[[instruction]]
+form = "ds_read_u16"
+encoding = "DS; GDS/offset1 zero, canonical operands and exclusive lane slice"
+representation = "LocalMemoryOp; captured inputs and LGKM result readiness"
+lowering = "MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+llvm = "local exact LLVM encoding checks passed"
+recognized = true
+decoded = true

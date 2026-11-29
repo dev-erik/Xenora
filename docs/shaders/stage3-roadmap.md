@@ -137,7 +137,7 @@ Local validation and independent acceptance are recorded separately.
 The [final carry/borrow batch](vector-compare.md#current-contract-final-carry-and-borrow-forms)
 closes the seven remaining encoding gaps. S3.3 is 419/419 decoded under bounded
 contracts; broader operands, dynamic masks, graphics and independent acceptance
-still keep the stage open. Inventory coverage is 1032/1465, with 433 missing.
+still keep the stage open. Inventory coverage is 1082/1465, with 383 missing.
 
 | Stage | Decoded / inventoried | Undecoded | Remaining work | Relative effort |
 | --- | ---: | ---: | --- | --- |
@@ -145,10 +145,10 @@ still keep the stage open. Inventory coverage is 1032/1465, with 433 missing.
 | S3.2 Control flow | 8 / 24 | 16 | Compute loops, calls/returns, divergence, debug/trap/halt and termination protocols | L–XL |
 | S3.3 Masks and comparisons | 419 / 419 | 0 | Broader operands, dynamic mask consumers, graphics, reconvergence and independent acceptance | XL |
 | S3.4 Wave and lane | 11 / 11 | 0 | Broader operands, dynamic masks, partial populations, graphics/helper lanes and disputed semantics | L–XL |
-| S3.5 Memory and interfaces | 114 / 509 | 395 | Address spaces, descriptors, LDS, atomics, images, ordering and stage interfaces | XL |
+| S3.5 Memory and interfaces | 164 / 509 | 345 | Address spaces, descriptors, LDS, atomics, images, ordering and stage interfaces | XL |
 | S3.6 Numerical correctness | Cross-cutting | Not a separate instruction bucket | Rounding, special values, denormals, precision and differential tests | L–XL |
 | State operations awaiting assignment | 0 / 22 | 22 | Classify ownership, define state/runtime contracts and implement | Uncertain |
-| Inventory total | 1032 / 1465 | 433 | Includes the state bucket; excludes a second count for S3.6 | Not additive |
+| Inventory total | 1082 / 1465 | 383 | Includes the state bucket; excludes a second count for S3.6 | Not additive |
 
 Effort bands are planning judgments, not measured completion percentages or
 calendar promises. **L** means several substantial implementation-and-validation
@@ -268,3 +268,13 @@ S3.5 is **114/509 implemented forms**, with **395 remaining**. Atomic return
 values and memory updates are implemented only for exclusive per-lane windows;
 shared-address atomicity, broader addressing and independent acceptance remain
 open. Overall inventory coverage is 1032/1465 (433 remaining).
+
+## S3.5 third fifty memory forms
+
+The [memory contract](../shader-memory.md#exclusive-local-memory) adds 18
+64-bit integer GLOBAL/FLAT atomic forms and 32 DS local-memory forms.
+S3.5 is **164/509 implemented forms**, with **345 remaining**; overall
+coverage is **1082/1465** (383 remaining). DS programs use exclusive
+per-lane slices and cannot mix with global/scratch programs. Shared LDS,
+contended atomics, general addressing, images, descriptors, graphics and
+independent acceptance remain open.

@@ -128,7 +128,7 @@ fn fixture_exact_fifty_identities_operands_and_metadata() {
             "{name}"
         );
     }
-    assert_eq!(xenora_decoder::SEMANTIC_FORMS.len(), 1032);
+    assert_eq!(xenora_decoder::SEMANTIC_FORMS.len(), 1082);
 }
 #[test]
 fn exact_opcode_space_admission() {

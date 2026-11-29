@@ -4,10 +4,10 @@ use std::fmt;
 
 pub use xenora_isa::{
     Architecture, AtomicMemoryOp, BufferLoadKind, CompareRelation, ExportTarget, Instruction,
-    InterpolationPhase, MemoryOp, MemorySpace, PackedBinaryOp, ScalarAluOp, ScalarCompareOp,
-    ScalarMaskOp, ScalarSource, ScalarUnaryOp, TypedVectorCompareOp, VectorAluOp, VectorBinaryOp,
-    VectorBitBinaryOp, VectorClampOp, VectorCompareOp, VectorMadSadOp, VectorMaskOp,
-    VectorProductOp, VectorSource, VectorTernaryOp, VectorUnaryOp, wide_input_pair,
+    InterpolationPhase, LocalMemoryOp, MemoryOp, MemorySpace, PackedBinaryOp, ScalarAluOp,
+    ScalarCompareOp, ScalarMaskOp, ScalarSource, ScalarUnaryOp, TypedVectorCompareOp, VectorAluOp,
+    VectorBinaryOp, VectorBitBinaryOp, VectorClampOp, VectorCompareOp, VectorMadSadOp,
+    VectorMaskOp, VectorProductOp, VectorSource, VectorTernaryOp, VectorUnaryOp, wide_input_pair,
     wide_output_pair,
 };
 use xenora_isa::{
@@ -48,7 +48,57 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 956] = [
+static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 1006] = [
+    ("GLOBAL_ATOMIC_SMIN_X2", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_UMIN_X2", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_SMAX_X2", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_UMAX_X2", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_AND_X2", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_OR_X2", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_XOR_X2", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_INC_X2", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_DEC_X2", EncodingFamily::Global),
+    ("FLAT_ATOMIC_SMIN_X2", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_UMIN_X2", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_SMAX_X2", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_UMAX_X2", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_AND_X2", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_OR_X2", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_XOR_X2", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_INC_X2", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_DEC_X2", EncodingFamily::Flat),
+    ("DS_ADD_U32", EncodingFamily::Ds),
+    ("DS_SUB_U32", EncodingFamily::Ds),
+    ("DS_RSUB_U32", EncodingFamily::Ds),
+    ("DS_INC_U32", EncodingFamily::Ds),
+    ("DS_DEC_U32", EncodingFamily::Ds),
+    ("DS_MIN_I32", EncodingFamily::Ds),
+    ("DS_MAX_I32", EncodingFamily::Ds),
+    ("DS_MIN_U32", EncodingFamily::Ds),
+    ("DS_MAX_U32", EncodingFamily::Ds),
+    ("DS_AND_B32", EncodingFamily::Ds),
+    ("DS_OR_B32", EncodingFamily::Ds),
+    ("DS_XOR_B32", EncodingFamily::Ds),
+    ("DS_MSKOR_B32", EncodingFamily::Ds),
+    ("DS_WRITE_B32", EncodingFamily::Ds),
+    ("DS_ADD_RTN_U32", EncodingFamily::Ds),
+    ("DS_SUB_RTN_U32", EncodingFamily::Ds),
+    ("DS_RSUB_RTN_U32", EncodingFamily::Ds),
+    ("DS_INC_RTN_U32", EncodingFamily::Ds),
+    ("DS_DEC_RTN_U32", EncodingFamily::Ds),
+    ("DS_MIN_RTN_I32", EncodingFamily::Ds),
+    ("DS_MAX_RTN_I32", EncodingFamily::Ds),
+    ("DS_MIN_RTN_U32", EncodingFamily::Ds),
+    ("DS_MAX_RTN_U32", EncodingFamily::Ds),
+    ("DS_AND_RTN_B32", EncodingFamily::Ds),
+    ("DS_OR_RTN_B32", EncodingFamily::Ds),
+    ("DS_XOR_RTN_B32", EncodingFamily::Ds),
+    ("DS_MSKOR_RTN_B32", EncodingFamily::Ds),
+    ("DS_READ_B32", EncodingFamily::Ds),
+    ("DS_READ_I8", EncodingFamily::Ds),
+    ("DS_READ_U8", EncodingFamily::Ds),
+    ("DS_READ_I16", EncodingFamily::Ds),
+    ("DS_READ_U16", EncodingFamily::Ds),
     ("SCRATCH_LOAD_DWORDX4", EncodingFamily::Scratch),
     ("SCRATCH_LOAD_DWORDX3", EncodingFamily::Scratch),
     ("SCRATCH_STORE_BYTE", EncodingFamily::Scratch),
@@ -2149,6 +2199,40 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
             },
             8,
         ));
+    }
+
+    // AMD's machine-readable gfx1030 layout and LLVM place OP at [25:18].
+    // The older PDF Table 94 shifts OP/GDS down one bit; do not use that layout.
+    if first >> 26 == 0b110110 {
+        let opcode = ((first >> 18) & 255) as u8;
+        if let Some(op) = LocalMemoryOp::from_opcode(opcode) {
+            let second = word(bytes, 8)?;
+            let address = second as u8;
+            let data = (second >> 8) as u8;
+            let data1 = (second >> 16) as u8;
+            let returned = (second >> 24) as u8;
+            if first & 0x0003_ff00 != 0
+                || (op.is_read() && data != 0)
+                || (!op.uses_data1() && data1 != 0)
+                || (!op.returns() && returned != 0)
+            {
+                return Err(unsupported(
+                    op.mnemonic(),
+                    "requires LDS mode, zero OFFSET1 and canonical unused fields",
+                ));
+            }
+            return Ok((
+                Instruction::LocalMemory {
+                    op,
+                    address,
+                    data,
+                    data1,
+                    dst: op.returns().then_some(returned),
+                    offset: first as u8,
+                },
+                8,
+            ));
+        }
     }
 
     // gfx1030 DS uses OP[25:18], GDS[17], and reserved bit 16.

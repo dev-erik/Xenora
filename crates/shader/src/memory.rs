@@ -17,6 +17,22 @@ pub(super) fn compile(
     code: &[u8],
     config: WaveConfig,
 ) -> Result<CompiledShader, CompileError> {
+    let local_mode = decoded
+        .iter()
+        .any(|i| matches!(i.instruction, Instruction::LocalMemory { .. }));
+    if local_mode
+        && let Some(i) = decoded.iter().find(|i| {
+            matches!(
+                i.instruction,
+                Instruction::Memory { .. } | Instruction::AtomicMemory { .. }
+            )
+        })
+    {
+        return Err(CompileError::Verify {
+            offset: i.offset,
+            reason: "local and global/scratch frame contracts cannot be mixed",
+        });
+    }
     let mut ready = [false; 256];
     let mut known = [None; 256];
     ready[2] = true;
@@ -28,6 +44,11 @@ pub(super) fn compile(
     );
     let mut ir =
         String::from("memory frame: 64 global bytes + 32 scratch bytes per logical lane\n");
+    if local_mode {
+        ir = String::from(
+            "memory frame: 64 exclusive local bytes + 32 preserved bytes per logical lane\n",
+        );
+    }
     for line in decoded {
         let error = |reason| CompileError::Verify {
             offset: line.offset,
@@ -173,6 +194,111 @@ pub(super) fn compile(
                     lgkm: op.space() == MemorySpace::Flat,
                 });
             }
+            Instruction::LocalMemory {
+                op,
+                address,
+                data,
+                data1,
+                dst,
+                offset,
+            } => {
+                if pending.is_some() {
+                    return Err(error(
+                        "local operation requires completion of prior transfer",
+                    ));
+                }
+                if address != 2 {
+                    return Err(error("local address requires the fixed v2 frame offset"));
+                }
+                let base =
+                    u64::from(known[2].ok_or_else(|| error("local address must be constant"))?);
+                let position = base + u64::from(offset);
+                let bytes = usize::from(op.bytes());
+                if position + bytes as u64 > 64 || !(position as usize).is_multiple_of(bytes) {
+                    return Err(error("local access requires aligned complete lane span"));
+                }
+                let opcode = op.opcode();
+                let reading = matches!(opcode, 54 | 57..=60);
+                if !reading {
+                    if data < 3 {
+                        return Err(error("local data overlaps reserved VGPRs"));
+                    }
+                    read(usize::from(data))?;
+                    if matches!(opcode, 12 | 44) {
+                        if data1 < 3 {
+                            return Err(error("local data1 overlaps reserved VGPRs"));
+                        }
+                        read(usize::from(data1))?;
+                    }
+                }
+                if dst.is_some_and(|d| d < 3) {
+                    return Err(error("local result overlaps reserved VGPRs"));
+                }
+                let old = (0..bytes)
+                    .map(|b| format!("(uint(memory[{}]) << {}u)", position as usize + b, b * 8))
+                    .collect::<Vec<_>>()
+                    .join(" | ");
+                let _ = writeln!(statement, "{{ uint before = {old};");
+                if reading {
+                    let value = if matches!(opcode, 57 | 59) {
+                        format!(
+                            "uint(as_type<int>(before << {}u) >> {}u)",
+                            32 - bytes * 8,
+                            32 - bytes * 8
+                        )
+                    } else {
+                        String::from("before")
+                    };
+                    let _ = writeln!(statement, "v[{}] = {value};", dst.unwrap());
+                } else {
+                    let _ = writeln!(statement, "uint source = v[{data}];");
+                    if matches!(opcode, 12 | 44) {
+                        let _ = writeln!(statement, "uint replacement = v[{data1}];");
+                    }
+                    let operation = if opcode >= 32 { opcode - 32 } else { opcode };
+                    let expr = match operation {
+                        0 => "before + source",
+                        1 => "before - source",
+                        2 => "source - before",
+                        3 => "before >= source ? 0u : before + 1u",
+                        4 => "before == 0u || before > source ? source : before - 1u",
+                        5 => "as_type<int>(source) < as_type<int>(before) ? source : before",
+                        6 => "as_type<int>(source) > as_type<int>(before) ? source : before",
+                        7 => "min(source, before)",
+                        8 => "max(source, before)",
+                        9 => "before & source",
+                        10 => "before | source",
+                        11 => "before ^ source",
+                        12 => "(before & ~source) | replacement",
+                        13 => "source",
+                        _ => return Err(error("unsupported local operation")),
+                    };
+                    let _ = writeln!(statement, "uint after = {expr};");
+                    for b in 0..bytes {
+                        let _ = writeln!(
+                            statement,
+                            "memory[{}] = uchar(after >> {}u);",
+                            position as usize + b,
+                            b * 8
+                        );
+                    }
+                    if let Some(d) = dst {
+                        let _ = writeln!(statement, "v[{d}] = before;");
+                    }
+                }
+                statement.push_str("}\n");
+                if let Some(d) = dst {
+                    ready[usize::from(d)] = false;
+                    known[usize::from(d)] = None;
+                }
+                pending = Some(Pending {
+                    first: usize::from(dst.unwrap_or(0)),
+                    words: usize::from(dst.is_some()),
+                    vm: false,
+                    vs: false,
+                    lgkm: true,
+                });
+            }
             Instruction::AtomicMemory {
                 op,
                 address,
@@ -233,8 +359,14 @@ pub(super) fn compile(
                     }
                     50 => "before + source",
                     51 => "before - source",
+                    53 if words == 2 => {
+                        "as_type<long>(source) < as_type<long>(before) ? source : before"
+                    }
                     53 => "as_type<int>(source) < as_type<int>(before) ? source : before",
                     54 => "min(source, before)",
+                    55 if words == 2 => {
+                        "as_type<long>(source) > as_type<long>(before) ? source : before"
+                    }
                     55 => "as_type<int>(source) > as_type<int>(before) ? source : before",
                     56 => "max(source, before)",
                     57 => "before & source",

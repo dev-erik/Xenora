@@ -765,7 +765,9 @@ fn lift(
     for decoded in decoded {
         if matches!(
             decoded.instruction,
-            Instruction::Memory { .. } | Instruction::AtomicMemory { .. }
+            Instruction::Memory { .. }
+                | Instruction::AtomicMemory { .. }
+                | Instruction::LocalMemory { .. }
         ) {
             return Err(CompileError::Verify {
                 offset: decoded.offset,

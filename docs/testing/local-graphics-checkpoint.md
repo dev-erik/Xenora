@@ -3292,3 +3292,49 @@ Reproduce with `./scripts/validate-memory.sh`. Local logs are under ignored
 `artifacts/memory-mXUV9r/` and `artifacts/s35-memory2-*.log`. Independent source
 reviews found no blocking issue in this bounded implementation; formal semantic
 acceptance remains pending.
+
+## Stage 3.5 third fifty memory forms
+
+29 November 2026: added 18 integer GLOBAL/FLAT atomic forms (64-bit signed
+and unsigned MIN/MAX, AND/OR/XOR, INC/DEC) and 32 DS forms: opcodes 0–13,
+32–44, 54 and 57–60. S3.5 reaches **164/509** (345 remaining); the complete
+inventory reaches **1082/1465** (383 remaining).
+
+The [exclusive local-memory contract](../shader-memory.md#exclusive-local-memory)
+uses dedicated 24-word frames with 64 local bytes per logical lane and 32
+preserved bytes. DS and global/scratch programs cannot be mixed. Captured
+operands, signed reads, old-value returns and LGKM readiness are enforced.
+Shared workgroup memory, contention, general addressing, images, graphics and
+independent acceptance remain open. This is synthetic gfx1030 evidence,
+not Xbox hardware validation.
+
+Local ARM64 Apple M4 Max evidence:
+
+- 1,540 exact LLVM encoding comparisons: 770 in each wave mode. The checked
+  gfx1030 DS field layout differs from the older guide's Table 94; the
+  pinned AMD inventory and LLVM agree on OP[25:18] and GDS[17].
+- Five decoder CPU tests, five independent reference tests and four compiler
+  tests pass. The shared oracle has 588 matrix and 82 interaction cases per
+  launch shape; all 1,955 invalid programs reject. Graphics rejects every
+  new form, including instructions skipped by a branch.
+- 2,681 native dispatches pass: 2,680 matrix/interaction cases over populations
+  1, 13, 32 and 64, plus a fixed reverse-subtraction known answer. Metal API
+  and shader validation are enabled. A handwritten MSKOR expected value was
+  corrected after independently re-deriving the masked-OR arithmetic; the
+  restored final matrix passes CPU and native readback.
+- Three deliberate compiler faults are detected by assertions: reversed
+  subtraction, unsigned comparison for signed 64-bit MIN, and incorrect
+  release of local-memory operations by a VM wait. Source is restored
+  byte-for-byte after each mutation.
+- The full workspace suite passes: **2,065 passed, 275 ignored, zero failed**.
+  Ignored tests are not native evidence. Strict all-target/all-feature Clippy,
+  formatting, claims and dependency-direction audits pass.
+
+The final `scripts/validate-memory.sh` run passes all three batches: 6,566
+native dispatches, CPU/reference and LLVM checks, fixture assembly and generated
+status/checklist checks.
+
+Reproduce with `./scripts/validate-memory.sh`. Logs are under ignored
+`artifacts/memory-Zg6DQB/` and `artifacts/s35-memory3-*.log`. Cross-component
+source reviews found no outstanding issue; formal semantic acceptance remains
+pending.

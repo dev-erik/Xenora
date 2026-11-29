@@ -11,11 +11,11 @@ For the Xbox Series X|S target and non-shader requirements, see the [master comp
 | Status | Forms | Meaning |
 | --- | ---: | --- |
 | Converted subset; fixture accepted | 122 | Translation is recorded and the status registry records accepted native fixture evidence; only the documented operand subset is covered. |
-| Converted subset; acceptance pending | 905 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
+| Converted subset; acceptance pending | 955 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
 | Decoded; translation evidence unrecorded | 5 | The decoder lists the form, but no translation evidence row is recorded. This is an evidence gap, not proof that lowering is absent. |
-| Not converted | 433 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
+| Not converted | 383 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
 
-**Decoder coverage: 1032/1465. Not yet decoded: 433.**
+**Decoder coverage: 1082/1465. Not yet decoded: 383.**
 
 No row means “all operand modes complete.” Sources, literals, modifiers, register widths, execution masks, graphics versus compute applicability, control-flow interactions and numerical behavior still require their own contracts and tests. This list covers the pinned inventory, not every future AMD instruction or every Xbox graphics method.
 
@@ -33,7 +33,7 @@ The partition below includes SOPP control flow and memory families alongside ari
 | S3.2 Control flow | 24 | 8 | 16 |
 | S3.3 Masks / comparisons | 419 | 419 | 0 |
 | S3.4 Wave / lane | 11 | 11 | 0 |
-| S3.5 Memory / interfaces | 509 | 114 | 395 |
+| S3.5 Memory / interfaces | 509 | 164 | 345 |
 | State / assignment pending | 22 | 0 | 22 |
 
 **480/480 arithmetic forms decoded is not 480 accepted or fully converted forms.** This distinction corrects the earlier shorthand used in progress updates.
@@ -42,10 +42,10 @@ The partition below includes SOPP control flow and memory families alongside ari
 
 | Family | Total | Fixture accepted | Acceptance pending | Evidence gap | Not converted |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [DS](#ds) | 123 | 3 | 0 | 0 | 120 |
+| [DS](#ds) | 123 | 3 | 32 | 0 | 88 |
 | [EXP](#exp) | 1 | 0 | 0 | 1 | 0 |
-| [FLAT](#flat) | 54 | 0 | 39 | 0 | 15 |
-| [GLOBAL](#global) | 57 | 0 | 39 | 0 | 18 |
+| [FLAT](#flat) | 54 | 0 | 48 | 0 | 6 |
+| [GLOBAL](#global) | 57 | 0 | 48 | 0 | 9 |
 | [MIMG](#mimg) | 130 | 0 | 0 | 2 | 128 |
 | [MTBUF](#mtbuf) | 16 | 0 | 0 | 0 | 16 |
 | [MUBUF](#mubuf) | 75 | 6 | 0 | 0 | 69 |
@@ -79,20 +79,20 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 
 | OP | Instruction | Conversion status | Recorded lowering | CPU evidence | GPU evidence |
 | ---: | --- | --- | --- | --- | --- |
-| 0 | `DS_ADD_U32` | Not converted | — | — | — |
-| 1 | `DS_SUB_U32` | Not converted | — | — | — |
-| 2 | `DS_RSUB_U32` | Not converted | — | — | — |
-| 3 | `DS_INC_U32` | Not converted | — | — | — |
-| 4 | `DS_DEC_U32` | Not converted | — | — | — |
-| 5 | `DS_MIN_I32` | Not converted | — | — | — |
-| 6 | `DS_MAX_I32` | Not converted | — | — | — |
-| 7 | `DS_MIN_U32` | Not converted | — | — | — |
-| 8 | `DS_MAX_U32` | Not converted | — | — | — |
-| 9 | `DS_AND_B32` | Not converted | — | — | — |
-| 10 | `DS_OR_B32` | Not converted | — | — | — |
-| 11 | `DS_XOR_B32` | Not converted | — | — | — |
-| 12 | `DS_MSKOR_B32` | Not converted | — | — | — |
-| 13 | `DS_WRITE_B32` | Not converted | — | — | — |
+| 0 | `DS_ADD_U32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 1 | `DS_SUB_U32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 2 | `DS_RSUB_U32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 3 | `DS_INC_U32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 4 | `DS_DEC_U32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 5 | `DS_MIN_I32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 6 | `DS_MAX_I32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 7 | `DS_MIN_U32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 8 | `DS_MAX_U32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 9 | `DS_AND_B32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 10 | `DS_OR_B32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 11 | `DS_XOR_B32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 12 | `DS_MSKOR_B32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 13 | `DS_WRITE_B32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 14 | `DS_WRITE2_B32` | Not converted | — | — | — |
 | 15 | `DS_WRITE2ST64_B32` | Not converted | — | — | — |
 | 16 | `DS_CMPST_B32` | Not converted | — | — | — |
@@ -109,19 +109,19 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 29 | `DS_GWS_BARRIER` | Not converted | — | — | — |
 | 30 | `DS_WRITE_B8` | Not converted | — | — | — |
 | 31 | `DS_WRITE_B16` | Not converted | — | — | — |
-| 32 | `DS_ADD_RTN_U32` | Not converted | — | — | — |
-| 33 | `DS_SUB_RTN_U32` | Not converted | — | — | — |
-| 34 | `DS_RSUB_RTN_U32` | Not converted | — | — | — |
-| 35 | `DS_INC_RTN_U32` | Not converted | — | — | — |
-| 36 | `DS_DEC_RTN_U32` | Not converted | — | — | — |
-| 37 | `DS_MIN_RTN_I32` | Not converted | — | — | — |
-| 38 | `DS_MAX_RTN_I32` | Not converted | — | — | — |
-| 39 | `DS_MIN_RTN_U32` | Not converted | — | — | — |
-| 40 | `DS_MAX_RTN_U32` | Not converted | — | — | — |
-| 41 | `DS_AND_RTN_B32` | Not converted | — | — | — |
-| 42 | `DS_OR_RTN_B32` | Not converted | — | — | — |
-| 43 | `DS_XOR_RTN_B32` | Not converted | — | — | — |
-| 44 | `DS_MSKOR_RTN_B32` | Not converted | — | — | — |
+| 32 | `DS_ADD_RTN_U32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 33 | `DS_SUB_RTN_U32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 34 | `DS_RSUB_RTN_U32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 35 | `DS_INC_RTN_U32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 36 | `DS_DEC_RTN_U32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 37 | `DS_MIN_RTN_I32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 38 | `DS_MAX_RTN_I32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 39 | `DS_MIN_RTN_U32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 40 | `DS_MAX_RTN_U32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 41 | `DS_AND_RTN_B32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 42 | `DS_OR_RTN_B32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 43 | `DS_XOR_RTN_B32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 44 | `DS_MSKOR_RTN_B32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 45 | `DS_WRXCHG_RTN_B32` | Not converted | — | — | — |
 | 46 | `DS_WRXCHG2_RTN_B32` | Not converted | — | — | — |
 | 47 | `DS_WRXCHG2ST64_RTN_B32` | Not converted | — | — | — |
@@ -131,13 +131,13 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 51 | `DS_MAX_RTN_F32` | Not converted | — | — | — |
 | 52 | `DS_WRAP_RTN_B32` | Not converted | — | — | — |
 | 53 | `DS_SWIZZLE_B32` | Converted subset; fixture accepted | MSL context-aware swizzle replay preserving the configured wave's 32-lane half, with source snapshots and separate LGKM readiness | fixture verified | fixture verified |
-| 54 | `DS_READ_B32` | Not converted | — | — | — |
+| 54 | `DS_READ_B32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 55 | `DS_READ2_B32` | Not converted | — | — | — |
 | 56 | `DS_READ2ST64_B32` | Not converted | — | — | — |
-| 57 | `DS_READ_I8` | Not converted | — | — | — |
-| 58 | `DS_READ_U8` | Not converted | — | — | — |
-| 59 | `DS_READ_I16` | Not converted | — | — | — |
-| 60 | `DS_READ_U16` | Not converted | — | — | — |
+| 57 | `DS_READ_I8` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 58 | `DS_READ_U8` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 59 | `DS_READ_I16` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 60 | `DS_READ_U16` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 61 | `DS_CONSUME` | Not converted | — | — | — |
 | 62 | `DS_APPEND` | Not converted | — | — | — |
 | 63 | `DS_ORDERED_COUNT` | Not converted | — | — | — |
@@ -255,15 +255,15 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 81 | `FLAT_ATOMIC_CMPSWAP_X2` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 82 | `FLAT_ATOMIC_ADD_X2` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 83 | `FLAT_ATOMIC_SUB_X2` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 85 | `FLAT_ATOMIC_SMIN_X2` | Not converted | — | — | — |
-| 86 | `FLAT_ATOMIC_UMIN_X2` | Not converted | — | — | — |
-| 87 | `FLAT_ATOMIC_SMAX_X2` | Not converted | — | — | — |
-| 88 | `FLAT_ATOMIC_UMAX_X2` | Not converted | — | — | — |
-| 89 | `FLAT_ATOMIC_AND_X2` | Not converted | — | — | — |
-| 90 | `FLAT_ATOMIC_OR_X2` | Not converted | — | — | — |
-| 91 | `FLAT_ATOMIC_XOR_X2` | Not converted | — | — | — |
-| 92 | `FLAT_ATOMIC_INC_X2` | Not converted | — | — | — |
-| 93 | `FLAT_ATOMIC_DEC_X2` | Not converted | — | — | — |
+| 85 | `FLAT_ATOMIC_SMIN_X2` | Converted subset; acceptance pending | MSL 64-bit integer read-modify-write in exclusive global window; no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 86 | `FLAT_ATOMIC_UMIN_X2` | Converted subset; acceptance pending | MSL 64-bit integer read-modify-write in exclusive global window; no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 87 | `FLAT_ATOMIC_SMAX_X2` | Converted subset; acceptance pending | MSL 64-bit integer read-modify-write in exclusive global window; no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 88 | `FLAT_ATOMIC_UMAX_X2` | Converted subset; acceptance pending | MSL 64-bit integer read-modify-write in exclusive global window; no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 89 | `FLAT_ATOMIC_AND_X2` | Converted subset; acceptance pending | MSL 64-bit integer read-modify-write in exclusive global window; no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 90 | `FLAT_ATOMIC_OR_X2` | Converted subset; acceptance pending | MSL 64-bit integer read-modify-write in exclusive global window; no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 91 | `FLAT_ATOMIC_XOR_X2` | Converted subset; acceptance pending | MSL 64-bit integer read-modify-write in exclusive global window; no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 92 | `FLAT_ATOMIC_INC_X2` | Converted subset; acceptance pending | MSL 64-bit integer read-modify-write in exclusive global window; no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 93 | `FLAT_ATOMIC_DEC_X2` | Converted subset; acceptance pending | MSL 64-bit integer read-modify-write in exclusive global window; no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 94 | `FLAT_ATOMIC_FCMPSWAP_X2` | Not converted | — | — | — |
 | 95 | `FLAT_ATOMIC_FMIN_X2` | Not converted | — | — | — |
 | 96 | `FLAT_ATOMIC_FMAX_X2` | Not converted | — | — | — |
@@ -317,15 +317,15 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 81 | `GLOBAL_ATOMIC_CMPSWAP_X2` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 82 | `GLOBAL_ATOMIC_ADD_X2` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 83 | `GLOBAL_ATOMIC_SUB_X2` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 85 | `GLOBAL_ATOMIC_SMIN_X2` | Not converted | — | — | — |
-| 86 | `GLOBAL_ATOMIC_UMIN_X2` | Not converted | — | — | — |
-| 87 | `GLOBAL_ATOMIC_SMAX_X2` | Not converted | — | — | — |
-| 88 | `GLOBAL_ATOMIC_UMAX_X2` | Not converted | — | — | — |
-| 89 | `GLOBAL_ATOMIC_AND_X2` | Not converted | — | — | — |
-| 90 | `GLOBAL_ATOMIC_OR_X2` | Not converted | — | — | — |
-| 91 | `GLOBAL_ATOMIC_XOR_X2` | Not converted | — | — | — |
-| 92 | `GLOBAL_ATOMIC_INC_X2` | Not converted | — | — | — |
-| 93 | `GLOBAL_ATOMIC_DEC_X2` | Not converted | — | — | — |
+| 85 | `GLOBAL_ATOMIC_SMIN_X2` | Converted subset; acceptance pending | MSL 64-bit integer read-modify-write in exclusive global window; no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 86 | `GLOBAL_ATOMIC_UMIN_X2` | Converted subset; acceptance pending | MSL 64-bit integer read-modify-write in exclusive global window; no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 87 | `GLOBAL_ATOMIC_SMAX_X2` | Converted subset; acceptance pending | MSL 64-bit integer read-modify-write in exclusive global window; no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 88 | `GLOBAL_ATOMIC_UMAX_X2` | Converted subset; acceptance pending | MSL 64-bit integer read-modify-write in exclusive global window; no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 89 | `GLOBAL_ATOMIC_AND_X2` | Converted subset; acceptance pending | MSL 64-bit integer read-modify-write in exclusive global window; no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 90 | `GLOBAL_ATOMIC_OR_X2` | Converted subset; acceptance pending | MSL 64-bit integer read-modify-write in exclusive global window; no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 91 | `GLOBAL_ATOMIC_XOR_X2` | Converted subset; acceptance pending | MSL 64-bit integer read-modify-write in exclusive global window; no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 92 | `GLOBAL_ATOMIC_INC_X2` | Converted subset; acceptance pending | MSL 64-bit integer read-modify-write in exclusive global window; no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 93 | `GLOBAL_ATOMIC_DEC_X2` | Converted subset; acceptance pending | MSL 64-bit integer read-modify-write in exclusive global window; no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 94 | `GLOBAL_ATOMIC_FCMPSWAP_X2` | Not converted | — | — | — |
 | 95 | `GLOBAL_ATOMIC_FMIN_X2` | Not converted | — | — | — |
 | 96 | `GLOBAL_ATOMIC_FMAX_X2` | Not converted | — | — | — |

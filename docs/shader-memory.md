@@ -1,7 +1,7 @@
 # Bounded shader byte memory
 
-The first two S3.5 batches add 100 desktop gfx1030 encoding forms: 22 GLOBAL
-transfers, 22 FLAT transfers, 22 SCRATCH transfers and 34 integer atomics. This is an executable synthetic compute
+The first three S3.5 batches add 150 desktop gfx1030 encoding forms: 22 GLOBAL
+transfers, 22 FLAT transfers, 22 SCRATCH transfers and 52 integer atomics, plus 32 local-memory forms. This is an executable synthetic compute
 contract, not general guest addressing or Xbox compatibility. Independent
 semantic acceptance remains pending.
 
@@ -16,9 +16,9 @@ sign-extend to 16 bits; ordinary signed loads extend to 32 bits.
 
 ## Integer atomic forms
 
-GLOBAL and FLAT each support 17 integer atomic forms: 32-bit SWAP, CMPSWAP,
+GLOBAL and FLAT each support 26 integer atomic forms: 32-bit SWAP, CMPSWAP,
 ADD, SUB, signed/unsigned MIN/MAX, AND, OR, XOR, INC and DEC, plus 64-bit
-SWAP, CMPSWAP, ADD and SUB. This is 34 forms; return and nonreturn modes
+SWAP, CMPSWAP, ADD, SUB, signed/unsigned MIN/MAX, AND, OR, XOR, INC and DEC. This is 52 forms; return and nonreturn modes
 are both supported but do not add separate inventory counts.
 
 GLC selects whether the original memory value is returned. A returning atomic
@@ -36,7 +36,36 @@ on its private byte array. This implements atomic instruction results only
 under exclusive addressing: it does **not** provide shared-address atomicity,
 inter-lane contention, device atomic scopes or cache coherence. Four-byte
 alignment and complete 4/8-byte span validation apply. Floating-point atomics,
-CSUB, other 64-bit atomic forms and unsupported flags are rejected.
+CSUB and unsupported flags are rejected.
+
+## Exclusive local memory
+
+The DS subset supports opcodes 0–13, 32–44, 54 and 57–60: 32-bit integer
+updates with and without old-value returns, a dword write, and dword or
+signed/unsigned byte/halfword reads. RSUB subtracts memory from its operand.
+MSKOR clears DATA0 mask bits then ORs the entire DATA1 value; DATA1 is not
+masked. Signed reads extend to 32 bits.
+
+A program containing DS operations selects a separate interpretation of the
+same 24-word frame: the first 64 bytes initialize an **exclusive local-memory
+slice per logical lane**, and the final 32 bytes are preserved. Output returns
+the complete frame. DS and GLOBAL/FLAT/SCRATCH operations cannot be mixed.
+This is a restricted LDS execution subset; it does not implement shared
+workgroup storage, cross-lane addressing, contention or barriers.
+
+The gfx1030 DS encoding uses OP bits 25:18, GDS bit 17 and reserved bit 16,
+confirmed against the pinned AMD machine-readable inventory and LLVM assembly.
+The older guide's Table 94 shows different field positions; those are not used
+for gfx1030 decoding.
+
+DS addresses use v2 (initially zero), updated only by constant moves, plus
+unsigned byte OFFSET0. The complete naturally aligned access must fit 64
+bytes. OFFSET1, GDS and unused operand fields must be zero. Data and return
+registers are v3–v255; MSKOR captures both data registers before any write,
+including when either overlaps the return register. Every DS operation,
+including nonreturning writes, requires LGKM completion before another
+transfer or termination. Returned registers cannot be consumed or overwritten
+before completion; nonreturning sources may be changed after issue.
 
 ## Host and guest contract
 
@@ -90,7 +119,7 @@ separately from acceptance.
 Remaining work includes general addressing and
 resource descriptors, shared memory, atomics, images, barriers/cache visibility,
 graphics interfaces, composition with arithmetic/control flow and independent
-acceptance. These 100 forms do not close S3.5.
+acceptance. These 150 forms do not close S3.5.
 
 ## Public sources
 

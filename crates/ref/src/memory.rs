@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Independent bounded GLOBAL/FLAT/SCRATCH execution (AMD RDNA2 §§9,12.18).
+//! Independent bounded GLOBAL/FLAT/SCRATCH/DS execution (AMD RDNA2 §§9,10.4,12.13,12.18).
 //! No production decoder, ISA types, or compiler helpers are used. Alignment is
 //! the synthetic contract's DWORD_STRICT-style policy, not a universal GPU rule.
 use super::{
@@ -44,7 +44,7 @@ pub(super) fn decode(bytes: &[u8], offset: usize) -> Result<(Op, usize), Referen
     let second = u32::from_le_bytes(raw[4..].try_into().unwrap());
     let segment = ((first >> 14) & 3) as u8;
     let opcode = ((first >> 18) & 127) as u8;
-    let atomic = matches!(opcode, 48..=51 | 53..=61 | 80..=83);
+    let atomic = matches!(opcode, 48..=51 | 53..=61 | 80..=83 | 85..=93);
     if segment == 3 || (segment == 1 && atomic) {
         return Err(error(offset, "unsupported memory segment"));
     }
@@ -115,6 +115,40 @@ pub(super) fn decode(bytes: &[u8], offset: usize) -> Result<(Op, usize), Referen
             address,
             data,
             displacement,
+        },
+        8,
+    ))
+}
+
+// gfx1030 uses OP[25:18], GDS[17], reserved[16] (confirmed by LLVM MC).
+// The older field positions in guide table 94 do not describe this encoding.
+pub(super) fn decode_local(bytes: &[u8], offset: usize) -> Result<(Op, usize), ReferenceError> {
+    let raw = bytes
+        .get(..8)
+        .ok_or_else(|| error(offset, "truncated DS instruction"))?;
+    let first = u32::from_le_bytes(raw[..4].try_into().unwrap());
+    let second = u32::from_le_bytes(raw[4..].try_into().unwrap());
+    let opcode = ((first >> 18) & 255) as u8;
+    let data = (second >> 8) as u8;
+    let data1 = (second >> 16) as u8;
+    let returning = matches!(opcode, 32..=44 | 54 | 57..=60);
+    if first >> 26 != 54
+        || first & 0x0003ff00 != 0
+        || !matches!(opcode, 0..=13 | 32..=44 | 54 | 57..=60)
+        || (opcode >= 54 && data != 0)
+        || (!matches!(opcode, 12 | 44) && data1 != 0)
+        || (!returning && second >> 24 != 0)
+    {
+        return Err(error(offset, "noncanonical or unsupported DS fields"));
+    }
+    Ok((
+        Op::LocalMemory {
+            opcode,
+            address: second as u8,
+            data,
+            data1,
+            dst: returning.then_some((second >> 24) as u8),
+            offset: first as u8,
         },
         8,
     ))
@@ -203,10 +237,21 @@ pub(super) fn execute(
     if !program.last().is_some_and(|i| i.op == Op::End) {
         return Err(error(code.len(), "memory program requires s_endpgm"));
     }
+    let local_program = program
+        .iter()
+        .any(|i| matches!(i.op, Op::LocalMemory { .. }));
+    if local_program
+        && program
+            .iter()
+            .any(|i| matches!(i.op, Op::Memory { .. } | Op::AtomicMemory { .. }))
+    {
+        return Err(error(0, "DS requires a dedicated local-memory program"));
+    }
     for instruction in program {
         match instruction.op {
             Op::Memory { .. }
             | Op::AtomicMemory { .. }
+            | Op::LocalMemory { .. }
             | Op::WaitRead
             | Op::WaitWrite
             | Op::WaitLgkm => {}
@@ -248,13 +293,106 @@ pub(super) fn execute(
                         return Err(error(offset, "write to reserved or pending memory VGPR"));
                     }
                     if dst == 2 && !matches!(src, Source::Immediate(_)) {
-                        return Err(error(offset, "scratch offset requires a constant move"));
+                        return Err(error(offset, "memory offset requires a constant move"));
                     }
                     let value = match src {
                         Source::Immediate(value) => value,
                         Source::Register(register) => read(register, &registers, &pending, offset)?,
                     };
                     registers[usize::from(dst)] = Some(value);
+                }
+                Op::LocalMemory {
+                    opcode,
+                    address,
+                    data,
+                    data1,
+                    dst,
+                    offset: displacement,
+                } => {
+                    if pending.is_some() {
+                        return Err(error(offset, "DS operation before prior LGKM completion"));
+                    }
+                    let is_read = opcode >= 54;
+                    if address != 2
+                        || (!is_read && data < 3)
+                        || (matches!(opcode, 12 | 44) && data1 < 3)
+                        || dst.is_some_and(|d| d < 3)
+                    {
+                        return Err(error(offset, "DS operands outside local frame ABI"));
+                    }
+                    let size = match opcode {
+                        57 | 58 => 1,
+                        59 | 60 => 2,
+                        _ => 4,
+                    };
+                    let position = u64::from(registers[2].unwrap()) + u64::from(displacement);
+                    if position + size as u64 > GLOBAL_BYTES as u64
+                        || !position.is_multiple_of(size as u64)
+                    {
+                        return Err(error(offset, "DS span outside aligned local window"));
+                    }
+                    let position = position as usize;
+                    let mut raw = [0u8; 4];
+                    raw[..size].copy_from_slice(&memory[position..position + size]);
+                    let old = u32::from_le_bytes(raw);
+                    let transfer = if is_read {
+                        let value = match opcode {
+                            57 => old as u8 as i8 as i32 as u32,
+                            59 => old as u16 as i16 as i32 as u32,
+                            _ => old,
+                        };
+                        Transfer::Load {
+                            register: usize::from(dst.unwrap()),
+                            values: vec![value],
+                        }
+                    } else {
+                        let source = read(data, &registers, &pending, offset)?;
+                        let replacement = if matches!(opcode, 12 | 44) {
+                            read(data1, &registers, &pending, offset)?
+                        } else {
+                            0
+                        };
+                        let value = match opcode % 32 {
+                            0 => old.wrapping_add(source),
+                            1 => old.wrapping_sub(source),
+                            2 => source.wrapping_sub(old),
+                            3 => {
+                                if old >= source {
+                                    0
+                                } else {
+                                    old + 1
+                                }
+                            }
+                            4 => {
+                                if old == 0 || old > source {
+                                    source
+                                } else {
+                                    old - 1
+                                }
+                            }
+                            5 => (old as i32).min(source as i32) as u32,
+                            6 => (old as i32).max(source as i32) as u32,
+                            7 => old.min(source),
+                            8 => old.max(source),
+                            9 => old & source,
+                            10 => old | source,
+                            11 => old ^ source,
+                            12 => (old & !source) | replacement,
+                            13 => source,
+                            _ => unreachable!("validated DS opcode"),
+                        };
+                        Transfer::Atomic {
+                            address: position,
+                            bytes: value.to_le_bytes().to_vec(),
+                            returned: dst.map(|d| (usize::from(d), vec![old])),
+                        }
+                    };
+                    pending = Some(Pending {
+                        transfer,
+                        vm: false,
+                        vs: false,
+                        lgkm: true,
+                    });
                 }
                 Op::AtomicMemory {
                     segment,
@@ -316,20 +454,22 @@ pub(super) fn execute(
                         50 | 82 => old.wrapping_add(source),
                         51 | 83 => old.wrapping_sub(source),
                         53 => (old as u32 as i32).min(source as u32 as i32) as u32 as u64,
-                        54 => old.min(source),
+                        85 => (old as i64).min(source as i64) as u64,
+                        54 | 86 => old.min(source),
                         55 => (old as u32 as i32).max(source as u32 as i32) as u32 as u64,
-                        56 => old.max(source),
-                        57 => old & source,
-                        58 => old | source,
-                        59 => old ^ source,
-                        60 => {
+                        87 => (old as i64).max(source as i64) as u64,
+                        56 | 88 => old.max(source),
+                        57 | 89 => old & source,
+                        58 | 90 => old | source,
+                        59 | 91 => old ^ source,
+                        60 | 92 => {
                             if old >= source {
                                 0
                             } else {
                                 old + 1
                             }
                         }
-                        61 => {
+                        61 | 93 => {
                             if old == 0 || old > source {
                                 source
                             } else {

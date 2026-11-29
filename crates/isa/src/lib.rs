@@ -12,7 +12,7 @@ use std::fmt;
 mod memory;
 pub mod meta;
 pub mod primitive;
-pub use memory::{AtomicMemoryOp, MemoryOp, MemorySpace};
+pub use memory::{AtomicMemoryOp, LocalMemoryOp, MemoryOp, MemorySpace};
 mod scalar_mask;
 pub use scalar_mask::ScalarMaskOp;
 mod rdna2;
@@ -1381,9 +1381,16 @@ pub enum Instruction {
         src: u8,
         lane: u8,
     },
-    /// Canonical FLAT/GLOBAL address pair or SCRATCH vector byte offset.
-    /// Loads use `data` as VDST, stores as VDATA. D16 loads retain the other
-    /// half of that VGPR. Runtime memory admission is checked by the compiler.
+    /// Canonical LDS operands. Pure reads leave both data fields zero; forms
+    /// without DATA1 or a returned value leave those encoded fields zero.
+    LocalMemory {
+        op: LocalMemoryOp,
+        address: u8,
+        data: u8,
+        data1: u8,
+        dst: Option<u8>,
+        offset: u8,
+    },
     AtomicMemory {
         op: AtomicMemoryOp,
         address: u8,
@@ -1391,6 +1398,9 @@ pub enum Instruction {
         dst: Option<u8>,
         offset: i16,
     },
+    /// Canonical FLAT/GLOBAL address pair or SCRATCH vector byte offset.
+    /// Loads use `data` as VDST, stores as VDATA. D16 loads retain the other
+    /// half of that VGPR. Runtime memory admission is checked by the compiler.
     Memory {
         op: MemoryOp,
         address: u8,
@@ -1760,6 +1770,7 @@ impl Instruction {
             Self::WriteLaneB32 { .. } => "v_writelane_b32",
             Self::ReadFirstLaneB32 { .. } => "v_readfirstlane_b32",
             Self::ReadLaneB32 { .. } => "v_readlane_b32",
+            Self::LocalMemory { op, .. } => op.mnemonic(),
             Self::AtomicMemory { op, .. } => op.mnemonic(),
             Self::Memory { op, .. } => op.mnemonic(),
             Self::BufferLoadDword { .. } => "buffer_load_dword",
@@ -1918,6 +1929,29 @@ impl fmt::Display for Instruction {
             Self::WriteLaneB32 { dst, src, lane } => write!(formatter, " v{dst}, {src}, s{lane}"),
             Self::ReadFirstLaneB32 { dst, src } => write!(formatter, " s{dst}, v{src}"),
             Self::ReadLaneB32 { dst, src, lane } => write!(formatter, " s{dst}, v{src}, s{lane}"),
+            Self::LocalMemory {
+                op,
+                address,
+                data,
+                data1,
+                dst,
+                offset,
+            } => {
+                if let Some(dst) = dst {
+                    write!(formatter, " v{dst},")?;
+                }
+                write!(formatter, " v{address}")?;
+                if op.is_write() {
+                    write!(formatter, ", v{data}")?;
+                }
+                if op.uses_data1() {
+                    write!(formatter, ", v{data1}")?;
+                }
+                if offset != 0 {
+                    write!(formatter, " offset:{offset}")?;
+                }
+                Ok(())
+            }
             Self::AtomicMemory {
                 op,
                 address,
