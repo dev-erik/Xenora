@@ -137,7 +137,7 @@ Local validation and independent acceptance are recorded separately.
 The [final carry/borrow batch](vector-compare.md#current-contract-final-carry-and-borrow-forms)
 closes the seven remaining encoding gaps. S3.3 is 419/419 decoded under bounded
 contracts; broader operands, dynamic masks, graphics and independent acceptance
-still keep the stage open. Inventory coverage is 1282/1465, with 183 missing.
+still keep the stage open. Inventory coverage is 1332/1465, with 133 missing.
 
 | Stage | Decoded / inventoried | Undecoded | Remaining work | Relative effort |
 | --- | ---: | ---: | --- | --- |
@@ -145,10 +145,10 @@ still keep the stage open. Inventory coverage is 1282/1465, with 183 missing.
 | S3.2 Control flow | 8 / 24 | 16 | Compute loops, calls/returns, divergence, debug/trap/halt and termination protocols | L–XL |
 | S3.3 Masks and comparisons | 419 / 419 | 0 | Broader operands, dynamic mask consumers, graphics, reconvergence and independent acceptance | XL |
 | S3.4 Wave and lane | 11 / 11 | 0 | Broader operands, dynamic masks, partial populations, graphics/helper lanes and disputed semantics | L–XL |
-| S3.5 Memory and interfaces | 364 / 509 | 145 | Address spaces, descriptors, LDS, atomics, images, ordering and stage interfaces | XL |
+| S3.5 Memory and interfaces | 414 / 509 | 95 | Address spaces, descriptors, LDS, atomics, images, ordering and stage interfaces | XL |
 | S3.6 Numerical correctness | Cross-cutting | Not a separate instruction bucket | Rounding, special values, denormals, precision and differential tests | L–XL |
 | State operations awaiting assignment | 0 / 22 | 22 | Classify ownership, define state/runtime contracts and implement | Uncertain |
-| Inventory total | 1282 / 1465 | 183 | Includes the state bucket; excludes a second count for S3.6 | Not additive |
+| Inventory total | 1332 / 1465 | 133 | Includes the state bucket; excludes a second count for S3.6 | Not additive |
 
 Effort bands are planning judgments, not measured completion percentages or
 calendar promises. **L** means several substantial implementation-and-validation
@@ -317,3 +317,15 @@ operands/results and checked before Metal dispatch. Images use exclusive
 16-texel R32_UINT resources with one mip. These contracts do not settle
 floating special values, general descriptors, shared atomics or graphics
 integration. Independent acceptance remains pending.
+
+
+## S3.5 eighth fifty memory forms
+
+Fifty 1D sample encodings use the [fixed point-sampling contract](../shader-memory.md#point-sampled-fixed-images).
+S3.5 reaches **414/509** (95 remaining), with **1332/1465** overall
+(133 remaining). Coordinates are exact centers, bias/LOD/derivatives are zero,
+and source texels and comparison references must be positive-normal F32.
+Signed offsets, comparisons, register overlap, transfer waits and separate
+output-image stores are covered. Execution uses Metal buffer reads/comparisons;
+general native texture/sampler binding, dynamic coordinates, filtering, real
+AMD sampler comparison-bit mapping and independent acceptance remain open.

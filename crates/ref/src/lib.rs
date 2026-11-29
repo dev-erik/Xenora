@@ -10,6 +10,7 @@ pub mod texture_sampling;
 mod division;
 mod fused;
 mod memory;
+mod sampled_memory;
 mod trig_preop;
 use std::fmt;
 
@@ -43,6 +44,14 @@ pub type ScalarSource = Source;
 /// Operations decoded independently by the reference interpreter.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Op {
+    /// Independent bounded normalized texture-sample fields.
+    ImageSampleMemory {
+        opcode: u8,
+        address: u8,
+        data: u8,
+        resource: u8,
+        sampler: u8,
+    },
     /// Independent fixed-resource image fields; no sampler or format conversion.
     ImageMemory {
         opcode: u8,
@@ -907,6 +916,12 @@ pub fn execute_with_wave_config(
     if input.len() > MAX_INPUT_WORDS && !memory::expanded_local(&program) {
         return Err(error(0, "input word count outside reference limits"));
     }
+    if program
+        .iter()
+        .any(|i| matches!(i.op, Op::ImageSampleMemory { .. }))
+    {
+        return sampled_memory::execute(&program, code, input, config);
+    }
     if program.iter().any(|instruction| {
         matches!(
             instruction.op,
@@ -1152,7 +1167,15 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
             .get(..4)
             .map(|b| u32::from_le_bytes(b.try_into().unwrap()));
         let (op, length) = match bytes {
-            _ if unary_word.is_some_and(|word| word >> 26 == 60) => memory::decode_image(bytes, offset)?,
+            _ if unary_word.is_some_and(|word| word >> 26 == 60) => {
+                let word = unary_word.unwrap();
+                let opcode = (((word >> 18) & 127) | ((word & 1) << 7)) as u8;
+                if sampled_memory::accepts(opcode) {
+                    sampled_memory::decode(bytes, offset)?
+                } else {
+                    memory::decode_image(bytes, offset)?
+                }
+            },
             _ if unary_word.is_some_and(|word| word >> 26 == 58) => memory::decode_typed(bytes, offset)?,
             _ if unary_word.is_some_and(|word| word >> 26 == 61) => memory::decode_scalar(bytes, offset)?,
             _ if unary_word.is_some_and(|word| word >> 26 == 56 && word & 0x1000 != 0) => memory::decode_buffer(bytes, offset)?,
@@ -2863,7 +2886,8 @@ fn execute_wave(
         // Per-lane results of a vector ALU instruction, applied after all lanes read.
         let mut results: Vec<Option<(u8, u32)>> = vec![None; lanes];
         match op {
-            Op::Memory { .. }
+            Op::ImageSampleMemory { .. }
+            | Op::Memory { .. }
             | Op::AtomicMemory { .. }
             | Op::LocalMemory { .. }
             | Op::BufferMemory { .. }

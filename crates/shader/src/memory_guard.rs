@@ -4,6 +4,8 @@
 use crate::{LaunchError, VectorSource};
 #[derive(Debug)]
 pub(crate) enum Step {
+    /// Readonly R32_FLOAT texture admission; output cells are unrestricted.
+    SampleInputs,
     Move {
         dst: usize,
         src: VectorSource,
@@ -72,6 +74,16 @@ pub(crate) fn validate(
         let mut registers = [0u32; 256];
         for step in steps {
             match *step {
+                Step::SampleInputs => {
+                    if memory[..16]
+                        .iter()
+                        .any(|&bits| !(0x0080_0000..0x7f80_0000).contains(&bits))
+                    {
+                        return Err(LaunchError(
+                            "sampling requires positive normal R32_FLOAT texels",
+                        ));
+                    }
+                }
                 Step::Move { dst, src } => {
                     registers[dst] = match src {
                         VectorSource::Immediate(v) => v,

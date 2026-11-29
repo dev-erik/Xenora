@@ -15378,3 +15378,603 @@ gpu = "acceptance pending"
 recognized = true
 decoded = true
 llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_cl"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_d"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_d_cl"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_l"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_b"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_b_cl"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_cl"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_d"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_d_cl"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_l"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_b"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_b_cl"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_lz"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_o"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_cl_o"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_d_o"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_d_cl_o"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_l_o"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_b_o"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_b_cl_o"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_lz_o"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_o"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_cl_o"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_d_o"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_d_cl_o"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_l_o"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_b_o"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_b_cl_o"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_lz_o"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_cd"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_cd_cl"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_cd"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_cd_cl"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_cd_o"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_cd_cl_o"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_cd_o"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_cd_cl_o"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_d_g16"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_d_cl_g16"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_d_g16"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_d_cl_g16"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_d_o_g16"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_d_cl_o_g16"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_d_o_g16"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_d_cl_o_g16"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_cd_g16"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_cd_cl_g16"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_cd_g16"
+encoding = "canonical gfx1030 DIM1D R32 sample; contiguous address span, no A16/D16/NSA"
+representation = "typed sample identity with explicit coordinate, reference, offset and gradient positions"
+lowering = "MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"

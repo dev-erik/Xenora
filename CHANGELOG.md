@@ -10,6 +10,13 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Added fifty bounded 1D image-sampling forms, including comparison, offset,
+  explicit-gradient and G16 encodings at zero LOD/gradient. Fixed point samples
+  execute through Metal buffer reads and comparisons with immutable source
+  images and separate output cells. Unsupported coordinates and numerical
+  inputs reject. S3.5 reaches 414/509 forms (95 remaining); general native
+  texture/sampler binding, AMD descriptor mapping and independent acceptance
+  remain open. The validation script and coverage map include eight batches.
 - Added bounded floating-memory and 1D R32_UINT image paths. A compiled input
   preflight rejects unsupported floating operands/results before native dispatch;
   it follows prior transfers and updates rather than checking only initial input.

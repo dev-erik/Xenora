@@ -11,6 +11,7 @@ mod fused_math;
 mod graphics;
 mod memory;
 mod memory_guard;
+mod sampled_memory;
 mod wide_math;
 pub use graphics::{
     CompiledGraphics, CompiledGraphics4, GraphicsArrayLayer, GraphicsExportType,
@@ -1906,6 +1907,12 @@ pub fn compile_with_wave_config(
         return Err(replay_error("Wave64 requires full waves"));
     }
     let decoded = decode_fixture(architecture, bytes)?;
+    if decoded
+        .iter()
+        .any(|line| matches!(line.instruction, Instruction::ImageSampleMemory { .. }))
+    {
+        return sampled_memory::compile(&decoded, bytes, config);
+    }
     if decoded.iter().any(|line| {
         matches!(
             line.instruction,

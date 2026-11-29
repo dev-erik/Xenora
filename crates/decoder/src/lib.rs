@@ -4,11 +4,11 @@ use std::fmt;
 
 pub use xenora_isa::{
     Architecture, AtomicMemoryOp, BufferLoadKind, BufferMemoryOp, CompareRelation, ExportTarget,
-    ImageMemoryOp, Instruction, InterpolationPhase, LocalMemoryOp, MemoryOp, MemorySpace,
-    PackedBinaryOp, ScalarAluOp, ScalarCompareOp, ScalarMaskOp, ScalarMemoryOp, ScalarSource,
-    ScalarUnaryOp, TypedBufferMemoryOp, TypedVectorCompareOp, VectorAluOp, VectorBinaryOp,
-    VectorBitBinaryOp, VectorClampOp, VectorCompareOp, VectorMadSadOp, VectorMaskOp,
-    VectorProductOp, VectorSource, VectorTernaryOp, VectorUnaryOp, wide_input_pair,
+    ImageMemoryOp, ImageSampleMemoryOp, Instruction, InterpolationPhase, LocalMemoryOp, MemoryOp,
+    MemorySpace, PackedBinaryOp, ScalarAluOp, ScalarCompareOp, ScalarMaskOp, ScalarMemoryOp,
+    ScalarSource, ScalarUnaryOp, TypedBufferMemoryOp, TypedVectorCompareOp, VectorAluOp,
+    VectorBinaryOp, VectorBitBinaryOp, VectorClampOp, VectorCompareOp, VectorMadSadOp,
+    VectorMaskOp, VectorProductOp, VectorSource, VectorTernaryOp, VectorUnaryOp, wide_input_pair,
     wide_output_pair,
 };
 use xenora_isa::{
@@ -49,7 +49,57 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 1206] = [
+static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 1256] = [
+    ("IMAGE_SAMPLE", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_CL", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_D", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_D_CL", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_L", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_B", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_B_CL", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_CL", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_D", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_D_CL", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_L", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_B", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_B_CL", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_LZ", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_O", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_CL_O", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_D_O", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_D_CL_O", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_L_O", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_B_O", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_B_CL_O", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_LZ_O", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_O", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_CL_O", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_D_O", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_D_CL_O", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_L_O", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_B_O", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_B_CL_O", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_LZ_O", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_CD", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_CD_CL", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_CD", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_CD_CL", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_CD_O", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_CD_CL_O", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_CD_O", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_CD_CL_O", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_D_G16", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_D_CL_G16", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_D_G16", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_D_CL_G16", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_D_O_G16", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_D_CL_O_G16", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_D_O_G16", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_D_CL_O_G16", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_CD_G16", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_CD_CL_G16", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_CD_G16", EncodingFamily::Mimg),
     ("GLOBAL_ATOMIC_FCMPSWAP", EncodingFamily::Global),
     ("GLOBAL_ATOMIC_FMIN", EncodingFamily::Global),
     ("GLOBAL_ATOMIC_FMAX", EncodingFamily::Global),
@@ -2781,6 +2831,41 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
     }
     if first >> 26 == 0b111100 {
         let opcode = (((first >> 18) & 127) | ((first & 1) << 7)) as u8;
+        if let Some(op) = ImageSampleMemoryOp::from_opcode(opcode) {
+            let second = word(bytes, 8)?;
+            // Only opcode bits, DMASK=1, DIM=1D (zero), normalized coordinates.
+            // Reject NSA, A16/D16, UNRM, coherency, faults and all reserved bits.
+            if first & !0xfdfc_0001 != 0x100 || second & 0xfc00_0000 != 0 {
+                return Err(unsupported(
+                    op.mnemonic(),
+                    "expected normalized DIM1D DMASK1 sample without extensions",
+                ));
+            }
+            let address = second as u8;
+            let data = (second >> 8) as u8;
+            let resource = (((second >> 16) & 31) * 4) as u8;
+            let sampler = (((second >> 21) & 31) * 4) as u8;
+            if u16::from(address) + u16::from(op.address_words()) > 256
+                || !resource.is_multiple_of(8)
+                || resource > 96
+                || sampler > 100
+            {
+                return Err(unsupported(
+                    op.mnemonic(),
+                    "sample operand span exceeds normal registers or descriptor alignment",
+                ));
+            }
+            return Ok((
+                Instruction::ImageSampleMemory {
+                    op,
+                    address,
+                    data,
+                    resource,
+                    sampler,
+                },
+                8,
+            ));
+        }
         if let Some(op) = ImageMemoryOp::from_opcode(opcode) {
             let second = word(bytes, 8)?;
             let dmask = ((first >> 8) & 15) as u8;

@@ -773,6 +773,7 @@ fn lift(
                 | Instruction::TypedBufferMemory { .. }
                 | Instruction::ScalarMemory { .. }
                 | Instruction::ImageMemory { .. }
+                | Instruction::ImageSampleMemory { .. }
         ) {
             return Err(CompileError::Verify {
                 offset: decoded.offset,

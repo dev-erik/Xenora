@@ -11,11 +11,11 @@ For the Xbox Series X|S target and non-shader requirements, see the [master comp
 | Status | Forms | Meaning |
 | --- | ---: | --- |
 | Converted subset; fixture accepted | 122 | Translation is recorded and the status registry records accepted native fixture evidence; only the documented operand subset is covered. |
-| Converted subset; acceptance pending | 1155 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
+| Converted subset; acceptance pending | 1205 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
 | Decoded; translation evidence unrecorded | 5 | The decoder lists the form, but no translation evidence row is recorded. This is an evidence gap, not proof that lowering is absent. |
-| Not converted | 183 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
+| Not converted | 133 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
 
-**Decoder coverage: 1282/1465. Not yet decoded: 183.**
+**Decoder coverage: 1332/1465. Not yet decoded: 133.**
 
 No row means “all operand modes complete.” Sources, literals, modifiers, register widths, execution masks, graphics versus compute applicability, control-flow interactions and numerical behavior still require their own contracts and tests. This list covers the pinned inventory, not every future AMD instruction or every Xbox graphics method.
 
@@ -33,7 +33,7 @@ The partition below includes SOPP control flow and memory families alongside ari
 | S3.2 Control flow | 24 | 8 | 16 |
 | S3.3 Masks / comparisons | 419 | 419 | 0 |
 | S3.4 Wave / lane | 11 | 11 | 0 |
-| S3.5 Memory / interfaces | 509 | 364 | 145 |
+| S3.5 Memory / interfaces | 509 | 414 | 95 |
 | State / assignment pending | 22 | 0 | 22 |
 
 **480/480 arithmetic forms decoded is not 480 accepted or fully converted forms.** This distinction corrects the earlier shorthand used in progress updates.
@@ -46,7 +46,7 @@ The partition below includes SOPP control flow and memory families alongside ari
 | [EXP](#exp) | 1 | 0 | 0 | 1 | 0 |
 | [FLAT](#flat) | 54 | 0 | 54 | 0 | 0 |
 | [GLOBAL](#global) | 57 | 0 | 55 | 0 | 2 |
-| [MIMG](#mimg) | 130 | 0 | 18 | 2 | 110 |
+| [MIMG](#mimg) | 130 | 0 | 68 | 2 | 60 |
 | [MTBUF](#mtbuf) | 16 | 0 | 16 | 0 | 0 |
 | [MUBUF](#mubuf) | 75 | 6 | 67 | 0 | 2 |
 | [SCRATCH](#scratch) | 22 | 0 | 22 | 0 | 0 |
@@ -361,38 +361,38 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 29 | `IMAGE_ATOMIC_FCMPSWAP` | Not converted | — | — | — |
 | 30 | `IMAGE_ATOMIC_FMIN` | Not converted | — | — | — |
 | 31 | `IMAGE_ATOMIC_FMAX` | Not converted | — | — | — |
-| 32 | `IMAGE_SAMPLE` | Not converted | — | — | — |
-| 33 | `IMAGE_SAMPLE_CL` | Not converted | — | — | — |
-| 34 | `IMAGE_SAMPLE_D` | Not converted | — | — | — |
-| 35 | `IMAGE_SAMPLE_D_CL` | Not converted | — | — | — |
-| 36 | `IMAGE_SAMPLE_L` | Not converted | — | — | — |
-| 37 | `IMAGE_SAMPLE_B` | Not converted | — | — | — |
-| 38 | `IMAGE_SAMPLE_B_CL` | Not converted | — | — | — |
+| 32 | `IMAGE_SAMPLE` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 33 | `IMAGE_SAMPLE_CL` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 34 | `IMAGE_SAMPLE_D` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 35 | `IMAGE_SAMPLE_D_CL` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 36 | `IMAGE_SAMPLE_L` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 37 | `IMAGE_SAMPLE_B` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 38 | `IMAGE_SAMPLE_B_CL` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 39 | `IMAGE_SAMPLE_LZ` | Decoded; translation evidence unrecorded | — | — | — |
-| 40 | `IMAGE_SAMPLE_C` | Not converted | — | — | — |
-| 41 | `IMAGE_SAMPLE_C_CL` | Not converted | — | — | — |
-| 42 | `IMAGE_SAMPLE_C_D` | Not converted | — | — | — |
-| 43 | `IMAGE_SAMPLE_C_D_CL` | Not converted | — | — | — |
-| 44 | `IMAGE_SAMPLE_C_L` | Not converted | — | — | — |
-| 45 | `IMAGE_SAMPLE_C_B` | Not converted | — | — | — |
-| 46 | `IMAGE_SAMPLE_C_B_CL` | Not converted | — | — | — |
-| 47 | `IMAGE_SAMPLE_C_LZ` | Not converted | — | — | — |
-| 48 | `IMAGE_SAMPLE_O` | Not converted | — | — | — |
-| 49 | `IMAGE_SAMPLE_CL_O` | Not converted | — | — | — |
-| 50 | `IMAGE_SAMPLE_D_O` | Not converted | — | — | — |
-| 51 | `IMAGE_SAMPLE_D_CL_O` | Not converted | — | — | — |
-| 52 | `IMAGE_SAMPLE_L_O` | Not converted | — | — | — |
-| 53 | `IMAGE_SAMPLE_B_O` | Not converted | — | — | — |
-| 54 | `IMAGE_SAMPLE_B_CL_O` | Not converted | — | — | — |
-| 55 | `IMAGE_SAMPLE_LZ_O` | Not converted | — | — | — |
-| 56 | `IMAGE_SAMPLE_C_O` | Not converted | — | — | — |
-| 57 | `IMAGE_SAMPLE_C_CL_O` | Not converted | — | — | — |
-| 58 | `IMAGE_SAMPLE_C_D_O` | Not converted | — | — | — |
-| 59 | `IMAGE_SAMPLE_C_D_CL_O` | Not converted | — | — | — |
-| 60 | `IMAGE_SAMPLE_C_L_O` | Not converted | — | — | — |
-| 61 | `IMAGE_SAMPLE_C_B_O` | Not converted | — | — | — |
-| 62 | `IMAGE_SAMPLE_C_B_CL_O` | Not converted | — | — | — |
-| 63 | `IMAGE_SAMPLE_C_LZ_O` | Not converted | — | — | — |
+| 40 | `IMAGE_SAMPLE_C` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 41 | `IMAGE_SAMPLE_C_CL` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 42 | `IMAGE_SAMPLE_C_D` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 43 | `IMAGE_SAMPLE_C_D_CL` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 44 | `IMAGE_SAMPLE_C_L` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 45 | `IMAGE_SAMPLE_C_B` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 46 | `IMAGE_SAMPLE_C_B_CL` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 47 | `IMAGE_SAMPLE_C_LZ` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 48 | `IMAGE_SAMPLE_O` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 49 | `IMAGE_SAMPLE_CL_O` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 50 | `IMAGE_SAMPLE_D_O` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 51 | `IMAGE_SAMPLE_D_CL_O` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 52 | `IMAGE_SAMPLE_L_O` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 53 | `IMAGE_SAMPLE_B_O` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 54 | `IMAGE_SAMPLE_B_CL_O` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 55 | `IMAGE_SAMPLE_LZ_O` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 56 | `IMAGE_SAMPLE_C_O` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 57 | `IMAGE_SAMPLE_C_CL_O` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 58 | `IMAGE_SAMPLE_C_D_O` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 59 | `IMAGE_SAMPLE_C_D_CL_O` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 60 | `IMAGE_SAMPLE_C_L_O` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 61 | `IMAGE_SAMPLE_C_B_O` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 62 | `IMAGE_SAMPLE_C_B_CL_O` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 63 | `IMAGE_SAMPLE_C_LZ_O` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 64 | `IMAGE_GATHER4` | Not converted | — | — | — |
 | 65 | `IMAGE_GATHER4_CL` | Not converted | — | — | — |
 | 66 | `IMAGE_LOAD_BY2` | Not converted | — | — | — |
@@ -429,14 +429,14 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 97 | `IMAGE_GATHER4H` | Not converted | — | — | — |
 | 98 | `IMAGE_GATHER4H_PCK` | Not converted | — | — | — |
 | 99 | `IMAGE_GATHER8H_PCK` | Not converted | — | — | — |
-| 104 | `IMAGE_SAMPLE_CD` | Not converted | — | — | — |
-| 105 | `IMAGE_SAMPLE_CD_CL` | Not converted | — | — | — |
-| 106 | `IMAGE_SAMPLE_C_CD` | Not converted | — | — | — |
-| 107 | `IMAGE_SAMPLE_C_CD_CL` | Not converted | — | — | — |
-| 108 | `IMAGE_SAMPLE_CD_O` | Not converted | — | — | — |
-| 109 | `IMAGE_SAMPLE_CD_CL_O` | Not converted | — | — | — |
-| 110 | `IMAGE_SAMPLE_C_CD_O` | Not converted | — | — | — |
-| 111 | `IMAGE_SAMPLE_C_CD_CL_O` | Not converted | — | — | — |
+| 104 | `IMAGE_SAMPLE_CD` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 105 | `IMAGE_SAMPLE_CD_CL` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 106 | `IMAGE_SAMPLE_C_CD` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 107 | `IMAGE_SAMPLE_C_CD_CL` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 108 | `IMAGE_SAMPLE_CD_O` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 109 | `IMAGE_SAMPLE_CD_CL_O` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 110 | `IMAGE_SAMPLE_C_CD_O` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 111 | `IMAGE_SAMPLE_C_CD_CL_O` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 112 | `IMAGE_LOAD_PCK2` | Not converted | — | — | — |
 | 113 | `IMAGE_LOAD_PCK4` | Not converted | — | — | — |
 | 115 | `IMAGE_LOAD_MIP_PCK2` | Not converted | — | — | — |
@@ -446,19 +446,19 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 121 | `IMAGE_STORE_MIP_PCK2` | Not converted | — | — | — |
 | 122 | `IMAGE_STORE_MIP_PCK4` | Not converted | — | — | — |
 | 128 | `IMAGE_MSAA_LOAD` | Not converted | — | — | — |
-| 162 | `IMAGE_SAMPLE_D_G16` | Not converted | — | — | — |
-| 163 | `IMAGE_SAMPLE_D_CL_G16` | Not converted | — | — | — |
-| 170 | `IMAGE_SAMPLE_C_D_G16` | Not converted | — | — | — |
-| 171 | `IMAGE_SAMPLE_C_D_CL_G16` | Not converted | — | — | — |
-| 178 | `IMAGE_SAMPLE_D_O_G16` | Not converted | — | — | — |
-| 179 | `IMAGE_SAMPLE_D_CL_O_G16` | Not converted | — | — | — |
-| 186 | `IMAGE_SAMPLE_C_D_O_G16` | Not converted | — | — | — |
-| 187 | `IMAGE_SAMPLE_C_D_CL_O_G16` | Not converted | — | — | — |
+| 162 | `IMAGE_SAMPLE_D_G16` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 163 | `IMAGE_SAMPLE_D_CL_G16` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 170 | `IMAGE_SAMPLE_C_D_G16` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 171 | `IMAGE_SAMPLE_C_D_CL_G16` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 178 | `IMAGE_SAMPLE_D_O_G16` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 179 | `IMAGE_SAMPLE_D_CL_O_G16` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 186 | `IMAGE_SAMPLE_C_D_O_G16` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 187 | `IMAGE_SAMPLE_C_D_CL_O_G16` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 230 | `IMAGE_BVH_INTERSECT_RAY` | Not converted | — | — | — |
 | 231 | `IMAGE_BVH64_INTERSECT_RAY` | Not converted | — | — | — |
-| 232 | `IMAGE_SAMPLE_CD_G16` | Not converted | — | — | — |
-| 233 | `IMAGE_SAMPLE_CD_CL_G16` | Not converted | — | — | — |
-| 234 | `IMAGE_SAMPLE_C_CD_G16` | Not converted | — | — | — |
+| 232 | `IMAGE_SAMPLE_CD_G16` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 233 | `IMAGE_SAMPLE_CD_CL_G16` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 234 | `IMAGE_SAMPLE_C_CD_G16` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 235 | `IMAGE_SAMPLE_C_CD_CL_G16` | Not converted | — | — | — |
 | 236 | `IMAGE_SAMPLE_CD_O_G16` | Not converted | — | — | — |
 | 237 | `IMAGE_SAMPLE_CD_CL_O_G16` | Not converted | — | — | — |

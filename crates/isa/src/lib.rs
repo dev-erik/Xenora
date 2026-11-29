@@ -9,6 +9,8 @@ pub use vector_wide::{wide_input_pair, wide_mnemonic, wide_opcode, wide_output_p
 
 use std::fmt;
 
+mod image_sample;
+pub use image_sample::ImageSampleMemoryOp;
 mod memory;
 pub mod meta;
 pub mod primitive;
@@ -1384,6 +1386,14 @@ pub enum Instruction {
         src: u8,
         lane: u8,
     },
+    /// Contiguous 1D sample operands; values and synthetic bindings are checked at lowering.
+    ImageSampleMemory {
+        op: ImageSampleMemoryOp,
+        address: u8,
+        data: u8,
+        resource: u8,
+        sampler: u8,
+    },
     /// Canonical 1D image operands; resource is an eight-aligned SGPR base.
     ImageMemory {
         op: ImageMemoryOp,
@@ -1811,6 +1821,7 @@ impl Instruction {
             Self::ReadFirstLaneB32 { .. } => "v_readfirstlane_b32",
             Self::ReadLaneB32 { .. } => "v_readlane_b32",
             Self::BufferMemory { op, .. } => op.mnemonic(),
+            Self::ImageSampleMemory { op, .. } => op.mnemonic(),
             Self::ImageMemory { op, .. } => op.mnemonic(),
             Self::LocalMemory { op, .. } => op.mnemonic(),
             Self::TypedBufferMemory { op, .. } => op.mnemonic(),
@@ -1973,6 +1984,30 @@ impl fmt::Display for Instruction {
             Self::WriteLaneB32 { dst, src, lane } => write!(formatter, " v{dst}, {src}, s{lane}"),
             Self::ReadFirstLaneB32 { dst, src } => write!(formatter, " s{dst}, v{src}"),
             Self::ReadLaneB32 { dst, src, lane } => write!(formatter, " s{dst}, v{src}, s{lane}"),
+            Self::ImageSampleMemory {
+                op,
+                address,
+                data,
+                resource,
+                sampler,
+            } => {
+                write!(formatter, " v{data}, ")?;
+                if op.address_words() == 1 {
+                    write!(formatter, "v{address}")?;
+                } else {
+                    write!(
+                        formatter,
+                        "v[{address}:{}]",
+                        u16::from(address) + u16::from(op.address_words()) - 1
+                    )?;
+                }
+                write!(
+                    formatter,
+                    ", s[{resource}:{}], s[{sampler}:{}] dmask:0x1 dim:SQ_RSRC_IMG_1D",
+                    u16::from(resource) + 7,
+                    u16::from(sampler) + 3
+                )
+            }
             Self::ImageMemory {
                 op,
                 address,

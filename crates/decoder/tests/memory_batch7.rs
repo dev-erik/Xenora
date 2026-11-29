@@ -62,7 +62,7 @@ fn fixture_metadata_and_truncation() {
     let decoded = decode(Gfx1030, FIXTURE).unwrap();
     assert_eq!(FIXTURE.len(), 400);
     assert_eq!(decoded.len(), 50);
-    assert_eq!(xenora_decoder::SEMANTIC_FORMS.len(), 1282);
+    assert_eq!(xenora_decoder::SEMANTIC_FORMS.len(), 1332);
     for (bytes, instruction) in FIXTURE.as_chunks::<8>().0.iter().zip(decoded) {
         let metadata = xenora_isa::meta::identify(bytes).unwrap();
         assert_eq!(

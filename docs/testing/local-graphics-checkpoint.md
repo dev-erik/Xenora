@@ -3532,3 +3532,62 @@ are not Xbox hardware validation or demonstrated game compatibility.
 
 Reproduce with `./scripts/validate-memory.sh`. Logs are under ignored
 `artifacts/memory-aO8KNm/` and `artifacts/s35-memory7-*.log`.
+
+
+## Stage 3.5 eighth fifty memory forms
+
+Fifty 1D sampling identities extend S3.5 to **414/509** (95 remaining).
+Overall inventory coverage is **1332/1465**, with 133 forms remaining.
+The [fixed sampling contract](../shader-memory.md#point-sampled-fixed-images)
+uses sixteen readonly R32_FLOAT source texels and eight separate output cells
+per logical lane. Exact normalized centers, signed offsets, optional comparison
+and zero bias/LOD/clamp/gradient words are admitted. Source texels and comparison
+references must be positive normal F32 values. Other numerical modes reject.
+
+The compiler lowers these point samples to Metal buffer reads and comparisons;
+it does not bind a native texture/sampler. The comparison equation is an
+explicit synthetic contract. Real AMD sampler descriptor comparison mapping,
+dynamic coordinates, general filtering, nonzero derivatives/LOD, graphics and
+independent semantic acceptance remain open.
+
+Local native Apple M4 Max evidence:
+
+- **300** exact LLVM comparisons, 150 per wave mode. The expanded three-way
+  fixture comparison covers **1,308** distinct forms and **2,600** instructions.
+- **1,164 matrix + 257 interaction cases** at four launch shapes (1, 13, 32
+  and 64 logical lanes): **5,684** positive reference/compiler/native programs.
+  Cases cover offset extrema, both clamped edges, all texel centers, operand
+  overlap, complete frames, comparison ties and adjacent normal values.
+- **2,022** structural rejection cases and **1,872** invalid source-image cases.
+  One hundred output bounds cases explicitly require semantic rejection after
+  valid decoding. Additional tests check the final logical frame and reject
+  unsupported wait instructions consistently in compiler and reference.
+- **5,686** native dispatches pass with Metal API and shader validation: the
+  shared cases plus two independent fixed sampling/comparison answers. Invalid
+  input rejections are not counted as native dispatches.
+- Three deliberate faults are caught: reversed comparison, ignored texel
+  offsets and checking only the first input frame. Production sources are
+  restored byte-for-byte afterward.
+
+The test executable is native ARM64 and links Apple's Metal framework. These
+synthetic gfx1030 results are not Xbox hardware or game-compatibility evidence.
+Reproduce with `./scripts/validate-memory.sh`; batch logs are under ignored
+`artifacts/s35-memory8-*.log`.
+
+
+The eight-batch validator passes **21,563** native dispatches, CPU/reference
+and LLVM checks, fixture assembly and generated status/checklist validation.
+Logs are under `artifacts/memory-Wioxyl/`. Final review tightened wait admission
+and corrected output-bound rejection cases; the focused compiler/reference
+suites pass on those final changes, which do not alter admitted MSL programs.
+Both cross-component reviewers closed their findings. Strict workspace
+all-target/all-feature Clippy, formatting, claims and dependency-direction
+checks pass; formal independent semantic acceptance remains pending.
+
+
+The isolated full workspace run passes **2,144 tests, zero failed,
+280 ignored**, including documentation tests. Ignored tests are not GPU evidence.
+
+The focused native batch is rerun on the final reviewed source after those
+admission fixes: all **5,686** dispatches and input-rejection checks pass again.
+See `artifacts/s35-memory8-native-final.log`.

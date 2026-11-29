@@ -2194,3 +2194,15 @@ The [1D image contract](shader-memory.md#fixed-one-dimensional-images) represent
 16 exclusive R32_UINT texels and one mip per 24-word frame. This synthetic ABI
 is separate from existing graphics texture bindings; arbitrary resources and
 cross-lane sharing remain unsupported.
+
+
+## Fixed point-sampled image frames
+
+The [sampling frame contract](shader-memory.md#point-sampled-fixed-images)
+uses 24 words per logical lane: sixteen readonly positive-normal R32_FLOAT
+texels followed by eight output cells. `CompiledShader::validate_input` rejects
+invalid source texels before dispatch. The compiler admits exact normalized
+texel centers, level-zero nearest sampling, signed offsets and optional
+LESS_EQUAL comparison with a fixed sampler. Explicit image stores target only
+the separate output cells. This is buffer-backed Metal execution; general
+native texture/sampler binding and nonzero gradient/LOD modes remain open.

@@ -1,8 +1,8 @@
 # Bounded shader byte memory
 
-The first seven S3.5 batches add 350 desktop gfx1030 encoding forms: 55 GLOBAL,
+The first eight S3.5 batches add 400 desktop gfx1030 encoding forms: 55 GLOBAL,
 54 FLAT, 22 SCRATCH, 108 local-memory, 67 buffer, 16 typed-buffer, ten scalar
-load and eighteen image forms. This is an executable synthetic compute contract, not general guest
+load and sixty-eight image forms. This is an executable synthetic compute contract, not general guest
 addressing or Xbox compatibility. Independent semantic acceptance remains pending.
 
 ## Forms
@@ -307,7 +307,7 @@ separately from acceptance.
 Remaining work includes general addressing and
 resource descriptors, shared memory, atomics, images, barriers/cache visibility,
 graphics interfaces, composition with arithmetic/control flow and independent
-acceptance. These 350 forms do not close S3.5.
+acceptance. These 400 forms do not close S3.5.
 
 ## Public sources
 
@@ -316,3 +316,54 @@ acceptance. These 350 forms do not close S3.5.
 - [LLVM AMDGPU documentation](https://llvm.org/docs/AMDGPUUsage.html): gfx1030 assembler cross-checks and wait-counter context.
 
 - [LLVM DS lowering](https://github.com/llvm/llvm-project/blob/llvmorg-18.1.8/llvm/lib/Target/AMDGPU/DSInstructions.td): ordinary finite F32/F64 min/max ordering and single-source operand mapping, cross-checked with native LLVM output. This does not settle RDNA2 special-value behavior.
+
+
+## Point-sampled fixed images
+
+The eighth batch defines a separate 24-word frame for fifty 1D sampling
+encodings. Words 0–15 are an immutable, sixteen-texel R32_FLOAT input image
+(`s[0:7]`); words 16–23 are a separate eight-texel R32_FLOAT output image
+(`s[8:15]`). The fixed sampler (`s[16:19]`) uses normalized coordinates,
+nearest filtering, clamp-to-edge addressing, one mip and LESS_EQUAL depth
+comparison where requested. Each logical lane owns its images. Input texels
+must be positive normal F32 values; immutable compiled metadata checks every
+logical frame before native dispatch. Output cells may initially contain any bits.
+
+Sample address operands must be initialized, statically known VGPR words.
+Coordinates are exact texel centers `(2*n+1)/32`, for `n` in 0–15. Offset forms
+admit the signed six-bit S offset with all other fields zero, including offsets
+that clamp to either edge. A comparison reference must be positive normal F32;
+the result is F32 one when `reference <= texel`, otherwise F32 zero. All bias,
+explicit LOD, clamp and derivative words must be positive zero. G16 still
+consumes separate horizontal and vertical gradient words in 1D; only zero in
+each full word is admitted. CD forms use the same admitted zero-gradient result;
+this does not implement or validate general CD derivative modes.
+
+Plain vector moves can initialize operands and copy results. Samples require
+VM completion before their destination is read or overwritten. The existing
+`IMAGE_STORE_MIP` identity writes results to the separate output descriptor at
+an integer coordinate 0–7 and mip zero, with VS completion required before the
+next image operation or termination. Operand/result overlap is supported by
+capturing all addresses before marking the destination pending. Source-image
+stores, general descriptors, other instruction families and graphics shaders
+reject; no branch can hide an unsupported instruction.
+
+For this restricted point-sampling contract, the compiler lowers sampling to
+Metal buffer reads and comparisons, preserving the whole frame. It does not
+bind a native Metal texture or sampler. Dynamic coordinates, general filtering,
+nonzero gradients/LOD, special floating values and texture-binding integration
+remain separate work; fifty encoding identities do not imply fifty complete
+sampler implementations.
+
+Operand layout evidence comes from the public [AMD RDNA2 ISA guide](https://www.amd.com/content/dam/amd/en/documents/radeon-tech-docs/instruction-set-architectures/rdna2-shader-instruction-set-architecture.pdf)
+and LLVM's [image intrinsic profiles](https://github.com/llvm/llvm-project/blob/main/llvm/include/llvm/IR/IntrinsicsAMDGPU.td)
+and [G16 image code-generation tests](https://github.com/llvm/llvm-project/blob/main/llvm/test/CodeGen/AMDGPU/llvm.amdgcn.image.sample.g16.ll).
+The implementation is original; those sources establish instruction layouts,
+not evidence of Xbox execution.
+
+
+The comparison equation is an explicit synthetic sampler contract, consistent
+with [Microsoft SampleCmp](https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-to-samplecmp)
+and the [Khronos comparison definition](https://docs.vulkan.org/spec/latest/chapters/samplers.html#VkCompareOp).
+The precise bridge from real AMD sampler descriptor bits to this equation
+remains unverified. No hardware sampler descriptors are parsed by this path.
