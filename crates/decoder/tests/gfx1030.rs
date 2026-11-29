@@ -305,6 +305,13 @@ fn reference_scalar(scalar: ScalarSource) -> Source {
 
 fn reference_op(instruction: Instruction) -> Op {
     match instruction {
+        Instruction::VectorMask {
+            add,
+            dst,
+            src0,
+            src1,
+            ..
+        } => Op::VectorMask(add, dst, src0, src1),
         Instruction::ScalarRelative { opcode, dst, src } => Op::ScalarRelative(opcode, dst, src),
         Instruction::VectorRelative {
             opcode, dst, src, ..
@@ -1158,6 +1165,8 @@ fn compares_fixture_instructions_against_llvm() {
         include_bytes!("../../../fixtures/rdna2/comparison-exec.bin"),
         include_bytes!("../../../fixtures/rdna2/comparison-exec-half.bin"),
         include_bytes!("../../../fixtures/rdna2/comparison-exec-wide.bin"),
+        include_bytes!("../../../fixtures/rdna2/comparison-exec-integer.bin"),
+        include_bytes!("../../../fixtures/rdna2/mask-completion.bin"),
         include_bytes!("../../../fixtures/rdna2/scalar-mask.bin"),
         include_bytes!("../../../fixtures/rdna2/vector-compare.bin"),
         high_registers,
@@ -1178,7 +1187,7 @@ fn compares_fixture_instructions_against_llvm() {
         count += compare_against_llvm(fixture, &mut forms);
     }
     // VOP3 move canonicalizes to the existing e32 move IR mnemonic.
-    assert_eq!(forms.len(), 851, "forms compared: {forms:?}");
+    assert_eq!(forms.len(), 901, "forms compared: {forms:?}");
     eprintln!(
         "{count} three-way instruction comparisons across {} forms",
         forms.len()
@@ -1449,7 +1458,7 @@ fn distinguishes_llvm_invalid_encodings_from_xenora_subset_rejections() {
     ];
     let outside_subset: &[&[u32]] = &[
         &[0x7e04_027c],                                        // VOP1 M0 remains unsupported
-        &[0x7d32_0501],              // v_cmpx_lt_i16_e32 remains unsupported
+        &[0x7d32_0408],              // CMPX SGPR source remains outside the subset
         &[0xd482_006a, 0x0002_0501], // v_cmp_lt_i32_e64
         &[0x8788_0908],              // s_and_b64
         &[0x8008_ffff, 0x1234_5678], // SOP2 with two literal sources
@@ -3589,4 +3598,51 @@ fn perm_b32_exact_llvm_encodings() {
         assert_eq!(decoded[0].instruction.mnemonic(), "v_perm_b32");
         assert_eq!(decoded[0].byte_len as usize, expected.len());
     }
+}
+
+#[test]
+#[ignore = "requires native LLVM"]
+fn mask_forms_compare_operation_encoding_and_all_operands_against_llvm() {
+    let mut forms = std::collections::BTreeSet::new();
+    let mut count = 0;
+    for add in [false, true] {
+        for wide in [false, true] {
+            for (dst, src0, src1) in [(3u32, 1u32, 2u32), (255, 254, 253), (17, 17, 17)] {
+                let words = if wide {
+                    vec![
+                        (if add { 0xd5286a00 } else { 0xd5010000 }) | dst,
+                        (256 + src0) | ((256 + src1) << 9) | (106 << 18),
+                    ]
+                } else {
+                    vec![
+                        (if add { 0x50000000 } else { 0x02000000 })
+                            | (dst << 17)
+                            | (src1 << 9)
+                            | (256 + src0),
+                    ]
+                };
+                let bytes: Vec<u8> = words.iter().flat_map(|w| w.to_le_bytes()).collect();
+                let decoded = decode(Architecture::Gfx1030, &bytes).unwrap();
+                assert_eq!(
+                    decoded[0].instruction,
+                    Instruction::VectorMask {
+                        add,
+                        wide,
+                        dst: dst as u8,
+                        src0: src0 as u8,
+                        src1: src1 as u8,
+                    }
+                );
+                assert_eq!(
+                    reference_op(decoded[0].instruction),
+                    Op::VectorMask(add, dst as u8, src0 as u8, src1 as u8)
+                );
+                // The shared comparison checks LLVM mnemonic/operand text, exact
+                // bytes and length, and the independently decoded reference Op.
+                count += compare_against_llvm(&bytes, &mut forms);
+            }
+        }
+    }
+    assert_eq!(forms.len(), 4);
+    assert_eq!(count, 12);
 }

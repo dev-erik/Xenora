@@ -2,14 +2,14 @@
 //! Pure RDNA2 SOP1 mask operations (AMD ISA guide, sections 3.1 and 12.3).
 //! Operand admission, SGPR writes, wave mode and native lowering belong to callers.
 
-/// A validated WQM or SAVEEXEC SOP1 opcode; the field is private deliberately.
+/// A validated WQM, QUADMASK, SAVEEXEC or WREXEC SOP1 opcode; the field is private deliberately.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ScalarMaskOp(u8);
 
 impl ScalarMaskOp {
     pub const fn from_opcode(opcode: u8) -> Option<Self> {
         match opcode {
-            9 | 10 | 36..=43 | 55 | 56 | 60..=69 => Some(Self(opcode)),
+            9 | 10 | 36..=45 | 55..=58 | 60..=71 => Some(Self(opcode)),
             _ => None,
         }
     }
@@ -20,7 +20,7 @@ impl ScalarMaskOp {
 
     /// Operand width, independent of the caller's wave mode.
     pub const fn is_64(self) -> bool {
-        matches!(self.0, 10 | 36..=43 | 55 | 56)
+        matches!(self.0, 10 | 36..=43 | 45 | 55..=58)
     }
 
     pub const fn mnemonic(self) -> &'static str {
@@ -35,6 +35,12 @@ impl ScalarMaskOp {
             41 => "s_nand_saveexec_b64",
             42 => "s_nor_saveexec_b64",
             43 => "s_xnor_saveexec_b64",
+            44 => "s_quadmask_b32",
+            45 => "s_quadmask_b64",
+            57 => "s_andn1_wrexec_b64",
+            58 => "s_andn2_wrexec_b64",
+            70 => "s_andn1_wrexec_b32",
+            71 => "s_andn2_wrexec_b32",
             55 => "s_andn1_saveexec_b64",
             56 => "s_orn1_saveexec_b64",
             60 => "s_and_saveexec_b32",
@@ -56,7 +62,9 @@ impl ScalarMaskOp {
     /// B32 ignores source[63:32], zero-extends the destination value, preserves
     /// EXEC[63:32], and tests only its 32-bit result for SCC. This does not clear
     /// a neighboring destination SGPR. SAVEEXEC saves old EXEC (low half for
-    /// B32); WQM expands source nibbles and leaves EXEC unchanged. WQM writes
+    /// B32); WREXEC instead saves the new EXEC. QUADMASK compresses each
+    /// nonzero source nibble to one bit; WQM expands source nibbles. Both leave
+    /// EXEC unchanged. WQM writes
     /// to special destinations such as EXEC must be handled by the caller.
     /// N1 complements source; N2 complements EXEC. Wave-mode normalization and
     /// static normal-SGPR subset checks are caller responsibilities.
@@ -67,11 +75,15 @@ impl ScalarMaskOp {
             u32::MAX as u64
         };
         let source = source & mask;
-        if matches!(self.0, 9 | 10) {
+        if matches!(self.0, 9 | 10 | 44 | 45) {
             let mut destination = 0;
             for shift in (0..if self.is_64() { 64 } else { 32 }).step_by(4) {
                 if (source >> shift) & 0xf != 0 {
-                    destination |= 0xf_u64 << shift;
+                    destination |= if matches!(self.0, 44 | 45) {
+                        1 << (shift / 4)
+                    } else {
+                        0xf_u64 << shift
+                    };
                 }
             }
             return (destination, exec, destination != 0);
@@ -81,16 +93,24 @@ impl ScalarMaskOp {
             36 | 60 => source & old,
             37 | 61 => source | old,
             38 | 62 => source ^ old,
-            39 | 63 => source & !old,
+            39 | 63 | 58 | 71 => source & !old,
             40 | 64 => source | !old,
             41 | 65 => !(source & old),
             42 | 66 => !(source | old),
             43 | 67 => !(source ^ old),
-            55 | 68 => !source & old,
+            55 | 68 | 57 | 70 => !source & old,
             56 | 69 => !source | old,
             _ => unreachable!(),
         } & mask;
-        (old, (exec & !mask) | result, result != 0)
+        (
+            if matches!(self.0, 57 | 58 | 70 | 71) {
+                result
+            } else {
+                old
+            },
+            (exec & !mask) | result,
+            result != 0,
+        )
     }
 }
 
@@ -103,7 +123,7 @@ mod tests {
     }
 
     #[test]
-    fn validates_exactly_22_opcodes_and_metadata() {
+    fn validates_exactly_28_opcodes_and_metadata() {
         let expected = [
             (9, "s_wqm_b32", false),
             (10, "s_wqm_b64", true),
@@ -115,6 +135,12 @@ mod tests {
             (41, "s_nand_saveexec_b64", true),
             (42, "s_nor_saveexec_b64", true),
             (43, "s_xnor_saveexec_b64", true),
+            (44, "s_quadmask_b32", false),
+            (45, "s_quadmask_b64", true),
+            (57, "s_andn1_wrexec_b64", true),
+            (58, "s_andn2_wrexec_b64", true),
+            (70, "s_andn1_wrexec_b32", false),
+            (71, "s_andn2_wrexec_b32", false),
             (55, "s_andn1_saveexec_b64", true),
             (56, "s_orn1_saveexec_b64", true),
             (60, "s_and_saveexec_b32", false),
@@ -138,6 +164,46 @@ mod tests {
                 }
                 None => assert_eq!(ScalarMaskOp::from_opcode(opcode), None),
             }
+        }
+    }
+
+    #[test]
+    fn quadmask_packs_each_nibble_and_clears_upper_destination_bits() {
+        for bit in 0..64 {
+            assert_eq!(
+                op(45).evaluate(1u64 << bit, 0x1234),
+                (1u64 << (bit / 4), 0x1234, true)
+            );
+            let narrow = if bit < 32 { 1u64 << (bit / 4) } else { 0 };
+            assert_eq!(
+                op(44).evaluate(1u64 << bit, 0x1234),
+                (narrow, 0x1234, narrow != 0)
+            );
+        }
+        assert_eq!(op(45).evaluate(u64::MAX, 0), (0xffff, 0, true));
+        assert_eq!(op(44).evaluate(u64::MAX, 0), (0xff, 0, true));
+        assert_eq!(op(45).evaluate(0, u64::MAX), (0, u64::MAX, false));
+    }
+
+    #[test]
+    fn wrexec_saves_new_mask_and_b32_preserves_exec_high() {
+        for (wide, narrow, expected) in [
+            (57, 70, 0x44444444_44444444u64),
+            (58, 71, 0x22222222_22222222),
+        ] {
+            assert_eq!(
+                op(wide).evaluate(0xaaaaaaaa_aaaaaaaa, 0xcccccccc_cccccccc),
+                (expected, expected, true)
+            );
+            assert_eq!(
+                op(narrow).evaluate(0xaaaaaaaa_aaaaaaaa, 0xdeadbeef_cccccccc),
+                (
+                    expected & 0xffffffff,
+                    0xdeadbeef00000000 | (expected & 0xffffffff),
+                    true
+                )
+            );
+            assert_eq!(op(wide).evaluate(u64::MAX, u64::MAX), (0, 0, false));
         }
     }
 

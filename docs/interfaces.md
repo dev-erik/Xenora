@@ -2116,3 +2116,13 @@ floating-point exception effects or MODE updates are added.
 
 Comparison uses integer bits. The heading anchor is retained for existing links;
 the current contract extends beyond the original ordered FP32 subset.
+
+## Integer EXEC and mask-completion subset
+
+The [comparison contract](shaders/vector-compare.md#current-contract-integer-exec-and-mask-completion)
+defines low-halfword I16/U16 and paired U64 CMPX, static QUADMASK/WREXEC,
+and vector select/add-with-carry. Vector select/add requires static input
+EXEC/VCC and plain VGPRs; runtime carry masks can be read but cannot yet feed
+another select/add. WREXEC writes its result to destination and EXEC;
+QUADMASK preserves EXEC. Unsupported dynamic inputs and graphics stages fail
+explicitly. Independent semantic acceptance remains pending.

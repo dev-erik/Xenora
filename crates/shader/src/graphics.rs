@@ -764,7 +764,8 @@ fn lift(
     for decoded in decoded {
         if matches!(
             decoded.instruction,
-            Instruction::ScalarMask { .. }
+            Instruction::VectorMask { .. }
+                | Instruction::ScalarMask { .. }
                 | Instruction::ScalarRelative { .. }
                 | Instruction::VectorRelative { .. }
                 | Instruction::ScalarMoveB32 { dst: 124, .. }

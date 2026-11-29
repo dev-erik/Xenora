@@ -10494,3 +10494,603 @@ gpu = "acceptance pending"
 recognized = true
 decoded = true
 llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_eq_i16_e64"
+encoding = "VOP3; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_eq_u16_e64"
+encoding = "VOP3; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_eq_u64_e64"
+encoding = "VOP3; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_f_u64_e64"
+encoding = "VOP3; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_ge_i16_e64"
+encoding = "VOP3; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_ge_u16_e64"
+encoding = "VOP3; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_ge_u64_e64"
+encoding = "VOP3; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_gt_i16_e64"
+encoding = "VOP3; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_gt_u16_e64"
+encoding = "VOP3; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_gt_u64_e64"
+encoding = "VOP3; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_le_i16_e64"
+encoding = "VOP3; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_le_u16_e64"
+encoding = "VOP3; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_le_u64_e64"
+encoding = "VOP3; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_lt_i16_e64"
+encoding = "VOP3; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_lt_u16_e64"
+encoding = "VOP3; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_lt_u64_e64"
+encoding = "VOP3; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_ne_i16_e64"
+encoding = "VOP3; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_ne_u16_e64"
+encoding = "VOP3; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_ne_u64_e64"
+encoding = "VOP3; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_t_u64_e64"
+encoding = "VOP3; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_eq_i16_e32"
+encoding = "VOPC; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_eq_u16_e32"
+encoding = "VOPC; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_eq_u64_e32"
+encoding = "VOPC; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_f_u64_e32"
+encoding = "VOPC; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_ge_i16_e32"
+encoding = "VOPC; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_ge_u16_e32"
+encoding = "VOPC; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_ge_u64_e32"
+encoding = "VOPC; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_gt_i16_e32"
+encoding = "VOPC; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_gt_u16_e32"
+encoding = "VOPC; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_gt_u64_e32"
+encoding = "VOPC; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_le_i16_e32"
+encoding = "VOPC; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_le_u16_e32"
+encoding = "VOPC; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_le_u64_e32"
+encoding = "VOPC; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_lt_i16_e32"
+encoding = "VOPC; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_lt_u16_e32"
+encoding = "VOPC; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_lt_u64_e32"
+encoding = "VOPC; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_ne_i16_e32"
+encoding = "VOPC; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_ne_u16_e32"
+encoding = "VOPC; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_ne_u64_e32"
+encoding = "VOPC; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cmpx_t_u64_e32"
+encoding = "VOPC; plain VGPR sources, U64 pairs, no modifiers"
+representation = "TypedVectorCompareOp; I16/U16 low-half or U64 pair predicates with bounded runtime EXEC"
+lowering = "MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_andn1_wrexec_b32"
+encoding = "SOP1; static normal SGPR sources and destinations, aligned B64 pairs"
+representation = "ScalarMaskOp; QUADMASK reduction or WREXEC result publication"
+lowering = "MSL compile-time scalar evaluation; WREXEC writes result to destination and EXEC, QUADMASK preserves EXEC; SCC follows result"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_andn1_wrexec_b64"
+encoding = "SOP1; static normal SGPR sources and destinations, aligned B64 pairs"
+representation = "ScalarMaskOp; QUADMASK reduction or WREXEC result publication"
+lowering = "MSL compile-time scalar evaluation; WREXEC writes result to destination and EXEC, QUADMASK preserves EXEC; SCC follows result"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_andn2_wrexec_b32"
+encoding = "SOP1; static normal SGPR sources and destinations, aligned B64 pairs"
+representation = "ScalarMaskOp; QUADMASK reduction or WREXEC result publication"
+lowering = "MSL compile-time scalar evaluation; WREXEC writes result to destination and EXEC, QUADMASK preserves EXEC; SCC follows result"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_andn2_wrexec_b64"
+encoding = "SOP1; static normal SGPR sources and destinations, aligned B64 pairs"
+representation = "ScalarMaskOp; QUADMASK reduction or WREXEC result publication"
+lowering = "MSL compile-time scalar evaluation; WREXEC writes result to destination and EXEC, QUADMASK preserves EXEC; SCC follows result"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_quadmask_b32"
+encoding = "SOP1; static normal SGPR sources and destinations, aligned B64 pairs"
+representation = "ScalarMaskOp; QUADMASK reduction or WREXEC result publication"
+lowering = "MSL compile-time scalar evaluation; WREXEC writes result to destination and EXEC, QUADMASK preserves EXEC; SCC follows result"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_quadmask_b64"
+encoding = "SOP1; static normal SGPR sources and destinations, aligned B64 pairs"
+representation = "ScalarMaskOp; QUADMASK reduction or WREXEC result publication"
+lowering = "MSL compile-time scalar evaluation; WREXEC writes result to destination and EXEC, QUADMASK preserves EXEC; SCC follows result"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_add_co_ci_u32_e32"
+encoding = "VOP2; plain VGPR data, fixed VCC mask, canonical fields"
+representation = "VectorMask; static input EXEC/VCC, select or unsigned add with carry"
+lowering = "MSL per-lane selection or wrapping sum, runtime carry-out mask, inactive destination retention"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cndmask_b32_e32"
+encoding = "VOP2; plain VGPR data, fixed VCC mask, canonical fields"
+representation = "VectorMask; static input EXEC/VCC, select or unsigned add with carry"
+lowering = "MSL per-lane selection or wrapping sum, runtime carry-out mask, inactive destination retention"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_cndmask_b32_e64"
+encoding = "VOP3; plain VGPR data, fixed VCC mask, canonical fields"
+representation = "VectorMask; static input EXEC/VCC, select or unsigned add with carry"
+lowering = "MSL per-lane selection or wrapping sum, runtime carry-out mask, inactive destination retention"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_add_co_ci_u32_e64"
+encoding = "VOP3SDST; plain VGPR data, fixed VCC mask, canonical fields"
+representation = "VectorMask; static input EXEC/VCC, select or unsigned add with carry"
+lowering = "MSL per-lane selection or wrapping sum, runtime carry-out mask, inactive destination retention"
+reference = "implemented"
+cpu = "local admission, independent reference and lowering checks passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"

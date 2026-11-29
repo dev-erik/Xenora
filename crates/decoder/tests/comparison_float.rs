@@ -140,7 +140,7 @@ fn unsupported_neighbors_and_half_sources_stay_rejected() {
         for op in [231, 207, 232, 233, 234, 235, 236, 237, 238] {
             assert!(decode(Gfx1030, &bytes(&encoding(wide, op, 257, 258))).is_ok());
         }
-        for op in [64, 185, 240] {
+        for op in [64, 175, 191] {
             assert!(
                 decode(Gfx1030, &bytes(&encoding(wide, op, 257, 258))).is_err(),
                 "wide={wide} op={op}"

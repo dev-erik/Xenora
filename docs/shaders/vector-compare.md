@@ -1,5 +1,38 @@
 # Execution contract: bounded vector comparisons
 
+## Current contract: integer EXEC and mask completion
+
+This batch adds 50 forms: I16/U16/U64 CMPX (40 e32/e64 forms), six
+QUADMASK/WREXEC scalar forms, CNDMASK_B32 e32/e64 and ADD_CO_CI_U32 e32/e64.
+S3.3 reaches 412/419 forms (7 remaining); overall coverage reaches 925/1465
+(540 remaining). These count bounded implementations, not Xbox compatibility.
+Independent acceptance remains pending.
+
+Integer CMPX uses plain VGPR operands and canonical VOP3 fields. I16/U16
+read only the low halfword; U64 reads consecutive words, including odd starts
+and overlapping pairs. Incoming EXEC is intersected with the predicate;
+VCC/SCC and inactive destinations are preserved. Existing runtime EXEC,
+explicit restoration before memory, full Wave64 and partial Wave32 rules apply.
+
+QUADMASK compresses each nonzero four-bit group to one bit and preserves EXEC.
+WREXEC writes the bitwise result to both its destination and EXEC. Both update
+SCC from the result. This subset requires known normal SGPR operands; B64 pairs
+must be aligned. WREXEC width must match the configured wave width.
+
+CNDMASK selects SRC1 when the incoming VCC bit is set, otherwise SRC0.
+ADD_CO_CI performs unsigned wrapping addition with that bit as carry-in and
+publishes the carry-out mask. Both require plain VGPR data and statically known
+incoming EXEC/VCC; inactive destinations are retained and SCC is preserved.
+ADD replaces VCC with active-lane carry bits; Wave32 VCC_HI becomes unknown.
+Runtime carry output can be observed through existing scalar-mask readers;
+chaining it into another select/add is explicitly rejected. Dynamic incoming
+masks, broader source/modifier modes and graphics remain unsupported.
+
+The seven undecoded forms are SUB_CO_CI and SUBREV_CO_CI in e32/e64, plus
+ADD_CO, SUB_CO and SUBREV_CO in e64. Broader mask integration and independent
+acceptance remain separate work even after those encoding gaps close.
+See the [validation checkpoint](../testing/local-graphics-checkpoint.md#stage-33-integer-exec-and-mask-completion).
+
 ## Current contract: wide EXEC comparisons
 
 This increment adds 50 CMPX forms: sixteen F64 predicates (opcodes 48–63),

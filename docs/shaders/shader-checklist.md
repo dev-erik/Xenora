@@ -11,11 +11,11 @@ For the Xbox Series X|S target and non-shader requirements, see the [master comp
 | Status | Forms | Meaning |
 | --- | ---: | --- |
 | Converted subset; fixture accepted | 122 | Translation is recorded and the status registry records accepted native fixture evidence; only the documented operand subset is covered. |
-| Converted subset; acceptance pending | 748 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
+| Converted subset; acceptance pending | 798 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
 | Decoded; translation evidence unrecorded | 5 | The decoder lists the form, but no translation evidence row is recorded. This is an evidence gap, not proof that lowering is absent. |
-| Not converted | 590 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
+| Not converted | 540 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
 
-**Decoder coverage: 875/1465. Not yet decoded: 590.**
+**Decoder coverage: 925/1465. Not yet decoded: 540.**
 
 No row means “all operand modes complete.” Sources, literals, modifiers, register widths, execution masks, graphics versus compute applicability, control-flow interactions and numerical behavior still require their own contracts and tests. This list covers the pinned inventory, not every future AMD instruction or every Xbox graphics method.
 
@@ -31,7 +31,7 @@ The partition below includes SOPP control flow and memory families alongside ari
 | --- | ---: | ---: | ---: |
 | S3.1 Arithmetic | 480 | 480 | 0 |
 | S3.2 Control flow | 24 | 8 | 16 |
-| S3.3 Masks / comparisons | 419 | 362 | 57 |
+| S3.3 Masks / comparisons | 419 | 412 | 7 |
 | S3.4 Wave / lane | 11 | 11 | 0 |
 | S3.5 Memory / interfaces | 509 | 14 | 495 |
 | State / assignment pending | 22 | 0 | 22 |
@@ -51,18 +51,18 @@ The partition below includes SOPP control flow and memory families alongside ari
 | [MUBUF](#mubuf) | 75 | 6 | 0 | 0 | 69 |
 | [SCRATCH](#scratch) | 22 | 0 | 0 | 0 | 22 |
 | [SMEM](#smem) | 14 | 0 | 0 | 0 | 14 |
-| [SOP1](#sop1) | 65 | 4 | 51 | 0 | 10 |
+| [SOP1](#sop1) | 65 | 4 | 57 | 0 | 4 |
 | [SOP2](#sop2) | 51 | 3 | 48 | 0 | 0 |
 | [SOPC](#sopc) | 18 | 3 | 15 | 0 | 0 |
 | [SOPK](#sopk) | 27 | 18 | 0 | 0 | 9 |
 | [SOPP](#sopp) | 36 | 7 | 2 | 0 | 27 |
 | [VINTRP](#vintrp) | 3 | 0 | 0 | 2 | 1 |
 | [VOP1](#vop1) | 81 | 7 | 71 | 0 | 3 |
-| [VOP2](#vop2) | 47 | 7 | 36 | 0 | 4 |
-| [VOP3](#vop3) | 416 | 64 | 322 | 0 | 30 |
+| [VOP2](#vop2) | 47 | 7 | 38 | 0 | 2 |
+| [VOP3](#vop3) | 416 | 64 | 343 | 0 | 9 |
 | [VOP3P](#vop3p) | 29 | 0 | 29 | 0 | 0 |
-| [VOP3SDST](#vop3sdst) | 10 | 0 | 4 | 0 | 6 |
-| [VOPC](#vopc) | 190 | 0 | 170 | 0 | 20 |
+| [VOP3SDST](#vop3sdst) | 10 | 0 | 5 | 0 | 5 |
+| [VOPC](#vopc) | 190 | 0 | 190 | 0 | 0 |
 
 ## Regenerate and validate
 
@@ -656,8 +656,8 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 41 | `S_NAND_SAVEEXEC_B64` | Converted subset; acceptance pending | MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 42 | `S_NOR_SAVEEXEC_B64` | Converted subset; acceptance pending | MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 43 | `S_XNOR_SAVEEXEC_B64` | Converted subset; acceptance pending | MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
-| 44 | `S_QUADMASK_B32` | Not converted | — | — | — |
-| 45 | `S_QUADMASK_B64` | Not converted | — | — | — |
+| 44 | `S_QUADMASK_B32` | Converted subset; acceptance pending | MSL compile-time scalar evaluation; WREXEC writes result to destination and EXEC, QUADMASK preserves EXEC; SCC follows result | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 45 | `S_QUADMASK_B64` | Converted subset; acceptance pending | MSL compile-time scalar evaluation; WREXEC writes result to destination and EXEC, QUADMASK preserves EXEC; SCC follows result | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 46 | `S_MOVRELS_B32` | Converted subset; acceptance pending | resolved scalar addresses and captured vector moves/swaps with EXEC preservation | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 47 | `S_MOVRELS_B64` | Converted subset; acceptance pending | resolved scalar addresses and captured vector moves/swaps with EXEC preservation | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 48 | `S_MOVRELD_B32` | Converted subset; acceptance pending | resolved scalar addresses and captured vector moves/swaps with EXEC preservation | local regression and literal checks passed; independent acceptance pending | acceptance pending |
@@ -665,8 +665,8 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 52 | `S_ABS_I32` | Converted subset; acceptance pending | resolved scalar state and SCC | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
 | 55 | `S_ANDN1_SAVEEXEC_B64` | Converted subset; acceptance pending | MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 56 | `S_ORN1_SAVEEXEC_B64` | Converted subset; acceptance pending | MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
-| 57 | `S_ANDN1_WREXEC_B64` | Not converted | — | — | — |
-| 58 | `S_ANDN2_WREXEC_B64` | Not converted | — | — | — |
+| 57 | `S_ANDN1_WREXEC_B64` | Converted subset; acceptance pending | MSL compile-time scalar evaluation; WREXEC writes result to destination and EXEC, QUADMASK preserves EXEC; SCC follows result | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 58 | `S_ANDN2_WREXEC_B64` | Converted subset; acceptance pending | MSL compile-time scalar evaluation; WREXEC writes result to destination and EXEC, QUADMASK preserves EXEC; SCC follows result | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 59 | `S_BITREPLICATE_B64_B32` | Converted subset; acceptance pending | resolved captured pair evaluation before writes; SCC and conditional-write handling; emitted Metal constants | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 60 | `S_AND_SAVEEXEC_B32` | Converted subset; acceptance pending | MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 61 | `S_OR_SAVEEXEC_B32` | Converted subset; acceptance pending | MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
@@ -678,8 +678,8 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 67 | `S_XNOR_SAVEEXEC_B32` | Converted subset; acceptance pending | MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 68 | `S_ANDN1_SAVEEXEC_B32` | Converted subset; acceptance pending | MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 69 | `S_ORN1_SAVEEXEC_B32` | Converted subset; acceptance pending | MSL compile-time scalar mask evaluation; saved EXEC and SCC feed emitted constants, lane merges and static branches | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
-| 70 | `S_ANDN1_WREXEC_B32` | Not converted | — | — | — |
-| 71 | `S_ANDN2_WREXEC_B32` | Not converted | — | — | — |
+| 70 | `S_ANDN1_WREXEC_B32` | Converted subset; acceptance pending | MSL compile-time scalar evaluation; WREXEC writes result to destination and EXEC, QUADMASK preserves EXEC; SCC follows result | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 71 | `S_ANDN2_WREXEC_B32` | Converted subset; acceptance pending | MSL compile-time scalar evaluation; WREXEC writes result to destination and EXEC, QUADMASK preserves EXEC; SCC follows result | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 73 | `S_MOVRELSD_2_B32` | Converted subset; acceptance pending | resolved scalar addresses and captured vector moves/swaps with EXEC preservation | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 
 ## SOP2
@@ -932,7 +932,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 
 | OP | Instruction | Conversion status | Recorded lowering | CPU evidence | GPU evidence |
 | ---: | --- | --- | --- | --- | --- |
-| 1 | `V_CNDMASK_B32` | Not converted | — | — | — |
+| 1 | `V_CNDMASK_B32` | Converted subset; acceptance pending | MSL per-lane selection or wrapping sum, runtime carry-out mask, inactive destination retention | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 2 | `V_DOT2C_F32_F16` | Converted subset; acceptance pending | MSL exact integer accumulation, half preservation, or fixed reciprocal/fixup numerics | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 3 | `V_ADD_F32` | Converted subset; fixture accepted | MSL FP32 add | fixture verified | fixture verified |
 | 4 | `V_SUB_F32` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
@@ -961,7 +961,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 37 | `V_ADD_NC_U32` | Converted subset; acceptance pending | per-thread typed integer template over the lane's own VGPRs; partial EXEC as a lane merge | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
 | 38 | `V_SUB_NC_U32` | Converted subset; acceptance pending | per-thread typed integer template over the lane's own VGPRs; partial EXEC as a lane merge | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
 | 39 | `V_SUBREV_NC_U32` | Converted subset; acceptance pending | per-thread typed integer template over the lane's own VGPRs; partial EXEC as a lane merge | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
-| 40 | `V_ADD_CO_CI_U32` | Not converted | — | — | — |
+| 40 | `V_ADD_CO_CI_U32` | Converted subset; acceptance pending | MSL per-lane selection or wrapping sum, runtime carry-out mask, inactive destination retention | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 41 | `V_SUB_CO_CI_U32` | Not converted | — | — | — |
 | 42 | `V_SUBREV_CO_CI_U32` | Not converted | — | — | — |
 | 43 | `V_FMAC_F32` | Converted subset; acceptance pending | MSL fused FP32 or exact integer-accumulated FP16; packed lane selection | local literal, alias and runtime sweep checks passed; independent acceptance pending | acceptance pending |
@@ -1073,12 +1073,12 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 150 | `V_CMPX_GE_I32` | Converted subset; acceptance pending | MSL logical-wave predicate mask intersected with incoming EXEC; inactive-lane preservation and explicit scalar restoration | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 151 | `V_CMPX_T_I32` | Converted subset; acceptance pending | MSL logical-wave predicate mask intersected with incoming EXEC; inactive-lane preservation and explicit scalar restoration | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 152 | `V_CMPX_CLASS_F32` | Converted subset; acceptance pending | MSL logical-wave predicate mask intersected with incoming EXEC; inactive-lane preservation and explicit scalar restoration | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
-| 153 | `V_CMPX_LT_I16` | Not converted | — | — | — |
-| 154 | `V_CMPX_EQ_I16` | Not converted | — | — | — |
-| 155 | `V_CMPX_LE_I16` | Not converted | — | — | — |
-| 156 | `V_CMPX_GT_I16` | Not converted | — | — | — |
-| 157 | `V_CMPX_NE_I16` | Not converted | — | — | — |
-| 158 | `V_CMPX_GE_I16` | Not converted | — | — | — |
+| 153 | `V_CMPX_LT_I16` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 154 | `V_CMPX_EQ_I16` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 155 | `V_CMPX_LE_I16` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 156 | `V_CMPX_GT_I16` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 157 | `V_CMPX_NE_I16` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 158 | `V_CMPX_GE_I16` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 159 | `V_CMPX_CLASS_F16` | Converted subset; acceptance pending | MSL integer-bit predicates/classification and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 160 | `V_CMP_F_I64` | Converted subset; acceptance pending | MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 161 | `V_CMP_LT_I64` | Converted subset; acceptance pending | MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
@@ -1104,12 +1104,12 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 182 | `V_CMPX_GE_I64` | Converted subset; acceptance pending | MSL integer-bit predicates/classification and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 183 | `V_CMPX_T_I64` | Converted subset; acceptance pending | MSL integer-bit predicates/classification and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 184 | `V_CMPX_CLASS_F64` | Converted subset; acceptance pending | MSL integer-bit predicates/classification and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
-| 185 | `V_CMPX_LT_U16` | Not converted | — | — | — |
-| 186 | `V_CMPX_EQ_U16` | Not converted | — | — | — |
-| 187 | `V_CMPX_LE_U16` | Not converted | — | — | — |
-| 188 | `V_CMPX_GT_U16` | Not converted | — | — | — |
-| 189 | `V_CMPX_NE_U16` | Not converted | — | — | — |
-| 190 | `V_CMPX_GE_U16` | Not converted | — | — | — |
+| 185 | `V_CMPX_LT_U16` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 186 | `V_CMPX_EQ_U16` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 187 | `V_CMPX_LE_U16` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 188 | `V_CMPX_GT_U16` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 189 | `V_CMPX_NE_U16` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 190 | `V_CMPX_GE_U16` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 192 | `V_CMP_F_U32` | Converted subset; acceptance pending | MSL logical-wave VCC replacement masked by static EXEC and present lanes; integer32 comparison including F/T predicates | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
 | 193 | `V_CMP_LT_U32` | Converted subset; acceptance pending | MSL logical-wave VCC replacement masked by static EXEC and present lanes; integer32 comparison including F/T predicates | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
 | 194 | `V_CMP_EQ_U32` | Converted subset; acceptance pending | MSL logical-wave VCC replacement masked by static EXEC and present lanes; integer32 comparison including F/T predicates | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
@@ -1158,14 +1158,14 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 237 | `V_CMP_NEQ_F16` | Converted subset; acceptance pending | MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 238 | `V_CMP_NLT_F16` | Converted subset; acceptance pending | MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 239 | `V_CMP_TRU_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
-| 240 | `V_CMPX_F_U64` | Not converted | — | — | — |
-| 241 | `V_CMPX_LT_U64` | Not converted | — | — | — |
-| 242 | `V_CMPX_EQ_U64` | Not converted | — | — | — |
-| 243 | `V_CMPX_LE_U64` | Not converted | — | — | — |
-| 244 | `V_CMPX_GT_U64` | Not converted | — | — | — |
-| 245 | `V_CMPX_NE_U64` | Not converted | — | — | — |
-| 246 | `V_CMPX_GE_U64` | Not converted | — | — | — |
-| 247 | `V_CMPX_T_U64` | Not converted | — | — | — |
+| 240 | `V_CMPX_F_U64` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 241 | `V_CMPX_LT_U64` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 242 | `V_CMPX_EQ_U64` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 243 | `V_CMPX_LE_U64` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 244 | `V_CMPX_GT_U64` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 245 | `V_CMPX_NE_U64` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 246 | `V_CMPX_GE_U64` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 247 | `V_CMPX_T_U64` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 248 | `V_CMPX_U_F16` | Converted subset; acceptance pending | MSL integer-bit predicates/classification and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 249 | `V_CMPX_NGE_F16` | Converted subset; acceptance pending | MSL integer-bit predicates/classification and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 250 | `V_CMPX_NLG_F16` | Converted subset; acceptance pending | MSL integer-bit predicates/classification and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
@@ -1174,7 +1174,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 253 | `V_CMPX_NEQ_F16` | Converted subset; acceptance pending | MSL integer-bit predicates/classification and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 254 | `V_CMPX_NLT_F16` | Converted subset; acceptance pending | MSL integer-bit predicates/classification and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 255 | `V_CMPX_TRU_F16` | Converted subset; acceptance pending | MSL integer-bit predicates/classification and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
-| 257 | `V_CNDMASK_B32` | Not converted | — | — | — |
+| 257 | `V_CNDMASK_B32` | Converted subset; acceptance pending | MSL per-lane selection or wrapping sum, runtime carry-out mask, inactive destination retention | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 259 | `V_ADD_F32` | Converted subset; acceptance pending | MSL existing FP32 arithmetic; existing exact-compute and graphics contracts | local known-answer test passed | acceptance pending |
 | 260 | `V_SUB_F32` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
 | 261 | `V_SUBREV_F32` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
@@ -1439,7 +1439,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 
 | OP | Instruction | Conversion status | Recorded lowering | CPU evidence | GPU evidence |
 | ---: | --- | --- | --- | --- | --- |
-| 296 | `V_ADD_CO_CI_U32` | Not converted | — | — | — |
+| 296 | `V_ADD_CO_CI_U32` | Converted subset; acceptance pending | MSL per-lane selection or wrapping sum, runtime carry-out mask, inactive destination retention | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 297 | `V_SUB_CO_CI_U32` | Not converted | — | — | — |
 | 298 | `V_SUBREV_CO_CI_U32` | Not converted | — | — | — |
 | 365 | `V_DIV_SCALE_F32` | Converted subset; acceptance pending | MSL exact scaling and fused integer accumulation with logical wave masks | local reference/compiler checks passed; independent acceptance pending | acceptance pending |
@@ -1543,12 +1543,12 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 150 | `V_CMPX_GE_I32` | Converted subset; acceptance pending | MSL logical-wave predicate mask intersected with incoming EXEC; inactive-lane preservation and explicit scalar restoration | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 151 | `V_CMPX_T_I32` | Converted subset; acceptance pending | MSL logical-wave predicate mask intersected with incoming EXEC; inactive-lane preservation and explicit scalar restoration | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 152 | `V_CMPX_CLASS_F32` | Converted subset; acceptance pending | MSL logical-wave predicate mask intersected with incoming EXEC; inactive-lane preservation and explicit scalar restoration | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
-| 153 | `V_CMPX_LT_I16` | Not converted | — | — | — |
-| 154 | `V_CMPX_EQ_I16` | Not converted | — | — | — |
-| 155 | `V_CMPX_LE_I16` | Not converted | — | — | — |
-| 156 | `V_CMPX_GT_I16` | Not converted | — | — | — |
-| 157 | `V_CMPX_NE_I16` | Not converted | — | — | — |
-| 158 | `V_CMPX_GE_I16` | Not converted | — | — | — |
+| 153 | `V_CMPX_LT_I16` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 154 | `V_CMPX_EQ_I16` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 155 | `V_CMPX_LE_I16` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 156 | `V_CMPX_GT_I16` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 157 | `V_CMPX_NE_I16` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 158 | `V_CMPX_GE_I16` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 159 | `V_CMPX_CLASS_F16` | Converted subset; acceptance pending | MSL integer-bit predicates/classification and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 160 | `V_CMP_F_I64` | Converted subset; acceptance pending | MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 161 | `V_CMP_LT_I64` | Converted subset; acceptance pending | MSL integer-bit comparison and IEEE classification; captured source pairs and logical-wave VCC replacement | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
@@ -1574,12 +1574,12 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 182 | `V_CMPX_GE_I64` | Converted subset; acceptance pending | MSL integer-bit predicates/classification and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 183 | `V_CMPX_T_I64` | Converted subset; acceptance pending | MSL integer-bit predicates/classification and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 184 | `V_CMPX_CLASS_F64` | Converted subset; acceptance pending | MSL integer-bit predicates/classification and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
-| 185 | `V_CMPX_LT_U16` | Not converted | — | — | — |
-| 186 | `V_CMPX_EQ_U16` | Not converted | — | — | — |
-| 187 | `V_CMPX_LE_U16` | Not converted | — | — | — |
-| 188 | `V_CMPX_GT_U16` | Not converted | — | — | — |
-| 189 | `V_CMPX_NE_U16` | Not converted | — | — | — |
-| 190 | `V_CMPX_GE_U16` | Not converted | — | — | — |
+| 185 | `V_CMPX_LT_U16` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 186 | `V_CMPX_EQ_U16` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 187 | `V_CMPX_LE_U16` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 188 | `V_CMPX_GT_U16` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 189 | `V_CMPX_NE_U16` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 190 | `V_CMPX_GE_U16` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 192 | `V_CMP_F_U32` | Converted subset; acceptance pending | MSL logical-wave VCC replacement masked by static EXEC and present lanes; integer32 comparison including F/T predicates | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
 | 193 | `V_CMP_LT_U32` | Converted subset; acceptance pending | per-thread Wave32 mask over the dispatch's own 32 lanes; runtime s_cbranch_vccz as a join select | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
 | 194 | `V_CMP_EQ_U32` | Converted subset; acceptance pending | per-thread Wave32 mask over the dispatch's own 32 lanes; runtime s_cbranch_vccz as a join select | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
@@ -1628,14 +1628,14 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 237 | `V_CMP_NEQ_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
 | 238 | `V_CMP_NLT_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
 | 239 | `V_CMP_TRU_F16` | Converted subset; acceptance pending | MSL integer-bit IEEE predicates; signed zeros equal, preserved subnormals, explicit NaN predicates; logical-wave VCC replacement masked by EXEC and present lanes | local comparison admission and independent reference cases passed; independent acceptance pending | acceptance pending |
-| 240 | `V_CMPX_F_U64` | Not converted | — | — | — |
-| 241 | `V_CMPX_LT_U64` | Not converted | — | — | — |
-| 242 | `V_CMPX_EQ_U64` | Not converted | — | — | — |
-| 243 | `V_CMPX_LE_U64` | Not converted | — | — | — |
-| 244 | `V_CMPX_GT_U64` | Not converted | — | — | — |
-| 245 | `V_CMPX_NE_U64` | Not converted | — | — | — |
-| 246 | `V_CMPX_GE_U64` | Not converted | — | — | — |
-| 247 | `V_CMPX_T_U64` | Not converted | — | — | — |
+| 240 | `V_CMPX_F_U64` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 241 | `V_CMPX_LT_U64` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 242 | `V_CMPX_EQ_U64` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 243 | `V_CMPX_LE_U64` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 244 | `V_CMPX_GT_U64` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 245 | `V_CMPX_NE_U64` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 246 | `V_CMPX_GE_U64` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 247 | `V_CMPX_T_U64` | Converted subset; acceptance pending | MSL signed/unsigned integer predicates and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 248 | `V_CMPX_U_F16` | Converted subset; acceptance pending | MSL integer-bit predicates/classification and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 249 | `V_CMPX_NGE_F16` | Converted subset; acceptance pending | MSL integer-bit predicates/classification and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 250 | `V_CMPX_NLG_F16` | Converted subset; acceptance pending | MSL integer-bit predicates/classification and incoming EXEC intersection; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |

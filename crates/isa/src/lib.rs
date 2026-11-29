@@ -1467,9 +1467,19 @@ pub enum Instruction {
         dst: u8,
         immediate: i16,
     },
-    /// SOP1 32-bit unary integer operation writing a normal SGPR (s0-s105) and,
-    /// for some operations, SCC.
-    /// Static normal-SGPR WQM/SAVEEXEC subset.
+    /// Fixed VCC, plain VGPR mask selection or carry arithmetic.
+    /// Compute admission requires statically known incoming EXEC and VCC.
+    /// ADD produces a runtime VCC mask; consuming it in another VectorMask
+    /// requires an explicit static VCC reset. SCC and EXEC are preserved.
+    /// Wave32 ADD leaves VCC_HI unknown; CNDMASK preserves both halves.
+    VectorMask {
+        add: bool,
+        wide: bool,
+        dst: u8,
+        src0: u8,
+        src1: u8,
+    },
+    /// Static normal-SGPR WQM, QUADMASK, SAVEEXEC and WREXEC subset.
     ScalarMask {
         op: ScalarMaskOp,
         dst: u8,
@@ -1748,6 +1758,12 @@ impl Instruction {
             Self::ScalarBitCompareB32 { value: true, .. } => "s_bitcmp1_b32",
             Self::ScalarConditionalMoveB32 { .. } => "s_cmov_b32",
             Self::ScalarConditionalMoveImmediateI32 { .. } => "s_cmovk_i32",
+            Self::VectorMask { add, wide, .. } => match (add, wide) {
+                (false, false) => "v_cndmask_b32_e32",
+                (false, true) => "v_cndmask_b32_e64",
+                (true, false) => "v_add_co_ci_u32_e32",
+                (true, true) => "v_add_co_ci_u32_e64",
+            },
             Self::ScalarMask { op, .. } => op.mnemonic(),
             Self::ScalarUnary { op, .. } => op.mnemonic(),
             Self::ScalarAlu { op, .. } => op.mnemonic(),
@@ -2020,6 +2036,19 @@ impl fmt::Display for Instruction {
                 dst, src0, src1, ..
             } => write!(formatter, " {}, {src0}, {src1}", ScalarDestination(dst)),
             Self::ScalarCompare { src0, src1, .. } => write!(formatter, " {src0}, {src1}"),
+            Self::VectorMask {
+                add,
+                dst,
+                src0,
+                src1,
+                ..
+            } => {
+                if add {
+                    write!(formatter, " v{dst}, vcc_lo, v{src0}, v{src1}, vcc_lo")
+                } else {
+                    write!(formatter, " v{dst}, v{src0}, v{src1}, vcc_lo")
+                }
+            }
             Self::ScalarMask { op, dst, src } => {
                 if op.is_64() {
                     write!(formatter, " s[{}:{}], s[{}:{}]", dst, dst + 1, src, src + 1)

@@ -493,13 +493,18 @@ fn other_sop1_opcodes_stay_unsupported() {
         .map(|&(form, _)| form as u32)
         .chain([3, 5, 27, 29])
         .chain([4, 6, 8, 12, 14, 16, 18, 20, 22, 24, 28, 30, 59]) // scalar_wide coverage
-        .chain([9, 10, 55, 56]) // scalar_mask coverage, including strict wave-width admission
+        .chain([9, 10, 44, 45, 55, 56, 57, 58, 70, 71]) // scalar_mask and mask_completion coverage
         .chain(36..=43)
         .chain(60..=69)
         .collect();
     for op in (0..=255).filter(|op| !supported.contains(op)) {
         let code = program(&[(8, 1)], false, &[sop1(op, 10, 8)], 10);
         assert_rejected_at_alu(&format!("opcode {op}"), &code);
+    }
+    // Newly supported mask opcodes still reject reserved scalar sources.
+    for op in [44, 45, 57, 58, 70, 71] {
+        let code = program(&[(8, 1)], false, &[sop1(op, 10, 108)], 10);
+        assert_rejected_at_alu(&format!("mask opcode {op} reserved source"), &code);
     }
 }
 

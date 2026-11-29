@@ -104,6 +104,7 @@ pub enum Op {
     WaitWrite,
     Move(u8, Source),
     Add(u8, u8, u8),
+    VectorMask(bool, u8, u8, u8),
     ScalarWide(u16, u8, u8, u8),
     VectorWide(u16, u8, u8, u8),
     MultiwordSad(u16, u8, u8, u8, u8),
@@ -853,7 +854,7 @@ pub fn execute_with_wave_config(
             && matches!(
                 instruction.op,
                 Op::ScalarMask {
-                    opcode: 36..=43 | 55 | 56,
+                    opcode: 36..=43 | 55..=58,
                     ..
                 }
             )
@@ -863,7 +864,7 @@ pub fn execute_with_wave_config(
         if config.size == WaveSize::Wave64 {
             match instruction.op {
                 Op::ScalarMask {
-                    opcode: 60..=69, ..
+                    opcode: 60..=71, ..
                 } => {
                     return Err(error(instruction.offset, "SAVEEXEC_B32 requires Wave32"));
                 }
@@ -1073,6 +1074,21 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
             .get(..4)
             .map(|b| u32::from_le_bytes(b.try_into().unwrap()));
         let (op, length) = match bytes {
+            _ if unary_word.is_some_and(|w| matches!(w / 0x2000000, 1 | 40) || matches!(w / 65536, 0xd501 | 0xd528)) => {
+                let w = unary_word.unwrap();
+                let wide = w >= 0xd0000000;
+                let add = if wide { w / 65536 == 0xd528 } else { w / 0x2000000 == 40 };
+                let (d,a,b,n) = if wide {
+                    let tail = bytes.get(4..8).ok_or_else(|| error(offset, "truncated mask encoding"))?;
+                    let fields = u32::from_le_bytes(tail.try_into().unwrap());
+                    if (w / 256) % 256 != if add {106} else {0} || fields / (1 << 27) != 0 || (fields / (1 << 18)) % 512 != 106 {
+                        return Err(error(offset, "mask requires fixed VCC without modifiers"));
+                    }
+                    (w % 256, fields % 512, (fields / 512) % 512, 8)
+                } else { ((w / (1 << 17)) % 256, w % 512, 256 + (w / 512) % 256, 4) };
+                if a < 256 || b < 256 { return Err(error(offset, "mask requires plain VGPR sources")); }
+                (Op::VectorMask(add,d as u8,a as u8,b as u8),n)
+            }
             _ if unary_word.is_some_and(|w| w & 0xff800000 == 0xbe800000 && matches!((w >> 8) & 255, 46..=49 | 73)) => {
                 let w = unary_word.unwrap();
                 let k = (w >> 8) as u8; let d = ((w >> 16) & 127) as u8; let s = w as u8;
@@ -1444,7 +1460,7 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
                     8,
                 )
             }
-            [dst, flags, opcode @ (16..=31 | 48..=63 | 144..=152 | 159 | 176..=184 | 208..=223 | 248..=255), 0xd4, tail @ ..] => {
+            [dst, flags, opcode @ (16..=31 | 48..=63 | 144..=159 | 176..=190 | 208..=223 | 240..=255), 0xd4, tail @ ..] => {
                 let raw = tail.get(..4)
                     .ok_or_else(|| error(offset, "truncated VOP3 CMPX"))?;
                 let fields = u32::from_le_bytes(raw.try_into().unwrap());
@@ -1776,9 +1792,9 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
             [0x00, 0x00, 0x7d, 0xbc, ..] => (Op::WaitRead, 4),
             [0x00, 0x00, 0xfd, 0xbb, ..] => (Op::WaitWrite, 4),
             [0x00, 0x00, 0x81, 0xbf, ..] => (Op::End, 4),
-            [src, opcode @ (9 | 10 | 36..=43 | 55 | 56 | 60..=69), destination, 0xbe, ..] => {
+            [src, opcode @ (9 | 10 | 36..=45 | 55..=58 | 60..=71), destination, 0xbe, ..] => {
                 let dst = destination & 0x7f;
-                let pair = matches!(*opcode, 10 | 36..=43 | 55 | 56);
+                let pair = matches!(*opcode, 10 | 36..=43 | 45 | 55..=58);
                 if destination & 0x80 == 0 || !(8..=105).contains(&dst) || *src > 105
                     || (pair && (dst > 104 || *src > 104 || dst % 2 != 0 || src % 2 != 0)) {
                     return Err(error(offset, "unsupported scalar mask operands"));
@@ -2011,7 +2027,7 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
                 (Op::Add(*dst, *lo, src1), 8)
             }
             [lo, packed, upper, tag @ 0x7c..=0x7d, ..]
-                if matches!((u16::from(*tag & 1) << 7) | u16::from(*upper >> 1), 16..=31 | 48..=63 | 144..=152 | 159 | 176..=184 | 208..=223 | 248..=255) =>
+                if matches!((u16::from(*tag & 1) << 7) | u16::from(*upper >> 1), 16..=31 | 48..=63 | 144..=159 | 176..=190 | 208..=223 | 240..=255) =>
             {
                 if packed & 1 == 0 {
                     return Err(error(offset, "CMPX requires VGPR SRC0"));
@@ -2696,7 +2712,8 @@ fn execute_wave(
         let executes = |lane: usize| exec & (1 << lane) != 0;
         if dynamic_exec || exec != full_exec {
             match op {
-                Op::Move(dst, _)
+                Op::VectorMask(_, dst, ..)
+                | Op::Move(dst, _)
                 | Op::MoveScalar(dst, _)
                 | Op::Add(dst, ..)
                 | Op::Vector(_, dst, ..)
@@ -3623,6 +3640,44 @@ fn execute_wave(
                     results[lane] = Some((dst, value));
                 }
             }
+            Op::VectorMask(add, dst, a, b) => {
+                let mut incoming = u64::from(read_scalar(Source::Register(106))?);
+                if width == 64 {
+                    incoming += u64::from(read_scalar(Source::Register(107))?) << 32;
+                }
+                let mut carry_mask = 0u64;
+                if exec != 0 {
+                    for lane in 0..lanes {
+                        read(lane, a)?;
+                        read(lane, b)?;
+                    }
+                    for lane in (0..lanes).filter(|&lane| executes(lane)) {
+                        let (x, y) = (read(lane, a)?, read(lane, b)?);
+                        let bit = ((incoming >> lane) & 1) as u32;
+                        let value = if add {
+                            let total = u64::from(x) + u64::from(y) + u64::from(bit);
+                            if total / 4294967296 != 0 {
+                                carry_mask |= 1u64 << lane;
+                            }
+                            (total % 4294967296) as u32
+                        } else if bit == 0 {
+                            x
+                        } else {
+                            y
+                        };
+                        results[lane] = Some((dst, value));
+                    }
+                }
+                if add {
+                    scalars[106] = Some(carry_mask as u32);
+                    scalars[107] = if width == 64 {
+                        Some((carry_mask >> 32) as u32)
+                    } else {
+                        None
+                    };
+                    lane_derived_vcc = [exec != 0, width == 64 && exec != 0];
+                }
+            }
             Op::VectorInteger(kind, dst, src0, src1) => {
                 if exec != 0 {
                     // As for a compare, sources are checked once for the wave,
@@ -3960,7 +4015,7 @@ fn execute_wave(
                 }
             }
             Op::ScalarMask { opcode, dst, src } => {
-                let pair = matches!(opcode, 10 | 36..=43 | 55 | 56);
+                let pair = matches!(opcode, 10 | 36..=43 | 45 | 55..=58);
                 // Read before writes, including when destination aliases source.
                 let source = u64::from(read_scalar(Source::Register(src))?)
                     | if pair {
@@ -3968,11 +4023,15 @@ fn execute_wave(
                     } else {
                         0
                     };
-                let result = if matches!(opcode, 9 | 10) {
+                let result = if matches!(opcode, 9 | 10 | 44 | 45) {
                     let mut expanded = 0;
                     for quad in 0..if pair { 16 } else { 8 } {
                         if source & (15u64 << (quad * 4)) != 0 {
-                            expanded |= 15u64 << (quad * 4);
+                            expanded |= if opcode >= 44 {
+                                1u64 << quad
+                            } else {
+                                15u64 << (quad * 4)
+                            };
                         }
                     }
                     scc = Some(expanded != 0);
@@ -3982,6 +4041,8 @@ fn execute_wave(
                     let relation = match opcode {
                         36..=43 => opcode - 36,
                         55..=56 => opcode - 47,
+                        57 | 70 => 8,
+                        58 | 71 => 3,
                         60..=69 => opcode - 60,
                         _ => unreachable!(),
                     };
@@ -4004,7 +4065,11 @@ fn execute_wave(
                         scalars[127] = Some((exec >> 32) as u32);
                     }
                     scc = Some(exec != 0);
-                    old
+                    if matches!(opcode, 57 | 58 | 70 | 71) {
+                        exec
+                    } else {
+                        old
+                    }
                 };
                 scalars[usize::from(dst)] = Some(result as u32);
                 lane_scalars[usize::from(dst)] = None;

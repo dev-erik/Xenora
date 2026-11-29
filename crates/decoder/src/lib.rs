@@ -47,7 +47,57 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 799] = [
+static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 849] = [
+    ("V_CMPX_EQ_I16", EncodingFamily::Vop3),
+    ("V_CMPX_EQ_U16", EncodingFamily::Vop3),
+    ("V_CMPX_EQ_U64", EncodingFamily::Vop3),
+    ("V_CMPX_F_U64", EncodingFamily::Vop3),
+    ("V_CMPX_GE_I16", EncodingFamily::Vop3),
+    ("V_CMPX_GE_U16", EncodingFamily::Vop3),
+    ("V_CMPX_GE_U64", EncodingFamily::Vop3),
+    ("V_CMPX_GT_I16", EncodingFamily::Vop3),
+    ("V_CMPX_GT_U16", EncodingFamily::Vop3),
+    ("V_CMPX_GT_U64", EncodingFamily::Vop3),
+    ("V_CMPX_LE_I16", EncodingFamily::Vop3),
+    ("V_CMPX_LE_U16", EncodingFamily::Vop3),
+    ("V_CMPX_LE_U64", EncodingFamily::Vop3),
+    ("V_CMPX_LT_I16", EncodingFamily::Vop3),
+    ("V_CMPX_LT_U16", EncodingFamily::Vop3),
+    ("V_CMPX_LT_U64", EncodingFamily::Vop3),
+    ("V_CMPX_NE_I16", EncodingFamily::Vop3),
+    ("V_CMPX_NE_U16", EncodingFamily::Vop3),
+    ("V_CMPX_NE_U64", EncodingFamily::Vop3),
+    ("V_CMPX_T_U64", EncodingFamily::Vop3),
+    ("V_CMPX_EQ_I16", EncodingFamily::Vopc),
+    ("V_CMPX_EQ_U16", EncodingFamily::Vopc),
+    ("V_CMPX_EQ_U64", EncodingFamily::Vopc),
+    ("V_CMPX_F_U64", EncodingFamily::Vopc),
+    ("V_CMPX_GE_I16", EncodingFamily::Vopc),
+    ("V_CMPX_GE_U16", EncodingFamily::Vopc),
+    ("V_CMPX_GE_U64", EncodingFamily::Vopc),
+    ("V_CMPX_GT_I16", EncodingFamily::Vopc),
+    ("V_CMPX_GT_U16", EncodingFamily::Vopc),
+    ("V_CMPX_GT_U64", EncodingFamily::Vopc),
+    ("V_CMPX_LE_I16", EncodingFamily::Vopc),
+    ("V_CMPX_LE_U16", EncodingFamily::Vopc),
+    ("V_CMPX_LE_U64", EncodingFamily::Vopc),
+    ("V_CMPX_LT_I16", EncodingFamily::Vopc),
+    ("V_CMPX_LT_U16", EncodingFamily::Vopc),
+    ("V_CMPX_LT_U64", EncodingFamily::Vopc),
+    ("V_CMPX_NE_I16", EncodingFamily::Vopc),
+    ("V_CMPX_NE_U16", EncodingFamily::Vopc),
+    ("V_CMPX_NE_U64", EncodingFamily::Vopc),
+    ("V_CMPX_T_U64", EncodingFamily::Vopc),
+    ("S_ANDN1_WREXEC_B32", EncodingFamily::Sop1),
+    ("S_ANDN1_WREXEC_B64", EncodingFamily::Sop1),
+    ("S_ANDN2_WREXEC_B32", EncodingFamily::Sop1),
+    ("S_ANDN2_WREXEC_B64", EncodingFamily::Sop1),
+    ("S_QUADMASK_B32", EncodingFamily::Sop1),
+    ("S_QUADMASK_B64", EncodingFamily::Sop1),
+    ("V_ADD_CO_CI_U32", EncodingFamily::Vop2),
+    ("V_CNDMASK_B32", EncodingFamily::Vop2),
+    ("V_CNDMASK_B32", EncodingFamily::Vop3),
+    ("V_ADD_CO_CI_U32", EncodingFamily::Vop3Sdst),
     ("V_CMPX_CLASS_F64", EncodingFamily::Vop3),
     ("V_CMPX_EQ_F64", EncodingFamily::Vop3),
     ("V_CMPX_EQ_I64", EncodingFamily::Vop3),
@@ -1082,6 +1132,51 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
                 src0,
                 src1,
                 wide: compare_wide,
+            },
+            len,
+        ));
+    }
+    // Bounded mask forms: canonical e32/e64, fixed VCC, two plain VGPRs.
+    if matches!(first >> 25, 1 | 40) || matches!(first >> 16, 0xd501 | 0xd528) {
+        let wide = first >> 26 == 53;
+        let add = if wide {
+            first >> 16 == 0xd528
+        } else {
+            first >> 25 == 40
+        };
+        let (dst, a, b, len) = if wide {
+            let tail = bytes
+                .get(4..8)
+                .ok_or_else(|| unsupported("vector mask", "truncated e64"))?;
+            let fields = u32::from_le_bytes(tail.try_into().unwrap());
+            if (first >> 8) & 255 != if add { 106 } else { 0 }
+                || fields >> 27 != 0
+                || (fields >> 18) & 511 != 106
+            {
+                return Err(unsupported(
+                    "vector mask",
+                    "requires fixed VCC and no modifiers",
+                ));
+            }
+            (first as u8, fields & 511, (fields >> 9) & 511, 8)
+        } else {
+            (
+                ((first >> 17) & 255) as u8,
+                first & 511,
+                256 + ((first >> 9) & 255),
+                4,
+            )
+        };
+        if a < 256 || b < 256 {
+            return Err(unsupported("vector mask", "requires plain VGPR sources"));
+        }
+        return Ok((
+            Instruction::VectorMask {
+                add,
+                wide,
+                dst,
+                src0: a as u8,
+                src1: b as u8,
             },
             len,
         ));

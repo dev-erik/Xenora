@@ -281,6 +281,13 @@ enum Op {
         data: Value,
         old: Value,
     },
+    // part 0 selects, part 1 sums, part 2 computes the carry bit.
+    MaskArithmetic {
+        part: u8,
+        a: Value,
+        b: Value,
+        vcc: u64,
+    },
     Constant(u32),
     Binary(Binary, Value, Value),
     Unary(VectorUnaryOp, Value),
@@ -344,6 +351,7 @@ impl Op {
                 GatherSelection::Table(_) => vec![source],
             },
             Self::Load(_) | Self::Constant(_) | Self::ScalarBranch { .. } => Vec::new(),
+            Self::MaskArithmetic { a, b, .. } => vec![a, b],
             Self::Binary(_, left, right) => vec![left, right],
             Self::ReadLane { source, selector } => vec![source, selector],
             Self::WriteLane {
@@ -417,6 +425,15 @@ impl Op {
                     Some(BufferLoadKind::Sshort) => {
                         format!("(({word} & 0xffffu) ^ 0x8000u) - 0x8000u")
                     }
+                }
+            }
+            Self::MaskArithmetic { part, a, b, vcc } => {
+                let (a, b) = (name(a), name(b));
+                let bit = mask_test(vcc, lane, wave);
+                match part {
+                    0 => format!("(({bit}) ? ({b}) : ({a}))"),
+                    1 => format!("(({a}) + ({b}) + uint({bit}))"),
+                    _ => format!("uint((ulong({a}) + ulong({b}) + ulong({bit})) > 0xfffffffful)"),
                 }
             }
             Self::Constant(value) => format!("0x{value:08x}u"),
@@ -1947,7 +1964,8 @@ pub fn compile_with_wave_config(
         let dest = Value(index);
         uniform.push(match operation {
             Op::Constant(_) | Op::LaneMask { .. } | Op::ReadLane { .. } => true,
-            Op::DivisionPart(367 | 368, _, _)
+            Op::MaskArithmetic { .. }
+            | Op::DivisionPart(367 | 368, _, _)
             | Op::Load(_)
             | Op::Gather { .. }
             | Op::Scatter { .. }
@@ -2005,6 +2023,18 @@ pub fn compile_with_wave_config(
                 format!(
                     "uint {dest} = {};",
                     operation.expression(&thread, "index", "", config.size)
+                ),
+            ),
+            Op::MaskArithmetic { part, .. } => (
+                format!("{dest} = mask.arithmetic.{part}"),
+                format!(
+                    "uint {dest} = {};",
+                    operation.expression(
+                        &thread,
+                        "index",
+                        &format!("(index & {}u)", config.size.lanes() - 1),
+                        config.size
+                    )
                 ),
             ),
             Op::Constant(value) => (
@@ -2587,7 +2617,8 @@ fn lift(
         let offset = instruction.offset;
         let reason = match instruction.instruction {
             Instruction::ScalarMask { op, .. }
-                if !matches!(op.opcode(), 9 | 10) && op.is_64() != (wave == WaveSize::Wave64) =>
+                if !matches!(op.opcode(), 9 | 10 | 44 | 45)
+                    && op.is_64() != (wave == WaveSize::Wave64) =>
             {
                 "SAVEEXEC operand width must match the configured wave width"
             }
@@ -2902,6 +2933,71 @@ fn lift(
             other => other,
         };
         let (dest, operation) = match normalized {
+            Instruction::VectorMask {
+                add,
+                dst,
+                src0,
+                src1,
+                ..
+            } => {
+                // This bounded contract accepts only compile-time EXEC/VCC inputs.
+                // Carry output remains a runtime mask, available to existing readers.
+                let mut vcc = u64::from(read_scalar(ScalarSource::Register(106))?);
+                if wave == WaveSize::Wave64 {
+                    vcc |= u64::from(read_scalar(ScalarSource::Register(107))?) << 32;
+                }
+                if exec == 0 {
+                    if add {
+                        scalars[106] = Some(0);
+                        scalars[107] = if wave == WaveSize::Wave64 {
+                            Some(0)
+                        } else {
+                            None
+                        };
+                        lane_scalars[106] = None;
+                        lane_scalars[107] = None;
+                    }
+                    continue;
+                }
+                let (a, b) = (read(src0)?, read(src1)?);
+                if add {
+                    let carry = Value(operations.len());
+                    operations.push((offset, Op::MaskArithmetic { part: 2, a, b, vcc }));
+                    facts.push(KnownBits::UNKNOWN);
+                    let zero = constant(&mut operations, &mut facts, offset, 0);
+                    for half in 0..if wave == WaveSize::Wave64 { 2 } else { 1 } {
+                        let value = Value(operations.len());
+                        operations.push((
+                            offset,
+                            Op::LaneMask {
+                                op: TypedVectorCompareOp::from_opcode(197).unwrap(),
+                                src0: carry,
+                                src1: zero,
+                                src0_hi: None,
+                                src1_hi: None,
+                                exec,
+                                half: half * 32,
+                            },
+                        ));
+                        facts.push(KnownBits::UNKNOWN);
+                        scalars[106 + half as usize] = None;
+                        lane_scalars[106 + half as usize] = Some(value);
+                    }
+                    if wave == WaveSize::Wave32 {
+                        scalars[107] = None;
+                        lane_scalars[107] = None;
+                    }
+                }
+                (
+                    Some(dst),
+                    Op::MaskArithmetic {
+                        part: u8::from(add),
+                        a,
+                        b,
+                        vcc,
+                    },
+                )
+            }
             Instruction::DsPermuteB32 {
                 dst,
                 addr,
@@ -3535,7 +3631,7 @@ fn lift(
                     scalars[usize::from(dst + 1)] = Some((destination >> 32) as u32);
                     lane_scalars[usize::from(dst + 1)] = None;
                 }
-                if !matches!(op.opcode(), 9 | 10) {
+                if !matches!(op.opcode(), 9 | 10 | 44 | 45) {
                     scalars[126] = Some(new_exec as u32);
                     lane_scalars[126] = None;
                     if wave == WaveSize::Wave64 {

@@ -10,6 +10,13 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Added 50 bounded integer CMPX, scalar QUADMASK/WREXEC and vector
+  select/add-with-carry forms. Integer comparisons preserve inactive lanes;
+  select/add accepts static input masks and exposes runtime carry output.
+  Broader operands, dynamic mask consumers and graphics remain unsupported.
+  S3.3 reaches 412/419 (7 remaining), overall 925/1465 (540 remaining).
+  Independent acceptance remains pending; local validation is recorded in
+  the integer EXEC and mask-completion checkpoint.
 - Added 50 bounded F64/I64 CMPX and CLASS_F64 forms in e32/e64 encodings.
   Consecutive VGPR pairs support odd starts and overlaps, with explicit
   overflow/readiness checks; CLASS consumes a single-word mask. F64 uses

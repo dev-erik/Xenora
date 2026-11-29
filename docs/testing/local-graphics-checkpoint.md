@@ -3102,3 +3102,57 @@ oracle additions (`artifacts/comparison-exec-wide-clippy.log`). Formatting,
 diff whitespace and generated status/semantic/checklist checks passed.
 Read-only review found no remaining actionable finding after the fixes;
 independent acceptance remains a separate gate.
+
+## Stage 3.3: integer EXEC and mask completion
+
+29 November 2026. Added exactly 50 bounded forms: 40 I16/U16/U64 CMPX
+forms in e32/e64, six scalar QUADMASK/WREXEC forms, and CNDMASK_B32 plus
+ADD_CO_CI_U32 in e32/e64. S3.3 reaches 412/419 (seven undecoded);
+overall decoder coverage reaches 925/1465 (540 undecoded).
+See the [operand and mask contract](../shaders/vector-compare.md#current-contract-integer-exec-and-mask-completion).
+These are implementation counts, not compatibility or independent acceptance.
+
+The integer suite covers all 40 forms in both full wave modes and partial
+Wave32: 490 compiled shader cases, 712 successful native dispatches (222 full
+Wave32, 268 full Wave64, 222 partial Wave32). It checks signed/unsigned
+boundaries, discarded upper halfwords, U64 odd and overlapping pairs, incoming
+empty/sparse masks, chained CMPX, inactive sentinels, and preserved VCC/SCC.
+Its independent host oracle also sweeps all 65,536 low-halfword patterns with
+upper-word noise. Six reference/matrix tests and the native test passed.
+
+The ten mask forms passed 2,062 native dispatches: 672 scalar, 1,380 full-wave
+vector and ten partial Wave32 cases. Scalar cases observe destinations, EXEC,
+SCC and preserved VCC, including aliases. Vector cases cover carry boundaries,
+source/destination aliases, both SCC values and inactive-lane retention.
+Partial-wave cases check values and carry/VCC output; partial SCC/EXEC
+preservation and aliased destinations are not separately covered by that matrix.
+All four Metal API/shader validation flags were enabled. Both native targets
+passed with zero ignored tests: 2,774 dispatches total.
+
+Exact LLVM and independent bytecode checks passed 47 tests, including 2,193
+three-way comparisons across 901 fixture forms. A separate 12-case LLVM matrix
+covers the new vector operations, operand aliases and high register numbers.
+Former rejection probes now use still-unsupported operands or reserved opcodes;
+newly implemented forms are no longer expected to fail.
+
+LOW-effort read-only code review found no production blocker. Local tests and
+review do not replace the independent acceptance process. Graphics, dynamic
+select/add input masks, broader operands and reconvergence remain unsupported.
+No Xbox hardware equivalence or commercial-game execution is claimed.
+
+Reproduce with `./scripts/validate-comparisons.sh`, which now includes both
+`comparison_exec_integer` and `mask_completion` CPU/LLVM/native targets.
+Targeted logs: `artifacts/s33-next50-metal.log` and
+`artifacts/s33-next50-decoder-mask-fix.log`. Combined and workspace logs are
+`artifacts/s33-next50-integrated.log` and `artifacts/s33-next50-workspace.log`.
+
+The combined comparison validation script passed (263 test passes across its
+CPU, LLVM and native invocations). Twelve CPU-phase ignores were not counted
+as GPU evidence; the script subsequently ran the native targets explicitly.
+Fixture reconstruction and generated status/semantic/checklist checks passed.
+The workspace SOP1 rejection inventory was also updated for the six supported
+mask forms, retaining explicit reserved-source rejection cases for each.
+
+The final workspace regression passed 2005 tests with zero failures and
+271 ignored tests; ignored tests are not native verification. Strict workspace
+all-target/all-feature Clippy, formatting, claims and dependency audits passed.
