@@ -138,7 +138,7 @@ impl MemoryOp {
     }
 }
 
-/// Bounded integer atomic identity; GLC return selection belongs to the instruction.
+/// Validated atomic identity; GLC return selection belongs to the instruction.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AtomicMemoryOp {
     space: MemorySpace,
@@ -147,7 +147,7 @@ pub struct AtomicMemoryOp {
 impl AtomicMemoryOp {
     pub const fn from_opcode(space: MemorySpace, opcode: u8) -> Option<Self> {
         if matches!(space, MemorySpace::Flat | MemorySpace::Global)
-            && (matches!(opcode,48..=51 | 53..=61 | 80..=83 | 85..=93)
+            && (matches!(opcode,48..=51 | 53..=64 | 80..=83 | 85..=96)
                 || (matches!(space, MemorySpace::Global) && opcode == 52))
         {
             Some(Self { space, opcode })
@@ -165,7 +165,7 @@ impl AtomicMemoryOp {
         if self.opcode >= 80 { 2 } else { 1 }
     }
     pub const fn data_words(self) -> u8 {
-        if matches!(self.opcode, 49 | 81) {
+        if matches!(self.opcode, 49 | 62 | 81 | 94) {
             self.words() * 2
         } else {
             self.words()
@@ -226,6 +226,18 @@ impl AtomicMemoryOp {
             (MemorySpace::Global, 91) => "global_atomic_xor_x2",
             (MemorySpace::Global, 92) => "global_atomic_inc_x2",
             (MemorySpace::Global, 93) => "global_atomic_dec_x2",
+            (MemorySpace::Global, 62) => "global_atomic_fcmpswap",
+            (MemorySpace::Global, 63) => "global_atomic_fmin",
+            (MemorySpace::Global, 64) => "global_atomic_fmax",
+            (MemorySpace::Global, 94) => "global_atomic_fcmpswap_x2",
+            (MemorySpace::Global, 95) => "global_atomic_fmin_x2",
+            (MemorySpace::Global, 96) => "global_atomic_fmax_x2",
+            (MemorySpace::Flat, 62) => "flat_atomic_fcmpswap",
+            (MemorySpace::Flat, 63) => "flat_atomic_fmin",
+            (MemorySpace::Flat, 64) => "flat_atomic_fmax",
+            (MemorySpace::Flat, 94) => "flat_atomic_fcmpswap_x2",
+            (MemorySpace::Flat, 95) => "flat_atomic_fmin_x2",
+            (MemorySpace::Flat, 96) => "flat_atomic_fmax_x2",
             _ => unreachable!(),
         }
     }
@@ -238,7 +250,7 @@ pub struct LocalMemoryOp {
 }
 impl LocalMemoryOp {
     pub const fn from_opcode(opcode: u8) -> Option<Self> {
-        if matches!(opcode, 0..=16 | 20 | 30..=48 | 52 | 54..=60 | 64..=80 | 96..=112 | 118..=120 | 160..=167 | 222..=223 | 254..=255)
+        if matches!(opcode, 0..=21 | 30..=52 | 54..=60 | 64..=83 | 85 | 96..=115 | 118..=120 | 160..=167 | 222..=223 | 254..=255)
         {
             Some(Self { opcode })
         } else {
@@ -252,6 +264,7 @@ impl LocalMemoryOp {
     pub const fn bytes(self) -> u8 {
         match self.opcode {
             20 => 0,
+            85 => 4,
             30 | 57 | 58 | 160 | 162..=165 => 1,
             31 | 59 | 60 | 161 | 166 | 167 => 2,
             64..=120 => 8,
@@ -286,12 +299,12 @@ impl LocalMemoryOp {
         !self.is_read() && !self.is_nop()
     }
     pub const fn returns(self) -> bool {
-        matches!(self.opcode, 32..=48 | 52 | 54..=60 | 96..=112 | 118..=120 | 162..=167 | 254 | 255)
+        matches!(self.opcode, 32..=52 | 54..=60 | 85 | 96..=115 | 118..=120 | 162..=167 | 254 | 255)
     }
     pub const fn uses_data1(self) -> bool {
         matches!(
             self.opcode,
-            12 | 14..=16 | 44 | 46..=48 | 52 | 76 | 78..=80 | 108 | 110..=112
+            12 | 14..=17 | 44 | 46..=49 | 52 | 76 | 78..=81 | 108 | 110..=113
         )
     }
     pub const fn is_dual(self) -> bool {
@@ -412,12 +425,26 @@ impl LocalMemoryOp {
             165 => "ds_read_i8_d16_hi",
             166 => "ds_read_u16_d16",
             167 => "ds_read_u16_d16_hi",
+            17 => "ds_cmpst_f32",
+            18 => "ds_min_f32",
+            19 => "ds_max_f32",
+            21 => "ds_add_f32",
+            49 => "ds_cmpst_rtn_f32",
+            50 => "ds_min_rtn_f32",
+            51 => "ds_max_rtn_f32",
+            81 => "ds_cmpst_f64",
+            82 => "ds_min_f64",
+            83 => "ds_max_f64",
+            85 => "ds_add_rtn_f32",
+            113 => "ds_cmpst_rtn_f64",
+            114 => "ds_min_rtn_f64",
+            115 => "ds_max_rtn_f64",
             _ => unreachable!(),
         }
     }
 }
 
-/// Validated identity for 56 bounded OFFEN MUBUF forms. Descriptor and frame
+/// Validated identity for bounded OFFEN MUBUF forms. Descriptor and frame
 /// admission belong to callers; the six legacy IDXEN forms remain separate.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BufferMemoryOp {
@@ -425,7 +452,7 @@ pub struct BufferMemoryOp {
 }
 impl BufferMemoryOp {
     pub const fn from_opcode(opcode: u8) -> Option<Self> {
-        if matches!(opcode, 0..=15 | 24..=39 | 48..=61 | 80..=83 | 85..=93 | 128..=135) {
+        if matches!(opcode, 0..=15 | 24..=39 | 48..=64 | 80..=83 | 85..=96 | 128..=135) {
             Some(Self { opcode })
         } else {
             None
@@ -438,7 +465,7 @@ impl BufferMemoryOp {
         self.opcode < 8 || matches!(self.opcode, 38 | 39 | 128..=135)
     }
     pub const fn is_atomic(self) -> bool {
-        matches!(self.opcode, 48..=61 | 80..=93)
+        matches!(self.opcode, 48..=64 | 80..=96)
     }
     pub const fn is_store(self) -> bool {
         matches!(self.opcode, 4..=7 | 24..=31 | 39 | 132..=135)
@@ -451,7 +478,7 @@ impl BufferMemoryOp {
         match self.opcode {
             0..=7 => self.opcode % 4 + 1,
             128..=135 => (self.opcode % 4 + 1).div_ceil(2),
-            13 | 29 | 80..=93 => 2,
+            13 | 29 | 80..=96 => 2,
             14 | 30 => 4,
             15 | 31 => 3,
             _ => 1,
@@ -459,7 +486,7 @@ impl BufferMemoryOp {
     }
     /// Complete encoded VDATA span, including both compare-and-swap inputs.
     pub const fn data_words(self) -> u8 {
-        if matches!(self.opcode, 49 | 81) {
+        if matches!(self.opcode, 49 | 62 | 81 | 94) {
             self.words() * 2
         } else {
             self.words()
@@ -554,6 +581,72 @@ impl BufferMemoryOp {
             91 => "buffer_atomic_xor_x2",
             92 => "buffer_atomic_inc_x2",
             93 => "buffer_atomic_dec_x2",
+            62 => "buffer_atomic_fcmpswap",
+            63 => "buffer_atomic_fmin",
+            64 => "buffer_atomic_fmax",
+            94 => "buffer_atomic_fcmpswap_x2",
+            95 => "buffer_atomic_fmin_x2",
+            96 => "buffer_atomic_fmax_x2",
+            _ => unreachable!(),
+        }
+    }
+}
+
+/// Validated 1D image identity. Descriptor formats and memory bounds are caller policy.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ImageMemoryOp {
+    opcode: u8,
+}
+impl ImageMemoryOp {
+    pub const fn from_opcode(opcode: u8) -> Option<Self> {
+        if matches!(opcode, 0..=2 | 9 | 14..=18 | 20..=28) {
+            Some(Self { opcode })
+        } else {
+            None
+        }
+    }
+    pub const fn opcode(self) -> u8 {
+        self.opcode
+    }
+    pub const fn is_atomic(self) -> bool {
+        self.opcode >= 15
+    }
+    pub const fn is_store(self) -> bool {
+        self.opcode == 9
+    }
+    /// Coordinate followed by a mip level; GET_RESINFO instead takes only a mip level.
+    pub const fn has_mip(self) -> bool {
+        matches!(self.opcode, 1 | 9)
+    }
+    /// Result words for mask 1 (CMPSWAP mask 3 also returns one word).
+    /// GET_RESINFO's actual result span is the population count of DMASK.
+    pub const fn words(self) -> u8 {
+        1
+    }
+    /// VDATA source span, or destination span for a mask-1 load.
+    pub const fn data_words(self) -> u8 {
+        if self.opcode == 16 { 2 } else { 1 }
+    }
+    pub const fn mnemonic(self) -> &'static str {
+        match self.opcode {
+            0 => "image_load",
+            1 => "image_load_mip",
+            2 => "image_load_pck",
+            9 => "image_store_mip",
+            14 => "image_get_resinfo",
+            15 => "image_atomic_swap",
+            16 => "image_atomic_cmpswap",
+            17 => "image_atomic_add",
+            18 => "image_atomic_sub",
+            20 => "image_atomic_smin",
+            21 => "image_atomic_umin",
+            22 => "image_atomic_smax",
+            23 => "image_atomic_umax",
+            24 => "image_atomic_and",
+            25 => "image_atomic_or",
+            26 => "image_atomic_xor",
+            27 => "image_atomic_inc",
+            28 => "image_atomic_dec",
             _ => unreachable!(),
         }
     }

@@ -4,11 +4,12 @@ use std::fmt;
 
 pub use xenora_isa::{
     Architecture, AtomicMemoryOp, BufferLoadKind, BufferMemoryOp, CompareRelation, ExportTarget,
-    Instruction, InterpolationPhase, LocalMemoryOp, MemoryOp, MemorySpace, PackedBinaryOp,
-    ScalarAluOp, ScalarCompareOp, ScalarMaskOp, ScalarMemoryOp, ScalarSource, ScalarUnaryOp,
-    TypedBufferMemoryOp, TypedVectorCompareOp, VectorAluOp, VectorBinaryOp, VectorBitBinaryOp,
-    VectorClampOp, VectorCompareOp, VectorMadSadOp, VectorMaskOp, VectorProductOp, VectorSource,
-    VectorTernaryOp, VectorUnaryOp, wide_input_pair, wide_output_pair,
+    ImageMemoryOp, Instruction, InterpolationPhase, LocalMemoryOp, MemoryOp, MemorySpace,
+    PackedBinaryOp, ScalarAluOp, ScalarCompareOp, ScalarMaskOp, ScalarMemoryOp, ScalarSource,
+    ScalarUnaryOp, TypedBufferMemoryOp, TypedVectorCompareOp, VectorAluOp, VectorBinaryOp,
+    VectorBitBinaryOp, VectorClampOp, VectorCompareOp, VectorMadSadOp, VectorMaskOp,
+    VectorProductOp, VectorSource, VectorTernaryOp, VectorUnaryOp, wide_input_pair,
+    wide_output_pair,
 };
 use xenora_isa::{
     BUFFER_LOAD_DWORD, BUFFER_LOAD_SBYTE, BUFFER_LOAD_SSHORT, BUFFER_LOAD_UBYTE,
@@ -48,7 +49,57 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 1156] = [
+static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 1206] = [
+    ("GLOBAL_ATOMIC_FCMPSWAP", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_FMIN", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_FMAX", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_FCMPSWAP_X2", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_FMIN_X2", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_FMAX_X2", EncodingFamily::Global),
+    ("FLAT_ATOMIC_FCMPSWAP", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_FMIN", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_FMAX", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_FCMPSWAP_X2", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_FMIN_X2", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_FMAX_X2", EncodingFamily::Flat),
+    ("BUFFER_ATOMIC_FCMPSWAP", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_FMIN", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_FMAX", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_FCMPSWAP_X2", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_FMIN_X2", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_FMAX_X2", EncodingFamily::Mubuf),
+    ("DS_CMPST_F32", EncodingFamily::Ds),
+    ("DS_MIN_F32", EncodingFamily::Ds),
+    ("DS_MAX_F32", EncodingFamily::Ds),
+    ("DS_ADD_F32", EncodingFamily::Ds),
+    ("DS_CMPST_RTN_F32", EncodingFamily::Ds),
+    ("DS_MIN_RTN_F32", EncodingFamily::Ds),
+    ("DS_MAX_RTN_F32", EncodingFamily::Ds),
+    ("DS_CMPST_F64", EncodingFamily::Ds),
+    ("DS_MIN_F64", EncodingFamily::Ds),
+    ("DS_MAX_F64", EncodingFamily::Ds),
+    ("DS_ADD_RTN_F32", EncodingFamily::Ds),
+    ("DS_CMPST_RTN_F64", EncodingFamily::Ds),
+    ("DS_MIN_RTN_F64", EncodingFamily::Ds),
+    ("DS_MAX_RTN_F64", EncodingFamily::Ds),
+    ("IMAGE_LOAD", EncodingFamily::Mimg),
+    ("IMAGE_LOAD_MIP", EncodingFamily::Mimg),
+    ("IMAGE_LOAD_PCK", EncodingFamily::Mimg),
+    ("IMAGE_STORE_MIP", EncodingFamily::Mimg),
+    ("IMAGE_GET_RESINFO", EncodingFamily::Mimg),
+    ("IMAGE_ATOMIC_SWAP", EncodingFamily::Mimg),
+    ("IMAGE_ATOMIC_CMPSWAP", EncodingFamily::Mimg),
+    ("IMAGE_ATOMIC_ADD", EncodingFamily::Mimg),
+    ("IMAGE_ATOMIC_SUB", EncodingFamily::Mimg),
+    ("IMAGE_ATOMIC_SMIN", EncodingFamily::Mimg),
+    ("IMAGE_ATOMIC_UMIN", EncodingFamily::Mimg),
+    ("IMAGE_ATOMIC_SMAX", EncodingFamily::Mimg),
+    ("IMAGE_ATOMIC_UMAX", EncodingFamily::Mimg),
+    ("IMAGE_ATOMIC_AND", EncodingFamily::Mimg),
+    ("IMAGE_ATOMIC_OR", EncodingFamily::Mimg),
+    ("IMAGE_ATOMIC_XOR", EncodingFamily::Mimg),
+    ("IMAGE_ATOMIC_INC", EncodingFamily::Mimg),
+    ("IMAGE_ATOMIC_DEC", EncodingFamily::Mimg),
     ("DS_NOP", EncodingFamily::Ds),
     ("BUFFER_ATOMIC_CSUB", EncodingFamily::Mubuf),
     ("BUFFER_LOAD_FORMAT_D16_HI_X", EncodingFamily::Mubuf),
@@ -2727,6 +2778,58 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
             },
             len,
         ));
+    }
+    if first >> 26 == 0b111100 {
+        let opcode = (((first >> 18) & 127) | ((first & 1) << 7)) as u8;
+        if let Some(op) = ImageMemoryOp::from_opcode(opcode) {
+            let second = word(bytes, 8)?;
+            let dmask = ((first >> 8) & 15) as u8;
+            let returning = first & (1 << 13) != 0;
+            let valid_mask = match opcode {
+                14 => matches!(dmask, 1 | 15),
+                16 => dmask == 3,
+                _ => dmask == 1,
+            };
+            if first & 0x0203_d0fe != 0
+                || second & 0xffe0_0000 != 0
+                || !valid_mask
+                || (returning && !op.is_atomic())
+            {
+                return Err(unsupported(
+                    op.mnemonic(),
+                    "expected DIM1D, canonical mask and zero modifiers except atomic GLC",
+                ));
+            }
+            let address = second as u8;
+            let data = (second >> 8) as u8;
+            let resource = (((second >> 16) & 31) * 4) as u8;
+            let words = if opcode == 14 {
+                dmask.count_ones() as u8
+            } else {
+                op.data_words()
+            };
+            if (op.has_mip() && address == 255)
+                || u16::from(data) + u16::from(words) > 256
+                || !resource.is_multiple_of(8)
+                || resource > 96
+            {
+                return Err(unsupported(
+                    op.mnemonic(),
+                    "image operand span exceeds normal registers or descriptor alignment",
+                ));
+            }
+            return Ok((
+                Instruction::ImageMemory {
+                    op,
+                    address,
+                    data,
+                    resource,
+                    dmask,
+                    returning,
+                },
+                8,
+            ));
+        }
     }
     if IMAGE_STORE.matches(first) {
         let len = IMAGE_STORE.byte_len();

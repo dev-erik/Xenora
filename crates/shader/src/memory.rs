@@ -19,6 +19,43 @@ pub(super) fn compile(
     code: &[u8],
     config: WaveConfig,
 ) -> Result<CompiledShader, CompileError> {
+    use crate::memory_guard::{Operation, Step};
+    let float_mode = decoded.iter().any(|i| match i.instruction {
+        Instruction::AtomicMemory { op, .. } => matches!(op.opcode(),62..=64|94..=96),
+        Instruction::BufferMemory { op, .. } => matches!(op.opcode(),62..=64|94..=96),
+        Instruction::LocalMemory { op, .. } => {
+            matches!(op.opcode(),17..=19|21|49..=51|81..=83|85|113..=115)
+        }
+        _ => false,
+    });
+    let mut guard = Vec::new();
+    if float_mode {
+        for i in decoded {
+            let allowed = match i.instruction {
+                Instruction::MoveB32 { src, .. } => !matches!(src, VectorSource::Scalar(_)),
+                Instruction::Memory { op, .. } => matches!(op.opcode(),12..=15|28..=31),
+                Instruction::BufferMemory { op, .. } => {
+                    matches!(op.opcode(),12..=15|28..=31|62..=64|94..=96)
+                }
+                Instruction::AtomicMemory { op, .. } => matches!(op.opcode(),62..=64|94..=96),
+                Instruction::LocalMemory { op, .. } => {
+                    matches!(op.opcode(),13|54|77|118|17..=19|21|49..=51|81..=83|85|113..=115)
+                }
+                Instruction::WaitLoad
+                | Instruction::WaitVmcnt
+                | Instruction::WaitStore
+                | Instruction::WaitLgkm
+                | Instruction::EndProgram => true,
+                _ => false,
+            };
+            if !allowed {
+                return Err(CompileError::Verify {
+                    offset: i.offset,
+                    reason: "floating memory permits only raw word transfers, plain moves, waits and floating updates",
+                });
+            }
+        }
+    }
     let large_local = decoded
         .iter()
         .any(|i| matches!(i.instruction, Instruction::LocalMemory { op, .. } if op.is_stride64()));
@@ -78,6 +115,30 @@ pub(super) fn compile(
         || matches!(i.instruction, Instruction::AtomicMemory { .. })) {
         return Err(CompileError::Verify { offset:i.offset, reason:"scalar frame permits only readonly scalar loads and private GLOBAL transfers" });
     }
+    let image_mode = decoded
+        .iter()
+        .any(|i| matches!(i.instruction, Instruction::ImageMemory { .. }));
+    if image_mode
+        && let Some(i) = decoded.iter().find(|i| {
+            matches!(
+                i.instruction,
+                Instruction::Memory { .. }
+                    | Instruction::AtomicMemory { .. }
+                    | Instruction::LocalMemory { .. }
+                    | Instruction::BufferMemory { .. }
+                    | Instruction::TypedBufferMemory { .. }
+                    | Instruction::ScalarMemory { .. }
+                    | Instruction::BufferLoadDword { .. }
+                    | Instruction::BufferLoadNarrow { .. }
+                    | Instruction::BufferStoreDword { .. }
+            )
+        })
+    {
+        return Err(CompileError::Verify {
+            offset: i.offset,
+            reason: "image frames cannot mix other memory contracts",
+        });
+    }
     let mut small_cells = [false; 16];
     // Nonzero masks identify only the defined halves of formatted D16 results.
     let mut partial_halves = [0u8; 256];
@@ -134,6 +195,122 @@ pub(super) fn compile(
             }
         };
         let mut statement = String::new();
+        if let Instruction::ImageMemory {
+            op,
+            address,
+            data,
+            resource,
+            dmask,
+            returning,
+        } = line.instruction
+        {
+            if pending.is_some() {
+                return Err(error("image operation requires prior transfer completion"));
+            }
+            let opcode = op.opcode();
+            let info = opcode == 14;
+            let store = opcode == 9;
+            let atomic = matches!(opcode,15..=18|20..=28);
+            if resource != 0
+                || address != 2
+                || (!info && dmask != if opcode == 16 { 3 } else { 1 })
+                || (info && dmask != 1)
+            {
+                return Err(error(
+                    "image requires fixed R32_UINT 1D descriptor, v2 coordinate and matching mask",
+                ));
+            }
+            read(2)?;
+            let coordinate =
+                known[2].ok_or_else(|| error("image coordinate must be statically known"))?;
+            if (info && coordinate != 0) || (!info && coordinate >= 16) {
+                return Err(error("image coordinate or mip outside fixed resource"));
+            }
+            if matches!(opcode, 1 | 9) {
+                read(3)?;
+                if known[3] != Some(0) {
+                    return Err(error("image mip must be statically zero"));
+                }
+            }
+            let first = usize::from(data);
+            let words = 1;
+            let sources = if opcode == 16 { 2 } else { 1 };
+            if first < 3 || first + words.max(if atomic { sources } else { 1 }) > 256 {
+                return Err(error("image data span outside data VGPRs"));
+            }
+            if store || atomic {
+                for r in first..first + sources {
+                    read(r)?;
+                }
+            }
+            let position = coordinate as usize * 4;
+            statement.push_str("{\n");
+            if info {
+                let _ = writeln!(statement, "v[{first}] = 16u;");
+            } else {
+                let _ = writeln!(
+                    statement,
+                    "uint before = uint(memory[{position}]) | (uint(memory[{}])<<8u) | (uint(memory[{}])<<16u) | (uint(memory[{}])<<24u);",
+                    position + 1,
+                    position + 2,
+                    position + 3
+                );
+                if store || atomic {
+                    let _ = writeln!(statement, "uint source = v[{first}];");
+                    if opcode == 16 {
+                        let _ = writeln!(statement, "uint compare = v[{}];", first + 1);
+                    }
+                    let expr = match opcode {
+                        9 | 15 => "source",
+                        16 => "before == compare ? source : before",
+                        17 => "before + source",
+                        18 => "before - source",
+                        20 => "as_type<int>(source) < as_type<int>(before) ? source : before",
+                        21 => "min(source,before)",
+                        22 => "as_type<int>(source) > as_type<int>(before) ? source : before",
+                        23 => "max(source,before)",
+                        24 => "before & source",
+                        25 => "before | source",
+                        26 => "before ^ source",
+                        27 => "before >= source ? 0u : before + 1u",
+                        28 => "before == 0u || before > source ? source : before - 1u",
+                        _ => return Err(error("image operation outside bounded contract")),
+                    };
+                    let _ = writeln!(statement, "uint after = {expr};");
+                    for b in 0..4 {
+                        let _ = writeln!(
+                            statement,
+                            "memory[{}] = uchar(after >> {}u);",
+                            position + b,
+                            b * 8
+                        );
+                    }
+                }
+                if !store && (!atomic || returning) {
+                    let _ = writeln!(statement, "v[{first}] = before;");
+                }
+            }
+            let result = !store && (!atomic || returning);
+            if result {
+                for r in first..first + words {
+                    ready[r] = false;
+                    known[r] = None;
+                    partial_halves[r] = 0;
+                }
+            }
+            pending = Some(Pending {
+                scalar: false,
+                first,
+                words: if result { words } else { 0 },
+                vm: result,
+                vs: !result,
+                lgkm: false,
+            });
+            statement.push_str("}\n");
+            let _ = writeln!(ir, "{line}");
+            append_msl(&mut msl, &statement)?;
+            continue;
+        }
         // Typed formats override the descriptor format; only matching UINT32
         // components are admitted. Keep original fields in the disassembly.
         let instruction = if let Instruction::TypedBufferMemory {
@@ -362,6 +539,9 @@ pub(super) fn compile(
                 partial_halves[dst] = 0;
                 ready[dst] = true;
                 known[dst] = value;
+                if float_mode {
+                    guard.push(Step::Move { dst, src });
+                }
             }
             Instruction::ScalarMemory {
                 op,
@@ -440,6 +620,14 @@ pub(super) fn compile(
                 let position = local as usize + if scratch { 64 } else { 0 };
                 let first = usize::from(data);
                 let words = usize::from(op.words());
+                if float_mode {
+                    guard.push(Step::Transfer {
+                        word: position / 4,
+                        register: first,
+                        words,
+                        store: op.is_store(),
+                    });
+                }
                 if first < 3 || first + words > 256 {
                     return Err(error(
                         "memory data span overlaps reserved registers or exceeds VGPRs",
@@ -553,6 +741,34 @@ pub(super) fn compile(
                     }
                 }
                 let reading = op.is_read();
+                if float_mode {
+                    let operation = match op.opcode() {
+                        17 | 49 | 81 | 113 => Some(Operation::CompareStore),
+                        18 | 50 | 82 | 114 => Some(Operation::Min),
+                        19 | 51 | 83 | 115 => Some(Operation::Max),
+                        21 | 85 => Some(Operation::Add),
+                        _ => None,
+                    };
+                    if let Some(operation) = operation {
+                        let cmp = matches!(operation, Operation::CompareStore);
+                        guard.push(Step::Float {
+                            word: positions[0] as usize / 4,
+                            source: usize::from(if cmp { data1 } else { data }),
+                            compare: cmp.then_some(usize::from(data)),
+                            dst: dst.map(usize::from),
+                            wide: bytes == 8,
+                            operation,
+                        });
+                    } else {
+                        guard.push(Step::Transfer {
+                            word: positions[0] as usize / 4,
+                            register: usize::from(if reading { dst.unwrap() } else { data }),
+                            words,
+                            store: !reading,
+                        });
+                    }
+                }
+
                 let span = |r: u8, n: usize| -> Result<(), CompileError> {
                     if r < 3 || usize::from(r) + n > 256 {
                         Err(error(
@@ -681,6 +897,19 @@ pub(super) fn compile(
                             12 => "(before0 & ~source0) | source1",
                             13 => "source0",
                             16 => "before0 == source0 ? source1 : before0",
+                            17 => "before0 == source0 ? source1 : before0",
+                            18 if bytes == 8 => {
+                                "xenora_memory_lt64(source0,before0) ? source0 : before0"
+                            }
+                            18 => "xenora_memory_lt32(source0,before0) ? source0 : before0",
+                            19 if bytes == 8 => {
+                                "xenora_memory_lt64(before0,source0) ? source0 : before0"
+                            }
+                            19 => "xenora_memory_lt32(before0,source0) ? source0 : before0",
+                            21 => {
+                                "as_type<uint>(as_type<float>(before0) + as_type<float>(source0))"
+                            }
+
                             20 => "before0 >= source0 ? before0 - source0 : before0 + source1",
                             _ => return Err(error("unsupported local operation")),
                         }
@@ -802,6 +1031,22 @@ pub(super) fn compile(
                 );
                 let opcode = op.opcode();
                 let operation = if opcode >= 80 { opcode - 32 } else { opcode };
+                if float_mode {
+                    guard.push(Step::Float {
+                        word: position as usize / 4,
+                        source: first,
+                        compare: (operation == 62).then_some(first + words),
+                        dst: dst.map(usize::from),
+                        wide: words == 2,
+                        operation: match operation {
+                            62 => Operation::CompareStore,
+                            63 => Operation::Min,
+                            64 => Operation::Max,
+                            _ => return Err(error("nonfloating atomic in numerical profile")),
+                        },
+                    });
+                }
+
                 let expression = match operation {
                     48 => "source",
                     49 => {
@@ -826,6 +1071,19 @@ pub(super) fn compile(
                     59 => "before ^ source",
                     60 => "before >= source ? 0u : before + 1u",
                     61 => "before == 0u || before > source ? source : before - 1u",
+                    62 => {
+                        let _ = writeln!(statement, "{ty} compare = {};", source(first + words));
+                        if words == 2 {
+                            "xenora_memory_eq64(before, compare) ? source : before"
+                        } else {
+                            "xenora_memory_eq32(before, compare) ? source : before"
+                        }
+                    }
+                    63 if words == 2 => "xenora_memory_lt64(source, before) ? source : before",
+                    63 => "xenora_memory_lt32(source, before) ? source : before",
+                    64 if words == 2 => "xenora_memory_lt64(before, source) ? source : before",
+                    64 => "xenora_memory_lt32(before, source) ? source : before",
+
                     _ => return Err(error("unsupported atomic operation")),
                 };
                 let _ = writeln!(statement, "{ty} after = {expression};");
@@ -899,9 +1157,29 @@ pub(super) fn compile(
             "for (uint j=0; j<{frame_words}; ++j) output[index+j] = uint(memory[j*4]) | (uint(memory[j*4+1])<<8u) | (uint(memory[j*4+2])<<16u) | (uint(memory[j*4+3])<<24u);\n}}\n"
         ),
     )?;
+    if float_mode {
+        msl = msl.replacen(
+            "using namespace metal;",
+            r#"using namespace metal;
+inline bool xenora_memory_eq32(uint a,uint b) { return a==b; }
+inline bool xenora_memory_eq64(ulong a,ulong b) { return a==b; }
+inline bool xenora_memory_lt32(uint a,uint b) {
+    return ((a^b)&0x80000000u)!=0u ? (a>>31u)!=0u : ((a>>31u)!=0u ? a>b : a<b);
+}
+inline bool xenora_memory_lt64(ulong a,ulong b) {
+    return ((a^b)&0x8000000000000000ul)!=0ul ? (a>>63u)!=0ul : ((a>>63u)!=0ul ? a>b : a<b);
+}
+"#,
+            1,
+        );
+    }
+    if msl.len() > MAX_MSL_BYTES {
+        return Err(replay_error("generated MSL exceeds 64 KiB"));
+    }
     Ok(CompiledShader {
         config,
         frame_words,
+        memory_guard: guard,
         disassembly: decoded.iter().map(|line| format!("{line}\n")).collect(),
         ir,
         msl,

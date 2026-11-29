@@ -13,8 +13,8 @@ mod memory;
 pub mod meta;
 pub mod primitive;
 pub use memory::{
-    AtomicMemoryOp, BufferMemoryOp, LocalMemoryOp, MemoryOp, MemorySpace, ScalarMemoryOp,
-    TypedBufferMemoryOp,
+    AtomicMemoryOp, BufferMemoryOp, ImageMemoryOp, LocalMemoryOp, MemoryOp, MemorySpace,
+    ScalarMemoryOp, TypedBufferMemoryOp,
 };
 mod scalar_mask;
 pub use scalar_mask::ScalarMaskOp;
@@ -1384,6 +1384,15 @@ pub enum Instruction {
         src: u8,
         lane: u8,
     },
+    /// Canonical 1D image operands; resource is an eight-aligned SGPR base.
+    ImageMemory {
+        op: ImageMemoryOp,
+        address: u8,
+        data: u8,
+        resource: u8,
+        dmask: u8,
+        returning: bool,
+    },
     /// Typed buffer operands; FORMAT interpretation is runtime admission policy.
     TypedBufferMemory {
         op: TypedBufferMemoryOp,
@@ -1802,6 +1811,7 @@ impl Instruction {
             Self::ReadFirstLaneB32 { .. } => "v_readfirstlane_b32",
             Self::ReadLaneB32 { .. } => "v_readlane_b32",
             Self::BufferMemory { op, .. } => op.mnemonic(),
+            Self::ImageMemory { op, .. } => op.mnemonic(),
             Self::LocalMemory { op, .. } => op.mnemonic(),
             Self::TypedBufferMemory { op, .. } => op.mnemonic(),
             Self::ScalarMemory { op, .. } => op.mnemonic(),
@@ -1963,6 +1973,43 @@ impl fmt::Display for Instruction {
             Self::WriteLaneB32 { dst, src, lane } => write!(formatter, " v{dst}, {src}, s{lane}"),
             Self::ReadFirstLaneB32 { dst, src } => write!(formatter, " s{dst}, v{src}"),
             Self::ReadLaneB32 { dst, src, lane } => write!(formatter, " s{dst}, v{src}, s{lane}"),
+            Self::ImageMemory {
+                op,
+                address,
+                data,
+                resource,
+                dmask,
+                returning,
+            } => {
+                let words = if op.opcode() == 14 {
+                    dmask.count_ones() as u8
+                } else {
+                    op.data_words()
+                };
+                if words == 1 {
+                    write!(formatter, " v{data}")?;
+                } else {
+                    write!(
+                        formatter,
+                        " v[{data}:{}]",
+                        u16::from(data) + u16::from(words) - 1
+                    )?;
+                }
+                if op.has_mip() {
+                    write!(formatter, ", v[{address}:{}]", u16::from(address) + 1)?;
+                } else {
+                    write!(formatter, ", v{address}")?;
+                }
+                write!(
+                    formatter,
+                    ", s[{resource}:{}] dmask:0x{dmask:x} dim:SQ_RSRC_IMG_1D",
+                    u16::from(resource) + 7
+                )?;
+                if returning {
+                    write!(formatter, " glc")?;
+                }
+                Ok(())
+            }
             Self::BufferMemory {
                 op,
                 address,

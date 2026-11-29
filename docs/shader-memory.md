@@ -1,8 +1,8 @@
 # Bounded shader byte memory
 
-The first six S3.5 batches add 300 desktop gfx1030 encoding forms: 49 GLOBAL,
-48 FLAT, 22 SCRATCH, 94 local-memory, 61 buffer, 16 typed-buffer and ten scalar
-load forms. This is an executable synthetic compute contract, not general guest
+The first seven S3.5 batches add 350 desktop gfx1030 encoding forms: 55 GLOBAL,
+54 FLAT, 22 SCRATCH, 108 local-memory, 67 buffer, 16 typed-buffer, ten scalar
+load and eighteen image forms. This is an executable synthetic compute contract, not general guest
 addressing or Xbox compatibility. Independent semantic acceptance remains pending.
 
 ## Forms
@@ -208,6 +208,54 @@ after LGKM completion. DS_NOP has no memory or register effect and neither
 completes nor creates a pending transfer. These operations do not add shared
 LDS, inter-lane atomics or barriers.
 
+## Finite-normal floating-memory operations
+
+The seventh batch adds F32/F64 compare-swap, minimum and maximum in GLOBAL,
+FLAT and fixed buffers, plus local compare-store/min/max and F32 add, with and
+without returned values. These operations require **finite, normal, nonzero**
+operands; local addition also requires a finite, normal, nonzero result. NaNs,
+infinities, both zeros, subnormals and guest numerical mode changes are outside
+this contract. This restriction avoids inferring unresolved memory-unit
+special-value rules from general vector-ALU rules.
+
+`CompiledShader::validate_input` checks both launch size and the numerical
+contract. The compiled shader retains a private input-checking plan that follows
+moves, raw word loads/stores and floating updates in program order, including
+returned values and operand overlap. `NativeCompute::run_compiled_words` runs
+this check before creating or dispatching the Metal pipeline. The check never
+supplies GPU output. Calling the raw trusted-MSL API bypasses this check and is
+not a supported way to execute these guest programs.
+
+Floating programs compose only with plain vector moves, raw full-word transfers,
+completion waits and their floating updates. Narrow/formatted transfers, other
+atomic kinds, scalar/image operations and control flow reject. Normal comparisons
+preserve the selected input bits; F64 comparisons use integer sign/magnitude
+ordering on Metal. F32 addition uses round-to-nearest-even and rejects inputs or
+results needing the unresolved special-value policy. All accesses still use
+exclusive lane windows: this does not add shared-address atomicity.
+
+## Fixed one-dimensional images
+
+Eighteen new MIMG forms use a synthetic, lane-exclusive **16-texel R32_UINT 1D
+image with one mip level**, occupying the first 64 bytes of the 24-word frame.
+The remaining 32 bytes are preserved. Loads, mip loads, raw packed loads, mip
+stores, resource queries and thirteen integer atomic operations execute on this
+fixed resource. Its MSL representation is the bounded private memory array;
+it does not bind arbitrary host Metal textures or guest descriptors.
+
+Resource s[0:7], dimension 1D, known integer coordinate v2, zero modifiers and
+one-component masks are required. Compare-swap uses mask 3 for its two source
+words and returns the original value in the first word when GLC is set.
+Mip operations take a known zero in v3. Resource queries take mip zero in v2
+and return width 16 (mask 1). Other masks reject at execution admission because
+unused 1D height/depth values are not settled by the available primary evidence. No sampler is used; canonical UNRM is zero.
+
+Image programs compose only with plain moves, waits and these image operations.
+Loads/queries and returning atomics require VM completion; stores and nonreturning
+atomics require VS completion. Complete register spans, source snapshots,
+coordinate bounds, descriptor alignment and pending-result hazards are checked.
+Graphics rejects these forms, including instructions skipped by a branch.
+
 ## Host and guest contract
 
 Except for the explicitly selected larger-local contract, each logical lane consumes and produces **24 u32 words**. Words 0–15 are
@@ -259,10 +307,12 @@ separately from acceptance.
 Remaining work includes general addressing and
 resource descriptors, shared memory, atomics, images, barriers/cache visibility,
 graphics interfaces, composition with arithmetic/control flow and independent
-acceptance. These 300 forms do not close S3.5.
+acceptance. These 350 forms do not close S3.5.
 
 ## Public sources
 
 - [AMD RDNA2 ISA guide](https://www.amd.com/content/dam/amd/en/documents/radeon-tech-docs/instruction-set-architectures/rdna2-shader-instruction-set-architecture.pdf), chapters 9 and 12.18: addressing, transfer widths and half-register behavior.
 - [AMD machine-readable ISA](https://gpuopen.com/machine-readable-isa/): pinned RDNA2 instruction identities/fields in the repository inventory.
 - [LLVM AMDGPU documentation](https://llvm.org/docs/AMDGPUUsage.html): gfx1030 assembler cross-checks and wait-counter context.
+
+- [LLVM DS lowering](https://github.com/llvm/llvm-project/blob/llvmorg-18.1.8/llvm/lib/Target/AMDGPU/DSInstructions.td): ordinary finite F32/F64 min/max ordering and single-source operand mapping, cross-checked with native LLVM output. This does not settle RDNA2 special-value behavior.

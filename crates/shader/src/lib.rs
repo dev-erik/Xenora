@@ -10,6 +10,7 @@ mod fused_extra;
 mod fused_math;
 mod graphics;
 mod memory;
+mod memory_guard;
 mod wide_math;
 pub use graphics::{
     CompiledGraphics, CompiledGraphics4, GraphicsArrayLayer, GraphicsExportType,
@@ -86,12 +87,18 @@ impl std::error::Error for LaunchError {}
 pub struct CompiledShader {
     config: WaveConfig,
     frame_words: usize,
+    memory_guard: Vec<memory_guard::Step>,
     pub disassembly: String,
     pub ir: String,
     pub msl: String,
 }
 
 impl CompiledShader {
+    /// Validate immutable launch metadata and numerical input restrictions.
+    pub fn validate_input(&self, input: &[u32]) -> Result<(), LaunchError> {
+        self.validate_launch(input.len())?;
+        memory_guard::validate(&self.memory_guard, input, self.frame_words)
+    }
     pub fn validate_launch(&self, word_count: usize) -> Result<(), LaunchError> {
         let limit = if self.frame_words == memory::LARGE_LOCAL_FRAME_WORDS {
             128 * self.frame_words
@@ -1908,6 +1915,7 @@ pub fn compile_with_wave_config(
                 | Instruction::BufferMemory { .. }
                 | Instruction::TypedBufferMemory { .. }
                 | Instruction::ScalarMemory { .. }
+                | Instruction::ImageMemory { .. }
         )
     }) {
         return memory::compile(&decoded, bytes, config);
@@ -2260,6 +2268,7 @@ pub fn compile_with_wave_config(
     Ok(CompiledShader {
         config,
         frame_words: 1,
+        memory_guard: Vec::new(),
         disassembly,
         ir,
         msl,

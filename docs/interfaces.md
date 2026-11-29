@@ -2182,3 +2182,15 @@ SGPR destinations, composed with private GLOBAL output transfers. ST64 local
 programs select 264-word frames with a maximum of 128 logical lanes. Other
 compiled programs and raw MSL retain their previous limits. See the
 [complete memory contracts](shader-memory.md#typed-buffers-and-packed-formatted-transfers).
+
+## Floating-memory input admission and fixed images
+
+The [floating-memory contract](shader-memory.md#finite-normal-floating-memory-operations)
+requires `CompiledShader::validate_input`, which combines launch validation with
+an immutable numerical preflight. `NativeCompute::run_compiled_words` invokes it
+before GPU work. Raw MSL entry points retain their trusted-input contract.
+
+The [1D image contract](shader-memory.md#fixed-one-dimensional-images) represents
+16 exclusive R32_UINT texels and one mip per 24-word frame. This synthetic ABI
+is separate from existing graphics texture bindings; arbitrary resources and
+cross-lane sharing remain unsupported.

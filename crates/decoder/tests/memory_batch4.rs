@@ -296,7 +296,7 @@ fn validated_identity_domain_and_operand_properties() {
             old || OPS.iter().any(|f| f.0 == code)
                 || matches!(
                     code,
-                    15 | 20 | 47 | 52 | 56 | 79 | 111 | 120 | 222 | 223 | 254 | 255
+                    15 | 17..=21 | 47 | 49..=52 | 56 | 79 | 81..=83 | 85 | 111 | 113..=115 | 120 | 222 | 223 | 254 | 255
                 ),
             "opcode {code}"
         );
@@ -321,11 +321,6 @@ fn validated_identity_domain_and_operand_properties() {
         assert_eq!(op.high_half(), n.ends_with("_hi"));
         assert_eq!(op.signed(), n.starts_with("ds_read_i"));
     }
-    // Neighboring floating-point forms remain unsupported.
-    for code in [17u8, 18, 19, 49, 50, 51, 81, 82, 83, 113, 114, 115, 168] {
-        assert!(
-            decode(Gfx1030, &raw(code, 2, 0, 0, 0, 0)).is_err(),
-            "opcode {code}"
-        );
-    }
+    // Neighboring unselected form remains unsupported.
+    assert!(decode(Gfx1030, &raw(168, 2, 0, 0, 0, 0)).is_err());
 }

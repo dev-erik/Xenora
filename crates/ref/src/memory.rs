@@ -44,7 +44,7 @@ pub(super) fn decode(bytes: &[u8], offset: usize) -> Result<(Op, usize), Referen
     let second = u32::from_le_bytes(raw[4..].try_into().unwrap());
     let segment = ((first >> 14) & 3) as u8;
     let opcode = ((first >> 18) & 127) as u8;
-    let atomic = matches!(opcode, 48..=61 | 80..=83 | 85..=93);
+    let atomic = matches!(opcode, 48..=64 | 80..=83 | 85..=96);
     if segment == 3 || (segment == 1 && atomic) || (segment == 0 && opcode == 52) {
         return Err(error(offset, "unsupported memory segment"));
     }
@@ -56,7 +56,12 @@ pub(super) fn decode(bytes: &[u8], offset: usize) -> Result<(Op, usize), Referen
     };
     if atomic {
         let words = if opcode >= 80 { 2 } else { 1 };
-        let source_words = words * if matches!(opcode, 49 | 81) { 2 } else { 1 };
+        let source_words = words
+            * if matches!(opcode, 49 | 62 | 81 | 94) {
+                2
+            } else {
+                1
+            };
         let data = (second >> 8) as u8;
         let dst = (first & (1 << 16) != 0).then_some((second >> 24) as u8);
         if first >> 26 != 55
@@ -123,7 +128,7 @@ pub(super) fn decode(bytes: &[u8], offset: usize) -> Result<(Op, usize), Referen
 
 pub(super) fn is_local_opcode(op: u8) -> bool {
     matches!(op, 0..=14 | 16 | 30..=46 | 48 | 54..=55 | 57..=60 |
-        64..=78 | 80 | 96..=110 | 112 | 118..=119 | 160..=167 | 15 | 47 | 56 | 79 | 111 | 120 | 222 | 223 | 254 | 255 | 52 | 20)
+        64..=78 | 80 | 96..=110 | 112 | 118..=119 | 160..=167 | 15 | 47 | 56 | 79 | 111 | 120 | 222 | 223 | 254 | 255 | 52 | 20 | 17..=19 | 21 | 49..=51 | 81..=83 | 85 | 113..=115)
 }
 struct LocalLayout {
     bytes: usize,
@@ -138,6 +143,7 @@ impl LocalLayout {
             bytes: match op {
                 30 | 57 | 58 | 160 | 162..=165 => 1,
                 31 | 59 | 60 | 161 | 166 | 167 => 2,
+                85 => 4,
                 64..=120 => 8,
                 222 | 254 => 12,
                 223 | 255 => 16,
@@ -166,8 +172,12 @@ impl LocalLayout {
                     | 79
                     | 111
                     | 52
+                    | 17
+                    | 49
+                    | 81
+                    | 113
             ),
-            returning: matches!(op, 32..=48 | 54..=60 | 96..=112 | 118 | 119 | 162..=167 | 52 | 120 | 254 | 255),
+            returning: matches!(op, 32..=48 | 54..=60 | 96..=112 | 118 | 119 | 162..=167 | 52 | 120 | 254 | 255 | 49..=51 | 85 | 113..=115),
         }
     }
     fn source_words(&self) -> usize {
@@ -374,6 +384,10 @@ fn issue_local(
         }
         if !layout.reading {
             let value = match opcode {
+                17 | 49 | 81 | 113 => float_value(0, layout.bytes, old, source1, source, offset)?,
+                18 | 50 | 82 | 114 => float_value(1, layout.bytes, old, source, 0, offset)?,
+                19 | 51 | 83 | 115 => float_value(2, layout.bytes, old, source, 0, offset)?,
+                21 | 85 => float_value(3, 4, old, source, 0, offset)?,
                 52 => {
                     if old >= source {
                         old - source
@@ -557,6 +571,51 @@ pub(super) fn execute(
     if !program.last().is_some_and(|i| i.op == Op::End) {
         return Err(error(code.len(), "memory program requires s_endpgm"));
     }
+    let float_program = program.iter().any(|i| match i.op {
+        Op::AtomicMemory { opcode, .. } | Op::BufferMemory { opcode, .. } => {
+            matches!(opcode,62..=64|94..=96)
+        }
+        Op::LocalMemory { opcode, .. } => matches!(opcode,17..=19|21|49..=51|81..=83|85|113..=115),
+        _ => false,
+    });
+    if float_program
+        && program.iter().any(|i| !match i.op {
+            Op::Move(..) | Op::WaitRead | Op::WaitWrite | Op::WaitLgkm | Op::End => true,
+            Op::Memory { opcode, .. } => matches!(opcode,12..=15|28..=31),
+            Op::AtomicMemory { opcode, .. } => matches!(opcode,62..=64|94..=96),
+            Op::BufferMemory { opcode, .. } => matches!(opcode,12..=15|28..=31|62..=64|94..=96),
+            Op::LocalMemory { opcode, .. } => {
+                matches!(opcode,13|77|54|118|17..=19|21|49..=51|81..=83|85|113..=115)
+            }
+            _ => false,
+        })
+    {
+        return Err(error(
+            0,
+            "floating memory program outside preflight operation subset",
+        ));
+    }
+    let image_program = program
+        .iter()
+        .any(|i| matches!(i.op, Op::ImageMemory { .. }));
+    if image_program
+        && program.iter().any(|i| {
+            !matches!(
+                i.op,
+                Op::ImageMemory { .. }
+                    | Op::Move(..)
+                    | Op::WaitRead
+                    | Op::WaitWrite
+                    | Op::WaitLgkm
+                    | Op::End
+            )
+        })
+    {
+        return Err(error(
+            0,
+            "image requires a dedicated fixed-resource program",
+        ));
+    }
     let scalar_program = program
         .iter()
         .any(|i| matches!(i.op, Op::ScalarMemory { .. }));
@@ -604,7 +663,8 @@ pub(super) fn execute(
     }
     for instruction in program {
         match instruction.op {
-            Op::ScalarMemory { .. }
+            Op::ImageMemory { .. }
+            | Op::ScalarMemory { .. }
             | Op::TypedBufferMemory { .. }
             | Op::BufferMemory { .. }
             | Op::Memory { .. }
@@ -654,6 +714,8 @@ pub(super) fn execute(
         let mut small_cells = [false; 16];
         let mut scalars = [None; 106];
         let mut registers = [None; 256];
+        let mut known = [None; 256];
+        known[2] = Some(0);
         // Full definitions live in registers. A partial definition clears that
         // entry, so every ordinary operand read rejects it automatically.
         // D16 stores alone may consult the saved value and defined-bit mask.
@@ -725,7 +787,23 @@ pub(super) fn execute(
                         Source::Immediate(value) => value,
                         Source::Register(register) => read(register, &registers, &pending, offset)?,
                     };
+                    known[usize::from(dst)] = match src {
+                        Source::Immediate(value) => Some(value),
+                        Source::Register(r) => known[usize::from(r)],
+                    };
                     registers[usize::from(dst)] = Some(value);
+                }
+                op @ Op::ImageMemory { data, .. } => {
+                    if pending.is_some() {
+                        return Err(error(offset, "image operation before prior completion"));
+                    }
+                    let transfer = issue_image(op, &registers, &known, &memory, offset)?;
+                    for (r, value) in known.iter_mut().enumerate().skip(usize::from(data)) {
+                        if transfer.blocks(r) {
+                            *value = None;
+                        }
+                    }
+                    pending = Some(transfer);
                 }
                 op @ (Op::BufferMemory { .. } | Op::TypedBufferMemory { .. }) => {
                     if pending.is_some() {
@@ -783,7 +861,12 @@ pub(super) fn execute(
                         return Err(error(offset, "atomic span outside aligned global window"));
                     }
                     let position = position as usize;
-                    let source_words = width / 4 * if matches!(opcode, 49 | 81) { 2 } else { 1 };
+                    let source_words = width / 4
+                        * if matches!(opcode, 49 | 62 | 81 | 94) {
+                            2
+                        } else {
+                            1
+                        };
                     let mut operands = Vec::with_capacity(source_words);
                     for i in 0..source_words {
                         operands.push(read(data + i as u8, &registers, &pending, offset)?);
@@ -797,7 +880,7 @@ pub(super) fn execute(
                         } else {
                             0
                         };
-                    let compare = if matches!(opcode, 49 | 81) {
+                    let compare = if matches!(opcode, 49 | 62 | 81 | 94) {
                         u64::from(operands[width / 4])
                             | if width == 8 {
                                 u64::from(operands[3]) << 32
@@ -809,6 +892,18 @@ pub(super) fn execute(
                     };
                     // Primary guide §12.18: all arithmetic is modulo the transfer width.
                     let value = match opcode {
+                        62..=64 | 94..=96 => float_value(
+                            if opcode >= 94 {
+                                opcode - 94
+                            } else {
+                                opcode - 62
+                            },
+                            width,
+                            old,
+                            source,
+                            compare,
+                            offset,
+                        )?,
                         48 | 80 => source,
                         49 | 81 => {
                             if old == compare {
@@ -1035,7 +1130,7 @@ pub(super) fn execute(
 // RDNA2 §8.1: OFFEN byte offsets, inline-zero SOFFSET, no indexed/swizzled
 // addressing. Encoding admission is separate from the fixed descriptor ABI.
 fn buffer_atomic(op: u8) -> bool {
-    matches!(op, 48..=61 | 80..=83 | 85..=93)
+    matches!(op, 48..=64 | 80..=83 | 85..=96)
 }
 fn buffer_layout(op: u8) -> Option<(usize, bool, bool, Option<u32>)> {
     if matches!(op, 38 | 39 | 128..=135) {
@@ -1074,7 +1169,12 @@ pub(super) fn decode_buffer(bytes: &[u8], offset: usize) -> Result<(Op, usize), 
         return Err(error(offset, "noncanonical buffer fields"));
     }
     let words = if atomic {
-        (if opcode >= 80 { 2 } else { 1 }) * if matches!(opcode, 49 | 81) { 2 } else { 1 }
+        (if opcode >= 80 { 2 } else { 1 })
+            * if matches!(opcode, 49 | 62 | 81 | 94) {
+                2
+            } else {
+                1
+            }
     } else {
         buffer_layout(opcode)
             .ok_or_else(|| error(offset, "unsupported buffer opcode"))?
@@ -1234,7 +1334,12 @@ fn issue_buffer(
         }
     } else if atomic {
         let width = size;
-        let count = width / 4 * if matches!(opcode, 49 | 81) { 2 } else { 1 };
+        let count = width / 4
+            * if matches!(opcode, 49 | 62 | 81 | 94) {
+                2
+            } else {
+                1
+            };
         let operands: Vec<u32> = (0..count)
             .map(|i| read(data + i as u8, registers, &None, offset))
             .collect::<Result<_, _>>()?;
@@ -1249,7 +1354,7 @@ fn issue_buffer(
             };
         // MUBUF compare/swap stores replacement first and comparison second.
         // Capture the entire source span before the in-place return is pending.
-        let compare = if matches!(opcode, 49 | 81) {
+        let compare = if matches!(opcode, 49 | 62 | 81 | 94) {
             u64::from(operands[width / 4])
                 | if width == 8 {
                     u64::from(operands[3]) << 32
@@ -1260,6 +1365,18 @@ fn issue_buffer(
             0
         };
         let value = match opcode {
+            62..=64 | 94..=96 => float_value(
+                if opcode >= 94 {
+                    opcode - 94
+                } else {
+                    opcode - 62
+                },
+                width,
+                old,
+                source,
+                compare,
+                offset,
+            )?,
             48 | 80 => source,
             49 | 81 => {
                 if old == compare {
@@ -1442,4 +1559,222 @@ pub(super) fn decode_typed(bytes: &[u8], offset: usize) -> Result<(Op, usize), R
         },
         8,
     ))
+}
+
+// RDNA2 MIMG fields, independently decoded from AMD's public XML layout.
+pub(super) fn decode_image(bytes: &[u8], offset: usize) -> Result<(Op, usize), ReferenceError> {
+    let raw = bytes
+        .get(..8)
+        .ok_or_else(|| error(offset, "truncated image instruction"))?;
+    let first = u32::from_le_bytes(raw[..4].try_into().unwrap());
+    let second = u32::from_le_bytes(raw[4..].try_into().unwrap());
+    let opcode = ((first >> 18) & 127) as u8;
+    let dmask = ((first >> 8) & 15) as u8;
+    let data = (second >> 8) as u8;
+    let address = second as u8;
+    let resource = (((second >> 16) & 31) * 4) as u8;
+    let returning = first & (1 << 13) != 0;
+    let atomic = matches!(opcode,15..=18|20..=28);
+    if first >> 26 != 60
+        || !matches!(opcode,0..=2|9|14..=18|20..=28)
+        || first & 0x0203c0ff != 0
+        || second & 0xffe00000 != 0
+        || resource > 96
+        || !resource.is_multiple_of(8)
+        || dmask == 0
+        || (!atomic && returning)
+        || first & (1 << 12) != 0
+    {
+        return Err(error(offset, "noncanonical fixed image fields"));
+    }
+    let words = if opcode == 14 {
+        dmask.count_ones() as usize
+    } else if opcode == 16 {
+        2
+    } else {
+        1
+    };
+    if usize::from(data) + words > 256 || matches!(opcode, 1 | 9) && address == 255 {
+        return Err(error(offset, "image register span exceeds v255"));
+    }
+    Ok((
+        Op::ImageMemory {
+            opcode,
+            address,
+            data,
+            resource,
+            dmask,
+            returning,
+        },
+        8,
+    ))
+}
+fn issue_image(
+    op: Op,
+    registers: &[Option<u32>; 256],
+    known: &[Option<u32>; 256],
+    memory: &[u8],
+    offset: usize,
+) -> Result<Pending, ReferenceError> {
+    let Op::ImageMemory {
+        opcode,
+        address,
+        data,
+        resource,
+        dmask,
+        returning,
+    } = op
+    else {
+        unreachable!()
+    };
+    let info = opcode == 14;
+    let atomic = opcode >= 15;
+    let store = opcode == 9;
+    if address != 2
+        || resource != 0
+        || data < 3
+        || (!info && dmask != if opcode == 16 { 3 } else { 1 })
+        || (info && dmask != 1)
+    {
+        return Err(error(
+            offset,
+            "image operands outside fixed R32_UINT contract",
+        ));
+    }
+    let coordinate = known[2].ok_or_else(|| error(offset, "image coordinate must be known"))?;
+    if (info && coordinate != 0)
+        || (!info && coordinate >= 16)
+        || matches!(opcode, 1 | 9) && known[3] != Some(0)
+    {
+        return Err(error(offset, "image coordinate or mip outside resource"));
+    }
+    let position = coordinate as usize * 4;
+    let before = u32::from_le_bytes(memory[position..position + 4].try_into().unwrap());
+    let mut writes = vec![];
+    if store || atomic {
+        let source = read(data, registers, &None, offset)?;
+        let value = match opcode {
+            9 | 15 => source,
+            16 => {
+                if before == read(data + 1, registers, &None, offset)? {
+                    source
+                } else {
+                    before
+                }
+            }
+            17 => before.wrapping_add(source),
+            18 => before.wrapping_sub(source),
+            20 => {
+                if (source as i32) < (before as i32) {
+                    source
+                } else {
+                    before
+                }
+            }
+            21 => before.min(source),
+            22 => {
+                if (source as i32) > (before as i32) {
+                    source
+                } else {
+                    before
+                }
+            }
+            23 => before.max(source),
+            24 => before & source,
+            25 => before | source,
+            26 => before ^ source,
+            27 => {
+                if before >= source {
+                    0
+                } else {
+                    before.wrapping_add(1)
+                }
+            }
+            28 => {
+                if before == 0 || before > source {
+                    source
+                } else {
+                    before - 1
+                }
+            }
+            _ => unreachable!(),
+        };
+        writes.push((position, value.to_le_bytes().to_vec()));
+    }
+    let result = !store && (!atomic || returning);
+    let returned = result.then(|| {
+        (
+            usize::from(data),
+            if info { vec![16] } else { vec![before] },
+        )
+    });
+    Ok(Pending {
+        transfer: Transfer::Local { writes, returned },
+        vm: result,
+        vs: !result,
+        lgkm: false,
+    })
+}
+
+// Selected contract: finite NORMAL nonzero operands, plus a normal nonzero
+// result for RNE F32 addition. NaN, signed-zero and denormal rules are not inferred.
+fn float_value(
+    kind: u8,
+    width: usize,
+    old: u64,
+    source: u64,
+    compare: u64,
+    offset: usize,
+) -> Result<u64, ReferenceError> {
+    let normal = |bits: u64| {
+        if width == 8 {
+            let e = (bits >> 52) & 2047;
+            e != 0 && e != 2047
+        } else {
+            let e = (bits >> 23) & 255;
+            e != 0 && e != 255
+        }
+    };
+    if !normal(old) || !normal(source) || (kind == 0 && !normal(compare)) {
+        return Err(error(
+            offset,
+            "floating memory requires normal nonzero operands",
+        ));
+    }
+    let value = |bits| {
+        if width == 8 {
+            f64::from_bits(bits)
+        } else {
+            f64::from(f32::from_bits(bits as u32))
+        }
+    };
+    let result = match kind {
+        0 => {
+            if value(old) == value(compare) {
+                source
+            } else {
+                old
+            }
+        }
+        1 => {
+            if value(source) < value(old) {
+                source
+            } else {
+                old
+            }
+        }
+        2 => {
+            if value(source) > value(old) {
+                source
+            } else {
+                old
+            }
+        }
+        3 => u64::from((f32::from_bits(old as u32) + f32::from_bits(source as u32)).to_bits()),
+        _ => unreachable!(),
+    };
+    if !normal(result) {
+        return Err(error(offset, "floating add requires normal nonzero result"));
+    }
+    Ok(result)
 }

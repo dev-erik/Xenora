@@ -499,7 +499,7 @@ kernel void sample_rgba8(texture2d<float, access::sample> tex [[texture(0)]],
         })
     }
 
-    /// Validate the compiled shader's immutable launch requirement before GPU work.
+    /// Validate immutable launch and numerical input requirements before GPU work.
     ///
     /// Full-wave shaders require complete 32/64-lane populations; memory shaders
     /// count complete logical frames. Ordinary inputs contain 1..=4096 words;
@@ -517,7 +517,7 @@ kernel void sample_rgba8(texture2d<float, access::sample> tex [[texture(0)]],
         input: &[u32],
     ) -> Result<Vec<u32>, MetalError> {
         shader
-            .validate_launch(input.len())
+            .validate_input(input)
             .map_err(|error| MetalError::new("compiled shader launch", error.to_string()))?;
         if shader.memory_frame_words() == 264 {
             validate_source(&shader.msl, &[xenora_shader::ENTRY_POINT])?;

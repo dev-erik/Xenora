@@ -349,7 +349,7 @@ fn validated_identity_domains_and_properties() {
             DS.iter().any(|f| f.0 == code)
                 || matches!(
                     code,
-                    15 | 20 | 47 | 52 | 56 | 79 | 111 | 120 | 222 | 223 | 254 | 255
+                    15 | 17..=21 | 47 | 49..=52 | 56 | 79 | 81..=83 | 85 | 111 | 113..=115 | 120 | 222 | 223 | 254 | 255
                 )
                 || matches!(code,14 | 16 | 30 | 31 | 45 | 46 | 48 | 55 | 64..=78 | 80 | 96..=110 | 112 | 118 | 119 | 160..=167),
             "DS {code}"
@@ -374,7 +374,7 @@ fn validated_identity_domains_and_properties() {
         }
         for space in [MemorySpace::Global, MemorySpace::Flat, MemorySpace::Scratch] {
             let expected = (space != MemorySpace::Scratch
-                && matches!(code,48..=51|53..=61|80..=83|85..=93))
+                && matches!(code,48..=51|53..=64|80..=83|85..=96))
                 || (space == MemorySpace::Global && code == 52);
             assert_eq!(AtomicMemoryOp::from_opcode(space, code).is_some(), expected);
         }
@@ -416,8 +416,6 @@ fn wide_atomic_independent_invalid_spans_segments_and_offsets() {
             );
         }
     }
-    // These neighboring DS identities are deliberately outside this bounded batch.
-    for code in [17u32, 61] {
-        assert!(decode(Gfx1030, &raw(0xd8000000 | (code << 18), 0)).is_err());
-    }
+    // This neighboring DS identity remains outside the bounded set.
+    assert!(decode(Gfx1030, &raw(0xd8000000 | (61 << 18), 0)).is_err());
 }

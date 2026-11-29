@@ -15,13 +15,13 @@ acceptance remain outside the verified count. All results concern synthetic fixt
 
 | Family | Identified | Encoding-validated | Declared | Decoder-supported | IR | MSL | Reference-verified | Metal-verified | Unsupported operand variants |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| DS | 123 | 3 | 0 | 97 | 97 | 97 | 3 | 3 | 0 |
+| DS | 123 | 3 | 0 | 111 | 111 | 111 | 3 | 3 | 0 |
 | EXP | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
-| FLAT | 54 | 0 | 0 | 48 | 48 | 48 | 0 | 0 | 0 |
-| GLOBAL | 57 | 0 | 0 | 49 | 49 | 49 | 0 | 0 | 0 |
-| MIMG | 130 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
+| FLAT | 54 | 0 | 0 | 54 | 54 | 54 | 0 | 0 | 0 |
+| GLOBAL | 57 | 0 | 0 | 55 | 55 | 55 | 0 | 0 | 0 |
+| MIMG | 130 | 0 | 0 | 20 | 18 | 18 | 0 | 0 | 0 |
 | MTBUF | 16 | 0 | 0 | 16 | 16 | 16 | 0 | 0 | 0 |
-| MUBUF | 75 | 6 | 0 | 67 | 67 | 67 | 6 | 6 | 0 |
+| MUBUF | 75 | 6 | 0 | 73 | 73 | 73 | 6 | 6 | 0 |
 | SCRATCH | 22 | 0 | 0 | 22 | 22 | 22 | 0 | 0 | 0 |
 | SMEM | 14 | 0 | 0 | 10 | 10 | 10 | 0 | 0 | 0 |
 | SOP1 | 65 | 15 | 11 | 61 | 61 | 61 | 4 | 4 | 10 |
@@ -36,7 +36,7 @@ acceptance remain outside the verified count. All results concern synthetic fixt
 | VOP3P | 29 | 0 | 0 | 29 | 29 | 29 | 0 | 0 | 0 |
 | VOP3SDST | 10 | 0 | 0 | 10 | 10 | 10 | 0 | 0 | 0 |
 | VOPC | 190 | 12 | 0 | 190 | 190 | 190 | 0 | 0 | 0 |
-| **Total** | 1465 | 203 | 76 | 1232 | 1227 | 1227 | 122 | 122 | 39 |
+| **Total** | 1465 | 203 | 76 | 1282 | 1277 | 1277 | 122 | 122 | 39 |
 
 ## Unsupported operand variants
 

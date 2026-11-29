@@ -740,6 +740,7 @@ fn compile_graphics_core(
         storage,
         shader: CompiledShader {
             frame_words: 1,
+            memory_guard: Vec::new(),
             config: crate::WaveConfig::default(),
             disassembly,
             ir,
@@ -771,6 +772,7 @@ fn lift(
                 | Instruction::BufferMemory { .. }
                 | Instruction::TypedBufferMemory { .. }
                 | Instruction::ScalarMemory { .. }
+                | Instruction::ImageMemory { .. }
         ) {
             return Err(CompileError::Verify {
                 offset: decoded.offset,

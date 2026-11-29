@@ -174,14 +174,14 @@ fn fixture_fifty_names_fields_and_metadata() {
             1
         );
     }
-    assert_eq!(xenora_decoder::SEMANTIC_FORMS.len(), 1232);
+    assert_eq!(xenora_decoder::SEMANTIC_FORMS.len(), 1282);
 }
 #[test]
 fn atomic_opcode_admission_and_exact_operands() {
     for s in 0..4 {
         for o in 0..128 {
             let supported = (matches!(s, 0 | 2)
-                && (ATOMS.iter().any(|f| f.0 == o) || (85..=93).contains(&o)))
+                && (ATOMS.iter().any(|f| f.0 == o) || matches!(o, 62..=64 | 85..=96)))
                 || (s == 2 && o == 52);
             let result = decode(Gfx1030, &atomic_raw(s, o, 1, 0, Some(0), 0));
             assert_eq!(result.is_ok(), supported, "seg{s} op{o}");

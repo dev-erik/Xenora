@@ -43,6 +43,15 @@ pub type ScalarSource = Source;
 /// Operations decoded independently by the reference interpreter.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Op {
+    /// Independent fixed-resource image fields; no sampler or format conversion.
+    ImageMemory {
+        opcode: u8,
+        address: u8,
+        data: u8,
+        resource: u8,
+        dmask: u8,
+        returning: bool,
+    },
     /// Independent raw fields for the bounded per-lane memory interpreter.
     Memory {
         segment: u8,
@@ -906,6 +915,7 @@ pub fn execute_with_wave_config(
                 | Op::LocalMemory { .. }
                 | Op::BufferMemory { .. }
                 | Op::ScalarMemory { .. }
+                | Op::ImageMemory { .. }
                 | Op::TypedBufferMemory { .. }
         )
     }) {
@@ -1142,6 +1152,7 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
             .get(..4)
             .map(|b| u32::from_le_bytes(b.try_into().unwrap()));
         let (op, length) = match bytes {
+            _ if unary_word.is_some_and(|word| word >> 26 == 60) => memory::decode_image(bytes, offset)?,
             _ if unary_word.is_some_and(|word| word >> 26 == 58) => memory::decode_typed(bytes, offset)?,
             _ if unary_word.is_some_and(|word| word >> 26 == 61) => memory::decode_scalar(bytes, offset)?,
             _ if unary_word.is_some_and(|word| word >> 26 == 56 && word & 0x1000 != 0) => memory::decode_buffer(bytes, offset)?,
@@ -2857,6 +2868,7 @@ fn execute_wave(
             | Op::LocalMemory { .. }
             | Op::BufferMemory { .. }
             | Op::ScalarMemory { .. }
+            | Op::ImageMemory { .. }
             | Op::TypedBufferMemory { .. } => {
                 return Err(error(offset, "memory operation requires frame interpreter"));
             }

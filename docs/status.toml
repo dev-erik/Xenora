@@ -14778,3 +14778,603 @@ gpu = "acceptance pending"
 recognized = true
 decoded = true
 llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_fcmpswap"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_fmin"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_fmax"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_fcmpswap_x2"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_fmin_x2"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_fmax_x2"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_atomic_fcmpswap"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_atomic_fmin"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_atomic_fmax"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_atomic_fcmpswap_x2"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_atomic_fmin_x2"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_atomic_fmax_x2"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "buffer_atomic_fcmpswap"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "buffer_atomic_fmin"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "buffer_atomic_fmax"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "buffer_atomic_fcmpswap_x2"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "buffer_atomic_fmin_x2"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "buffer_atomic_fmax_x2"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_cmpst_f32"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_min_f32"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_max_f32"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_add_f32"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_cmpst_rtn_f32"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_min_rtn_f32"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_max_rtn_f32"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_cmpst_f64"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_min_f64"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_max_f64"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_add_rtn_f32"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_cmpst_rtn_f64"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_min_rtn_f64"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_max_rtn_f64"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_load"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_load_mip"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_load_pck"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_store_mip"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_get_resinfo"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_atomic_swap"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_atomic_cmpswap"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_atomic_add"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_atomic_sub"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_atomic_smin"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_atomic_umin"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_atomic_smax"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_atomic_umax"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_atomic_and"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_atomic_or"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_atomic_xor"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_atomic_inc"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_atomic_dec"
+encoding = "canonical gfx1030 fields; complete register spans and bounded addressing"
+representation = "typed image-memory or floating atomic identity with explicit operands"
+lowering = "MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"

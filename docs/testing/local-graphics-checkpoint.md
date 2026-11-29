@@ -3483,3 +3483,52 @@ The isolated full workspace rerun passes: **2,110 passed, zero failed,
 278 ignored**, including documentation tests. An earlier concurrent run
 failed its documentation step with missing dependency artifacts; running the
 workspace alone resolved it. Ignored tests are not native GPU evidence.
+
+
+## Stage 3.5 seventh fifty memory forms
+
+This batch adds 32 floating-memory forms and 18 fixed one-dimensional image
+forms. S3.5 is **364/509** (145 remaining); overall inventory coverage is
+**1282/1465** (183 remaining).
+
+The [memory contracts](../shader-memory.md) remain bounded. Floating operations
+require finite, normal, nonzero operands and results. An immutable host input
+check follows prior loads, stores and returned values, rejecting unsupported
+numerical inputs before GPU work; it does not supply GPU output. F64 ordering
+uses integer bit comparisons on Metal. Images use lane-exclusive, fixed
+16-texel R32_UINT storage with one mip. Resource queries admit width only;
+unknown one-dimensional height/depth behavior remains unsupported. General
+resources, shared atomics, exceptional floating values and graphics integration
+remain open.
+
+Local native Apple M4 Max evidence:
+
+- **300** exact LLVM encoding comparisons: 150 per wave mode. The expanded
+  three-way fixture comparison covers **1,258** distinct instruction forms.
+- **1,128 matrix + 74 interaction cases** at each of four launch shapes:
+  **4,808** positive reference/compiler/native programs, **2,231** structural
+  rejection cases and **608** numerical input rejection cases. Graphics rejects
+  every new identity, including branch-skipped instructions. A separate test
+  rejects an exceptional input in the last of 64 logical frames.
+- **4,810** new native dispatches pass with Metal API and shader validation:
+  the shared cases plus image transfer and floating-add known answers. All
+  output frame words are compared; numerical rejection cases are not counted
+  as native dispatches.
+- Three deliberate faults are caught: reversing negative floating ordering,
+  swapping image compare-swap operands, and ignoring prior stores in numerical
+  admission. Sources are restored byte-for-byte afterward.
+
+The final `scripts/validate-memory.sh` run passes all seven batches:
+**15,877** native dispatches, CPU/reference and LLVM tests, fixture assembly,
+and generated status/checklist checks. The isolated full workspace passes
+**2,127 tests, zero failed, 279 ignored**, including documentation tests.
+Ignored tests are not GPU evidence. Strict all-target/all-feature Clippy,
+formatting, claims, dependency-direction and generated-map checks pass.
+The native test executable is ARM64 and links Apple's Metal framework.
+
+Cross-component source reviews found no outstanding functional issue. Formal
+independent semantic acceptance remains pending; these synthetic gfx1030 tests
+are not Xbox hardware validation or demonstrated game compatibility.
+
+Reproduce with `./scripts/validate-memory.sh`. Logs are under ignored
+`artifacts/memory-aO8KNm/` and `artifacts/s35-memory7-*.log`.

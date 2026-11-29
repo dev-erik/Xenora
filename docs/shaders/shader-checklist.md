@@ -11,11 +11,11 @@ For the Xbox Series X|S target and non-shader requirements, see the [master comp
 | Status | Forms | Meaning |
 | --- | ---: | --- |
 | Converted subset; fixture accepted | 122 | Translation is recorded and the status registry records accepted native fixture evidence; only the documented operand subset is covered. |
-| Converted subset; acceptance pending | 1105 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
+| Converted subset; acceptance pending | 1155 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
 | Decoded; translation evidence unrecorded | 5 | The decoder lists the form, but no translation evidence row is recorded. This is an evidence gap, not proof that lowering is absent. |
-| Not converted | 233 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
+| Not converted | 183 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
 
-**Decoder coverage: 1232/1465. Not yet decoded: 233.**
+**Decoder coverage: 1282/1465. Not yet decoded: 183.**
 
 No row means “all operand modes complete.” Sources, literals, modifiers, register widths, execution masks, graphics versus compute applicability, control-flow interactions and numerical behavior still require their own contracts and tests. This list covers the pinned inventory, not every future AMD instruction or every Xbox graphics method.
 
@@ -33,7 +33,7 @@ The partition below includes SOPP control flow and memory families alongside ari
 | S3.2 Control flow | 24 | 8 | 16 |
 | S3.3 Masks / comparisons | 419 | 419 | 0 |
 | S3.4 Wave / lane | 11 | 11 | 0 |
-| S3.5 Memory / interfaces | 509 | 314 | 195 |
+| S3.5 Memory / interfaces | 509 | 364 | 145 |
 | State / assignment pending | 22 | 0 | 22 |
 
 **480/480 arithmetic forms decoded is not 480 accepted or fully converted forms.** This distinction corrects the earlier shorthand used in progress updates.
@@ -42,13 +42,13 @@ The partition below includes SOPP control flow and memory families alongside ari
 
 | Family | Total | Fixture accepted | Acceptance pending | Evidence gap | Not converted |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [DS](#ds) | 123 | 3 | 94 | 0 | 26 |
+| [DS](#ds) | 123 | 3 | 108 | 0 | 12 |
 | [EXP](#exp) | 1 | 0 | 0 | 1 | 0 |
-| [FLAT](#flat) | 54 | 0 | 48 | 0 | 6 |
-| [GLOBAL](#global) | 57 | 0 | 49 | 0 | 8 |
-| [MIMG](#mimg) | 130 | 0 | 0 | 2 | 128 |
+| [FLAT](#flat) | 54 | 0 | 54 | 0 | 0 |
+| [GLOBAL](#global) | 57 | 0 | 55 | 0 | 2 |
+| [MIMG](#mimg) | 130 | 0 | 18 | 2 | 110 |
 | [MTBUF](#mtbuf) | 16 | 0 | 16 | 0 | 0 |
-| [MUBUF](#mubuf) | 75 | 6 | 61 | 0 | 8 |
+| [MUBUF](#mubuf) | 75 | 6 | 67 | 0 | 2 |
 | [SCRATCH](#scratch) | 22 | 0 | 22 | 0 | 0 |
 | [SMEM](#smem) | 14 | 0 | 10 | 0 | 4 |
 | [SOP1](#sop1) | 65 | 4 | 57 | 0 | 4 |
@@ -96,11 +96,11 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 14 | `DS_WRITE2_B32` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 15 | `DS_WRITE2ST64_B32` | Converted subset; acceptance pending | MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 16 | `DS_CMPST_B32` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 17 | `DS_CMPST_F32` | Not converted | — | — | — |
-| 18 | `DS_MIN_F32` | Not converted | — | — | — |
-| 19 | `DS_MAX_F32` | Not converted | — | — | — |
+| 17 | `DS_CMPST_F32` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 18 | `DS_MIN_F32` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 19 | `DS_MAX_F32` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 20 | `DS_NOP` | Converted subset; acceptance pending | MSL no operation; preserves memory, registers and outstanding transfers | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
-| 21 | `DS_ADD_F32` | Not converted | — | — | — |
+| 21 | `DS_ADD_F32` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 24 | `DS_GWS_SEMA_RELEASE_ALL` | Not converted | — | — | — |
 | 25 | `DS_GWS_INIT` | Not converted | — | — | — |
 | 26 | `DS_GWS_SEMA_V` | Not converted | — | — | — |
@@ -126,9 +126,9 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 46 | `DS_WRXCHG2_RTN_B32` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 47 | `DS_WRXCHG2ST64_RTN_B32` | Converted subset; acceptance pending | MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 48 | `DS_CMPST_RTN_B32` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 49 | `DS_CMPST_RTN_F32` | Not converted | — | — | — |
-| 50 | `DS_MIN_RTN_F32` | Not converted | — | — | — |
-| 51 | `DS_MAX_RTN_F32` | Not converted | — | — | — |
+| 49 | `DS_CMPST_RTN_F32` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 50 | `DS_MIN_RTN_F32` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 51 | `DS_MAX_RTN_F32` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 52 | `DS_WRAP_RTN_B32` | Converted subset; acceptance pending | MSL unsigned conditional wrap update with captured inputs and LGKM old-value return | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 53 | `DS_SWIZZLE_B32` | Converted subset; fixture accepted | MSL context-aware swizzle replay preserving the configured wave's 32-lane half, with source snapshots and separate LGKM readiness | fixture verified | fixture verified |
 | 54 | `DS_READ_B32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
@@ -158,10 +158,10 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 78 | `DS_WRITE2_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 79 | `DS_WRITE2ST64_B64` | Converted subset; acceptance pending | MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 80 | `DS_CMPST_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 81 | `DS_CMPST_F64` | Not converted | — | — | — |
-| 82 | `DS_MIN_F64` | Not converted | — | — | — |
-| 83 | `DS_MAX_F64` | Not converted | — | — | — |
-| 85 | `DS_ADD_RTN_F32` | Not converted | — | — | — |
+| 81 | `DS_CMPST_F64` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 82 | `DS_MIN_F64` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 83 | `DS_MAX_F64` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 85 | `DS_ADD_RTN_F32` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 96 | `DS_ADD_RTN_U64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 97 | `DS_SUB_RTN_U64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 98 | `DS_RSUB_RTN_U64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
@@ -179,9 +179,9 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 110 | `DS_WRXCHG2_RTN_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 111 | `DS_WRXCHG2ST64_RTN_B64` | Converted subset; acceptance pending | MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 112 | `DS_CMPST_RTN_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 113 | `DS_CMPST_RTN_F64` | Not converted | — | — | — |
-| 114 | `DS_MIN_RTN_F64` | Not converted | — | — | — |
-| 115 | `DS_MAX_RTN_F64` | Not converted | — | — | — |
+| 113 | `DS_CMPST_RTN_F64` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 114 | `DS_MIN_RTN_F64` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 115 | `DS_MAX_RTN_F64` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 118 | `DS_READ_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 119 | `DS_READ2_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 120 | `DS_READ2ST64_B64` | Converted subset; acceptance pending | MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
@@ -248,9 +248,9 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 59 | `FLAT_ATOMIC_XOR` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 60 | `FLAT_ATOMIC_INC` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 61 | `FLAT_ATOMIC_DEC` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 62 | `FLAT_ATOMIC_FCMPSWAP` | Not converted | — | — | — |
-| 63 | `FLAT_ATOMIC_FMIN` | Not converted | — | — | — |
-| 64 | `FLAT_ATOMIC_FMAX` | Not converted | — | — | — |
+| 62 | `FLAT_ATOMIC_FCMPSWAP` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 63 | `FLAT_ATOMIC_FMIN` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 64 | `FLAT_ATOMIC_FMAX` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 80 | `FLAT_ATOMIC_SWAP_X2` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 81 | `FLAT_ATOMIC_CMPSWAP_X2` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 82 | `FLAT_ATOMIC_ADD_X2` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
@@ -264,9 +264,9 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 91 | `FLAT_ATOMIC_XOR_X2` | Converted subset; acceptance pending | MSL 64-bit integer read-modify-write in exclusive global window; no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 92 | `FLAT_ATOMIC_INC_X2` | Converted subset; acceptance pending | MSL 64-bit integer read-modify-write in exclusive global window; no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 93 | `FLAT_ATOMIC_DEC_X2` | Converted subset; acceptance pending | MSL 64-bit integer read-modify-write in exclusive global window; no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 94 | `FLAT_ATOMIC_FCMPSWAP_X2` | Not converted | — | — | — |
-| 95 | `FLAT_ATOMIC_FMIN_X2` | Not converted | — | — | — |
-| 96 | `FLAT_ATOMIC_FMAX_X2` | Not converted | — | — | — |
+| 94 | `FLAT_ATOMIC_FCMPSWAP_X2` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 95 | `FLAT_ATOMIC_FMIN_X2` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 96 | `FLAT_ATOMIC_FMAX_X2` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 
 ## GLOBAL
 
@@ -310,9 +310,9 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 59 | `GLOBAL_ATOMIC_XOR` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 60 | `GLOBAL_ATOMIC_INC` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 61 | `GLOBAL_ATOMIC_DEC` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 62 | `GLOBAL_ATOMIC_FCMPSWAP` | Not converted | — | — | — |
-| 63 | `GLOBAL_ATOMIC_FMIN` | Not converted | — | — | — |
-| 64 | `GLOBAL_ATOMIC_FMAX` | Not converted | — | — | — |
+| 62 | `GLOBAL_ATOMIC_FCMPSWAP` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 63 | `GLOBAL_ATOMIC_FMIN` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 64 | `GLOBAL_ATOMIC_FMAX` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 80 | `GLOBAL_ATOMIC_SWAP_X2` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 81 | `GLOBAL_ATOMIC_CMPSWAP_X2` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 82 | `GLOBAL_ATOMIC_ADD_X2` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
@@ -326,38 +326,38 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 91 | `GLOBAL_ATOMIC_XOR_X2` | Converted subset; acceptance pending | MSL 64-bit integer read-modify-write in exclusive global window; no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 92 | `GLOBAL_ATOMIC_INC_X2` | Converted subset; acceptance pending | MSL 64-bit integer read-modify-write in exclusive global window; no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 93 | `GLOBAL_ATOMIC_DEC_X2` | Converted subset; acceptance pending | MSL 64-bit integer read-modify-write in exclusive global window; no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 94 | `GLOBAL_ATOMIC_FCMPSWAP_X2` | Not converted | — | — | — |
-| 95 | `GLOBAL_ATOMIC_FMIN_X2` | Not converted | — | — | — |
-| 96 | `GLOBAL_ATOMIC_FMAX_X2` | Not converted | — | — | — |
+| 94 | `GLOBAL_ATOMIC_FCMPSWAP_X2` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 95 | `GLOBAL_ATOMIC_FMIN_X2` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 96 | `GLOBAL_ATOMIC_FMAX_X2` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 
 ## MIMG
 
 | OP | Instruction | Conversion status | Recorded lowering | CPU evidence | GPU evidence |
 | ---: | --- | --- | --- | --- | --- |
-| 0 | `IMAGE_LOAD` | Not converted | — | — | — |
-| 1 | `IMAGE_LOAD_MIP` | Not converted | — | — | — |
-| 2 | `IMAGE_LOAD_PCK` | Not converted | — | — | — |
+| 0 | `IMAGE_LOAD` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 1 | `IMAGE_LOAD_MIP` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 2 | `IMAGE_LOAD_PCK` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 3 | `IMAGE_LOAD_PCK_SGN` | Not converted | — | — | — |
 | 4 | `IMAGE_LOAD_MIP_PCK` | Not converted | — | — | — |
 | 5 | `IMAGE_LOAD_MIP_PCK_SGN` | Not converted | — | — | — |
 | 8 | `IMAGE_STORE` | Decoded; translation evidence unrecorded | — | — | — |
-| 9 | `IMAGE_STORE_MIP` | Not converted | — | — | — |
+| 9 | `IMAGE_STORE_MIP` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 10 | `IMAGE_STORE_PCK` | Not converted | — | — | — |
 | 11 | `IMAGE_STORE_MIP_PCK` | Not converted | — | — | — |
-| 14 | `IMAGE_GET_RESINFO` | Not converted | — | — | — |
-| 15 | `IMAGE_ATOMIC_SWAP` | Not converted | — | — | — |
-| 16 | `IMAGE_ATOMIC_CMPSWAP` | Not converted | — | — | — |
-| 17 | `IMAGE_ATOMIC_ADD` | Not converted | — | — | — |
-| 18 | `IMAGE_ATOMIC_SUB` | Not converted | — | — | — |
-| 20 | `IMAGE_ATOMIC_SMIN` | Not converted | — | — | — |
-| 21 | `IMAGE_ATOMIC_UMIN` | Not converted | — | — | — |
-| 22 | `IMAGE_ATOMIC_SMAX` | Not converted | — | — | — |
-| 23 | `IMAGE_ATOMIC_UMAX` | Not converted | — | — | — |
-| 24 | `IMAGE_ATOMIC_AND` | Not converted | — | — | — |
-| 25 | `IMAGE_ATOMIC_OR` | Not converted | — | — | — |
-| 26 | `IMAGE_ATOMIC_XOR` | Not converted | — | — | — |
-| 27 | `IMAGE_ATOMIC_INC` | Not converted | — | — | — |
-| 28 | `IMAGE_ATOMIC_DEC` | Not converted | — | — | — |
+| 14 | `IMAGE_GET_RESINFO` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 15 | `IMAGE_ATOMIC_SWAP` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 16 | `IMAGE_ATOMIC_CMPSWAP` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 17 | `IMAGE_ATOMIC_ADD` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 18 | `IMAGE_ATOMIC_SUB` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 20 | `IMAGE_ATOMIC_SMIN` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 21 | `IMAGE_ATOMIC_UMIN` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 22 | `IMAGE_ATOMIC_SMAX` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 23 | `IMAGE_ATOMIC_UMAX` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 24 | `IMAGE_ATOMIC_AND` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 25 | `IMAGE_ATOMIC_OR` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 26 | `IMAGE_ATOMIC_XOR` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 27 | `IMAGE_ATOMIC_INC` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 28 | `IMAGE_ATOMIC_DEC` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 29 | `IMAGE_ATOMIC_FCMPSWAP` | Not converted | — | — | — |
 | 30 | `IMAGE_ATOMIC_FMIN` | Not converted | — | — | — |
 | 31 | `IMAGE_ATOMIC_FMAX` | Not converted | — | — | — |
@@ -536,9 +536,9 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 59 | `BUFFER_ATOMIC_XOR` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 60 | `BUFFER_ATOMIC_INC` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 61 | `BUFFER_ATOMIC_DEC` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
-| 62 | `BUFFER_ATOMIC_FCMPSWAP` | Not converted | — | — | — |
-| 63 | `BUFFER_ATOMIC_FMIN` | Not converted | — | — | — |
-| 64 | `BUFFER_ATOMIC_FMAX` | Not converted | — | — | — |
+| 62 | `BUFFER_ATOMIC_FCMPSWAP` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 63 | `BUFFER_ATOMIC_FMIN` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 64 | `BUFFER_ATOMIC_FMAX` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 80 | `BUFFER_ATOMIC_SWAP_X2` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 81 | `BUFFER_ATOMIC_CMPSWAP_X2` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 82 | `BUFFER_ATOMIC_ADD_X2` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
@@ -552,9 +552,9 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 91 | `BUFFER_ATOMIC_XOR_X2` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 92 | `BUFFER_ATOMIC_INC_X2` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 93 | `BUFFER_ATOMIC_DEC_X2` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
-| 94 | `BUFFER_ATOMIC_FCMPSWAP_X2` | Not converted | — | — | — |
-| 95 | `BUFFER_ATOMIC_FMIN_X2` | Not converted | — | — | — |
-| 96 | `BUFFER_ATOMIC_FMAX_X2` | Not converted | — | — | — |
+| 94 | `BUFFER_ATOMIC_FCMPSWAP_X2` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 95 | `BUFFER_ATOMIC_FMIN_X2` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 96 | `BUFFER_ATOMIC_FMAX_X2` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 113 | `BUFFER_GL0_INV` | Not converted | — | — | — |
 | 114 | `BUFFER_GL1_INV` | Not converted | — | — | — |
 | 128 | `BUFFER_LOAD_FORMAT_D16_X` | Converted subset; acceptance pending | MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |

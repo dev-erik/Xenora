@@ -10,6 +10,12 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Added bounded floating-memory and 1D R32_UINT image paths. A compiled input
+  preflight rejects unsupported floating operands/results before native dispatch;
+  it follows prior transfers and updates rather than checking only initial input.
+  Numerical edge cases, general image descriptors and independent acceptance
+  remain open. S3.5 reaches 364/509 forms (145 remaining); the validation
+  script and visual coverage map include all seven batches.
 - Added 50 bounded S3.5 forms: typed and packed buffers, wave-uniform scalar
   loads, wide and ST64 local transfers, conditional subtract, local wrap and
   DS_NOP. Packed loads require proven representable values; larger local frames

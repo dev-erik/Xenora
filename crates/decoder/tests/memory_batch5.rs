@@ -255,7 +255,7 @@ fn llvm_all_fifty_and_legacy_offen_both_wave_modes() {
 fn identity_domain_and_properties() {
     for opcode in 0..=255 {
         let expected = NEW.iter().chain(OLD).any(|f| f.0 == opcode)
-            || matches!(opcode, 38 | 39 | 52 | 128..=135);
+            || matches!(opcode, 38 | 39 | 52 | 62..=64 | 94..=96 | 128..=135);
         assert_eq!(
             BufferMemoryOp::from_opcode(opcode).is_some(),
             expected,

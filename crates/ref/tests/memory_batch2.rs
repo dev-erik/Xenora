@@ -94,7 +94,8 @@ fn unsupported_atomics_and_canonical_fields_fail_closed() {
                 xenora_ref::decode(&code).is_ok(),
                 matches!(segment, 0 | 2)
                     && (cases::ATOMICS.contains(&op)
-                        || (85..=93).contains(&op)
+                        || (85..=96).contains(&op)
+                        || (62..=64).contains(&op)
                         || (segment == 2 && op == 52)),
                 "seg={segment} op={op}"
             );
