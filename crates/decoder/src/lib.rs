@@ -48,7 +48,57 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 1006] = [
+static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 1056] = [
+    ("DS_WRITE2_B32", EncodingFamily::Ds),
+    ("DS_CMPST_B32", EncodingFamily::Ds),
+    ("DS_WRITE_B8", EncodingFamily::Ds),
+    ("DS_WRITE_B16", EncodingFamily::Ds),
+    ("DS_WRXCHG_RTN_B32", EncodingFamily::Ds),
+    ("DS_WRXCHG2_RTN_B32", EncodingFamily::Ds),
+    ("DS_CMPST_RTN_B32", EncodingFamily::Ds),
+    ("DS_READ2_B32", EncodingFamily::Ds),
+    ("DS_ADD_U64", EncodingFamily::Ds),
+    ("DS_SUB_U64", EncodingFamily::Ds),
+    ("DS_RSUB_U64", EncodingFamily::Ds),
+    ("DS_INC_U64", EncodingFamily::Ds),
+    ("DS_DEC_U64", EncodingFamily::Ds),
+    ("DS_MIN_I64", EncodingFamily::Ds),
+    ("DS_MAX_I64", EncodingFamily::Ds),
+    ("DS_MIN_U64", EncodingFamily::Ds),
+    ("DS_MAX_U64", EncodingFamily::Ds),
+    ("DS_AND_B64", EncodingFamily::Ds),
+    ("DS_OR_B64", EncodingFamily::Ds),
+    ("DS_XOR_B64", EncodingFamily::Ds),
+    ("DS_MSKOR_B64", EncodingFamily::Ds),
+    ("DS_WRITE_B64", EncodingFamily::Ds),
+    ("DS_WRITE2_B64", EncodingFamily::Ds),
+    ("DS_CMPST_B64", EncodingFamily::Ds),
+    ("DS_ADD_RTN_U64", EncodingFamily::Ds),
+    ("DS_SUB_RTN_U64", EncodingFamily::Ds),
+    ("DS_RSUB_RTN_U64", EncodingFamily::Ds),
+    ("DS_INC_RTN_U64", EncodingFamily::Ds),
+    ("DS_DEC_RTN_U64", EncodingFamily::Ds),
+    ("DS_MIN_RTN_I64", EncodingFamily::Ds),
+    ("DS_MAX_RTN_I64", EncodingFamily::Ds),
+    ("DS_MIN_RTN_U64", EncodingFamily::Ds),
+    ("DS_MAX_RTN_U64", EncodingFamily::Ds),
+    ("DS_AND_RTN_B64", EncodingFamily::Ds),
+    ("DS_OR_RTN_B64", EncodingFamily::Ds),
+    ("DS_XOR_RTN_B64", EncodingFamily::Ds),
+    ("DS_MSKOR_RTN_B64", EncodingFamily::Ds),
+    ("DS_WRXCHG_RTN_B64", EncodingFamily::Ds),
+    ("DS_WRXCHG2_RTN_B64", EncodingFamily::Ds),
+    ("DS_CMPST_RTN_B64", EncodingFamily::Ds),
+    ("DS_READ_B64", EncodingFamily::Ds),
+    ("DS_READ2_B64", EncodingFamily::Ds),
+    ("DS_WRITE_B8_D16_HI", EncodingFamily::Ds),
+    ("DS_WRITE_B16_D16_HI", EncodingFamily::Ds),
+    ("DS_READ_U8_D16", EncodingFamily::Ds),
+    ("DS_READ_U8_D16_HI", EncodingFamily::Ds),
+    ("DS_READ_I8_D16", EncodingFamily::Ds),
+    ("DS_READ_I8_D16_HI", EncodingFamily::Ds),
+    ("DS_READ_U16_D16", EncodingFamily::Ds),
+    ("DS_READ_U16_D16_HI", EncodingFamily::Ds),
     ("GLOBAL_ATOMIC_SMIN_X2", EncodingFamily::Global),
     ("GLOBAL_ATOMIC_UMIN_X2", EncodingFamily::Global),
     ("GLOBAL_ATOMIC_SMAX_X2", EncodingFamily::Global),
@@ -2211,15 +2261,22 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
             let data = (second >> 8) as u8;
             let data1 = (second >> 16) as u8;
             let returned = (second >> 24) as u8;
-            if first & 0x0003_ff00 != 0
+            if first & 0x0003_0000 != 0
+                || (!op.is_dual() && first & 0xff00 != 0)
                 || (op.is_read() && data != 0)
                 || (!op.uses_data1() && data1 != 0)
                 || (!op.returns() && returned != 0)
             {
                 return Err(unsupported(
                     op.mnemonic(),
-                    "requires LDS mode, zero OFFSET1 and canonical unused fields",
+                    "requires LDS mode, zero nondual OFFSET1 and canonical unused fields",
                 ));
+            }
+            if u16::from(data) + u16::from(op.data_words()) > 256
+                || (op.uses_data1() && u16::from(data1) + u16::from(op.words()) > 256)
+                || (op.returns() && u16::from(returned) + u16::from(op.result_words()) > 256)
+            {
+                return Err(unsupported(op.mnemonic(), "local VGPR span exceeds v255"));
             }
             return Ok((
                 Instruction::LocalMemory {
@@ -2228,7 +2285,7 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
                     data,
                     data1,
                     dst: op.returns().then_some(returned),
-                    offset: first as u8,
+                    offset: first as u16,
                 },
                 8,
             ));

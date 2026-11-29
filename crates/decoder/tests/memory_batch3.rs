@@ -126,7 +126,14 @@ fn raw_ds_boundaries_and_canonical_fields() {
                 };
                 assert_eq!(
                     (op.opcode(), address, data, data1, got, off),
-                    (o, v, d, d1, if o >= 32 { Some(dst) } else { None }, offset)
+                    (
+                        o,
+                        v,
+                        d,
+                        d1,
+                        if o >= 32 { Some(dst) } else { None },
+                        u16::from(offset)
+                    )
                 );
                 assert_eq!(
                     decoded[0].instruction.to_string(),
@@ -337,8 +344,13 @@ fn llvm_all_fifty_and_ds_boundaries() {
 fn validated_identity_domains_and_properties() {
     for code in 0..=255 {
         let local = LocalMemoryOp::from_opcode(code);
-        assert_eq!(local.is_some(), DS.iter().any(|f| f.0 == code), "DS {code}");
-        if let Some(op) = local {
+        assert_eq!(
+            local.is_some(),
+            DS.iter().any(|f| f.0 == code)
+                || matches!(code,14 | 16 | 30 | 31 | 45 | 46 | 48 | 55 | 64..=78 | 80 | 96..=110 | 112 | 118 | 119 | 160..=167),
+            "DS {code}"
+        );
+        if let Some(op) = local.filter(|_| DS.iter().any(|f| f.0 == code)) {
             let name = DS.iter().find(|f| f.0 == code).unwrap().1;
             assert_eq!(op.mnemonic(), name);
             assert_eq!(
@@ -400,7 +412,7 @@ fn wide_atomic_independent_invalid_spans_segments_and_offsets() {
         }
     }
     // These neighboring DS identities are deliberately outside this bounded batch.
-    for code in [14u32, 31, 45, 55, 56, 61, 255] {
+    for code in [15u32, 17, 47, 56, 61, 79, 111, 120, 255] {
         assert!(decode(Gfx1030, &raw(0xd8000000 | (code << 18), 0)).is_err());
     }
 }

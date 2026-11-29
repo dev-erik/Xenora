@@ -120,6 +120,43 @@ pub(super) fn decode(bytes: &[u8], offset: usize) -> Result<(Op, usize), Referen
     ))
 }
 
+pub(super) fn is_local_opcode(op: u8) -> bool {
+    matches!(op, 0..=14 | 16 | 30..=46 | 48 | 54..=55 | 57..=60 |
+        64..=78 | 80 | 96..=110 | 112 | 118..=119 | 160..=167)
+}
+struct LocalLayout {
+    bytes: usize,
+    reading: bool,
+    dual: bool,
+    two_sources: bool,
+    returning: bool,
+}
+impl LocalLayout {
+    fn new(op: u8) -> Self {
+        Self {
+            bytes: match op {
+                30 | 57 | 58 | 160 | 162..=165 => 1,
+                31 | 59 | 60 | 161 | 166 | 167 => 2,
+                64..=119 => 8,
+                _ => 4,
+            },
+            reading: matches!(op, 54 | 55 | 57..=60 | 118 | 119 | 162..=167),
+            dual: matches!(op, 14 | 46 | 55 | 78 | 110 | 119),
+            two_sources: matches!(
+                op,
+                12 | 14 | 16 | 44 | 46 | 48 | 76 | 78 | 80 | 108 | 110 | 112
+            ),
+            returning: matches!(op, 32..=48 | 54..=60 | 96..=112 | 118 | 119 | 162..=167),
+        }
+    }
+    fn source_words(&self) -> usize {
+        self.bytes.div_ceil(4)
+    }
+    fn result_words(&self) -> usize {
+        self.source_words() * if self.dual { 2 } else { 1 }
+    }
+}
+
 // gfx1030 uses OP[25:18], GDS[17], reserved[16] (confirmed by LLVM MC).
 // The older field positions in guide table 94 do not describe this encoding.
 pub(super) fn decode_local(bytes: &[u8], offset: usize) -> Result<(Op, usize), ReferenceError> {
@@ -131,15 +168,23 @@ pub(super) fn decode_local(bytes: &[u8], offset: usize) -> Result<(Op, usize), R
     let opcode = ((first >> 18) & 255) as u8;
     let data = (second >> 8) as u8;
     let data1 = (second >> 16) as u8;
-    let returning = matches!(opcode, 32..=44 | 54 | 57..=60);
+    let layout = LocalLayout::new(opcode);
+    let dst = layout.returning.then_some((second >> 24) as u8);
     if first >> 26 != 54
-        || first & 0x0003ff00 != 0
-        || !matches!(opcode, 0..=13 | 32..=44 | 54 | 57..=60)
-        || (opcode >= 54 && data != 0)
-        || (!matches!(opcode, 12 | 44) && data1 != 0)
-        || (!returning && second >> 24 != 0)
+        || first & 0x00030000 != 0
+        || !is_local_opcode(opcode)
+        || (!layout.dual && first & 0xff00 != 0)
+        || (layout.reading && data != 0)
+        || (!layout.two_sources && data1 != 0)
+        || (!layout.returning && second >> 24 != 0)
     {
         return Err(error(offset, "noncanonical or unsupported DS fields"));
+    }
+    if (!layout.reading && usize::from(data) + layout.source_words() > 256)
+        || (layout.two_sources && usize::from(data1) + layout.source_words() > 256)
+        || dst.is_some_and(|d| usize::from(d) + layout.result_words() > 256)
+    {
+        return Err(error(offset, "DS register span exceeds v255"));
     }
     Ok((
         Op::LocalMemory {
@@ -147,14 +192,180 @@ pub(super) fn decode_local(bytes: &[u8], offset: usize) -> Result<(Op, usize), R
             address: second as u8,
             data,
             data1,
-            dst: returning.then_some((second >> 24) as u8),
-            offset: first as u8,
+            dst,
+            offset: first as u16,
         },
         8,
     ))
 }
 
+fn issue_local(
+    op: Op,
+    registers: &[Option<u32>; 256],
+    memory: &[u8],
+    offset: usize,
+) -> Result<Transfer, ReferenceError> {
+    let Op::LocalMemory {
+        opcode,
+        address,
+        data,
+        data1,
+        dst,
+        offset: displacement,
+    } = op
+    else {
+        unreachable!()
+    };
+    let layout = LocalLayout::new(opcode);
+    if address != 2
+        || (!layout.reading && data < 3)
+        || (layout.two_sources && data1 < 3)
+        || dst.is_some_and(|d| d < 3)
+    {
+        return Err(error(offset, "DS operands outside local frame ABI"));
+    }
+    let base = u64::from(registers[2].unwrap());
+    let count = if layout.dual { 2 } else { 1 };
+    let positions = if layout.dual {
+        let a = displacement & 255;
+        let b = displacement >> 8;
+        // AMD §10.4.3 collapses equal offsets to one access; the second return
+        // is unspecified. Reject in execution, not raw decoding.
+        if a == b {
+            return Err(error(
+                offset,
+                "equal dual DS offsets have no bounded return contract",
+            ));
+        }
+        [
+            base + u64::from(a) * layout.bytes as u64,
+            base + u64::from(b) * layout.bytes as u64,
+        ]
+    } else {
+        [base + u64::from(displacement), 0]
+    };
+    for &position in &positions[..count] {
+        if position + layout.bytes as u64 > GLOBAL_BYTES as u64
+            || !position.is_multiple_of(layout.bytes as u64)
+        {
+            return Err(error(offset, "DS span outside aligned local window"));
+        }
+    }
+    let operand = |first: u8| -> Result<u64, ReferenceError> {
+        let mut value = 0u64;
+        for i in 0..layout.source_words() {
+            value |= u64::from(read(first + i as u8, registers, &None, offset)?) << (i * 32);
+        }
+        Ok(value)
+    };
+    // Capture every source, retained half, and old memory value before writes.
+    let source = if layout.reading { 0 } else { operand(data)? };
+    let source1 = if layout.two_sources {
+        operand(data1)?
+    } else {
+        0
+    };
+    let retained = if opcode >= 162 {
+        read(dst.unwrap(), registers, &None, offset)?
+    } else {
+        0
+    };
+    let mut before = Vec::with_capacity(count);
+    for &position in &positions[..count] {
+        let mut bytes = [0u8; 8];
+        bytes[..layout.bytes]
+            .copy_from_slice(&memory[position as usize..position as usize + layout.bytes]);
+        before.push(u64::from_le_bytes(bytes));
+    }
+    let mut values = Vec::new();
+    let mut writes = Vec::new();
+    for (i, &old) in before.iter().enumerate() {
+        if layout.returning {
+            let result = match opcode {
+                57 => old as u8 as i8 as i32 as u32 as u64,
+                59 => old as u16 as i16 as i32 as u32 as u64,
+                162..=167 => {
+                    let half = if matches!(opcode, 164 | 165) {
+                        old as u8 as i8 as i16 as u16 as u32
+                    } else {
+                        old as u32
+                    };
+                    let shift = u32::from(opcode % 2) * 16;
+                    u64::from((retained & !(65535 << shift)) | ((half & 65535) << shift))
+                }
+                _ => old,
+            };
+            for w in 0..layout.source_words() {
+                values.push((result >> (w * 32)) as u32);
+            }
+        }
+        if !layout.reading {
+            let value = match opcode {
+                30 | 31 => source,
+                160 | 161 => source >> 16,
+                _ => match opcode % 32 {
+                    0 => old.wrapping_add(source),
+                    1 => old.wrapping_sub(source),
+                    2 => source.wrapping_sub(old),
+                    3 => {
+                        if old >= source {
+                            0
+                        } else {
+                            old + 1
+                        }
+                    }
+                    4 => {
+                        if old == 0 || old > source {
+                            source
+                        } else {
+                            old - 1
+                        }
+                    }
+                    5 if layout.bytes == 8 => (old as i64).min(source as i64) as u64,
+                    5 => (old as u32 as i32).min(source as u32 as i32) as u32 as u64,
+                    6 if layout.bytes == 8 => (old as i64).max(source as i64) as u64,
+                    6 => (old as u32 as i32).max(source as u32 as i32) as u32 as u64,
+                    7 => old.min(source),
+                    8 => old.max(source),
+                    9 => old & source,
+                    10 => old | source,
+                    11 => old ^ source,
+                    12 => (old & !source) | source1,
+                    13 => source,
+                    14 => {
+                        if i == 0 {
+                            source
+                        } else {
+                            source1
+                        }
+                    }
+                    16 => {
+                        if old == source {
+                            source1
+                        } else {
+                            old
+                        }
+                    }
+                    _ => unreachable!("validated DS opcode"),
+                },
+            };
+            writes.push((
+                positions[i] as usize,
+                value.to_le_bytes()[..layout.bytes].to_vec(),
+            ));
+        }
+    }
+    Ok(Transfer::Local {
+        writes,
+        returned: dst.map(|d| (usize::from(d), values)),
+    })
+}
+
 enum Transfer {
+    Local {
+        writes: Vec<(usize, Vec<u8>)>,
+        returned: Option<(usize, Vec<u32>)>,
+    },
     Load {
         register: usize,
         values: Vec<u32>,
@@ -182,7 +393,11 @@ impl Pending {
                 register: first,
                 values,
             } => (*first..*first + values.len()).contains(&register),
-            Transfer::Atomic {
+            Transfer::Local {
+                returned: Some((first, values)),
+                ..
+            }
+            | Transfer::Atomic {
                 returned: Some((first, values)),
                 ..
             } => (*first..*first + values.len()).contains(&register),
@@ -301,94 +516,12 @@ pub(super) fn execute(
                     };
                     registers[usize::from(dst)] = Some(value);
                 }
-                Op::LocalMemory {
-                    opcode,
-                    address,
-                    data,
-                    data1,
-                    dst,
-                    offset: displacement,
-                } => {
+                op @ Op::LocalMemory { .. } => {
                     if pending.is_some() {
                         return Err(error(offset, "DS operation before prior LGKM completion"));
                     }
-                    let is_read = opcode >= 54;
-                    if address != 2
-                        || (!is_read && data < 3)
-                        || (matches!(opcode, 12 | 44) && data1 < 3)
-                        || dst.is_some_and(|d| d < 3)
-                    {
-                        return Err(error(offset, "DS operands outside local frame ABI"));
-                    }
-                    let size = match opcode {
-                        57 | 58 => 1,
-                        59 | 60 => 2,
-                        _ => 4,
-                    };
-                    let position = u64::from(registers[2].unwrap()) + u64::from(displacement);
-                    if position + size as u64 > GLOBAL_BYTES as u64
-                        || !position.is_multiple_of(size as u64)
-                    {
-                        return Err(error(offset, "DS span outside aligned local window"));
-                    }
-                    let position = position as usize;
-                    let mut raw = [0u8; 4];
-                    raw[..size].copy_from_slice(&memory[position..position + size]);
-                    let old = u32::from_le_bytes(raw);
-                    let transfer = if is_read {
-                        let value = match opcode {
-                            57 => old as u8 as i8 as i32 as u32,
-                            59 => old as u16 as i16 as i32 as u32,
-                            _ => old,
-                        };
-                        Transfer::Load {
-                            register: usize::from(dst.unwrap()),
-                            values: vec![value],
-                        }
-                    } else {
-                        let source = read(data, &registers, &pending, offset)?;
-                        let replacement = if matches!(opcode, 12 | 44) {
-                            read(data1, &registers, &pending, offset)?
-                        } else {
-                            0
-                        };
-                        let value = match opcode % 32 {
-                            0 => old.wrapping_add(source),
-                            1 => old.wrapping_sub(source),
-                            2 => source.wrapping_sub(old),
-                            3 => {
-                                if old >= source {
-                                    0
-                                } else {
-                                    old + 1
-                                }
-                            }
-                            4 => {
-                                if old == 0 || old > source {
-                                    source
-                                } else {
-                                    old - 1
-                                }
-                            }
-                            5 => (old as i32).min(source as i32) as u32,
-                            6 => (old as i32).max(source as i32) as u32,
-                            7 => old.min(source),
-                            8 => old.max(source),
-                            9 => old & source,
-                            10 => old | source,
-                            11 => old ^ source,
-                            12 => (old & !source) | replacement,
-                            13 => source,
-                            _ => unreachable!("validated DS opcode"),
-                        };
-                        Transfer::Atomic {
-                            address: position,
-                            bytes: value.to_le_bytes().to_vec(),
-                            returned: dst.map(|d| (usize::from(d), vec![old])),
-                        }
-                    };
                     pending = Some(Pending {
-                        transfer,
+                        transfer: issue_local(op, &registers, &memory, offset)?,
                         vm: false,
                         vs: false,
                         lgkm: true,
@@ -590,6 +723,17 @@ pub(super) fn execute(
                         }
                         if !p.vm && !p.vs && !p.lgkm {
                             match pending.take().unwrap().transfer {
+                                Transfer::Local { writes, returned } => {
+                                    for (address, bytes) in writes {
+                                        memory[address..address + bytes.len()]
+                                            .copy_from_slice(&bytes);
+                                    }
+                                    if let Some((first, values)) = returned {
+                                        for (i, value) in values.into_iter().enumerate() {
+                                            registers[first + i] = Some(value);
+                                        }
+                                    }
+                                }
                                 Transfer::Load { register, values } => {
                                     for (i, value) in values.into_iter().enumerate() {
                                         registers[register + i] = Some(value);

@@ -12978,3 +12978,603 @@ gpu = "acceptance pending"
 llvm = "local exact LLVM encoding checks passed"
 recognized = true
 decoded = true
+
+[[instruction]]
+form = "ds_write2_b32"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_cmpst_b32"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_write_b8"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_write_b16"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_wrxchg_rtn_b32"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_wrxchg2_rtn_b32"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_cmpst_rtn_b32"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_read2_b32"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_add_u64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_sub_u64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_rsub_u64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_inc_u64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_dec_u64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_min_i64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_max_i64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_min_u64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_max_u64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_and_b64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_or_b64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_xor_b64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_mskor_b64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_write_b64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_write2_b64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_cmpst_b64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_add_rtn_u64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_sub_rtn_u64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_rsub_rtn_u64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_inc_rtn_u64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_dec_rtn_u64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_min_rtn_i64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_max_rtn_i64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_min_rtn_u64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_max_rtn_u64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_and_rtn_b64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_or_rtn_b64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_xor_rtn_b64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_mskor_rtn_b64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_wrxchg_rtn_b64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_wrxchg2_rtn_b64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_cmpst_rtn_b64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_read_b64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_read2_b64"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_write_b8_d16_hi"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_write_b16_d16_hi"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_read_u8_d16"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_read_u8_d16_hi"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_read_i8_d16"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_read_i8_d16_hi"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_read_u16_d16"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_read_u16_d16_hi"
+encoding = "DS; canonical LDS fields, complete VGPR spans; paired offsets or bounded single-byte displacement"
+representation = "LocalMemoryOp; captured source pairs and complete LGKM result span"
+lowering = "MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"

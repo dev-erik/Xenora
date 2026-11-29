@@ -1389,7 +1389,8 @@ pub enum Instruction {
         data: u8,
         data1: u8,
         dst: Option<u8>,
-        offset: u8,
+        /// OFFSET0 in low eight bits; OFFSET1 in high eight bits for dual forms only.
+        offset: u16,
     },
     AtomicMemory {
         op: AtomicMemoryOp,
@@ -1937,17 +1938,31 @@ impl fmt::Display for Instruction {
                 dst,
                 offset,
             } => {
+                let regs = |r: u8, words: u8| {
+                    if words == 1 {
+                        format!("v{r}")
+                    } else {
+                        format!("v[{r}:{}]", u16::from(r) + u16::from(words) - 1)
+                    }
+                };
                 if let Some(dst) = dst {
-                    write!(formatter, " v{dst},")?;
+                    write!(formatter, " {},", regs(dst, op.result_words()))?;
                 }
                 write!(formatter, " v{address}")?;
                 if op.is_write() {
-                    write!(formatter, ", v{data}")?;
+                    write!(formatter, ", {}", regs(data, op.data_words()))?;
                 }
                 if op.uses_data1() {
-                    write!(formatter, ", v{data1}")?;
+                    write!(formatter, ", {}", regs(data1, op.words()))?;
                 }
-                if offset != 0 {
+                if op.is_dual() {
+                    if offset & 255 != 0 {
+                        write!(formatter, " offset0:{}", offset & 255)?;
+                    }
+                    if offset >> 8 != 0 {
+                        write!(formatter, " offset1:{}", offset >> 8)?;
+                    }
+                } else if offset != 0 {
                     write!(formatter, " offset:{offset}")?;
                 }
                 Ok(())

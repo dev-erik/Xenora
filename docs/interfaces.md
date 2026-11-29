@@ -2157,3 +2157,10 @@ mixing with GLOBAL/FLAT/SCRATCH operations. Known v2 byte offsets, natural
 alignment, captured inputs and LGKM completion are enforced. This exposes
 no shared workgroup memory or contended atomics. See the
 [local-memory contract](shader-memory.md#exclusive-local-memory).
+
+The local-memory extension adds paired transfers with separate scaled offsets,
+64-bit sources/results and four-word paired results. Full source/result spans
+and both addresses are validated; pending state covers every result word.
+D16 reads require initialized retained halves. Equal paired offsets reject;
+other exclusive-slice and synchronization restrictions remain. See the
+[wide and paired contract](shader-memory.md#wide-paired-and-d16-local-memory).

@@ -3338,3 +3338,49 @@ Reproduce with `./scripts/validate-memory.sh`. Logs are under ignored
 `artifacts/memory-Zg6DQB/` and `artifacts/s35-memory3-*.log`. Cross-component
 source reviews found no outstanding issue; formal semantic acceptance remains
 pending.
+
+## Stage 3.5 fourth fifty memory forms
+
+29 November 2026: added 50 DS forms: opcodes 14, 16, 30, 31, 45, 46, 48,
+55; 64–78 and 80; 96–110, 112, 118, 119; and 160–167. S3.5 reaches
+**214/509** (295 remaining), with **1132/1465** overall (333 remaining).
+
+The [wide, paired and D16 local-memory contract](../shader-memory.md#wide-paired-and-d16-local-memory)
+adds 64-bit integer updates, compare/store, exchanges, two-address transfers
+and retained-half reads/writes. Sources and both original memory values are
+captured before writes. Paired offsets are independently scaled and checked;
+full source/result spans and LGKM hazards cover up to four returned VGPRs.
+Compare/store uses DATA0 for comparison and DATA1 for replacement. Equal
+paired offsets remain an explicit execution restriction, despite being valid
+encodings. Exclusive per-lane slices remain required; shared LDS, contention,
+general addressing, floating-point local atomics and independent acceptance
+remain open.
+
+Local ARM64 Apple M4 Max evidence:
+
+- **1,492** exact LLVM encoding comparisons: 746 per wave mode, including
+  wide register boundaries, paired offsets and both source spans.
+- Three decoder CPU tests, five independent reference tests and four compiler
+  tests pass. The shared oracle has 288 matrix and 200 interaction cases per
+  launch shape. All **1,865** new invalid programs reject; graphics rejects
+  every new form even when skipped by a branch.
+- **1,953** new native Metal dispatches pass: 1,952 shared cases over 1, 13,
+  32 and 64 logical lanes, plus a fixed paired-wide-transfer known answer.
+  Metal API and shader validation are enabled. Coverage includes signed
+  64-bit boundaries, wrap behavior, paired address ordering, source/result
+  overlaps, compare/store ordering, byte preservation and retained D16 halves.
+- Three deliberate faults fail native assertions: using DATA0 for the second
+  paired write, reversing comparison/replacement operands, and discarding a
+  D16 destination's retained half. Source is restored byte-for-byte afterward.
+- The workspace suite passes: **2,077 passed, zero failed, 276 ignored**.
+  Strict workspace all-target/all-feature Clippy, formatting, claims and
+  dependency-direction audits pass. Ignored tests are not native evidence.
+
+The final `scripts/validate-memory.sh` run passes all four batches: **8,519**
+native dispatches, CPU/reference and LLVM checks, fixture assembly and generated
+status/checklist validation.
+
+Reproduce with `./scripts/validate-memory.sh`. Logs are under ignored
+`artifacts/memory-zeWTOu/` and `artifacts/s35-memory4-*.log`. Cross-component
+source reviews found no outstanding issue; formal semantic acceptance remains
+pending. These are synthetic gfx1030 results, not Xbox hardware validation.

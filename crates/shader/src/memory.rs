@@ -212,93 +212,174 @@ pub(super) fn compile(
                 }
                 let base =
                     u64::from(known[2].ok_or_else(|| error("local address must be constant"))?);
-                let position = base + u64::from(offset);
                 let bytes = usize::from(op.bytes());
-                if position + bytes as u64 > 64 || !(position as usize).is_multiple_of(bytes) {
-                    return Err(error("local access requires aligned complete lane span"));
-                }
-                let opcode = op.opcode();
-                let reading = matches!(opcode, 54 | 57..=60);
-                if !reading {
-                    if data < 3 {
-                        return Err(error("local data overlaps reserved VGPRs"));
-                    }
-                    read(usize::from(data))?;
-                    if matches!(opcode, 12 | 44) {
-                        if data1 < 3 {
-                            return Err(error("local data1 overlaps reserved VGPRs"));
-                        }
-                        read(usize::from(data1))?;
-                    }
-                }
-                if dst.is_some_and(|d| d < 3) {
-                    return Err(error("local result overlaps reserved VGPRs"));
-                }
-                let old = (0..bytes)
-                    .map(|b| format!("(uint(memory[{}]) << {}u)", position as usize + b, b * 8))
-                    .collect::<Vec<_>>()
-                    .join(" | ");
-                let _ = writeln!(statement, "{{ uint before = {old};");
-                if reading {
-                    let value = if matches!(opcode, 57 | 59) {
-                        format!(
-                            "uint(as_type<int>(before << {}u) >> {}u)",
-                            32 - bytes * 8,
-                            32 - bytes * 8
-                        )
-                    } else {
-                        String::from("before")
-                    };
-                    let _ = writeln!(statement, "v[{}] = {value};", dst.unwrap());
+                let words = bytes.div_ceil(4);
+                let dual = op.is_dual();
+                let positions = if dual {
+                    vec![
+                        base + u64::from(offset & 255) * bytes as u64,
+                        base + u64::from(offset >> 8) * bytes as u64,
+                    ]
                 } else {
-                    let _ = writeln!(statement, "uint source = v[{data}];");
-                    if matches!(opcode, 12 | 44) {
-                        let _ = writeln!(statement, "uint replacement = v[{data1}];");
+                    vec![base + u64::from(offset)]
+                };
+                if dual && positions[0] == positions[1] {
+                    return Err(error(
+                        "equal local pair offsets have no bounded result contract",
+                    ));
+                }
+                for &position in &positions {
+                    if position + bytes as u64 > 64 || !position.is_multiple_of(bytes as u64) {
+                        return Err(error("local access requires aligned complete lane span"));
                     }
-                    let operation = if opcode >= 32 { opcode - 32 } else { opcode };
-                    let expr = match operation {
-                        0 => "before + source",
-                        1 => "before - source",
-                        2 => "source - before",
-                        3 => "before >= source ? 0u : before + 1u",
-                        4 => "before == 0u || before > source ? source : before - 1u",
-                        5 => "as_type<int>(source) < as_type<int>(before) ? source : before",
-                        6 => "as_type<int>(source) > as_type<int>(before) ? source : before",
-                        7 => "min(source, before)",
-                        8 => "max(source, before)",
-                        9 => "before & source",
-                        10 => "before | source",
-                        11 => "before ^ source",
-                        12 => "(before & ~source) | replacement",
-                        13 => "source",
-                        _ => return Err(error("unsupported local operation")),
+                }
+                let reading = op.is_read();
+                let span = |r: u8, n: usize| -> Result<(), CompileError> {
+                    if r < 3 || usize::from(r) + n > 256 {
+                        Err(error(
+                            "local data span overlaps reserved registers or exceeds VGPRs",
+                        ))
+                    } else {
+                        Ok(())
+                    }
+                };
+                if !reading {
+                    span(data, words)?;
+                    for r in usize::from(data)..usize::from(data) + words {
+                        read(r)?;
+                    }
+                    if op.uses_data1() {
+                        span(data1, words)?;
+                        for r in usize::from(data1)..usize::from(data1) + words {
+                            read(r)?;
+                        }
+                    }
+                }
+                let result_words = words * positions.len();
+                if let Some(d) = dst {
+                    span(d, result_words)?;
+                    if op.is_d16() && reading {
+                        read(usize::from(d))?;
+                    }
+                }
+                let ty = if bytes == 8 { "ulong" } else { "uint" };
+                statement.push_str("{\n");
+                // Capture every memory value and source before either write or any result.
+                for (i, &position) in positions.iter().enumerate() {
+                    let old = (0..bytes)
+                        .map(|b| format!("({ty}(memory[{}]) << {}u)", position as usize + b, b * 8))
+                        .collect::<Vec<_>>()
+                        .join(" | ");
+                    let _ = writeln!(statement, "{ty} before{i} = {old};");
+                }
+                if !reading {
+                    for (i, r) in [data, data1]
+                        .into_iter()
+                        .take(if op.uses_data1() { 2 } else { 1 })
+                        .enumerate()
+                    {
+                        let source = if bytes == 8 {
+                            format!("ulong(v[{r}]) | (ulong(v[{}]) << 32u)", usize::from(r) + 1)
+                        } else if op.high_half() {
+                            format!("v[{r}] >> 16u")
+                        } else {
+                            format!("v[{r}]")
+                        };
+                        let _ = writeln!(statement, "{ty} source{i} = {source};");
+                    }
+                    let opcode = op.opcode();
+                    let operation = (opcode % 64) % 32;
+                    let expr = if matches!(opcode, 30 | 31 | 160 | 161) || dual {
+                        "source0"
+                    } else {
+                        match operation {
+                            0 => "before0 + source0",
+                            1 => "before0 - source0",
+                            2 => "source0 - before0",
+                            3 => "before0 >= source0 ? 0u : before0 + 1u",
+                            4 => "before0 == 0u || before0 > source0 ? source0 : before0 - 1u",
+                            5 if bytes == 8 => {
+                                "as_type<long>(source0) < as_type<long>(before0) ? source0 : before0"
+                            }
+                            5 => {
+                                "as_type<int>(source0) < as_type<int>(before0) ? source0 : before0"
+                            }
+                            6 if bytes == 8 => {
+                                "as_type<long>(source0) > as_type<long>(before0) ? source0 : before0"
+                            }
+                            6 => {
+                                "as_type<int>(source0) > as_type<int>(before0) ? source0 : before0"
+                            }
+                            7 => "min(source0, before0)",
+                            8 => "max(source0, before0)",
+                            9 => "before0 & source0",
+                            10 => "before0 | source0",
+                            11 => "before0 ^ source0",
+                            12 => "(before0 & ~source0) | source1",
+                            13 => "source0",
+                            16 => "before0 == source0 ? source1 : before0",
+                            _ => return Err(error("unsupported local operation")),
+                        }
                     };
-                    let _ = writeln!(statement, "uint after = {expr};");
-                    for b in 0..bytes {
-                        let _ = writeln!(
-                            statement,
-                            "memory[{}] = uchar(after >> {}u);",
-                            position as usize + b,
-                            b * 8
-                        );
+                    let _ = writeln!(statement, "{ty} after = {expr};");
+                    for (i, &position) in positions.iter().enumerate() {
+                        let value = if i == 0 { "after" } else { "source1" };
+                        for b in 0..bytes {
+                            let _ = writeln!(
+                                statement,
+                                "memory[{}] = uchar({value} >> {}u);",
+                                position as usize + b,
+                                b * 8
+                            );
+                        }
                     }
-                    if let Some(d) = dst {
-                        let _ = writeln!(statement, "v[{d}] = before;");
+                }
+                if let Some(d) = dst {
+                    for i in 0..positions.len() {
+                        if reading && bytes < 4 {
+                            let mut value = if op.signed() {
+                                format!(
+                                    "uint(as_type<int>(before{i} << {}u) >> {}u)",
+                                    32 - bytes * 8,
+                                    32 - bytes * 8
+                                )
+                            } else {
+                                format!("before{i}")
+                            };
+                            if op.is_d16() {
+                                value = if op.high_half() {
+                                    format!("(v[{d}] & 65535u) | (({value}) << 16u)")
+                                } else {
+                                    format!("(v[{d}] & 4294901760u) | (({value}) & 65535u)")
+                                };
+                            }
+                            let _ = writeln!(statement, "v[{d}] = {value};");
+                        } else {
+                            for w in 0..words {
+                                let _ = writeln!(
+                                    statement,
+                                    "v[{}] = uint(before{i} >> {}u);",
+                                    usize::from(d) + i * words + w,
+                                    w * 32
+                                );
+                            }
+                        }
+                    }
+                    for r in usize::from(d)..usize::from(d) + result_words {
+                        ready[r] = false;
+                        known[r] = None;
                     }
                 }
                 statement.push_str("}\n");
-                if let Some(d) = dst {
-                    ready[usize::from(d)] = false;
-                    known[usize::from(d)] = None;
-                }
                 pending = Some(Pending {
                     first: usize::from(dst.unwrap_or(0)),
-                    words: usize::from(dst.is_some()),
+                    words: if dst.is_some() { result_words } else { 0 },
                     vm: false,
                     vs: false,
                     lgkm: true,
                 });
             }
+
             Instruction::AtomicMemory {
                 op,
                 address,

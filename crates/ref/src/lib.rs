@@ -67,7 +67,7 @@ pub enum Op {
         data: u8,
         data1: u8,
         dst: Option<u8>,
-        offset: u8,
+        offset: u16,
     },
     ScalarRelative(u8, u8, u8),
     VectorRelative(u8, u8, u8),
@@ -1111,7 +1111,7 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
         let (op, length) = match bytes {
             _ if unary_word.is_some_and(|word| word >> 26 == 55) => memory::decode(bytes, offset)?,
             _ if unary_word.is_some_and(|word| word >> 26 == 54
-                && matches!((word >> 18) & 255, 0..=13 | 32..=44 | 54 | 57..=60)) => memory::decode_local(bytes, offset)?,
+                && memory::is_local_opcode(((word >> 18) & 255) as u8)) => memory::decode_local(bytes, offset)?,
             _ if unary_word.is_some_and(|w| matches!(w / 0x2000000, 1 | 40..=42) || matches!(w / 65536, 0xd501 | 0xd528..=0xd52a | 0xd70f | 0xd710 | 0xd719)) => {
                 let w = unary_word.unwrap();
                 let wide = w >= 0xd0000000;

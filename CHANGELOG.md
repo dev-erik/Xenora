@@ -10,6 +10,11 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Added 50 DS local-memory forms for 64-bit integer updates, compare/store,
+  exchanges, paired transfers and D16 reads/writes. Both transfer addresses,
+  full register spans and retained halves are checked; sources are captured
+  before results overwrite them. Exclusive lane slices remain required.
+  S3.5 reaches 214/509 forms (295 remaining); independent acceptance is pending.
 - Added 50 bounded S3.5 forms: 18 additional 64-bit integer GLOBAL/FLAT
   atomics and 32 local-memory read, write and integer-update forms. Local
   memory uses exclusive per-lane slices with captured operands and LGKM

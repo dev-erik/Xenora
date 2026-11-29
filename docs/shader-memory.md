@@ -1,7 +1,7 @@
 # Bounded shader byte memory
 
-The first three S3.5 batches add 150 desktop gfx1030 encoding forms: 22 GLOBAL
-transfers, 22 FLAT transfers, 22 SCRATCH transfers and 52 integer atomics, plus 32 local-memory forms. This is an executable synthetic compute
+The first four S3.5 batches add 200 desktop gfx1030 encoding forms: 22 GLOBAL
+transfers, 22 FLAT transfers, 22 SCRATCH transfers and 52 integer atomics, plus 82 local-memory forms. This is an executable synthetic compute
 contract, not general guest addressing or Xbox compatibility. Independent
 semantic acceptance remains pending.
 
@@ -40,7 +40,7 @@ CSUB and unsupported flags are rejected.
 
 ## Exclusive local memory
 
-The DS subset supports opcodes 0–13, 32–44, 54 and 57–60: 32-bit integer
+The initial DS subset supports opcodes 0–13, 32–44, 54 and 57–60: 32-bit integer
 updates with and without old-value returns, a dword write, and dword or
 signed/unsigned byte/halfword reads. RSUB subtracts memory from its operand.
 MSKOR clears DATA0 mask bits then ORs the entire DATA1 value; DATA1 is not
@@ -60,12 +60,42 @@ for gfx1030 decoding.
 
 DS addresses use v2 (initially zero), updated only by constant moves, plus
 unsigned byte OFFSET0. The complete naturally aligned access must fit 64
-bytes. OFFSET1, GDS and unused operand fields must be zero. Data and return
+bytes. Single-access forms require OFFSET1 zero; GDS and unused operand fields must be zero. Data and return
 registers are v3–v255; MSKOR captures both data registers before any write,
 including when either overlaps the return register. Every DS operation,
 including nonreturning writes, requires LGKM completion before another
 transfer or termination. Returned registers cannot be consumed or overwritten
 before completion; nonreturning sources may be changed after issue.
+
+## Wide, paired and D16 local memory
+
+The next 50 DS forms add opcodes 14, 16, 30, 31, 45, 46, 48, 55;
+64–78 and 80; 96–110, 112, 118, 119; and 160–167. They cover 64-bit
+integer updates and reads/writes, 32/64-bit compare-and-store and exchange,
+paired transfers, byte/halfword stores and D16 transfers.
+
+A 64-bit value occupies consecutive VGPRs, low word first; odd starts are
+allowed, but every source and result word must fit v3–v255. Paired 64-bit
+returns occupy four VGPRs. All pending result words are unreadable and cannot
+be overwritten until LGKM completion. Inputs and both original memory values
+are captured before any memory or register write. Compare-and-store takes
+DATA0 as comparison and DATA1 as replacement, opposite to the GLOBAL/FLAT
+compare-and-swap ordering. Returning updates expose the original memory value.
+
+Paired operations use independently checked OFFSET0/OFFSET1 values multiplied
+by their element width (4 or 8 bytes), then added to known v2. Both naturally
+aligned spans must fit the 64-byte slice. Offset order may be reversed; equal
+offsets reject because the hardware's collapsed-access return contract is
+outside this subset. This is an admission restriction, not a claim that equal
+offsets are invalid encodings. Single 64-bit accesses require eight-byte alignment.
+
+D16 reads retain the opposite half of an initialized destination. Signed byte
+reads extend to 16 bits before replacing the chosen half. High-half stores
+select the source's upper half; byte stores use its low eight bits after that
+selection. Ordinary byte/halfword stores preserve neighboring bytes.
+
+This adds no shared LDS, workgroup barriers, general address-space composition
+or floating-point local atomics. The existing host frame and launch rules apply.
 
 ## Host and guest contract
 
@@ -119,7 +149,7 @@ separately from acceptance.
 Remaining work includes general addressing and
 resource descriptors, shared memory, atomics, images, barriers/cache visibility,
 graphics interfaces, composition with arithmetic/control flow and independent
-acceptance. These 150 forms do not close S3.5.
+acceptance. These 200 forms do not close S3.5.
 
 ## Public sources
 

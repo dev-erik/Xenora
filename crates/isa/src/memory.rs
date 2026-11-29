@@ -229,14 +229,15 @@ impl AtomicMemoryOp {
     }
 }
 
-/// Validated identity for 32 bounded LDS forms. Addressing and waits are caller policy.
+/// Validated identity for 82 bounded LDS forms. Addressing and waits are caller policy.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LocalMemoryOp {
     opcode: u8,
 }
 impl LocalMemoryOp {
     pub const fn from_opcode(opcode: u8) -> Option<Self> {
-        if matches!(opcode, 0..=13 | 32..=44 | 54 | 57..=60) {
+        if matches!(opcode, 0..=14 | 16 | 30..=46 | 48 | 54..=55 | 57..=60 | 64..=78 | 80 | 96..=110 | 112 | 118..=119 | 160..=167)
+        {
             Some(Self { opcode })
         } else {
             None
@@ -245,26 +246,61 @@ impl LocalMemoryOp {
     pub const fn opcode(self) -> u8 {
         self.opcode
     }
-    /// Memory access width, independent of the single-word VGPR result.
+    /// Bytes accessed at each address, not the combined width of dual operations.
     pub const fn bytes(self) -> u8 {
         match self.opcode {
-            57 | 58 => 1,
-            59 | 60 => 2,
+            30 | 57 | 58 | 160 | 162..=165 => 1,
+            31 | 59 | 60 | 161 | 166 | 167 => 2,
+            64..=119 => 8,
             _ => 4,
+        }
+    }
+    /// VGPR words per element, including one word for narrow/D16 operands.
+    pub const fn words(self) -> u8 {
+        if self.bytes() == 8 { 2 } else { 1 }
+    }
+    /// DATA0 span only. DATA1, if present, has a separate `words()` span.
+    pub const fn data_words(self) -> u8 {
+        if self.is_read() { 0 } else { self.words() }
+    }
+    /// Total returned VGPR span, concatenating both elements of dual returns.
+    pub const fn result_words(self) -> u8 {
+        if !self.returns() {
+            0
+        } else if self.is_dual() {
+            self.words() * 2
+        } else {
+            self.words()
         }
     }
     /// Pure DS reads; read-modify-write atomics are classified as writes.
     pub const fn is_read(self) -> bool {
-        matches!(self.opcode, 54 | 57..=60)
+        matches!(self.opcode, 54 | 55 | 57..=60 | 118 | 119 | 162..=167)
     }
     pub const fn is_write(self) -> bool {
         !self.is_read()
     }
     pub const fn returns(self) -> bool {
-        self.opcode >= 32
+        matches!(self.opcode, 32..=48 | 54..=60 | 96..=112 | 118 | 119 | 162..=167)
     }
     pub const fn uses_data1(self) -> bool {
-        matches!(self.opcode, 12 | 44)
+        matches!(
+            self.opcode,
+            12 | 14 | 16 | 44 | 46 | 48 | 76 | 78 | 80 | 108 | 110 | 112
+        )
+    }
+    pub const fn is_dual(self) -> bool {
+        matches!(self.opcode, 14 | 46 | 55 | 78 | 110 | 119)
+    }
+    pub const fn is_d16(self) -> bool {
+        matches!(self.opcode, 160..=167)
+    }
+    pub const fn high_half(self) -> bool {
+        matches!(self.opcode, 160 | 161 | 163 | 165 | 167)
+    }
+    /// Sign extension of narrow reads, not signed atomic comparison selection.
+    pub const fn signed(self) -> bool {
+        matches!(self.opcode, 57 | 59 | 164 | 165)
     }
     pub const fn mnemonic(self) -> &'static str {
         match self.opcode {
@@ -300,6 +336,56 @@ impl LocalMemoryOp {
             58 => "ds_read_u8",
             59 => "ds_read_i16",
             60 => "ds_read_u16",
+            14 => "ds_write2_b32",
+            16 => "ds_cmpst_b32",
+            30 => "ds_write_b8",
+            31 => "ds_write_b16",
+            45 => "ds_wrxchg_rtn_b32",
+            46 => "ds_wrxchg2_rtn_b32",
+            48 => "ds_cmpst_rtn_b32",
+            55 => "ds_read2_b32",
+            64 => "ds_add_u64",
+            65 => "ds_sub_u64",
+            66 => "ds_rsub_u64",
+            67 => "ds_inc_u64",
+            68 => "ds_dec_u64",
+            69 => "ds_min_i64",
+            70 => "ds_max_i64",
+            71 => "ds_min_u64",
+            72 => "ds_max_u64",
+            73 => "ds_and_b64",
+            74 => "ds_or_b64",
+            75 => "ds_xor_b64",
+            76 => "ds_mskor_b64",
+            77 => "ds_write_b64",
+            78 => "ds_write2_b64",
+            80 => "ds_cmpst_b64",
+            96 => "ds_add_rtn_u64",
+            97 => "ds_sub_rtn_u64",
+            98 => "ds_rsub_rtn_u64",
+            99 => "ds_inc_rtn_u64",
+            100 => "ds_dec_rtn_u64",
+            101 => "ds_min_rtn_i64",
+            102 => "ds_max_rtn_i64",
+            103 => "ds_min_rtn_u64",
+            104 => "ds_max_rtn_u64",
+            105 => "ds_and_rtn_b64",
+            106 => "ds_or_rtn_b64",
+            107 => "ds_xor_rtn_b64",
+            108 => "ds_mskor_rtn_b64",
+            109 => "ds_wrxchg_rtn_b64",
+            110 => "ds_wrxchg2_rtn_b64",
+            112 => "ds_cmpst_rtn_b64",
+            118 => "ds_read_b64",
+            119 => "ds_read2_b64",
+            160 => "ds_write_b8_d16_hi",
+            161 => "ds_write_b16_d16_hi",
+            162 => "ds_read_u8_d16",
+            163 => "ds_read_u8_d16_hi",
+            164 => "ds_read_i8_d16",
+            165 => "ds_read_i8_d16_hi",
+            166 => "ds_read_u16_d16",
+            167 => "ds_read_u16_d16_hi",
             _ => unreachable!(),
         }
     }

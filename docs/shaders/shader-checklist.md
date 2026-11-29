@@ -11,11 +11,11 @@ For the Xbox Series X|S target and non-shader requirements, see the [master comp
 | Status | Forms | Meaning |
 | --- | ---: | --- |
 | Converted subset; fixture accepted | 122 | Translation is recorded and the status registry records accepted native fixture evidence; only the documented operand subset is covered. |
-| Converted subset; acceptance pending | 955 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
+| Converted subset; acceptance pending | 1005 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
 | Decoded; translation evidence unrecorded | 5 | The decoder lists the form, but no translation evidence row is recorded. This is an evidence gap, not proof that lowering is absent. |
-| Not converted | 383 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
+| Not converted | 333 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
 
-**Decoder coverage: 1082/1465. Not yet decoded: 383.**
+**Decoder coverage: 1132/1465. Not yet decoded: 333.**
 
 No row means “all operand modes complete.” Sources, literals, modifiers, register widths, execution masks, graphics versus compute applicability, control-flow interactions and numerical behavior still require their own contracts and tests. This list covers the pinned inventory, not every future AMD instruction or every Xbox graphics method.
 
@@ -33,7 +33,7 @@ The partition below includes SOPP control flow and memory families alongside ari
 | S3.2 Control flow | 24 | 8 | 16 |
 | S3.3 Masks / comparisons | 419 | 419 | 0 |
 | S3.4 Wave / lane | 11 | 11 | 0 |
-| S3.5 Memory / interfaces | 509 | 164 | 345 |
+| S3.5 Memory / interfaces | 509 | 214 | 295 |
 | State / assignment pending | 22 | 0 | 22 |
 
 **480/480 arithmetic forms decoded is not 480 accepted or fully converted forms.** This distinction corrects the earlier shorthand used in progress updates.
@@ -42,7 +42,7 @@ The partition below includes SOPP control flow and memory families alongside ari
 
 | Family | Total | Fixture accepted | Acceptance pending | Evidence gap | Not converted |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [DS](#ds) | 123 | 3 | 32 | 0 | 88 |
+| [DS](#ds) | 123 | 3 | 82 | 0 | 38 |
 | [EXP](#exp) | 1 | 0 | 0 | 1 | 0 |
 | [FLAT](#flat) | 54 | 0 | 48 | 0 | 6 |
 | [GLOBAL](#global) | 57 | 0 | 48 | 0 | 9 |
@@ -93,9 +93,9 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 11 | `DS_XOR_B32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 12 | `DS_MSKOR_B32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 13 | `DS_WRITE_B32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 14 | `DS_WRITE2_B32` | Not converted | — | — | — |
+| 14 | `DS_WRITE2_B32` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 15 | `DS_WRITE2ST64_B32` | Not converted | — | — | — |
-| 16 | `DS_CMPST_B32` | Not converted | — | — | — |
+| 16 | `DS_CMPST_B32` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 17 | `DS_CMPST_F32` | Not converted | — | — | — |
 | 18 | `DS_MIN_F32` | Not converted | — | — | — |
 | 19 | `DS_MAX_F32` | Not converted | — | — | — |
@@ -107,8 +107,8 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 27 | `DS_GWS_SEMA_BR` | Not converted | — | — | — |
 | 28 | `DS_GWS_SEMA_P` | Not converted | — | — | — |
 | 29 | `DS_GWS_BARRIER` | Not converted | — | — | — |
-| 30 | `DS_WRITE_B8` | Not converted | — | — | — |
-| 31 | `DS_WRITE_B16` | Not converted | — | — | — |
+| 30 | `DS_WRITE_B8` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 31 | `DS_WRITE_B16` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 32 | `DS_ADD_RTN_U32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 33 | `DS_SUB_RTN_U32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 34 | `DS_RSUB_RTN_U32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
@@ -122,17 +122,17 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 42 | `DS_OR_RTN_B32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 43 | `DS_XOR_RTN_B32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 44 | `DS_MSKOR_RTN_B32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 45 | `DS_WRXCHG_RTN_B32` | Not converted | — | — | — |
-| 46 | `DS_WRXCHG2_RTN_B32` | Not converted | — | — | — |
+| 45 | `DS_WRXCHG_RTN_B32` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 46 | `DS_WRXCHG2_RTN_B32` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 47 | `DS_WRXCHG2ST64_RTN_B32` | Not converted | — | — | — |
-| 48 | `DS_CMPST_RTN_B32` | Not converted | — | — | — |
+| 48 | `DS_CMPST_RTN_B32` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 49 | `DS_CMPST_RTN_F32` | Not converted | — | — | — |
 | 50 | `DS_MIN_RTN_F32` | Not converted | — | — | — |
 | 51 | `DS_MAX_RTN_F32` | Not converted | — | — | — |
 | 52 | `DS_WRAP_RTN_B32` | Not converted | — | — | — |
 | 53 | `DS_SWIZZLE_B32` | Converted subset; fixture accepted | MSL context-aware swizzle replay preserving the configured wave's 32-lane half, with source snapshots and separate LGKM readiness | fixture verified | fixture verified |
 | 54 | `DS_READ_B32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 55 | `DS_READ2_B32` | Not converted | — | — | — |
+| 55 | `DS_READ2_B32` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 56 | `DS_READ2ST64_B32` | Not converted | — | — | — |
 | 57 | `DS_READ_I8` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 58 | `DS_READ_U8` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
@@ -141,59 +141,59 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 61 | `DS_CONSUME` | Not converted | — | — | — |
 | 62 | `DS_APPEND` | Not converted | — | — | — |
 | 63 | `DS_ORDERED_COUNT` | Not converted | — | — | — |
-| 64 | `DS_ADD_U64` | Not converted | — | — | — |
-| 65 | `DS_SUB_U64` | Not converted | — | — | — |
-| 66 | `DS_RSUB_U64` | Not converted | — | — | — |
-| 67 | `DS_INC_U64` | Not converted | — | — | — |
-| 68 | `DS_DEC_U64` | Not converted | — | — | — |
-| 69 | `DS_MIN_I64` | Not converted | — | — | — |
-| 70 | `DS_MAX_I64` | Not converted | — | — | — |
-| 71 | `DS_MIN_U64` | Not converted | — | — | — |
-| 72 | `DS_MAX_U64` | Not converted | — | — | — |
-| 73 | `DS_AND_B64` | Not converted | — | — | — |
-| 74 | `DS_OR_B64` | Not converted | — | — | — |
-| 75 | `DS_XOR_B64` | Not converted | — | — | — |
-| 76 | `DS_MSKOR_B64` | Not converted | — | — | — |
-| 77 | `DS_WRITE_B64` | Not converted | — | — | — |
-| 78 | `DS_WRITE2_B64` | Not converted | — | — | — |
+| 64 | `DS_ADD_U64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 65 | `DS_SUB_U64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 66 | `DS_RSUB_U64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 67 | `DS_INC_U64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 68 | `DS_DEC_U64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 69 | `DS_MIN_I64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 70 | `DS_MAX_I64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 71 | `DS_MIN_U64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 72 | `DS_MAX_U64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 73 | `DS_AND_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 74 | `DS_OR_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 75 | `DS_XOR_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 76 | `DS_MSKOR_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 77 | `DS_WRITE_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 78 | `DS_WRITE2_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 79 | `DS_WRITE2ST64_B64` | Not converted | — | — | — |
-| 80 | `DS_CMPST_B64` | Not converted | — | — | — |
+| 80 | `DS_CMPST_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 81 | `DS_CMPST_F64` | Not converted | — | — | — |
 | 82 | `DS_MIN_F64` | Not converted | — | — | — |
 | 83 | `DS_MAX_F64` | Not converted | — | — | — |
 | 85 | `DS_ADD_RTN_F32` | Not converted | — | — | — |
-| 96 | `DS_ADD_RTN_U64` | Not converted | — | — | — |
-| 97 | `DS_SUB_RTN_U64` | Not converted | — | — | — |
-| 98 | `DS_RSUB_RTN_U64` | Not converted | — | — | — |
-| 99 | `DS_INC_RTN_U64` | Not converted | — | — | — |
-| 100 | `DS_DEC_RTN_U64` | Not converted | — | — | — |
-| 101 | `DS_MIN_RTN_I64` | Not converted | — | — | — |
-| 102 | `DS_MAX_RTN_I64` | Not converted | — | — | — |
-| 103 | `DS_MIN_RTN_U64` | Not converted | — | — | — |
-| 104 | `DS_MAX_RTN_U64` | Not converted | — | — | — |
-| 105 | `DS_AND_RTN_B64` | Not converted | — | — | — |
-| 106 | `DS_OR_RTN_B64` | Not converted | — | — | — |
-| 107 | `DS_XOR_RTN_B64` | Not converted | — | — | — |
-| 108 | `DS_MSKOR_RTN_B64` | Not converted | — | — | — |
-| 109 | `DS_WRXCHG_RTN_B64` | Not converted | — | — | — |
-| 110 | `DS_WRXCHG2_RTN_B64` | Not converted | — | — | — |
+| 96 | `DS_ADD_RTN_U64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 97 | `DS_SUB_RTN_U64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 98 | `DS_RSUB_RTN_U64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 99 | `DS_INC_RTN_U64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 100 | `DS_DEC_RTN_U64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 101 | `DS_MIN_RTN_I64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 102 | `DS_MAX_RTN_I64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 103 | `DS_MIN_RTN_U64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 104 | `DS_MAX_RTN_U64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 105 | `DS_AND_RTN_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 106 | `DS_OR_RTN_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 107 | `DS_XOR_RTN_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 108 | `DS_MSKOR_RTN_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 109 | `DS_WRXCHG_RTN_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 110 | `DS_WRXCHG2_RTN_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 111 | `DS_WRXCHG2ST64_RTN_B64` | Not converted | — | — | — |
-| 112 | `DS_CMPST_RTN_B64` | Not converted | — | — | — |
+| 112 | `DS_CMPST_RTN_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 113 | `DS_CMPST_RTN_F64` | Not converted | — | — | — |
 | 114 | `DS_MIN_RTN_F64` | Not converted | — | — | — |
 | 115 | `DS_MAX_RTN_F64` | Not converted | — | — | — |
-| 118 | `DS_READ_B64` | Not converted | — | — | — |
-| 119 | `DS_READ2_B64` | Not converted | — | — | — |
+| 118 | `DS_READ_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 119 | `DS_READ2_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 120 | `DS_READ2ST64_B64` | Not converted | — | — | — |
 | 126 | `DS_CONDXCHG32_RTN_B64` | Not converted | — | — | — |
-| 160 | `DS_WRITE_B8_D16_HI` | Not converted | — | — | — |
-| 161 | `DS_WRITE_B16_D16_HI` | Not converted | — | — | — |
-| 162 | `DS_READ_U8_D16` | Not converted | — | — | — |
-| 163 | `DS_READ_U8_D16_HI` | Not converted | — | — | — |
-| 164 | `DS_READ_I8_D16` | Not converted | — | — | — |
-| 165 | `DS_READ_I8_D16_HI` | Not converted | — | — | — |
-| 166 | `DS_READ_U16_D16` | Not converted | — | — | — |
-| 167 | `DS_READ_U16_D16_HI` | Not converted | — | — | — |
+| 160 | `DS_WRITE_B8_D16_HI` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 161 | `DS_WRITE_B16_D16_HI` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 162 | `DS_READ_U8_D16` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 163 | `DS_READ_U8_D16_HI` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 164 | `DS_READ_I8_D16` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 165 | `DS_READ_I8_D16_HI` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 166 | `DS_READ_U16_D16` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 167 | `DS_READ_U16_D16_HI` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 176 | `DS_WRITE_ADDTID_B32` | Not converted | — | — | — |
 | 177 | `DS_READ_ADDTID_B32` | Not converted | — | — | — |
 | 178 | `DS_PERMUTE_B32` | Converted subset; fixture accepted | MSL bounded captured scatter within each 32-lane half of the configured wave, with a permitted highest-active-writer policy, unwritten zero, inactive retention and separate LGKM completion | fixture verified | fixture verified |
