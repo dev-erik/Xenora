@@ -10,6 +10,14 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Added 50 bounded F64/I64 CMPX and CLASS_F64 forms in e32/e64 encodings.
+  Consecutive VGPR pairs support odd starts and overlaps, with explicit
+  overflow/readiness checks; CLASS consumes a single-word mask. F64 uses
+  integer-bit Metal predicates without native double arithmetic. Existing
+  runtime EXEC, operand, restoration and graphics restrictions remain.
+  S3.3 reaches 362/419 (57 remaining), overall 875/1465 (590 remaining).
+  Local CPU/LLVM checks and 692 native Metal dispatches passed;
+  independent acceptance remains pending.
 - Added 50 bounded CMPX forms: all U32 and F16 predicates plus CLASS_F16,
   in e32/e64 encodings. They reuse runtime EXEC intersection and inactive-lane
   preservation; F16 ignores upper-word data and U32 uses unsigned ordering.

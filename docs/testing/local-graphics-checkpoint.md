@@ -3024,3 +3024,81 @@ workspace build began before the final test-strengthening edits; the native
 batch rerun also executed all ten updated CPU checks. Strict workspace lint
 with all targets/features passed again after those edits. Formatting, diff
 whitespace, claims and dependency-direction checks passed.
+
+## Stage 3.3: wide EXEC comparisons
+
+This batch implements exactly 50 forms: sixteen F64 CMPX predicates, eight
+I64 CMPX predicates, and CLASS_F64, each in VOPC/e32 and VOP3/e64. The
+[contract](../shaders/vector-compare.md#current-contract-wide-exec-comparisons)
+records pair boundaries, the single-word CLASS mask, and unchanged bounded
+runtime EXEC restrictions. S3.3 is 362/419 (57 remaining); inventory coverage
+is 875/1465 (590 remaining). These are implementation counts. Independent
+acceptance, full operand modes and Xbox compatibility remain unverified.
+
+Fresh local evidence:
+
+- `artifacts/comparison-exec-wide-red.log`: before implementation, four tests
+  failed on unsupported forms, two negative tests passed and LLVM was ignored.
+- `artifacts/comparison-exec-wide-llvm.log`: 43 tests passed, including exact
+  bytes for all 50 forms in both wave modes, pair boundaries, modifier rejection,
+  truncation, registry consistency and the expanded 851-form LLVM fixture corpus.
+- The shader target adds five CPU tests. These
+  cover both wave modes, pair-word readiness including constant predicates,
+  CLASS's single-word mask, pending loads, launch limits and whole-stream
+  graphics rejection even when branch-skipped.
+- Fixture assembly checks, claims and dependency-direction audits passed.
+
+The test-owned semantic oracle uses host f64 relations, signed integer ordering
+and raw binary64 classification fields, without production predicate helpers.
+Native tests use the original word-buffer ABI: a pre-mask READFIRSTLANE captures
+one high word per wave, while each lane supplies its low word. No proprietary
+shader or Xbox hardware result is used. Unsupported operand and control-flow
+variants remain explicit errors.
+
+Run this batch with the earlier comparison and scalar-mask regressions using:
+
+```sh
+./scripts/validate-comparisons.sh
+```
+
+`artifacts/comparison-exec-wide-metal.log`: **seven tests passed**, including
+one native GPU test with **480 shader cases and 692 dispatches**: 212 full
+Wave32, 268 full Wave64 and 212 partial Wave32. Each mode covers all 50 forms.
+All four Metal API/shader validation, reporting and abort-on-fault flags were
+enabled on native Apple M4 Max. The six other tests are CPU checks and are
+excluded from native dispatch counts. CPU oracle cases cover 15,900 executions,
+plus independent class-mask/chain-survivor cases and 692 executions of the
+native matrix against the reference interpreter.
+
+Boundary data includes both signed zeros, subnormals, normal extremes,
+infinities, signaling/quiet NaNs, both integer signs and low-word carry
+boundaries. High-word ordering has separate same-sign cases. Tests observe
+masked writes, incoming empty/full/sparse masks, chained CMPX, ordinary CMP
+without EXEC restoration, both VCC halves and both initial SCC values.
+Identical and partially overlapping pairs, odd starts, pair boundaries and
+CLASS mask bits 0–31 are covered. These samples are not exhaustive over all
+binary64 pairs or guest numerical modes.
+
+Review strengthened the decoder fixture's final S_ENDPGM assertion, exact
+graphics stage/reason/offset checks with a positive baseline, and pending
+high-word checks including constant predicates. CLASS explicitly admits an
+unused pending register after its single-word mask. No independent acceptance
+claim is made by the implementers or these local reviews.
+
+Final review added independently selected masks for every class (including
+positive zero/infinity classifications), active EQ alias cases, positive-input
+chain survivors and separate VCC-half observations after ordinary CMP.
+The expanded seven-test native target and five-test reference target passed
+again after those changes. Production code was unchanged during this review.
+
+Default-feature workspace validation passed **1,980 tests, 0 failed, 268
+ignored** (`artifacts/comparison-exec-wide-workspace.log`), including the final
+five shader tests. The workspace build preceded the last oracle-test additions;
+the fresh targeted reruns above cover those additions. Ignored tests are not
+GPU evidence. The user-facing integrated comparison script passed with logs
+under `artifacts/comparisons-NjJGut` before those final test-only additions.
+Strict all-target/all-feature workspace lint passed again after the final
+oracle additions (`artifacts/comparison-exec-wide-clippy.log`). Formatting,
+diff whitespace and generated status/semantic/checklist checks passed.
+Read-only review found no remaining actionable finding after the fixes;
+independent acceptance remains a separate gate.

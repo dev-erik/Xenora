@@ -2033,7 +2033,10 @@ impl fmt::Display for Instruction {
                 src1,
                 ..
             } if op.is_pair() => {
-                write!(formatter, " vcc_lo, v[{}:{}], ", src0, u16::from(src0) + 1)?;
+                if !op.writes_exec() {
+                    write!(formatter, " vcc_lo,")?;
+                }
+                write!(formatter, " v[{}:{}], ", src0, u16::from(src0) + 1)?;
                 if op.src1_is_pair() {
                     write!(formatter, "v[{}:{}]", src1, u16::from(src1) + 1)
                 } else {

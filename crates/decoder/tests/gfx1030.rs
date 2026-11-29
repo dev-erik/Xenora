@@ -1157,6 +1157,7 @@ fn compares_fixture_instructions_against_llvm() {
         include_bytes!("../../../fixtures/rdna2/comparison-wide.bin"),
         include_bytes!("../../../fixtures/rdna2/comparison-exec.bin"),
         include_bytes!("../../../fixtures/rdna2/comparison-exec-half.bin"),
+        include_bytes!("../../../fixtures/rdna2/comparison-exec-wide.bin"),
         include_bytes!("../../../fixtures/rdna2/scalar-mask.bin"),
         include_bytes!("../../../fixtures/rdna2/vector-compare.bin"),
         high_registers,
@@ -1177,7 +1178,7 @@ fn compares_fixture_instructions_against_llvm() {
         count += compare_against_llvm(fixture, &mut forms);
     }
     // VOP3 move canonicalizes to the existing e32 move IR mnemonic.
-    assert_eq!(forms.len(), 801, "forms compared: {forms:?}");
+    assert_eq!(forms.len(), 851, "forms compared: {forms:?}");
     eprintln!(
         "{count} three-way instruction comparisons across {} forms",
         forms.len()

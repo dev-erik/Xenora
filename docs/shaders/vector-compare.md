@@ -1,5 +1,35 @@
 # Execution contract: bounded vector comparisons
 
+## Current contract: wide EXEC comparisons
+
+This increment adds 50 CMPX forms: sixteen F64 predicates (opcodes 48–63),
+eight I64 predicates (176–183), and CLASS_F64 (184), each in VOPC and VOP3.
+S3.3 reaches 362/419 forms (57 remaining); overall coverage reaches 875/1465
+(590 remaining). These are bounded implementation counts, not compatibility
+percentages. Local CPU/LLVM checks and 692 native Metal dispatches passed;
+independent acceptance remains pending. See the
+[batch checkpoint](../testing/local-graphics-checkpoint.md#stage-33-wide-exec-comparisons).
+
+Both operands use consecutive low/high VGPR words, except CLASS_F64's second
+operand, which is one 32-bit classification mask. Odd pair starts are legal;
+pairs may start through v254, and the CLASS mask may use v255. Missing or
+pending high words fail explicitly, including constant predicates. Overlapping
+pairs are captured before publishing the new EXEC mask. F64 uses integer-bit
+ordering and classification in Metal, without native double arithmetic; I64
+uses signed 64-bit ordering. CLASS uses only the mask's low ten bits.
+
+The [bounded runtime EXEC contract](#current-contract-exec-writing-comparisons)
+remains in force: compute only, plain VGPR sources, canonical VOP3 fields,
+explicit mask restoration before memory, full Wave64 and partial Wave32.
+CMPX preserves VCC/SCC and cannot reactivate inactive lanes. Wave32 EXEC_HI
+requires explicit initialization before reading. Arbitrary divergence,
+reconvergence, graphics and broader operands remain unsupported.
+
+Opcode and operand evidence comes from the checked-in public AMD gfx1030
+inventory and pinned [LLVM F64 CMPX definitions](https://github.com/llvm/llvm-project/blob/3ab799e5ae47f23fe8f1253079d9ccad35036c4d/llvm/lib/Target/AMDGPU/VOPCInstructions.td#L2359-L2374),
+alongside the AMD detailed instruction contract linked below. The local
+LLVM gate checks exact e32/e64 bytes in both wave modes.
+
 ## Current contract: half-precision and unsigned EXEC comparisons
 
 This increment adds 50 CMPX forms: eight U32 predicates (opcodes 208–215),

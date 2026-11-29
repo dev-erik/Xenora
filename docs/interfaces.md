@@ -1,5 +1,13 @@
 # Interfaces
 
+## Wide CMPX extension
+
+The [wide CMPX contract](shaders/vector-compare.md#current-contract-wide-exec-comparisons)
+adds F64/I64 predicates and CLASS_F64 in both encodings (50 forms). Operands
+are low/high VGPR pairs, except the CLASS mask, which is a single word.
+Pair starts through v254 and overlapping/odd pairs are supported; all words
+must be ready. Existing runtime EXEC and graphics restrictions remain.
+
 ## Half-precision and unsigned CMPX extension
 
 The [current CMPX contract](shaders/vector-compare.md#current-contract-half-precision-and-unsigned-exec-comparisons)

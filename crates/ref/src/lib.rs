@@ -1444,7 +1444,7 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
                     8,
                 )
             }
-            [dst, flags, opcode @ (16..=31 | 144..=152 | 159 | 208..=223 | 248..=255), 0xd4, tail @ ..] => {
+            [dst, flags, opcode @ (16..=31 | 48..=63 | 144..=152 | 159 | 176..=184 | 208..=223 | 248..=255), 0xd4, tail @ ..] => {
                 let raw = tail.get(..4)
                     .ok_or_else(|| error(offset, "truncated VOP3 CMPX"))?;
                 let fields = u32::from_le_bytes(raw.try_into().unwrap());
@@ -1456,6 +1456,9 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
                     return Err(error(offset, "unsupported VOP3 CMPX fields"));
                 }
                 let comparison = VectorComparison::from_opcode(u16::from(*opcode) - 16).unwrap();
+                if (comparison.is_pair() && a == 511) || (comparison.src1_is_pair() && b == 511) {
+                    return Err(error(offset, "comparison pair overflows VGPR file"));
+                }
                 (Op::CompareExec(comparison, CompareSource::Vector(a as u8), b as u8), 8)
             }
             [dst, flags, opcode, 0xd4, tail @ ..]
@@ -2008,13 +2011,17 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
                 (Op::Add(*dst, *lo, src1), 8)
             }
             [lo, packed, upper, tag @ 0x7c..=0x7d, ..]
-                if matches!((u16::from(*tag & 1) << 7) | u16::from(*upper >> 1), 16..=31 | 144..=152 | 159 | 208..=223 | 248..=255) =>
+                if matches!((u16::from(*tag & 1) << 7) | u16::from(*upper >> 1), 16..=31 | 48..=63 | 144..=152 | 159 | 176..=184 | 208..=223 | 248..=255) =>
             {
                 if packed & 1 == 0 {
                     return Err(error(offset, "CMPX requires VGPR SRC0"));
                 }
                 let opcode = (u16::from(*tag & 1) << 7) | u16::from(*upper >> 1);
                 let comparison = VectorComparison::from_opcode(opcode - 16).unwrap();
+                let vsrc1 = (packed >> 1) | ((upper & 1) << 7);
+                if (comparison.is_pair() && *lo == 255) || (comparison.src1_is_pair() && vsrc1 == 255) {
+                    return Err(error(offset, "comparison pair overflows VGPR file"));
+                }
                 (Op::CompareExec(comparison, CompareSource::Vector(*lo), (packed >> 1) | ((upper & 1) << 7)), 4)
             }
             // VOPC (bits 31-25 = 0b0111110): SRC0 bits 0-8, VSRC1 bits 9-16, OP bits 17-24.
