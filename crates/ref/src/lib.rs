@@ -60,6 +60,22 @@ pub enum Op {
         dst: Option<u8>,
         displacement: i16,
     },
+    /// Independent typed buffer fields; format is encoded in the instruction.
+    TypedBufferMemory {
+        opcode: u8,
+        address: u8,
+        data: u8,
+        resource: u8,
+        offset: u16,
+        format: u8,
+    },
+    /// Independent scalar read fields; canonical null SOFFSET.
+    ScalarMemory {
+        opcode: u8,
+        base: u8,
+        data: u8,
+        offset: i32,
+    },
     /// Independent OFFEN fields for fixed, immutable buffer descriptors.
     BufferMemory {
         opcode: u8,
@@ -872,13 +888,16 @@ pub fn execute_with_wave_config(
     if config.size == WaveSize::Wave64 && config.launch != WaveLaunch::FullWavesRequired {
         return Err(error(0, "Wave64 requires full waves"));
     }
-    if input.is_empty() || input.len() > MAX_INPUT_WORDS {
+    if input.is_empty() || input.len() > 33792 {
         return Err(error(0, "input word count outside reference limits"));
     }
     if code.len() > MAX_CODE_BYTES {
         return Err(error(0, "instruction stream exceeds reference limit"));
     }
     let program = decode(code)?;
+    if input.len() > MAX_INPUT_WORDS && !memory::expanded_local(&program) {
+        return Err(error(0, "input word count outside reference limits"));
+    }
     if program.iter().any(|instruction| {
         matches!(
             instruction.op,
@@ -886,6 +905,8 @@ pub fn execute_with_wave_config(
                 | Op::AtomicMemory { .. }
                 | Op::LocalMemory { .. }
                 | Op::BufferMemory { .. }
+                | Op::ScalarMemory { .. }
+                | Op::TypedBufferMemory { .. }
         )
     }) {
         return memory::execute(&program, code, input, config);
@@ -1121,6 +1142,8 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
             .get(..4)
             .map(|b| u32::from_le_bytes(b.try_into().unwrap()));
         let (op, length) = match bytes {
+            _ if unary_word.is_some_and(|word| word >> 26 == 58) => memory::decode_typed(bytes, offset)?,
+            _ if unary_word.is_some_and(|word| word >> 26 == 61) => memory::decode_scalar(bytes, offset)?,
             _ if unary_word.is_some_and(|word| word >> 26 == 56 && word & 0x1000 != 0) => memory::decode_buffer(bytes, offset)?,
             _ if unary_word.is_some_and(|word| word >> 26 == 55) => memory::decode(bytes, offset)?,
             _ if unary_word.is_some_and(|word| word >> 26 == 54
@@ -2832,7 +2855,9 @@ fn execute_wave(
             Op::Memory { .. }
             | Op::AtomicMemory { .. }
             | Op::LocalMemory { .. }
-            | Op::BufferMemory { .. } => {
+            | Op::BufferMemory { .. }
+            | Op::ScalarMemory { .. }
+            | Op::TypedBufferMemory { .. } => {
                 return Err(error(offset, "memory operation requires frame interpreter"));
             }
             Op::ScalarRelative(kind, destination, source) => {

@@ -147,7 +147,8 @@ pub struct AtomicMemoryOp {
 impl AtomicMemoryOp {
     pub const fn from_opcode(space: MemorySpace, opcode: u8) -> Option<Self> {
         if matches!(space, MemorySpace::Flat | MemorySpace::Global)
-            && matches!(opcode,48..=51 | 53..=61 | 80..=83 | 85..=93)
+            && (matches!(opcode,48..=51 | 53..=61 | 80..=83 | 85..=93)
+                || (matches!(space, MemorySpace::Global) && opcode == 52))
         {
             Some(Self { space, opcode })
         } else {
@@ -202,6 +203,7 @@ impl AtomicMemoryOp {
             (MemorySpace::Global, 49) => "global_atomic_cmpswap",
             (MemorySpace::Global, 50) => "global_atomic_add",
             (MemorySpace::Global, 51) => "global_atomic_sub",
+            (MemorySpace::Global, 52) => "global_atomic_csub",
             (MemorySpace::Global, 53) => "global_atomic_smin",
             (MemorySpace::Global, 54) => "global_atomic_umin",
             (MemorySpace::Global, 55) => "global_atomic_smax",
@@ -229,14 +231,14 @@ impl AtomicMemoryOp {
     }
 }
 
-/// Validated identity for 82 bounded LDS forms. Addressing and waits are caller policy.
+/// Validated identity for bounded LDS forms. Addressing and waits are caller policy.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LocalMemoryOp {
     opcode: u8,
 }
 impl LocalMemoryOp {
     pub const fn from_opcode(opcode: u8) -> Option<Self> {
-        if matches!(opcode, 0..=14 | 16 | 30..=46 | 48 | 54..=55 | 57..=60 | 64..=78 | 80 | 96..=110 | 112 | 118..=119 | 160..=167)
+        if matches!(opcode, 0..=16 | 20 | 30..=48 | 52 | 54..=60 | 64..=80 | 96..=112 | 118..=120 | 160..=167 | 222..=223 | 254..=255)
         {
             Some(Self { opcode })
         } else {
@@ -249,15 +251,18 @@ impl LocalMemoryOp {
     /// Bytes accessed at each address, not the combined width of dual operations.
     pub const fn bytes(self) -> u8 {
         match self.opcode {
+            20 => 0,
             30 | 57 | 58 | 160 | 162..=165 => 1,
             31 | 59 | 60 | 161 | 166 | 167 => 2,
-            64..=119 => 8,
+            64..=120 => 8,
+            222 | 254 => 12,
+            223 | 255 => 16,
             _ => 4,
         }
     }
     /// VGPR words per element, including one word for narrow/D16 operands.
     pub const fn words(self) -> u8 {
-        if self.bytes() == 8 { 2 } else { 1 }
+        self.bytes().div_ceil(4)
     }
     /// DATA0 span only. DATA1, if present, has a separate `words()` span.
     pub const fn data_words(self) -> u8 {
@@ -275,22 +280,31 @@ impl LocalMemoryOp {
     }
     /// Pure DS reads; read-modify-write atomics are classified as writes.
     pub const fn is_read(self) -> bool {
-        matches!(self.opcode, 54 | 55 | 57..=60 | 118 | 119 | 162..=167)
+        matches!(self.opcode, 54..=60 | 118..=120 | 162..=167 | 254 | 255)
     }
     pub const fn is_write(self) -> bool {
-        !self.is_read()
+        !self.is_read() && !self.is_nop()
     }
     pub const fn returns(self) -> bool {
-        matches!(self.opcode, 32..=48 | 54..=60 | 96..=112 | 118 | 119 | 162..=167)
+        matches!(self.opcode, 32..=48 | 52 | 54..=60 | 96..=112 | 118..=120 | 162..=167 | 254 | 255)
     }
     pub const fn uses_data1(self) -> bool {
         matches!(
             self.opcode,
-            12 | 14 | 16 | 44 | 46 | 48 | 76 | 78 | 80 | 108 | 110 | 112
+            12 | 14..=16 | 44 | 46..=48 | 52 | 76 | 78..=80 | 108 | 110..=112
         )
     }
     pub const fn is_dual(self) -> bool {
-        matches!(self.opcode, 14 | 46 | 55 | 78 | 110 | 119)
+        matches!(
+            self.opcode,
+            14 | 15 | 46 | 47 | 55 | 56 | 78 | 79 | 110 | 111 | 119 | 120
+        )
+    }
+    pub const fn is_nop(self) -> bool {
+        self.opcode == 20
+    }
+    pub const fn is_stride64(self) -> bool {
+        matches!(self.opcode, 15 | 47 | 56 | 79 | 111 | 120)
     }
     pub const fn is_d16(self) -> bool {
         matches!(self.opcode, 160..=167)
@@ -304,6 +318,18 @@ impl LocalMemoryOp {
     }
     pub const fn mnemonic(self) -> &'static str {
         match self.opcode {
+            15 => "ds_write2st64_b32",
+            47 => "ds_wrxchg2st64_rtn_b32",
+            52 => "ds_wrap_rtn_b32",
+            56 => "ds_read2st64_b32",
+            79 => "ds_write2st64_b64",
+            111 => "ds_wrxchg2st64_rtn_b64",
+            120 => "ds_read2st64_b64",
+            222 => "ds_write_b96",
+            223 => "ds_write_b128",
+            254 => "ds_read_b96",
+            255 => "ds_read_b128",
+            20 => "ds_nop",
             0 => "ds_add_u32",
             1 => "ds_sub_u32",
             2 => "ds_rsub_u32",
@@ -399,7 +425,7 @@ pub struct BufferMemoryOp {
 }
 impl BufferMemoryOp {
     pub const fn from_opcode(opcode: u8) -> Option<Self> {
-        if matches!(opcode, 0..=15 | 24..=37 | 48..=51 | 53..=61 | 80..=83 | 85..=93) {
+        if matches!(opcode, 0..=15 | 24..=39 | 48..=61 | 80..=83 | 85..=93 | 128..=135) {
             Some(Self { opcode })
         } else {
             None
@@ -409,13 +435,13 @@ impl BufferMemoryOp {
         self.opcode
     }
     pub const fn is_formatted(self) -> bool {
-        self.opcode < 8
+        self.opcode < 8 || matches!(self.opcode, 38 | 39 | 128..=135)
     }
     pub const fn is_atomic(self) -> bool {
-        self.opcode >= 48
+        matches!(self.opcode, 48..=61 | 80..=93)
     }
     pub const fn is_store(self) -> bool {
-        matches!(self.opcode, 4..=7 | 24..=31)
+        matches!(self.opcode, 4..=7 | 24..=31 | 39 | 132..=135)
     }
     pub const fn is_load(self) -> bool {
         !self.is_store() && !self.is_atomic()
@@ -424,6 +450,7 @@ impl BufferMemoryOp {
     pub const fn words(self) -> u8 {
         match self.opcode {
             0..=7 => self.opcode % 4 + 1,
+            128..=135 => (self.opcode % 4 + 1).div_ceil(2),
             13 | 29 | 80..=93 => 2,
             14 | 30 => 4,
             15 | 31 => 3,
@@ -439,24 +466,38 @@ impl BufferMemoryOp {
         }
     }
     /// Access size for raw forms or matched-width UINT32 formatted descriptors.
+    /// Formatted D16 register packing does not determine the memory format width.
     pub const fn bytes(self) -> u8 {
         match self.opcode {
+            38 | 39 => 4,
+            128..=135 => (self.opcode % 4 + 1) * 4,
             8 | 9 | 24 | 25 | 32..=35 => 1,
             10 | 11 | 26 | 27 | 36 | 37 => 2,
             _ => self.words() * 4,
         }
     }
     pub const fn is_d16(self) -> bool {
-        matches!(self.opcode, 25 | 27 | 32..=37)
+        matches!(self.opcode, 25 | 27 | 32..=39 | 128..=135)
     }
     pub const fn high_half(self) -> bool {
-        matches!(self.opcode, 25 | 27 | 33 | 35 | 37)
+        matches!(self.opcode, 25 | 27 | 33 | 35 | 37 | 38 | 39)
     }
     pub const fn signed(self) -> bool {
         matches!(self.opcode, 9 | 11 | 34 | 35)
     }
     pub const fn mnemonic(self) -> &'static str {
         match self.opcode {
+            38 => "buffer_load_format_d16_hi_x",
+            39 => "buffer_store_format_d16_hi_x",
+            52 => "buffer_atomic_csub",
+            128 => "buffer_load_format_d16_x",
+            129 => "buffer_load_format_d16_xy",
+            130 => "buffer_load_format_d16_xyz",
+            131 => "buffer_load_format_d16_xyzw",
+            132 => "buffer_store_format_d16_x",
+            133 => "buffer_store_format_d16_xy",
+            134 => "buffer_store_format_d16_xyz",
+            135 => "buffer_store_format_d16_xyzw",
             0 => "buffer_load_format_x",
             1 => "buffer_load_format_xy",
             2 => "buffer_load_format_xyz",
@@ -513,6 +554,109 @@ impl BufferMemoryOp {
             91 => "buffer_atomic_xor_x2",
             92 => "buffer_atomic_inc_x2",
             93 => "buffer_atomic_dec_x2",
+            _ => unreachable!(),
+        }
+    }
+}
+
+/// Validated typed-buffer identity; FORMAT determines the memory element width.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TypedBufferMemoryOp {
+    opcode: u8,
+}
+impl TypedBufferMemoryOp {
+    pub const fn from_opcode(opcode: u8) -> Option<Self> {
+        if opcode < 16 {
+            Some(Self { opcode })
+        } else {
+            None
+        }
+    }
+    pub const fn opcode(self) -> u8 {
+        self.opcode
+    }
+    pub const fn components(self) -> u8 {
+        self.opcode % 4 + 1
+    }
+    pub const fn is_d16(self) -> bool {
+        self.opcode >= 8
+    }
+    pub const fn is_store(self) -> bool {
+        self.opcode & 4 != 0
+    }
+    pub const fn is_load(self) -> bool {
+        !self.is_store()
+    }
+    /// Encoded VGPR span, independent of the resource format.
+    pub const fn words(self) -> u8 {
+        if self.is_d16() {
+            self.components().div_ceil(2)
+        } else {
+            self.components()
+        }
+    }
+    pub const fn data_words(self) -> u8 {
+        self.words()
+    }
+    pub const fn mnemonic(self) -> &'static str {
+        match self.opcode {
+            0 => "tbuffer_load_format_x",
+            1 => "tbuffer_load_format_xy",
+            2 => "tbuffer_load_format_xyz",
+            3 => "tbuffer_load_format_xyzw",
+            4 => "tbuffer_store_format_x",
+            5 => "tbuffer_store_format_xy",
+            6 => "tbuffer_store_format_xyz",
+            7 => "tbuffer_store_format_xyzw",
+            8 => "tbuffer_load_format_d16_x",
+            9 => "tbuffer_load_format_d16_xy",
+            10 => "tbuffer_load_format_d16_xyz",
+            11 => "tbuffer_load_format_d16_xyzw",
+            12 => "tbuffer_store_format_d16_x",
+            13 => "tbuffer_store_format_d16_xy",
+            14 => "tbuffer_store_format_d16_xyz",
+            15 => "tbuffer_store_format_d16_xyzw",
+            _ => unreachable!(),
+        }
+    }
+}
+/// Canonical scalar loads. Runtime source regions and SGPR readiness are caller policy.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ScalarMemoryOp {
+    opcode: u8,
+}
+impl ScalarMemoryOp {
+    pub const fn from_opcode(opcode: u8) -> Option<Self> {
+        if matches!(opcode, 0..=4 | 8..=12) {
+            Some(Self { opcode })
+        } else {
+            None
+        }
+    }
+    pub const fn opcode(self) -> u8 {
+        self.opcode
+    }
+    pub const fn is_buffer(self) -> bool {
+        self.opcode >= 8
+    }
+    pub const fn words(self) -> u8 {
+        1 << (self.opcode & 7)
+    }
+    pub const fn bytes(self) -> u8 {
+        self.words() * 4
+    }
+    pub const fn mnemonic(self) -> &'static str {
+        match self.opcode {
+            0 => "s_load_dword",
+            1 => "s_load_dwordx2",
+            2 => "s_load_dwordx4",
+            3 => "s_load_dwordx8",
+            4 => "s_load_dwordx16",
+            8 => "s_buffer_load_dword",
+            9 => "s_buffer_load_dwordx2",
+            10 => "s_buffer_load_dwordx4",
+            11 => "s_buffer_load_dwordx8",
+            12 => "s_buffer_load_dwordx16",
             _ => unreachable!(),
         }
     }

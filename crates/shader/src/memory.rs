@@ -4,7 +4,9 @@ use super::*;
 use xenora_decoder::MemorySpace;
 
 pub(super) const FRAME_WORDS: usize = 24;
+pub(super) const LARGE_LOCAL_FRAME_WORDS: usize = 264;
 struct Pending {
+    scalar: bool,
     first: usize,
     words: usize,
     vm: bool,
@@ -17,6 +19,15 @@ pub(super) fn compile(
     code: &[u8],
     config: WaveConfig,
 ) -> Result<CompiledShader, CompileError> {
+    let large_local = decoded
+        .iter()
+        .any(|i| matches!(i.instruction, Instruction::LocalMemory { op, .. } if op.is_stride64()));
+    let frame_words = if large_local {
+        LARGE_LOCAL_FRAME_WORDS
+    } else {
+        FRAME_WORDS
+    };
+    let local_bytes = if large_local { 1024 } else { 64 };
     let local_mode = decoded
         .iter()
         .any(|i| matches!(i.instruction, Instruction::LocalMemory { .. }));
@@ -33,9 +44,12 @@ pub(super) fn compile(
             reason: "local and global/scratch frame contracts cannot be mixed",
         });
     }
-    let buffer_mode = decoded
-        .iter()
-        .any(|i| matches!(i.instruction, Instruction::BufferMemory { .. }));
+    let buffer_mode = decoded.iter().any(|i| {
+        matches!(
+            i.instruction,
+            Instruction::BufferMemory { .. } | Instruction::TypedBufferMemory { .. }
+        )
+    });
     if buffer_mode
         && let Some(i) = decoded.iter().find(|i| {
             matches!(
@@ -54,6 +68,20 @@ pub(super) fn compile(
             reason: "buffer frames cannot mix other memory contracts",
         });
     }
+    let scalar_mode = decoded
+        .iter()
+        .any(|i| matches!(i.instruction, Instruction::ScalarMemory { .. }));
+    if scalar_mode && let Some(i) = decoded.iter().find(|i| matches!(i.instruction,
+        Instruction::LocalMemory { .. } | Instruction::BufferMemory { .. } | Instruction::TypedBufferMemory { .. }
+        | Instruction::BufferLoadDword { .. } | Instruction::BufferLoadNarrow { .. } | Instruction::BufferStoreDword { .. })
+        || matches!(i.instruction, Instruction::Memory { op, .. } if op.space() != MemorySpace::Global)
+        || matches!(i.instruction, Instruction::AtomicMemory { .. })) {
+        return Err(CompileError::Verify { offset:i.offset, reason:"scalar frame permits only readonly scalar loads and private GLOBAL transfers" });
+    }
+    let mut small_cells = [false; 16];
+    // Nonzero masks identify only the defined halves of formatted D16 results.
+    let mut partial_halves = [0u8; 256];
+    let mut scalar_ready = [false; 106];
     let mut ready = [false; 256];
     let mut known = [None; 256];
     ready[2] = true;
@@ -75,6 +103,19 @@ pub(super) fn compile(
             "memory frame: 64 exclusive buffer bytes + 32 preserved bytes per logical lane; fixed UINT descriptors\n",
         );
     }
+    if large_local {
+        msl = msl
+            .replace("index % 24u", "index % 264u")
+            .replace("memory[96]", "memory[1056]")
+            .replace("j<96", "j<1056");
+        ir = String::from(
+            "memory frame: 1024 exclusive local bytes + 32 preserved bytes per logical lane\n",
+        );
+    }
+    if scalar_mode {
+        msl = msl.replace("uint v[256];", "uint s[106]; uint v[256];");
+        ir.push_str("scalar input: readonly first logical frame of each wave; independent of private GLOBAL output\n");
+    }
     for line in decoded {
         let error = |reason| CompileError::Verify {
             offset: line.offset,
@@ -84,7 +125,7 @@ pub(super) fn compile(
             return Err(error("instruction follows endpgm"));
         }
         let read = |r: usize| -> Result<(), CompileError> {
-            if !(2..256).contains(&r) || !ready[r] {
+            if !(2..256).contains(&r) || !ready[r] || partial_halves[r] != 0 {
                 Err(error(
                     "memory program reads uninitialized, reserved or pending VGPR",
                 ))
@@ -93,9 +134,39 @@ pub(super) fn compile(
             }
         };
         let mut statement = String::new();
-        // Resolve the bounded descriptor/address contract before using the common
-        // byte-transfer emitter. Formatted operations admit matching UINT32 channels
-        // only; their conversion is bit-preserving. Preserve original disassembly.
+        // Typed formats override the descriptor format; only matching UINT32
+        // components are admitted. Keep original fields in the disassembly.
+        let instruction = if let Instruction::TypedBufferMemory {
+            op,
+            address,
+            data,
+            resource,
+            offset,
+            format,
+        } = line.instruction
+        {
+            let components = usize::from(op.components());
+            if resource != 0 || format != [20, 62, 72, 75][components - 1] {
+                return Err(error(
+                    "typed buffer requires resource zero and matching UINT32 format",
+                ));
+            }
+            Instruction::BufferMemory {
+                op: xenora_decoder::BufferMemoryOp::from_opcode(if op.is_d16() {
+                    128 + (op.opcode() % 8)
+                } else {
+                    op.opcode()
+                })
+                .unwrap(),
+                address,
+                data,
+                resource: (components as u8 - 1) * 4,
+                offset,
+                returning: false,
+            }
+        } else {
+            line.instruction
+        };
         let instruction = if let Instruction::BufferMemory {
             op,
             address,
@@ -103,10 +174,20 @@ pub(super) fn compile(
             resource,
             offset,
             returning,
-        } = line.instruction
+        } = instruction
         {
             let opcode = op.opcode();
-            let expected_resource = if opcode < 8 { (opcode % 4) * 4 } else { 0 };
+            let packed = matches!(opcode, 38 | 39 | 128..=135);
+            let components = if matches!(opcode, 38 | 39) {
+                1
+            } else {
+                usize::from(opcode % 4 + 1)
+            };
+            let expected_resource = if opcode < 8 || packed {
+                (components as u8 - 1) * 4
+            } else {
+                0
+            };
             if resource != expected_resource || address != 2 {
                 return Err(error(
                     "buffer requires fixed matching UINT descriptor and v2 offset",
@@ -118,7 +199,105 @@ pub(super) fn compile(
             if position >= 64 {
                 return Err(error("buffer offset exceeds the exclusive lane window"));
             }
-            if opcode >= 48 {
+            if packed {
+                if pending.is_some() {
+                    return Err(error("packed buffer requires completion of prior transfer"));
+                }
+                if !position.is_multiple_of(4) || position + components as u64 * 4 > 64 {
+                    return Err(error("packed buffer requires aligned complete UINT32 span"));
+                }
+                let first = usize::from(data);
+                let words = components.div_ceil(2);
+                if first < 3 || first + words > 256 {
+                    return Err(error("packed buffer data span outside data VGPRs"));
+                }
+                let position = position as usize;
+                let high = matches!(opcode, 38 | 39);
+                if op.is_store() {
+                    for r in first..first + words {
+                        let needed = if high {
+                            2
+                        } else if r == first + words - 1 && components % 2 != 0 {
+                            1
+                        } else {
+                            3
+                        };
+                        if !ready[r]
+                            || (partial_halves[r] != 0 && partial_halves[r] & needed != needed)
+                        {
+                            return Err(error(
+                                "packed store reads uninitialized, pending or undefined register halves",
+                            ));
+                        }
+                    }
+                    for c in 0..components {
+                        let shift = if high { 16 } else { (c % 2) * 16 };
+                        for b in 0..4 {
+                            let value = if b < 2 {
+                                format!("uchar(v[{}] >> {}u)", first + c / 2, shift + b * 8)
+                            } else {
+                                "uchar(0)".into()
+                            };
+                            let _ =
+                                writeln!(statement, "memory[{}] = {value};", position + c * 4 + b);
+                        }
+                        small_cells[position / 4 + c] = true;
+                    }
+                } else {
+                    if !small_cells[position / 4..position / 4 + components]
+                        .iter()
+                        .all(|v| *v)
+                    {
+                        return Err(error(
+                            "D16 formatted load requires prior zero-extended D16 stores; out-of-range conversion is not admitted",
+                        ));
+                    }
+                    for w in 0..words {
+                        let value = |c: usize| {
+                            (0..4)
+                                .map(|b| {
+                                    format!(
+                                        "(uint(memory[{}]) << {}u)",
+                                        position + c * 4 + b,
+                                        b * 8
+                                    )
+                                })
+                                .collect::<Vec<_>>()
+                                .join(" | ")
+                        };
+                        let low = value(w * 2);
+                        let expr = if high {
+                            format!("({low}) << 16u")
+                        } else if w * 2 + 1 < components {
+                            format!("({low}) | (({}) << 16u)", value(w * 2 + 1))
+                        } else {
+                            format!("({low})")
+                        };
+                        let _ = writeln!(statement, "v[{}] = {expr};", first + w);
+                        ready[first + w] = false;
+                        known[first + w] = None;
+                        partial_halves[first + w] = if high {
+                            2
+                        } else if w * 2 + 1 == components {
+                            1
+                        } else {
+                            0
+                        };
+                    }
+                }
+                pending = Some(Pending {
+                    scalar: false,
+                    first,
+                    words: if op.is_store() { 0 } else { words },
+                    vm: !op.is_store(),
+                    vs: op.is_store(),
+                    lgkm: false,
+                });
+                let _ = writeln!(ir, "{line}");
+                append_msl(&mut msl, &statement)?;
+                continue;
+            }
+            if op.is_atomic() {
                 Instruction::AtomicMemory {
                     op: xenora_decoder::AtomicMemoryOp::from_opcode(MemorySpace::Global, opcode)
                         .ok_or_else(|| error("unsupported buffer atomic"))?,
@@ -142,7 +321,7 @@ pub(super) fn compile(
                 }
             }
         } else {
-            line.instruction
+            instruction
         };
         match instruction {
             Instruction::MoveB32 { dst, src } => {
@@ -160,7 +339,7 @@ pub(super) fn compile(
                 }
                 if pending
                     .as_ref()
-                    .is_some_and(|p| dst >= p.first && dst < p.first + p.words)
+                    .is_some_and(|p| !p.scalar && dst >= p.first && dst < p.first + p.words)
                 {
                     return Err(error("move overwrites pending load"));
                 }
@@ -170,13 +349,60 @@ pub(super) fn compile(
                         read(usize::from(r))?;
                         (format!("v[{r}]"), known[usize::from(r)])
                     }
-                    VectorSource::Scalar(_) => {
-                        return Err(error("memory frame has no scalar input contract"));
+                    VectorSource::Scalar(r) => {
+                        if !scalar_mode || !(4..106).contains(&r) || !scalar_ready[usize::from(r)] {
+                            return Err(error(
+                                "scalar memory source is uninitialized, reserved or pending",
+                            ));
+                        }
+                        (format!("s[{r}]"), None)
                     }
                 };
                 let _ = writeln!(statement, "v[{dst}] = {expr};");
+                partial_halves[dst] = 0;
                 ready[dst] = true;
                 known[dst] = value;
+            }
+            Instruction::ScalarMemory {
+                op,
+                address,
+                data,
+                offset,
+            } => {
+                if pending.is_some() {
+                    return Err(error("scalar load requires completion of prior transfer"));
+                }
+                let words = usize::from(op.words());
+                let first = usize::from(data);
+                if address != 0
+                    || first < 4
+                    || first + words > 106
+                    || !first.is_multiple_of(words.min(4))
+                    || !offset.is_multiple_of(4)
+                    || u64::from(offset) + words as u64 * 4 > 64
+                {
+                    return Err(error(
+                        "scalar load requires fixed descriptor, aligned complete register and readonly byte spans",
+                    ));
+                }
+                let wave = config.size.lanes();
+                for w in 0..words {
+                    let _ = writeln!(
+                        statement,
+                        "s[{}] = input[((index / 24u) / {wave}u) * {wave}u * 24u + {}u];",
+                        first + w,
+                        offset as usize / 4 + w
+                    );
+                    scalar_ready[first + w] = false;
+                }
+                pending = Some(Pending {
+                    scalar: true,
+                    first,
+                    words,
+                    vm: false,
+                    vs: false,
+                    lgkm: true,
+                });
             }
             Instruction::Memory {
                 op,
@@ -220,6 +446,9 @@ pub(super) fn compile(
                     ));
                 }
                 if op.is_store() {
+                    if buffer_mode {
+                        small_cells[position / 4..(position + bytes).div_ceil(4)].fill(false);
+                    }
                     for r in first..first + words {
                         read(r)?;
                     }
@@ -259,11 +488,13 @@ pub(super) fn compile(
                             };
                         }
                         let _ = writeln!(statement, "v[{}] = {value};", first + w);
+                        partial_halves[first + w] = 0;
                         ready[first + w] = false;
                         known[first + w] = None;
                     }
                 }
                 pending = Some(Pending {
+                    scalar: false,
                     first,
                     words: if op.is_store() { 0 } else { words },
                     vm: !op.is_store(),
@@ -279,6 +510,11 @@ pub(super) fn compile(
                 dst,
                 offset,
             } => {
+                if op.opcode() == 20 {
+                    let _ = writeln!(ir, "{line}");
+                    continue;
+                }
+
                 if pending.is_some() {
                     return Err(error(
                         "local operation requires completion of prior transfer",
@@ -294,8 +530,12 @@ pub(super) fn compile(
                 let dual = op.is_dual();
                 let positions = if dual {
                     vec![
-                        base + u64::from(offset & 255) * bytes as u64,
-                        base + u64::from(offset >> 8) * bytes as u64,
+                        base + u64::from(offset & 255)
+                            * bytes as u64
+                            * if op.is_stride64() { 64 } else { 1 },
+                        base + u64::from(offset >> 8)
+                            * bytes as u64
+                            * if op.is_stride64() { 64 } else { 1 },
                     ]
                 } else {
                     vec![base + u64::from(offset)]
@@ -306,7 +546,9 @@ pub(super) fn compile(
                     ));
                 }
                 for &position in &positions {
-                    if position + bytes as u64 > 64 || !position.is_multiple_of(bytes as u64) {
+                    if position + bytes as u64 > local_bytes
+                        || !position.is_multiple_of(if bytes > 8 { 16 } else { bytes as u64 })
+                    {
                         return Err(error("local access requires aligned complete lane span"));
                     }
                 }
@@ -338,6 +580,50 @@ pub(super) fn compile(
                     if op.is_d16() && reading {
                         read(usize::from(d))?;
                     }
+                }
+                if bytes > 8 {
+                    let position = positions[0] as usize;
+                    if reading {
+                        let d = usize::from(
+                            dst.ok_or_else(|| error("wide local read requires a destination"))?,
+                        );
+                        for w in 0..words {
+                            let value = (0..4)
+                                .map(|b| {
+                                    format!(
+                                        "(uint(memory[{}]) << {}u)",
+                                        position + w * 4 + b,
+                                        b * 8
+                                    )
+                                })
+                                .collect::<Vec<_>>()
+                                .join(" | ");
+                            let _ = writeln!(statement, "v[{}] = {value};", d + w);
+                            ready[d + w] = false;
+                            known[d + w] = None;
+                        }
+                    } else {
+                        for b in 0..bytes {
+                            let _ = writeln!(
+                                statement,
+                                "memory[{}] = uchar(v[{}] >> {}u);",
+                                position + b,
+                                usize::from(data) + b / 4,
+                                (b % 4) * 8
+                            );
+                        }
+                    }
+                    pending = Some(Pending {
+                        scalar: false,
+                        first: usize::from(dst.unwrap_or(0)),
+                        words: if reading { words } else { 0 },
+                        vm: false,
+                        vs: false,
+                        lgkm: true,
+                    });
+                    let _ = writeln!(ir, "{line}");
+                    append_msl(&mut msl, &statement)?;
+                    continue;
                 }
                 let ty = if bytes == 8 { "ulong" } else { "uint" };
                 statement.push_str("{\n");
@@ -395,6 +681,7 @@ pub(super) fn compile(
                             12 => "(before0 & ~source0) | source1",
                             13 => "source0",
                             16 => "before0 == source0 ? source1 : before0",
+                            20 => "before0 >= source0 ? before0 - source0 : before0 + source1",
                             _ => return Err(error("unsupported local operation")),
                         }
                     };
@@ -443,12 +730,14 @@ pub(super) fn compile(
                         }
                     }
                     for r in usize::from(d)..usize::from(d) + result_words {
+                        partial_halves[r] = 0;
                         ready[r] = false;
                         known[r] = None;
                     }
                 }
                 statement.push_str("}\n");
                 pending = Some(Pending {
+                    scalar: false,
                     first: usize::from(dst.unwrap_or(0)),
                     words: if dst.is_some() { result_words } else { 0 },
                     vm: false,
@@ -478,6 +767,10 @@ pub(super) fn compile(
                     || !(position as usize).is_multiple_of(4)
                 {
                     return Err(error("atomic requires aligned complete global span"));
+                }
+                if buffer_mode {
+                    small_cells[position as usize / 4..(position as usize + bytes).div_ceil(4)]
+                        .fill(false);
                 }
                 let first = usize::from(data);
                 let data_words = usize::from(op.data_words());
@@ -517,6 +810,7 @@ pub(super) fn compile(
                     }
                     50 => "before + source",
                     51 => "before - source",
+                    52 => "before < source ? 0u : before - source",
                     53 if words == 2 => {
                         "as_type<long>(source) < as_type<long>(before) ? source : before"
                     }
@@ -547,12 +841,14 @@ pub(super) fn compile(
                     for w in 0..words {
                         let r = usize::from(dst) + w;
                         let _ = writeln!(statement, "v[{r}] = uint(before >> {}u);", w * 32);
+                        partial_halves[r] = 0;
                         ready[r] = false;
                         known[r] = None;
                     }
                 }
                 statement.push_str("}\n");
                 pending = Some(Pending {
+                    scalar: false,
                     first: usize::from(dst.unwrap_or(0)),
                     words: if dst.is_some() { words } else { 0 },
                     vm: dst.is_some(),
@@ -571,7 +867,11 @@ pub(super) fn compile(
                         _ => p.lgkm = false,
                     }
                     if !p.vm && !p.vs && !p.lgkm {
-                        ready[p.first..p.first + p.words].fill(true);
+                        if p.scalar {
+                            scalar_ready[p.first..p.first + p.words].fill(true);
+                        } else {
+                            ready[p.first..p.first + p.words].fill(true);
+                        }
                         pending = None;
                     }
                 }
@@ -595,11 +895,13 @@ pub(super) fn compile(
     }
     append_msl(
         &mut msl,
-        "for (uint j=0; j<24; ++j) output[index+j] = uint(memory[j*4]) | (uint(memory[j*4+1])<<8u) | (uint(memory[j*4+2])<<16u) | (uint(memory[j*4+3])<<24u);\n}\n",
+        &format!(
+            "for (uint j=0; j<{frame_words}; ++j) output[index+j] = uint(memory[j*4]) | (uint(memory[j*4+1])<<8u) | (uint(memory[j*4+2])<<16u) | (uint(memory[j*4+3])<<24u);\n}}\n"
+        ),
     )?;
     Ok(CompiledShader {
         config,
-        frame_words: FRAME_WORDS,
+        frame_words,
         disassembly: decoded.iter().map(|line| format!("{line}\n")).collect(),
         ir,
         msl,

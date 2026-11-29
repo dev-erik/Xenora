@@ -347,6 +347,10 @@ fn validated_identity_domains_and_properties() {
         assert_eq!(
             local.is_some(),
             DS.iter().any(|f| f.0 == code)
+                || matches!(
+                    code,
+                    15 | 20 | 47 | 52 | 56 | 79 | 111 | 120 | 222 | 223 | 254 | 255
+                )
                 || matches!(code,14 | 16 | 30 | 31 | 45 | 46 | 48 | 55 | 64..=78 | 80 | 96..=110 | 112 | 118 | 119 | 160..=167),
             "DS {code}"
         );
@@ -369,8 +373,9 @@ fn validated_identity_domains_and_properties() {
             assert_eq!(op.uses_data1(), name.contains("mskor"));
         }
         for space in [MemorySpace::Global, MemorySpace::Flat, MemorySpace::Scratch] {
-            let expected =
-                space != MemorySpace::Scratch && matches!(code,48..=51|53..=61|80..=83|85..=93);
+            let expected = (space != MemorySpace::Scratch
+                && matches!(code,48..=51|53..=61|80..=83|85..=93))
+                || (space == MemorySpace::Global && code == 52);
             assert_eq!(AtomicMemoryOp::from_opcode(space, code).is_some(), expected);
         }
     }
@@ -412,7 +417,7 @@ fn wide_atomic_independent_invalid_spans_segments_and_offsets() {
         }
     }
     // These neighboring DS identities are deliberately outside this bounded batch.
-    for code in [15u32, 17, 47, 56, 61, 79, 111, 120, 255] {
+    for code in [17u32, 61] {
         assert!(decode(Gfx1030, &raw(0xd8000000 | (code << 18), 0)).is_err());
     }
 }

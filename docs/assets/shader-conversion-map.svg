@@ -4,15 +4,15 @@
 <rect width="1040" height="1630" fill="#0d1117"/>
 <g font-family="system-ui,sans-serif" fill="#e6edf3">
 <text x="24" y="30" font-size="20">RDNA2 conversion checklist · 1,465 forms</text>
-<text x="24" y="55" font-size="14">1182 decoded · 283 not converted · operand subsets only</text>
+<text x="24" y="55" font-size="14">1232 decoded · 233 not converted · operand subsets only</text>
 <rect x="24" y="68" width="10" height="10" fill="#238636"/>
 <text x="42" y="78" font-size="12">Converted subset; fixture accepted: 122</text>
 <rect x="524" y="68" width="10" height="10" fill="#bf8700"/>
-<text x="542" y="78" font-size="12">Converted subset; acceptance pending: 1055</text>
+<text x="542" y="78" font-size="12">Converted subset; acceptance pending: 1105</text>
 <rect x="24" y="90" width="10" height="10" fill="#1f6feb"/>
 <text x="42" y="100" font-size="12">Decoded; translation evidence unrecorded: 5</text>
 <rect x="524" y="90" width="10" height="10" fill="#6e7681"/>
-<text x="542" y="100" font-size="12">Not converted: 283</text>
+<text x="542" y="100" font-size="12">Not converted: 233</text>
 <text x="24" y="135" font-size="17">S3 workstreams · all stages open</text>
 <text x="24" y="158" font-size="12">Provisional desktop inventory · decoded counts are not completion percentages</text>
 <text x="24" y="184" font-size="13">S3.1 Arithmetic</text>
@@ -24,7 +24,7 @@
 <text x="24" y="262" font-size="13">S3.4 Wave / lane</text>
 <text x="330" y="262" font-size="13">11/11 decoded · 0 not decoded</text>
 <text x="24" y="288" font-size="13">S3.5 Memory / interfaces</text>
-<text x="330" y="288" font-size="13">264/509 decoded · 245 not decoded</text>
+<text x="330" y="288" font-size="13">314/509 decoded · 195 not decoded</text>
 <text x="24" y="314" font-size="13">State / assignment pending</text>
 <text x="330" y="314" font-size="13">0/22 decoded · 22 not decoded</text>
 <text x="24" y="355" font-size="13">S3.6 Numerical correctness · cross-cutting · incomplete</text>
@@ -46,12 +46,12 @@
 <rect x="180" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_MSKOR_B32 OP 12: Converted subset; acceptance pending</title></rect>
 <rect x="193" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_WRITE_B32 OP 13: Converted subset; acceptance pending</title></rect>
 <rect x="206" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_WRITE2_B32 OP 14: Converted subset; acceptance pending</title></rect>
-<rect x="219" y="445" width="10" height="10" fill="#6e7681"><title>DS DS_WRITE2ST64_B32 OP 15: Not converted</title></rect>
+<rect x="219" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_WRITE2ST64_B32 OP 15: Converted subset; acceptance pending</title></rect>
 <rect x="232" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_CMPST_B32 OP 16: Converted subset; acceptance pending</title></rect>
 <rect x="245" y="445" width="10" height="10" fill="#6e7681"><title>DS DS_CMPST_F32 OP 17: Not converted</title></rect>
 <rect x="258" y="445" width="10" height="10" fill="#6e7681"><title>DS DS_MIN_F32 OP 18: Not converted</title></rect>
 <rect x="271" y="445" width="10" height="10" fill="#6e7681"><title>DS DS_MAX_F32 OP 19: Not converted</title></rect>
-<rect x="284" y="445" width="10" height="10" fill="#6e7681"><title>DS DS_NOP OP 20: Not converted</title></rect>
+<rect x="284" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_NOP OP 20: Converted subset; acceptance pending</title></rect>
 <rect x="297" y="445" width="10" height="10" fill="#6e7681"><title>DS DS_ADD_F32 OP 21: Not converted</title></rect>
 <rect x="310" y="445" width="10" height="10" fill="#6e7681"><title>DS DS_GWS_SEMA_RELEASE_ALL OP 24: Not converted</title></rect>
 <rect x="323" y="445" width="10" height="10" fill="#6e7681"><title>DS DS_GWS_INIT OP 25: Not converted</title></rect>
@@ -76,16 +76,16 @@
 <rect x="570" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_MSKOR_RTN_B32 OP 44: Converted subset; acceptance pending</title></rect>
 <rect x="583" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_WRXCHG_RTN_B32 OP 45: Converted subset; acceptance pending</title></rect>
 <rect x="596" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_WRXCHG2_RTN_B32 OP 46: Converted subset; acceptance pending</title></rect>
-<rect x="609" y="445" width="10" height="10" fill="#6e7681"><title>DS DS_WRXCHG2ST64_RTN_B32 OP 47: Not converted</title></rect>
+<rect x="609" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_WRXCHG2ST64_RTN_B32 OP 47: Converted subset; acceptance pending</title></rect>
 <rect x="622" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_CMPST_RTN_B32 OP 48: Converted subset; acceptance pending</title></rect>
 <rect x="635" y="445" width="10" height="10" fill="#6e7681"><title>DS DS_CMPST_RTN_F32 OP 49: Not converted</title></rect>
 <rect x="648" y="445" width="10" height="10" fill="#6e7681"><title>DS DS_MIN_RTN_F32 OP 50: Not converted</title></rect>
 <rect x="661" y="445" width="10" height="10" fill="#6e7681"><title>DS DS_MAX_RTN_F32 OP 51: Not converted</title></rect>
-<rect x="674" y="445" width="10" height="10" fill="#6e7681"><title>DS DS_WRAP_RTN_B32 OP 52: Not converted</title></rect>
+<rect x="674" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_WRAP_RTN_B32 OP 52: Converted subset; acceptance pending</title></rect>
 <rect x="687" y="445" width="10" height="10" fill="#238636"><title>DS DS_SWIZZLE_B32 OP 53: Converted subset; fixture accepted</title></rect>
 <rect x="700" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_READ_B32 OP 54: Converted subset; acceptance pending</title></rect>
 <rect x="713" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_READ2_B32 OP 55: Converted subset; acceptance pending</title></rect>
-<rect x="726" y="445" width="10" height="10" fill="#6e7681"><title>DS DS_READ2ST64_B32 OP 56: Not converted</title></rect>
+<rect x="726" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_READ2ST64_B32 OP 56: Converted subset; acceptance pending</title></rect>
 <rect x="739" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_READ_I8 OP 57: Converted subset; acceptance pending</title></rect>
 <rect x="752" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_READ_U8 OP 58: Converted subset; acceptance pending</title></rect>
 <rect x="765" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_READ_I16 OP 59: Converted subset; acceptance pending</title></rect>
@@ -108,7 +108,7 @@
 <rect x="154" y="458" width="10" height="10" fill="#bf8700"><title>DS DS_MSKOR_B64 OP 76: Converted subset; acceptance pending</title></rect>
 <rect x="167" y="458" width="10" height="10" fill="#bf8700"><title>DS DS_WRITE_B64 OP 77: Converted subset; acceptance pending</title></rect>
 <rect x="180" y="458" width="10" height="10" fill="#bf8700"><title>DS DS_WRITE2_B64 OP 78: Converted subset; acceptance pending</title></rect>
-<rect x="193" y="458" width="10" height="10" fill="#6e7681"><title>DS DS_WRITE2ST64_B64 OP 79: Not converted</title></rect>
+<rect x="193" y="458" width="10" height="10" fill="#bf8700"><title>DS DS_WRITE2ST64_B64 OP 79: Converted subset; acceptance pending</title></rect>
 <rect x="206" y="458" width="10" height="10" fill="#bf8700"><title>DS DS_CMPST_B64 OP 80: Converted subset; acceptance pending</title></rect>
 <rect x="219" y="458" width="10" height="10" fill="#6e7681"><title>DS DS_CMPST_F64 OP 81: Not converted</title></rect>
 <rect x="232" y="458" width="10" height="10" fill="#6e7681"><title>DS DS_MIN_F64 OP 82: Not converted</title></rect>
@@ -129,14 +129,14 @@
 <rect x="427" y="458" width="10" height="10" fill="#bf8700"><title>DS DS_MSKOR_RTN_B64 OP 108: Converted subset; acceptance pending</title></rect>
 <rect x="440" y="458" width="10" height="10" fill="#bf8700"><title>DS DS_WRXCHG_RTN_B64 OP 109: Converted subset; acceptance pending</title></rect>
 <rect x="453" y="458" width="10" height="10" fill="#bf8700"><title>DS DS_WRXCHG2_RTN_B64 OP 110: Converted subset; acceptance pending</title></rect>
-<rect x="466" y="458" width="10" height="10" fill="#6e7681"><title>DS DS_WRXCHG2ST64_RTN_B64 OP 111: Not converted</title></rect>
+<rect x="466" y="458" width="10" height="10" fill="#bf8700"><title>DS DS_WRXCHG2ST64_RTN_B64 OP 111: Converted subset; acceptance pending</title></rect>
 <rect x="479" y="458" width="10" height="10" fill="#bf8700"><title>DS DS_CMPST_RTN_B64 OP 112: Converted subset; acceptance pending</title></rect>
 <rect x="492" y="458" width="10" height="10" fill="#6e7681"><title>DS DS_CMPST_RTN_F64 OP 113: Not converted</title></rect>
 <rect x="505" y="458" width="10" height="10" fill="#6e7681"><title>DS DS_MIN_RTN_F64 OP 114: Not converted</title></rect>
 <rect x="518" y="458" width="10" height="10" fill="#6e7681"><title>DS DS_MAX_RTN_F64 OP 115: Not converted</title></rect>
 <rect x="531" y="458" width="10" height="10" fill="#bf8700"><title>DS DS_READ_B64 OP 118: Converted subset; acceptance pending</title></rect>
 <rect x="544" y="458" width="10" height="10" fill="#bf8700"><title>DS DS_READ2_B64 OP 119: Converted subset; acceptance pending</title></rect>
-<rect x="557" y="458" width="10" height="10" fill="#6e7681"><title>DS DS_READ2ST64_B64 OP 120: Not converted</title></rect>
+<rect x="557" y="458" width="10" height="10" fill="#bf8700"><title>DS DS_READ2ST64_B64 OP 120: Converted subset; acceptance pending</title></rect>
 <rect x="570" y="458" width="10" height="10" fill="#6e7681"><title>DS DS_CONDXCHG32_RTN_B64 OP 126: Not converted</title></rect>
 <rect x="583" y="458" width="10" height="10" fill="#bf8700"><title>DS DS_WRITE_B8_D16_HI OP 160: Converted subset; acceptance pending</title></rect>
 <rect x="596" y="458" width="10" height="10" fill="#bf8700"><title>DS DS_WRITE_B16_D16_HI OP 161: Converted subset; acceptance pending</title></rect>
@@ -150,10 +150,10 @@
 <rect x="700" y="458" width="10" height="10" fill="#6e7681"><title>DS DS_READ_ADDTID_B32 OP 177: Not converted</title></rect>
 <rect x="713" y="458" width="10" height="10" fill="#238636"><title>DS DS_PERMUTE_B32 OP 178: Converted subset; fixture accepted</title></rect>
 <rect x="726" y="458" width="10" height="10" fill="#238636"><title>DS DS_BPERMUTE_B32 OP 179: Converted subset; fixture accepted</title></rect>
-<rect x="739" y="458" width="10" height="10" fill="#6e7681"><title>DS DS_WRITE_B96 OP 222: Not converted</title></rect>
-<rect x="752" y="458" width="10" height="10" fill="#6e7681"><title>DS DS_WRITE_B128 OP 223: Not converted</title></rect>
-<rect x="765" y="458" width="10" height="10" fill="#6e7681"><title>DS DS_READ_B96 OP 254: Not converted</title></rect>
-<rect x="778" y="458" width="10" height="10" fill="#6e7681"><title>DS DS_READ_B128 OP 255: Not converted</title></rect>
+<rect x="739" y="458" width="10" height="10" fill="#bf8700"><title>DS DS_WRITE_B96 OP 222: Converted subset; acceptance pending</title></rect>
+<rect x="752" y="458" width="10" height="10" fill="#bf8700"><title>DS DS_WRITE_B128 OP 223: Converted subset; acceptance pending</title></rect>
+<rect x="765" y="458" width="10" height="10" fill="#bf8700"><title>DS DS_READ_B96 OP 254: Converted subset; acceptance pending</title></rect>
+<rect x="778" y="458" width="10" height="10" fill="#bf8700"><title>DS DS_READ_B128 OP 255: Converted subset; acceptance pending</title></rect>
 <text x="24" y="496" font-size="13">EXP · 1</text>
 <rect x="24" y="506" width="10" height="10" fill="#1f6feb"><title>EXP EXP OP 0: Decoded; translation evidence unrecorded</title></rect>
 <text x="24" y="544" font-size="13">FLAT · 54</text>
@@ -240,7 +240,7 @@
 <rect x="349" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_ATOMIC_CMPSWAP OP 49: Converted subset; acceptance pending</title></rect>
 <rect x="362" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_ATOMIC_ADD OP 50: Converted subset; acceptance pending</title></rect>
 <rect x="375" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_ATOMIC_SUB OP 51: Converted subset; acceptance pending</title></rect>
-<rect x="388" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_ATOMIC_CSUB OP 52: Not converted</title></rect>
+<rect x="388" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_ATOMIC_CSUB OP 52: Converted subset; acceptance pending</title></rect>
 <rect x="401" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_ATOMIC_SMIN OP 53: Converted subset; acceptance pending</title></rect>
 <rect x="414" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_ATOMIC_UMIN OP 54: Converted subset; acceptance pending</title></rect>
 <rect x="427" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_ATOMIC_SMAX OP 55: Converted subset; acceptance pending</title></rect>
@@ -401,22 +401,22 @@
 <rect x="24" y="676" width="10" height="10" fill="#6e7681"><title>MIMG IMAGE_SAMPLE_C_CD_O_G16 OP 238: Not converted</title></rect>
 <rect x="37" y="676" width="10" height="10" fill="#6e7681"><title>MIMG IMAGE_SAMPLE_C_CD_CL_O_G16 OP 239: Not converted</title></rect>
 <text x="24" y="714" font-size="13">MTBUF · 16</text>
-<rect x="24" y="724" width="10" height="10" fill="#6e7681"><title>MTBUF TBUFFER_LOAD_FORMAT_X OP 0: Not converted</title></rect>
-<rect x="37" y="724" width="10" height="10" fill="#6e7681"><title>MTBUF TBUFFER_LOAD_FORMAT_XY OP 1: Not converted</title></rect>
-<rect x="50" y="724" width="10" height="10" fill="#6e7681"><title>MTBUF TBUFFER_LOAD_FORMAT_XYZ OP 2: Not converted</title></rect>
-<rect x="63" y="724" width="10" height="10" fill="#6e7681"><title>MTBUF TBUFFER_LOAD_FORMAT_XYZW OP 3: Not converted</title></rect>
-<rect x="76" y="724" width="10" height="10" fill="#6e7681"><title>MTBUF TBUFFER_STORE_FORMAT_X OP 4: Not converted</title></rect>
-<rect x="89" y="724" width="10" height="10" fill="#6e7681"><title>MTBUF TBUFFER_STORE_FORMAT_XY OP 5: Not converted</title></rect>
-<rect x="102" y="724" width="10" height="10" fill="#6e7681"><title>MTBUF TBUFFER_STORE_FORMAT_XYZ OP 6: Not converted</title></rect>
-<rect x="115" y="724" width="10" height="10" fill="#6e7681"><title>MTBUF TBUFFER_STORE_FORMAT_XYZW OP 7: Not converted</title></rect>
-<rect x="128" y="724" width="10" height="10" fill="#6e7681"><title>MTBUF TBUFFER_LOAD_FORMAT_D16_X OP 8: Not converted</title></rect>
-<rect x="141" y="724" width="10" height="10" fill="#6e7681"><title>MTBUF TBUFFER_LOAD_FORMAT_D16_XY OP 9: Not converted</title></rect>
-<rect x="154" y="724" width="10" height="10" fill="#6e7681"><title>MTBUF TBUFFER_LOAD_FORMAT_D16_XYZ OP 10: Not converted</title></rect>
-<rect x="167" y="724" width="10" height="10" fill="#6e7681"><title>MTBUF TBUFFER_LOAD_FORMAT_D16_XYZW OP 11: Not converted</title></rect>
-<rect x="180" y="724" width="10" height="10" fill="#6e7681"><title>MTBUF TBUFFER_STORE_FORMAT_D16_X OP 12: Not converted</title></rect>
-<rect x="193" y="724" width="10" height="10" fill="#6e7681"><title>MTBUF TBUFFER_STORE_FORMAT_D16_XY OP 13: Not converted</title></rect>
-<rect x="206" y="724" width="10" height="10" fill="#6e7681"><title>MTBUF TBUFFER_STORE_FORMAT_D16_XYZ OP 14: Not converted</title></rect>
-<rect x="219" y="724" width="10" height="10" fill="#6e7681"><title>MTBUF TBUFFER_STORE_FORMAT_D16_XYZW OP 15: Not converted</title></rect>
+<rect x="24" y="724" width="10" height="10" fill="#bf8700"><title>MTBUF TBUFFER_LOAD_FORMAT_X OP 0: Converted subset; acceptance pending</title></rect>
+<rect x="37" y="724" width="10" height="10" fill="#bf8700"><title>MTBUF TBUFFER_LOAD_FORMAT_XY OP 1: Converted subset; acceptance pending</title></rect>
+<rect x="50" y="724" width="10" height="10" fill="#bf8700"><title>MTBUF TBUFFER_LOAD_FORMAT_XYZ OP 2: Converted subset; acceptance pending</title></rect>
+<rect x="63" y="724" width="10" height="10" fill="#bf8700"><title>MTBUF TBUFFER_LOAD_FORMAT_XYZW OP 3: Converted subset; acceptance pending</title></rect>
+<rect x="76" y="724" width="10" height="10" fill="#bf8700"><title>MTBUF TBUFFER_STORE_FORMAT_X OP 4: Converted subset; acceptance pending</title></rect>
+<rect x="89" y="724" width="10" height="10" fill="#bf8700"><title>MTBUF TBUFFER_STORE_FORMAT_XY OP 5: Converted subset; acceptance pending</title></rect>
+<rect x="102" y="724" width="10" height="10" fill="#bf8700"><title>MTBUF TBUFFER_STORE_FORMAT_XYZ OP 6: Converted subset; acceptance pending</title></rect>
+<rect x="115" y="724" width="10" height="10" fill="#bf8700"><title>MTBUF TBUFFER_STORE_FORMAT_XYZW OP 7: Converted subset; acceptance pending</title></rect>
+<rect x="128" y="724" width="10" height="10" fill="#bf8700"><title>MTBUF TBUFFER_LOAD_FORMAT_D16_X OP 8: Converted subset; acceptance pending</title></rect>
+<rect x="141" y="724" width="10" height="10" fill="#bf8700"><title>MTBUF TBUFFER_LOAD_FORMAT_D16_XY OP 9: Converted subset; acceptance pending</title></rect>
+<rect x="154" y="724" width="10" height="10" fill="#bf8700"><title>MTBUF TBUFFER_LOAD_FORMAT_D16_XYZ OP 10: Converted subset; acceptance pending</title></rect>
+<rect x="167" y="724" width="10" height="10" fill="#bf8700"><title>MTBUF TBUFFER_LOAD_FORMAT_D16_XYZW OP 11: Converted subset; acceptance pending</title></rect>
+<rect x="180" y="724" width="10" height="10" fill="#bf8700"><title>MTBUF TBUFFER_STORE_FORMAT_D16_X OP 12: Converted subset; acceptance pending</title></rect>
+<rect x="193" y="724" width="10" height="10" fill="#bf8700"><title>MTBUF TBUFFER_STORE_FORMAT_D16_XY OP 13: Converted subset; acceptance pending</title></rect>
+<rect x="206" y="724" width="10" height="10" fill="#bf8700"><title>MTBUF TBUFFER_STORE_FORMAT_D16_XYZ OP 14: Converted subset; acceptance pending</title></rect>
+<rect x="219" y="724" width="10" height="10" fill="#bf8700"><title>MTBUF TBUFFER_STORE_FORMAT_D16_XYZW OP 15: Converted subset; acceptance pending</title></rect>
 <text x="24" y="762" font-size="13">MUBUF · 75</text>
 <rect x="24" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_LOAD_FORMAT_X OP 0: Converted subset; acceptance pending</title></rect>
 <rect x="37" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_LOAD_FORMAT_XY OP 1: Converted subset; acceptance pending</title></rect>
@@ -448,13 +448,13 @@
 <rect x="375" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_LOAD_SBYTE_D16_HI OP 35: Converted subset; acceptance pending</title></rect>
 <rect x="388" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_LOAD_SHORT_D16 OP 36: Converted subset; acceptance pending</title></rect>
 <rect x="401" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_LOAD_SHORT_D16_HI OP 37: Converted subset; acceptance pending</title></rect>
-<rect x="414" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_LOAD_FORMAT_D16_HI_X OP 38: Not converted</title></rect>
-<rect x="427" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_STORE_FORMAT_D16_HI_X OP 39: Not converted</title></rect>
+<rect x="414" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_LOAD_FORMAT_D16_HI_X OP 38: Converted subset; acceptance pending</title></rect>
+<rect x="427" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_STORE_FORMAT_D16_HI_X OP 39: Converted subset; acceptance pending</title></rect>
 <rect x="440" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_SWAP OP 48: Converted subset; acceptance pending</title></rect>
 <rect x="453" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_CMPSWAP OP 49: Converted subset; acceptance pending</title></rect>
 <rect x="466" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_ADD OP 50: Converted subset; acceptance pending</title></rect>
 <rect x="479" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_SUB OP 51: Converted subset; acceptance pending</title></rect>
-<rect x="492" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_CSUB OP 52: Not converted</title></rect>
+<rect x="492" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_CSUB OP 52: Converted subset; acceptance pending</title></rect>
 <rect x="505" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_SMIN OP 53: Converted subset; acceptance pending</title></rect>
 <rect x="518" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_UMIN OP 54: Converted subset; acceptance pending</title></rect>
 <rect x="531" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_SMAX OP 55: Converted subset; acceptance pending</title></rect>
@@ -485,14 +485,14 @@
 <rect x="24" y="785" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_FMAX_X2 OP 96: Not converted</title></rect>
 <rect x="37" y="785" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_GL0_INV OP 113: Not converted</title></rect>
 <rect x="50" y="785" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_GL1_INV OP 114: Not converted</title></rect>
-<rect x="63" y="785" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_LOAD_FORMAT_D16_X OP 128: Not converted</title></rect>
-<rect x="76" y="785" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_LOAD_FORMAT_D16_XY OP 129: Not converted</title></rect>
-<rect x="89" y="785" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_LOAD_FORMAT_D16_XYZ OP 130: Not converted</title></rect>
-<rect x="102" y="785" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_LOAD_FORMAT_D16_XYZW OP 131: Not converted</title></rect>
-<rect x="115" y="785" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_STORE_FORMAT_D16_X OP 132: Not converted</title></rect>
-<rect x="128" y="785" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_STORE_FORMAT_D16_XY OP 133: Not converted</title></rect>
-<rect x="141" y="785" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_STORE_FORMAT_D16_XYZ OP 134: Not converted</title></rect>
-<rect x="154" y="785" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_STORE_FORMAT_D16_XYZW OP 135: Not converted</title></rect>
+<rect x="63" y="785" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_LOAD_FORMAT_D16_X OP 128: Converted subset; acceptance pending</title></rect>
+<rect x="76" y="785" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_LOAD_FORMAT_D16_XY OP 129: Converted subset; acceptance pending</title></rect>
+<rect x="89" y="785" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_LOAD_FORMAT_D16_XYZ OP 130: Converted subset; acceptance pending</title></rect>
+<rect x="102" y="785" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_LOAD_FORMAT_D16_XYZW OP 131: Converted subset; acceptance pending</title></rect>
+<rect x="115" y="785" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_STORE_FORMAT_D16_X OP 132: Converted subset; acceptance pending</title></rect>
+<rect x="128" y="785" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_STORE_FORMAT_D16_XY OP 133: Converted subset; acceptance pending</title></rect>
+<rect x="141" y="785" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_STORE_FORMAT_D16_XYZ OP 134: Converted subset; acceptance pending</title></rect>
+<rect x="154" y="785" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_STORE_FORMAT_D16_XYZW OP 135: Converted subset; acceptance pending</title></rect>
 <text x="24" y="823" font-size="13">SCRATCH · 22</text>
 <rect x="24" y="833" width="10" height="10" fill="#bf8700"><title>SCRATCH SCRATCH_LOAD_UBYTE OP 8: Converted subset; acceptance pending</title></rect>
 <rect x="37" y="833" width="10" height="10" fill="#bf8700"><title>SCRATCH SCRATCH_LOAD_SBYTE OP 9: Converted subset; acceptance pending</title></rect>
@@ -517,16 +517,16 @@
 <rect x="284" y="833" width="10" height="10" fill="#bf8700"><title>SCRATCH SCRATCH_LOAD_SHORT_D16 OP 36: Converted subset; acceptance pending</title></rect>
 <rect x="297" y="833" width="10" height="10" fill="#bf8700"><title>SCRATCH SCRATCH_LOAD_SHORT_D16_HI OP 37: Converted subset; acceptance pending</title></rect>
 <text x="24" y="871" font-size="13">SMEM · 14</text>
-<rect x="24" y="881" width="10" height="10" fill="#6e7681"><title>SMEM S_LOAD_DWORD OP 0: Not converted</title></rect>
-<rect x="37" y="881" width="10" height="10" fill="#6e7681"><title>SMEM S_LOAD_DWORDX2 OP 1: Not converted</title></rect>
-<rect x="50" y="881" width="10" height="10" fill="#6e7681"><title>SMEM S_LOAD_DWORDX4 OP 2: Not converted</title></rect>
-<rect x="63" y="881" width="10" height="10" fill="#6e7681"><title>SMEM S_LOAD_DWORDX8 OP 3: Not converted</title></rect>
-<rect x="76" y="881" width="10" height="10" fill="#6e7681"><title>SMEM S_LOAD_DWORDX16 OP 4: Not converted</title></rect>
-<rect x="89" y="881" width="10" height="10" fill="#6e7681"><title>SMEM S_BUFFER_LOAD_DWORD OP 8: Not converted</title></rect>
-<rect x="102" y="881" width="10" height="10" fill="#6e7681"><title>SMEM S_BUFFER_LOAD_DWORDX2 OP 9: Not converted</title></rect>
-<rect x="115" y="881" width="10" height="10" fill="#6e7681"><title>SMEM S_BUFFER_LOAD_DWORDX4 OP 10: Not converted</title></rect>
-<rect x="128" y="881" width="10" height="10" fill="#6e7681"><title>SMEM S_BUFFER_LOAD_DWORDX8 OP 11: Not converted</title></rect>
-<rect x="141" y="881" width="10" height="10" fill="#6e7681"><title>SMEM S_BUFFER_LOAD_DWORDX16 OP 12: Not converted</title></rect>
+<rect x="24" y="881" width="10" height="10" fill="#bf8700"><title>SMEM S_LOAD_DWORD OP 0: Converted subset; acceptance pending</title></rect>
+<rect x="37" y="881" width="10" height="10" fill="#bf8700"><title>SMEM S_LOAD_DWORDX2 OP 1: Converted subset; acceptance pending</title></rect>
+<rect x="50" y="881" width="10" height="10" fill="#bf8700"><title>SMEM S_LOAD_DWORDX4 OP 2: Converted subset; acceptance pending</title></rect>
+<rect x="63" y="881" width="10" height="10" fill="#bf8700"><title>SMEM S_LOAD_DWORDX8 OP 3: Converted subset; acceptance pending</title></rect>
+<rect x="76" y="881" width="10" height="10" fill="#bf8700"><title>SMEM S_LOAD_DWORDX16 OP 4: Converted subset; acceptance pending</title></rect>
+<rect x="89" y="881" width="10" height="10" fill="#bf8700"><title>SMEM S_BUFFER_LOAD_DWORD OP 8: Converted subset; acceptance pending</title></rect>
+<rect x="102" y="881" width="10" height="10" fill="#bf8700"><title>SMEM S_BUFFER_LOAD_DWORDX2 OP 9: Converted subset; acceptance pending</title></rect>
+<rect x="115" y="881" width="10" height="10" fill="#bf8700"><title>SMEM S_BUFFER_LOAD_DWORDX4 OP 10: Converted subset; acceptance pending</title></rect>
+<rect x="128" y="881" width="10" height="10" fill="#bf8700"><title>SMEM S_BUFFER_LOAD_DWORDX8 OP 11: Converted subset; acceptance pending</title></rect>
+<rect x="141" y="881" width="10" height="10" fill="#bf8700"><title>SMEM S_BUFFER_LOAD_DWORDX16 OP 12: Converted subset; acceptance pending</title></rect>
 <rect x="154" y="881" width="10" height="10" fill="#6e7681"><title>SMEM S_GL1_INV OP 31: Not converted</title></rect>
 <rect x="167" y="881" width="10" height="10" fill="#6e7681"><title>SMEM S_DCACHE_INV OP 32: Not converted</title></rect>
 <rect x="180" y="881" width="10" height="10" fill="#6e7681"><title>SMEM S_MEMTIME OP 36: Not converted</title></rect>

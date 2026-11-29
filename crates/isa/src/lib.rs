@@ -12,7 +12,10 @@ use std::fmt;
 mod memory;
 pub mod meta;
 pub mod primitive;
-pub use memory::{AtomicMemoryOp, BufferMemoryOp, LocalMemoryOp, MemoryOp, MemorySpace};
+pub use memory::{
+    AtomicMemoryOp, BufferMemoryOp, LocalMemoryOp, MemoryOp, MemorySpace, ScalarMemoryOp,
+    TypedBufferMemoryOp,
+};
 mod scalar_mask;
 pub use scalar_mask::ScalarMaskOp;
 mod rdna2;
@@ -1381,6 +1384,22 @@ pub enum Instruction {
         src: u8,
         lane: u8,
     },
+    /// Typed buffer operands; FORMAT interpretation is runtime admission policy.
+    TypedBufferMemory {
+        op: TypedBufferMemoryOp,
+        address: u8,
+        data: u8,
+        resource: u8,
+        offset: u16,
+        format: u8,
+    },
+    /// Actual SGPR base and destination; unsigned, dword-aligned byte displacement.
+    ScalarMemory {
+        op: ScalarMemoryOp,
+        address: u8,
+        data: u8,
+        offset: u32,
+    },
     /// Canonical LDS operands. Pure reads leave both data fields zero; forms
     /// without DATA1 or a returned value leave those encoded fields zero.
     LocalMemory {
@@ -1389,7 +1408,8 @@ pub enum Instruction {
         data: u8,
         data1: u8,
         dst: Option<u8>,
-        /// OFFSET0 in low eight bits; OFFSET1 in high eight bits for dual forms only.
+        /// Paired byte offsets for dual forms; full byte displacement for wide transfers.
+        /// Other nondual forms admit only the low eight bits.
         offset: u16,
     },
     AtomicMemory {
@@ -1783,6 +1803,8 @@ impl Instruction {
             Self::ReadLaneB32 { .. } => "v_readlane_b32",
             Self::BufferMemory { op, .. } => op.mnemonic(),
             Self::LocalMemory { op, .. } => op.mnemonic(),
+            Self::TypedBufferMemory { op, .. } => op.mnemonic(),
+            Self::ScalarMemory { op, .. } => op.mnemonic(),
             Self::AtomicMemory { op, .. } => op.mnemonic(),
             Self::Memory { op, .. } => op.mnemonic(),
             Self::BufferLoadDword { .. } => "buffer_load_dword",
@@ -1971,6 +1993,72 @@ impl fmt::Display for Instruction {
                 }
                 Ok(())
             }
+            Self::ScalarMemory {
+                op,
+                address,
+                data,
+                offset,
+            } => {
+                if op.words() == 1 {
+                    write!(formatter, " s{data}")?;
+                } else {
+                    write!(
+                        formatter,
+                        " s[{data}:{}]",
+                        u16::from(data) + u16::from(op.words()) - 1
+                    )?;
+                }
+                write!(
+                    formatter,
+                    ", s[{address}:{}], ",
+                    u16::from(address) + if op.is_buffer() { 3 } else { 1 }
+                )?;
+                if offset == 0 {
+                    write!(formatter, "null")
+                } else {
+                    write!(formatter, "0x{offset:x}")
+                }
+            }
+            Self::TypedBufferMemory {
+                op,
+                address,
+                data,
+                resource,
+                offset,
+                format,
+            } => {
+                if op.words() == 1 {
+                    write!(formatter, " v{data}")?;
+                } else {
+                    write!(
+                        formatter,
+                        " v[{data}:{}]",
+                        u16::from(data) + u16::from(op.words()) - 1
+                    )?;
+                }
+                write!(
+                    formatter,
+                    ", v{address}, s[{resource}:{}], 0 format:",
+                    u16::from(resource) + 3
+                )?;
+                let name = match format {
+                    20 => Some("BUF_FMT_32_UINT"),
+                    62 => Some("BUF_FMT_32_32_UINT"),
+                    72 => Some("BUF_FMT_32_32_32_UINT"),
+                    75 => Some("BUF_FMT_32_32_32_32_UINT"),
+                    _ => None,
+                };
+                if let Some(name) = name {
+                    write!(formatter, "[{name}]")?;
+                } else {
+                    write!(formatter, "{format}")?;
+                }
+                write!(formatter, " offen")?;
+                if offset != 0 {
+                    write!(formatter, " offset:{offset}")?;
+                }
+                Ok(())
+            }
             Self::LocalMemory {
                 op,
                 address,
@@ -1979,6 +2067,9 @@ impl fmt::Display for Instruction {
                 dst,
                 offset,
             } => {
+                if op.is_nop() {
+                    return Ok(());
+                }
                 let regs = |r: u8, words: u8| {
                     if words == 1 {
                         format!("v{r}")

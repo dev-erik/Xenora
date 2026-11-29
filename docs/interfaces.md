@@ -2172,3 +2172,13 @@ resource descriptors and complete-span validation. Formatted widths select their
 matching descriptor; raw transfers and integer atomics use s[0:3]. Buffer and
 other memory contracts cannot mix. The previous indexed word interface is
 preserved. See [fixed buffer descriptors](shader-memory.md#fixed-buffer-descriptors).
+
+### Packed buffers, scalar input and larger local frames
+
+Typed and formatted D16 buffers retain the 24-word frame. Packed loads require
+prior zero-extended D16 stores; arbitrary narrowing conversion is not admitted.
+Scalar loads use a separate readonly 64-byte input per wave and LGKM-tracked
+SGPR destinations, composed with private GLOBAL output transfers. ST64 local
+programs select 264-word frames with a maximum of 128 logical lanes. Other
+compiled programs and raw MSL retain their previous limits. See the
+[complete memory contracts](shader-memory.md#typed-buffers-and-packed-formatted-transfers).

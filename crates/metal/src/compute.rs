@@ -502,7 +502,8 @@ kernel void sample_rgba8(texture2d<float, access::sample> tex [[texture(0)]],
     /// Validate the compiled shader's immutable launch requirement before GPU work.
     ///
     /// Full-wave shaders require complete 32/64-lane populations; memory shaders
-    /// count 24-word logical frames. All inputs contain 1..=4096 words.
+    /// count complete logical frames. Ordinary inputs contain 1..=4096 words;
+    /// validated 264-word local frames allow up to 128 logical lanes.
     /// Public mutable MSL remains trusted developer input: this validates
     /// launch metadata, not modifications to the source. The trusted-kernel
     /// requirements of [`Self::run_words`] still apply.
@@ -518,6 +519,19 @@ kernel void sample_rgba8(texture2d<float, access::sample> tex [[texture(0)]],
         shader
             .validate_launch(input.len())
             .map_err(|error| MetalError::new("compiled shader launch", error.to_string()))?;
+        if shader.memory_frame_words() == 264 {
+            validate_source(&shader.msl, &[xenora_shader::ENTRY_POINT])?;
+            return autoreleasepool(|_| {
+                self.run_sized_with_limit(
+                    &shader.msl,
+                    xenora_shader::ENTRY_POINT,
+                    ComputeInput::Words(input),
+                    None,
+                    528,
+                )
+            })
+            .map(|profile| profile.output);
+        }
         self.run_words(&shader.msl, xenora_shader::ENTRY_POINT, input)
     }
 
@@ -685,6 +699,17 @@ kernel void sample_rgba8(texture2d<float, access::sample> tex [[texture(0)]],
         input: ComputeInput<'_>,
         group_width: Option<usize>,
     ) -> Result<RunProfile, MetalError> {
+        self.run_sized_with_limit(source, entry, input, group_width, MAX_GROUPS)
+    }
+
+    fn run_sized_with_limit(
+        &self,
+        source: &str,
+        entry: &str,
+        input: ComputeInput<'_>,
+        group_width: Option<usize>,
+        max_groups: usize,
+    ) -> Result<RunProfile, MetalError> {
         let host_start = Instant::now();
         let (pipeline, library_seconds, pipeline_seconds) =
             self.prepare_compute_pipeline(source, entry)?;
@@ -700,7 +725,7 @@ kernel void sample_rgba8(texture2d<float, access::sample> tex [[texture(0)]],
             }
             None => MAX_THREADS_PER_GROUP.min(input.len()).min(limit),
         };
-        if width == 0 || input.len().div_ceil(width) > MAX_GROUPS {
+        if width == 0 || input.len().div_ceil(width) > max_groups {
             return Err(MetalError::new(
                 "dispatch bounds",
                 "device or pipeline would require too many groups",

@@ -5,10 +5,10 @@ use std::fmt;
 pub use xenora_isa::{
     Architecture, AtomicMemoryOp, BufferLoadKind, BufferMemoryOp, CompareRelation, ExportTarget,
     Instruction, InterpolationPhase, LocalMemoryOp, MemoryOp, MemorySpace, PackedBinaryOp,
-    ScalarAluOp, ScalarCompareOp, ScalarMaskOp, ScalarSource, ScalarUnaryOp, TypedVectorCompareOp,
-    VectorAluOp, VectorBinaryOp, VectorBitBinaryOp, VectorClampOp, VectorCompareOp, VectorMadSadOp,
-    VectorMaskOp, VectorProductOp, VectorSource, VectorTernaryOp, VectorUnaryOp, wide_input_pair,
-    wide_output_pair,
+    ScalarAluOp, ScalarCompareOp, ScalarMaskOp, ScalarMemoryOp, ScalarSource, ScalarUnaryOp,
+    TypedBufferMemoryOp, TypedVectorCompareOp, VectorAluOp, VectorBinaryOp, VectorBitBinaryOp,
+    VectorClampOp, VectorCompareOp, VectorMadSadOp, VectorMaskOp, VectorProductOp, VectorSource,
+    VectorTernaryOp, VectorUnaryOp, wide_input_pair, wide_output_pair,
 };
 use xenora_isa::{
     BUFFER_LOAD_DWORD, BUFFER_LOAD_SBYTE, BUFFER_LOAD_SSHORT, BUFFER_LOAD_UBYTE,
@@ -48,7 +48,57 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 1106] = [
+static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 1156] = [
+    ("DS_NOP", EncodingFamily::Ds),
+    ("BUFFER_ATOMIC_CSUB", EncodingFamily::Mubuf),
+    ("BUFFER_LOAD_FORMAT_D16_HI_X", EncodingFamily::Mubuf),
+    ("BUFFER_LOAD_FORMAT_D16_X", EncodingFamily::Mubuf),
+    ("BUFFER_LOAD_FORMAT_D16_XY", EncodingFamily::Mubuf),
+    ("BUFFER_LOAD_FORMAT_D16_XYZ", EncodingFamily::Mubuf),
+    ("BUFFER_LOAD_FORMAT_D16_XYZW", EncodingFamily::Mubuf),
+    ("BUFFER_STORE_FORMAT_D16_HI_X", EncodingFamily::Mubuf),
+    ("BUFFER_STORE_FORMAT_D16_X", EncodingFamily::Mubuf),
+    ("BUFFER_STORE_FORMAT_D16_XY", EncodingFamily::Mubuf),
+    ("BUFFER_STORE_FORMAT_D16_XYZ", EncodingFamily::Mubuf),
+    ("BUFFER_STORE_FORMAT_D16_XYZW", EncodingFamily::Mubuf),
+    ("DS_READ2ST64_B32", EncodingFamily::Ds),
+    ("DS_READ2ST64_B64", EncodingFamily::Ds),
+    ("DS_READ_B128", EncodingFamily::Ds),
+    ("DS_READ_B96", EncodingFamily::Ds),
+    ("DS_WRAP_RTN_B32", EncodingFamily::Ds),
+    ("DS_WRITE2ST64_B32", EncodingFamily::Ds),
+    ("DS_WRITE2ST64_B64", EncodingFamily::Ds),
+    ("DS_WRITE_B128", EncodingFamily::Ds),
+    ("DS_WRITE_B96", EncodingFamily::Ds),
+    ("DS_WRXCHG2ST64_RTN_B32", EncodingFamily::Ds),
+    ("DS_WRXCHG2ST64_RTN_B64", EncodingFamily::Ds),
+    ("GLOBAL_ATOMIC_CSUB", EncodingFamily::Global),
+    ("S_BUFFER_LOAD_DWORD", EncodingFamily::Smem),
+    ("S_BUFFER_LOAD_DWORDX16", EncodingFamily::Smem),
+    ("S_BUFFER_LOAD_DWORDX2", EncodingFamily::Smem),
+    ("S_BUFFER_LOAD_DWORDX4", EncodingFamily::Smem),
+    ("S_BUFFER_LOAD_DWORDX8", EncodingFamily::Smem),
+    ("S_LOAD_DWORD", EncodingFamily::Smem),
+    ("S_LOAD_DWORDX16", EncodingFamily::Smem),
+    ("S_LOAD_DWORDX2", EncodingFamily::Smem),
+    ("S_LOAD_DWORDX4", EncodingFamily::Smem),
+    ("S_LOAD_DWORDX8", EncodingFamily::Smem),
+    ("TBUFFER_LOAD_FORMAT_D16_X", EncodingFamily::Mtbuf),
+    ("TBUFFER_LOAD_FORMAT_D16_XY", EncodingFamily::Mtbuf),
+    ("TBUFFER_LOAD_FORMAT_D16_XYZ", EncodingFamily::Mtbuf),
+    ("TBUFFER_LOAD_FORMAT_D16_XYZW", EncodingFamily::Mtbuf),
+    ("TBUFFER_LOAD_FORMAT_X", EncodingFamily::Mtbuf),
+    ("TBUFFER_LOAD_FORMAT_XY", EncodingFamily::Mtbuf),
+    ("TBUFFER_LOAD_FORMAT_XYZ", EncodingFamily::Mtbuf),
+    ("TBUFFER_LOAD_FORMAT_XYZW", EncodingFamily::Mtbuf),
+    ("TBUFFER_STORE_FORMAT_D16_X", EncodingFamily::Mtbuf),
+    ("TBUFFER_STORE_FORMAT_D16_XY", EncodingFamily::Mtbuf),
+    ("TBUFFER_STORE_FORMAT_D16_XYZ", EncodingFamily::Mtbuf),
+    ("TBUFFER_STORE_FORMAT_D16_XYZW", EncodingFamily::Mtbuf),
+    ("TBUFFER_STORE_FORMAT_X", EncodingFamily::Mtbuf),
+    ("TBUFFER_STORE_FORMAT_XY", EncodingFamily::Mtbuf),
+    ("TBUFFER_STORE_FORMAT_XYZ", EncodingFamily::Mtbuf),
+    ("TBUFFER_STORE_FORMAT_XYZW", EncodingFamily::Mtbuf),
     ("BUFFER_LOAD_FORMAT_X", EncodingFamily::Mubuf),
     ("BUFFER_LOAD_FORMAT_XY", EncodingFamily::Mubuf),
     ("BUFFER_LOAD_FORMAT_XYZ", EncodingFamily::Mubuf),
@@ -1361,6 +1411,9 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
                     "FLAT offset must be canonical unsigned 11-bit",
                 ));
             }
+            if opcode == 52 && first & (1 << 16) == 0 {
+                return Err(unsupported(op.mnemonic(), "GLOBAL CSUB requires GLC"));
+            }
             let address = second as u8;
             let data = (second >> 8) as u8;
             let returned = (second >> 24) as u8;
@@ -2311,8 +2364,14 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
             let data = (second >> 8) as u8;
             let data1 = (second >> 16) as u8;
             let returned = (second >> 24) as u8;
+            if op.is_nop() && (first & 0x3ffff != 0 || second != 0) {
+                return Err(unsupported(
+                    op.mnemonic(),
+                    "DS_NOP requires zero unused fields",
+                ));
+            }
             if first & 0x0003_0000 != 0
-                || (!op.is_dual() && first & 0xff00 != 0)
+                || (!op.is_dual() && op.bytes() < 12 && first & 0xff00 != 0)
                 || (op.is_read() && data != 0)
                 || (!op.uses_data1() && data1 != 0)
                 || (!op.returns() && returned != 0)
@@ -2494,6 +2553,65 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
                 dst,
                 src: source as u8,
                 lane: lane as u8,
+            },
+            8,
+        ));
+    }
+    if first >> 26 == 0b111101 {
+        let second = word(bytes, 8)?;
+        let op = ScalarMemoryOp::from_opcode(((first >> 18) & 255) as u8)
+            .ok_or_else(|| unsupported("scalar memory", "unsupported load opcode"))?;
+        let address = (first & 63) as u8 * 2;
+        let data = ((first >> 6) & 127) as u8;
+        let offset = second & 0x1fffff;
+        let base_words = if op.is_buffer() { 4 } else { 2 };
+        if first & 0x0003e000 != 0
+            || second & 0xffe00000 != 0xfa000000
+            || offset & 0x100003 != 0
+            || u16::from(address) + base_words > 106
+            || (op.is_buffer() && !address.is_multiple_of(4))
+            || u16::from(data) + u16::from(op.words()) > 106
+            || !data.is_multiple_of(op.words().min(4))
+        {
+            return Err(unsupported(
+                op.mnemonic(),
+                "requires normal aligned SGPR spans, NULL SOFFSET, zero flags and nonnegative aligned displacement",
+            ));
+        }
+        return Ok((
+            Instruction::ScalarMemory {
+                op,
+                address,
+                data,
+                offset,
+            },
+            8,
+        ));
+    }
+    if first >> 26 == 0b111010 {
+        let second = word(bytes, 8)?;
+        let opcode = (((first >> 16) & 7) | ((second >> 18) & 8)) as u8;
+        let op = TypedBufferMemoryOp::from_opcode(opcode).unwrap();
+        let data = (second >> 8) as u8;
+        let resource = (((second >> 16) & 31) * 4) as u8;
+        if first & 0xf000 != 0x1000
+            || second & 0xffc00000 != 0x80000000
+            || resource > 100
+            || u16::from(data) + u16::from(op.words()) > 256
+        {
+            return Err(unsupported(
+                op.mnemonic(),
+                "requires OFFEN, inline-zero SOFFSET, no flags and normal register spans",
+            ));
+        }
+        return Ok((
+            Instruction::TypedBufferMemory {
+                op,
+                address: second as u8,
+                data,
+                resource,
+                offset: (first & 4095) as u16,
+                format: ((first >> 19) & 127) as u8,
             },
             8,
         ));

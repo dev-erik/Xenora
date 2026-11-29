@@ -14178,3 +14178,603 @@ gpu = "acceptance pending"
 recognized = true
 decoded = true
 llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "tbuffer_load_format_x"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL typed-buffer transfers with matching UINT32 formats and fixed exclusive storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "tbuffer_load_format_xy"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL typed-buffer transfers with matching UINT32 formats and fixed exclusive storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "tbuffer_load_format_xyz"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL typed-buffer transfers with matching UINT32 formats and fixed exclusive storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "tbuffer_load_format_xyzw"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL typed-buffer transfers with matching UINT32 formats and fixed exclusive storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "tbuffer_store_format_x"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL typed-buffer transfers with matching UINT32 formats and fixed exclusive storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "tbuffer_store_format_xy"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL typed-buffer transfers with matching UINT32 formats and fixed exclusive storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "tbuffer_store_format_xyz"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL typed-buffer transfers with matching UINT32 formats and fixed exclusive storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "tbuffer_store_format_xyzw"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL typed-buffer transfers with matching UINT32 formats and fixed exclusive storage"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "tbuffer_load_format_d16_x"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "tbuffer_load_format_d16_xy"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "tbuffer_load_format_d16_xyz"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "tbuffer_load_format_d16_xyzw"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "tbuffer_store_format_d16_x"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "tbuffer_store_format_d16_xy"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "tbuffer_store_format_d16_xyz"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "tbuffer_store_format_d16_xyzw"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "buffer_load_format_d16_hi_x"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "buffer_store_format_d16_hi_x"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "buffer_load_format_d16_x"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "buffer_load_format_d16_xy"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "buffer_load_format_d16_xyz"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "buffer_load_format_d16_xyzw"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "buffer_store_format_d16_x"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "buffer_store_format_d16_xy"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "buffer_store_format_d16_xyz"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "buffer_store_format_d16_xyzw"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "buffer_atomic_csub"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL unsigned conditional subtract in exclusive storage; canonical return mode and completion wait"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_load_dword"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL readonly input shared within each wave; fixed scalar base, complete SGPR spans and LGKM readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_load_dwordx2"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL readonly input shared within each wave; fixed scalar base, complete SGPR spans and LGKM readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_load_dwordx4"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL readonly input shared within each wave; fixed scalar base, complete SGPR spans and LGKM readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_load_dwordx8"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL readonly input shared within each wave; fixed scalar base, complete SGPR spans and LGKM readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_load_dwordx16"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL readonly input shared within each wave; fixed scalar base, complete SGPR spans and LGKM readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_buffer_load_dword"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL readonly input shared within each wave; fixed scalar base, complete SGPR spans and LGKM readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_buffer_load_dwordx2"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL readonly input shared within each wave; fixed scalar base, complete SGPR spans and LGKM readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_buffer_load_dwordx4"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL readonly input shared within each wave; fixed scalar base, complete SGPR spans and LGKM readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_buffer_load_dwordx8"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL readonly input shared within each wave; fixed scalar base, complete SGPR spans and LGKM readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_buffer_load_dwordx16"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL readonly input shared within each wave; fixed scalar base, complete SGPR spans and LGKM readiness"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_write2st64_b32"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_wrxchg2st64_rtn_b32"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_read2st64_b32"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_write2st64_b64"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_wrxchg2st64_rtn_b64"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_read2st64_b64"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_write_b96"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_write_b128"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_read_b96"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_read_b128"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_wrap_rtn_b32"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL unsigned conditional wrap update with captured inputs and LGKM old-value return"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_csub"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL unsigned conditional subtract in exclusive storage; canonical return mode and completion wait"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_nop"
+encoding = "canonical gfx1030 fields; complete VGPR/SGPR spans; bounded byte offsets"
+representation = "typed/packed buffer, scalar-memory or local-memory identity; captured operands and explicit pending register bank"
+lowering = "MSL no operation; preserves memory, registers and outstanding transfers"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"

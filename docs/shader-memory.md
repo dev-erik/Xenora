@@ -1,9 +1,9 @@
 # Bounded shader byte memory
 
-The first five S3.5 batches add 250 desktop gfx1030 encoding forms: 22 GLOBAL
-transfers, 22 FLAT transfers, 22 SCRATCH transfers and 52 integer atomics, plus 82 local-memory forms and 50 additional buffer forms. This is an executable synthetic compute
-contract, not general guest addressing or Xbox compatibility. Independent
-semantic acceptance remains pending.
+The first six S3.5 batches add 300 desktop gfx1030 encoding forms: 49 GLOBAL,
+48 FLAT, 22 SCRATCH, 94 local-memory, 61 buffer, 16 typed-buffer and ten scalar
+load forms. This is an executable synthetic compute contract, not general guest
+addressing or Xbox compatibility. Independent semantic acceptance remains pending.
 
 ## Forms
 
@@ -19,7 +19,8 @@ sign-extend to 16 bits; ordinary signed loads extend to 32 bits.
 GLOBAL and FLAT each support 26 integer atomic forms: 32-bit SWAP, CMPSWAP,
 ADD, SUB, signed/unsigned MIN/MAX, AND, OR, XOR, INC and DEC, plus 64-bit
 SWAP, CMPSWAP, ADD, SUB, signed/unsigned MIN/MAX, AND, OR, XOR, INC and DEC. This is 52 forms; return and nonreturn modes
-are both supported but do not add separate inventory counts.
+are both supported but do not add separate inventory counts. GLOBAL additionally
+supports returning CSUB, described below.
 
 GLC selects whether the original memory value is returned. A returning atomic
 owns its complete pending destination range until VM completion; a nonreturning
@@ -139,13 +140,81 @@ other initialized half. Source capture, pending spans and exclusive-address
 limitations are the same as the earlier byte-memory contract. No cross-lane
 atomicity or graphics-stage integration is added.
 
+## Typed buffers and packed formatted transfers
+
+All sixteen MTBUF identities admit the matching UINT32 formats 20, 62, 72 and
+75 for one through four components. They require OFFEN with known v2, inline
+zero SOFFSET, resource s[0:3] and no cache/fault flags. The instruction format
+overrides the resource format. Ordinary typed transfers preserve all component
+bits. The ten new MUBUF formatted D16 forms use the matching fixed descriptors
+from the previous batch; D16_HI_X uses the one-component descriptor.
+
+Packed stores take two unsigned 16-bit components per VGPR, low half first,
+and zero-extend each component into a 32-bit memory element. D16_HI_X selects
+the upper half. Packed loads assemble those components into the same register
+layout. Only the transferred halves are considered defined. An odd final component
+leaves the upper half unavailable; D16_HI_X leaves the lower half unavailable.
+A matching D16 store may consume the defined half, but whole-word consumers
+and stores using the opposite half reject until the register is fully overwritten.
+This avoids asserting unresolved opposite-half behavior for formatted loads. Complete memory and register
+spans, source capture, VM/VS waits and descriptor matching are enforced.
+
+**Formatted D16 loads require a proof that the memory values fit 16 bits.**
+Every component must have been established by a preceding D16 store in the same
+program. Ordinary stores or atomics invalidate the proof for any overlapping
+32-bit cell, including partial writes. Arbitrary input values and out-of-range
+integer conversion reject. This conservative subset avoids claiming unverified
+saturation behavior; it is not a general formatted-conversion implementation.
+
+GLOBAL and MUBUF also support unsigned conditional subtract (CSUB): return the
+old value when GLC requests it (GLOBAL requires GLC=1), and store zero if old is below the operand,
+otherwise old minus operand. FLAT CSUB is not present in the pinned inventory
+and remains rejected.
+
+## Wave-uniform scalar loads
+
+Ten SMEM forms read one, two, four, eight or sixteen dwords, through either a
+fixed scalar pointer or fixed buffer descriptor. Their **readonly input region**
+is the first 64 bytes of the first logical input frame in each wave. Every lane
+in that wave sees the same scalar values; separate waves have separate inputs.
+This region is a distinct virtual allocation from the private GLOBAL output
+windows, even though the host input initializes both from the same words.
+
+The base is s[0:1] for pointer loads or s[0:3] for buffer loads; destinations
+start at s4, fit s[0:105], and meet pair/quad alignment. Byte displacements are
+nonnegative, dword-aligned and completely contained in 64 bytes. Offset SGPRs,
+cache flags and arbitrary pointers are not admitted. Loaded scalar registers
+remain unavailable until LGKM completion. Plain V_MOV_B32 may then copy them
+to data VGPRs. One outstanding transfer is allowed across both register banks.
+These programs compose only with private GLOBAL transfers, not atomics or other
+memory families. The existing 24-word frame and 4096-word cap apply.
+
+## Larger local windows and wide transfers
+
+The six DS paired ST64 forms multiply their independent offsets by 64 times
+their 4/8-byte element width. A program containing one selects a **264-word
+frame**: 1024 exclusive local bytes followed by 32 preserved bytes. Both
+addresses are independently bounded and naturally aligned; equal offsets still
+reject. Other programs retain the 24-word frame. Large local programs permit
+at most 128 logical lanes (33,792 host words), including complete Wave64
+populations. The raw trusted-MSL entry point retains its 4096-word cap; only
+validated compiled large-local frames receive the expanded dispatch allowance.
+
+Four DS wide transfers move 96 or 128 bits as consecutive low-word-first VGPRs.
+They require 16-byte alignment in this subset and validate the full span.
+DS_WRAP_RTN_B32 captures both operands and the old value, then subtracts DATA0
+when old is at least DATA0, otherwise adds DATA1 modulo 32 bits. It returns old
+after LGKM completion. DS_NOP has no memory or register effect and neither
+completes nor creates a pending transfer. These operations do not add shared
+LDS, inter-lane atomics or barriers.
+
 ## Host and guest contract
 
-Each logical lane consumes and produces **24 u32 words**. Words 0–15 are
+Except for the explicitly selected larger-local contract, each logical lane consumes and produces **24 u32 words**. Words 0–15 are
 64 global bytes; words 16–23 are 32 private scratch bytes. The byte order is
 little-endian. Input initializes both regions; output returns the complete
 frame, preserving untouched bytes. Call `NativeCompute::run_compiled_words`
-with compiled shaders; `CompiledShader::memory_frame_words()` returns 24.
+with compiled shaders; `CompiledShader::memory_frame_words()` returns 24, or 264 for the larger-local contract.
 The existing one-word ABI remains in use for programs without these forms.
 
 GLOBAL/FLAT addresses use immutable v[0:1], representing a lane's disjoint
@@ -173,9 +242,8 @@ implementation does not model asynchronous hardware counters or cache scopes.
 Every transfer must complete before another transfer or termination.
 
 Wave32 may use partial populations. Full-wave requests count logical frames,
-not host words; Wave64 requires complete 64-lane populations. Existing
-1–4096-word and 1024-byte program limits apply. The Metal kernel has one
-active invocation per 24-word frame, operates on a private byte array, then
+not host words; Wave64 requires complete 64-lane populations. The ordinary 1–4096-word limit and the 1024-byte program limit apply; the larger-local contract has its explicit host-word exception. The Metal kernel has one
+active invocation per logical frame, operates on a private byte array, then
 writes its disjoint output frame. This preserves the admitted aliasing and
 ordering contract; it does not implement shared global memory.
 
@@ -191,7 +259,7 @@ separately from acceptance.
 Remaining work includes general addressing and
 resource descriptors, shared memory, atomics, images, barriers/cache visibility,
 graphics interfaces, composition with arithmetic/control flow and independent
-acceptance. These 250 forms do not close S3.5.
+acceptance. These 300 forms do not close S3.5.
 
 ## Public sources
 

@@ -10,6 +10,12 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Added 50 bounded S3.5 forms: typed and packed buffers, wave-uniform scalar
+  loads, wide and ST64 local transfers, conditional subtract, local wrap and
+  DS_NOP. Packed loads require proven representable values; larger local frames
+  have an explicit 128-lane cap. Previous interfaces retain their limits.
+  S3.5 reaches 314/509 forms (195 remaining); broader conversion and independent
+  acceptance remain open.
 - Added 50 bounded buffer-memory forms: formatted UINT32 component transfers,
   multiword and D16 transfers, and 32/64-bit integer atomics. Fixed descriptors,
   complete byte spans, captured operands and completion waits are enforced.

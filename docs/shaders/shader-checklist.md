@@ -11,11 +11,11 @@ For the Xbox Series X|S target and non-shader requirements, see the [master comp
 | Status | Forms | Meaning |
 | --- | ---: | --- |
 | Converted subset; fixture accepted | 122 | Translation is recorded and the status registry records accepted native fixture evidence; only the documented operand subset is covered. |
-| Converted subset; acceptance pending | 1055 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
+| Converted subset; acceptance pending | 1105 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
 | Decoded; translation evidence unrecorded | 5 | The decoder lists the form, but no translation evidence row is recorded. This is an evidence gap, not proof that lowering is absent. |
-| Not converted | 283 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
+| Not converted | 233 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
 
-**Decoder coverage: 1182/1465. Not yet decoded: 283.**
+**Decoder coverage: 1232/1465. Not yet decoded: 233.**
 
 No row means “all operand modes complete.” Sources, literals, modifiers, register widths, execution masks, graphics versus compute applicability, control-flow interactions and numerical behavior still require their own contracts and tests. This list covers the pinned inventory, not every future AMD instruction or every Xbox graphics method.
 
@@ -33,7 +33,7 @@ The partition below includes SOPP control flow and memory families alongside ari
 | S3.2 Control flow | 24 | 8 | 16 |
 | S3.3 Masks / comparisons | 419 | 419 | 0 |
 | S3.4 Wave / lane | 11 | 11 | 0 |
-| S3.5 Memory / interfaces | 509 | 264 | 245 |
+| S3.5 Memory / interfaces | 509 | 314 | 195 |
 | State / assignment pending | 22 | 0 | 22 |
 
 **480/480 arithmetic forms decoded is not 480 accepted or fully converted forms.** This distinction corrects the earlier shorthand used in progress updates.
@@ -42,15 +42,15 @@ The partition below includes SOPP control flow and memory families alongside ari
 
 | Family | Total | Fixture accepted | Acceptance pending | Evidence gap | Not converted |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [DS](#ds) | 123 | 3 | 82 | 0 | 38 |
+| [DS](#ds) | 123 | 3 | 94 | 0 | 26 |
 | [EXP](#exp) | 1 | 0 | 0 | 1 | 0 |
 | [FLAT](#flat) | 54 | 0 | 48 | 0 | 6 |
-| [GLOBAL](#global) | 57 | 0 | 48 | 0 | 9 |
+| [GLOBAL](#global) | 57 | 0 | 49 | 0 | 8 |
 | [MIMG](#mimg) | 130 | 0 | 0 | 2 | 128 |
-| [MTBUF](#mtbuf) | 16 | 0 | 0 | 0 | 16 |
-| [MUBUF](#mubuf) | 75 | 6 | 50 | 0 | 19 |
+| [MTBUF](#mtbuf) | 16 | 0 | 16 | 0 | 0 |
+| [MUBUF](#mubuf) | 75 | 6 | 61 | 0 | 8 |
 | [SCRATCH](#scratch) | 22 | 0 | 22 | 0 | 0 |
-| [SMEM](#smem) | 14 | 0 | 0 | 0 | 14 |
+| [SMEM](#smem) | 14 | 0 | 10 | 0 | 4 |
 | [SOP1](#sop1) | 65 | 4 | 57 | 0 | 4 |
 | [SOP2](#sop2) | 51 | 3 | 48 | 0 | 0 |
 | [SOPC](#sopc) | 18 | 3 | 15 | 0 | 0 |
@@ -94,12 +94,12 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 12 | `DS_MSKOR_B32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 13 | `DS_WRITE_B32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 14 | `DS_WRITE2_B32` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 15 | `DS_WRITE2ST64_B32` | Not converted | — | — | — |
+| 15 | `DS_WRITE2ST64_B32` | Converted subset; acceptance pending | MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 16 | `DS_CMPST_B32` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 17 | `DS_CMPST_F32` | Not converted | — | — | — |
 | 18 | `DS_MIN_F32` | Not converted | — | — | — |
 | 19 | `DS_MAX_F32` | Not converted | — | — | — |
-| 20 | `DS_NOP` | Not converted | — | — | — |
+| 20 | `DS_NOP` | Converted subset; acceptance pending | MSL no operation; preserves memory, registers and outstanding transfers | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 21 | `DS_ADD_F32` | Not converted | — | — | — |
 | 24 | `DS_GWS_SEMA_RELEASE_ALL` | Not converted | — | — | — |
 | 25 | `DS_GWS_INIT` | Not converted | — | — | — |
@@ -124,16 +124,16 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 44 | `DS_MSKOR_RTN_B32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 45 | `DS_WRXCHG_RTN_B32` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 46 | `DS_WRXCHG2_RTN_B32` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 47 | `DS_WRXCHG2ST64_RTN_B32` | Not converted | — | — | — |
+| 47 | `DS_WRXCHG2ST64_RTN_B32` | Converted subset; acceptance pending | MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 48 | `DS_CMPST_RTN_B32` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 49 | `DS_CMPST_RTN_F32` | Not converted | — | — | — |
 | 50 | `DS_MIN_RTN_F32` | Not converted | — | — | — |
 | 51 | `DS_MAX_RTN_F32` | Not converted | — | — | — |
-| 52 | `DS_WRAP_RTN_B32` | Not converted | — | — | — |
+| 52 | `DS_WRAP_RTN_B32` | Converted subset; acceptance pending | MSL unsigned conditional wrap update with captured inputs and LGKM old-value return | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 53 | `DS_SWIZZLE_B32` | Converted subset; fixture accepted | MSL context-aware swizzle replay preserving the configured wave's 32-lane half, with source snapshots and separate LGKM readiness | fixture verified | fixture verified |
 | 54 | `DS_READ_B32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 55 | `DS_READ2_B32` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 56 | `DS_READ2ST64_B32` | Not converted | — | — | — |
+| 56 | `DS_READ2ST64_B32` | Converted subset; acceptance pending | MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 57 | `DS_READ_I8` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 58 | `DS_READ_U8` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 59 | `DS_READ_I16` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
@@ -156,7 +156,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 76 | `DS_MSKOR_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 77 | `DS_WRITE_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 78 | `DS_WRITE2_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 79 | `DS_WRITE2ST64_B64` | Not converted | — | — | — |
+| 79 | `DS_WRITE2ST64_B64` | Converted subset; acceptance pending | MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 80 | `DS_CMPST_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 81 | `DS_CMPST_F64` | Not converted | — | — | — |
 | 82 | `DS_MIN_F64` | Not converted | — | — | — |
@@ -177,14 +177,14 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 108 | `DS_MSKOR_RTN_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 109 | `DS_WRXCHG_RTN_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 110 | `DS_WRXCHG2_RTN_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 111 | `DS_WRXCHG2ST64_RTN_B64` | Not converted | — | — | — |
+| 111 | `DS_WRXCHG2ST64_RTN_B64` | Converted subset; acceptance pending | MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 112 | `DS_CMPST_RTN_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 113 | `DS_CMPST_RTN_F64` | Not converted | — | — | — |
 | 114 | `DS_MIN_RTN_F64` | Not converted | — | — | — |
 | 115 | `DS_MAX_RTN_F64` | Not converted | — | — | — |
 | 118 | `DS_READ_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 119 | `DS_READ2_B64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 120 | `DS_READ2ST64_B64` | Not converted | — | — | — |
+| 120 | `DS_READ2ST64_B64` | Converted subset; acceptance pending | MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 126 | `DS_CONDXCHG32_RTN_B64` | Not converted | — | — | — |
 | 160 | `DS_WRITE_B8_D16_HI` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 161 | `DS_WRITE_B16_D16_HI` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
@@ -198,10 +198,10 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 177 | `DS_READ_ADDTID_B32` | Not converted | — | — | — |
 | 178 | `DS_PERMUTE_B32` | Converted subset; fixture accepted | MSL bounded captured scatter within each 32-lane half of the configured wave, with a permitted highest-active-writer policy, unwritten zero, inactive retention and separate LGKM completion | fixture verified | fixture verified |
 | 179 | `DS_BPERMUTE_B32` | Converted subset; fixture accepted | MSL captured address gather within each 32-lane half of the configured wave, with inactive-source zero, retained inactive destination and separate LGKM readiness | fixture verified | fixture verified |
-| 222 | `DS_WRITE_B96` | Not converted | — | — | — |
-| 223 | `DS_WRITE_B128` | Not converted | — | — | — |
-| 254 | `DS_READ_B96` | Not converted | — | — | — |
-| 255 | `DS_READ_B128` | Not converted | — | — | — |
+| 222 | `DS_WRITE_B96` | Converted subset; acceptance pending | MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 223 | `DS_WRITE_B128` | Converted subset; acceptance pending | MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 254 | `DS_READ_B96` | Converted subset; acceptance pending | MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 255 | `DS_READ_B128` | Converted subset; acceptance pending | MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 
 ## EXP
 
@@ -300,7 +300,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 49 | `GLOBAL_ATOMIC_CMPSWAP` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 50 | `GLOBAL_ATOMIC_ADD` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 51 | `GLOBAL_ATOMIC_SUB` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 52 | `GLOBAL_ATOMIC_CSUB` | Not converted | — | — | — |
+| 52 | `GLOBAL_ATOMIC_CSUB` | Converted subset; acceptance pending | MSL unsigned conditional subtract in exclusive storage; canonical return mode and completion wait | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 53 | `GLOBAL_ATOMIC_SMIN` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 54 | `GLOBAL_ATOMIC_UMIN` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 55 | `GLOBAL_ATOMIC_SMAX` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
@@ -469,22 +469,22 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 
 | OP | Instruction | Conversion status | Recorded lowering | CPU evidence | GPU evidence |
 | ---: | --- | --- | --- | --- | --- |
-| 0 | `TBUFFER_LOAD_FORMAT_X` | Not converted | — | — | — |
-| 1 | `TBUFFER_LOAD_FORMAT_XY` | Not converted | — | — | — |
-| 2 | `TBUFFER_LOAD_FORMAT_XYZ` | Not converted | — | — | — |
-| 3 | `TBUFFER_LOAD_FORMAT_XYZW` | Not converted | — | — | — |
-| 4 | `TBUFFER_STORE_FORMAT_X` | Not converted | — | — | — |
-| 5 | `TBUFFER_STORE_FORMAT_XY` | Not converted | — | — | — |
-| 6 | `TBUFFER_STORE_FORMAT_XYZ` | Not converted | — | — | — |
-| 7 | `TBUFFER_STORE_FORMAT_XYZW` | Not converted | — | — | — |
-| 8 | `TBUFFER_LOAD_FORMAT_D16_X` | Not converted | — | — | — |
-| 9 | `TBUFFER_LOAD_FORMAT_D16_XY` | Not converted | — | — | — |
-| 10 | `TBUFFER_LOAD_FORMAT_D16_XYZ` | Not converted | — | — | — |
-| 11 | `TBUFFER_LOAD_FORMAT_D16_XYZW` | Not converted | — | — | — |
-| 12 | `TBUFFER_STORE_FORMAT_D16_X` | Not converted | — | — | — |
-| 13 | `TBUFFER_STORE_FORMAT_D16_XY` | Not converted | — | — | — |
-| 14 | `TBUFFER_STORE_FORMAT_D16_XYZ` | Not converted | — | — | — |
-| 15 | `TBUFFER_STORE_FORMAT_D16_XYZW` | Not converted | — | — | — |
+| 0 | `TBUFFER_LOAD_FORMAT_X` | Converted subset; acceptance pending | MSL typed-buffer transfers with matching UINT32 formats and fixed exclusive storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 1 | `TBUFFER_LOAD_FORMAT_XY` | Converted subset; acceptance pending | MSL typed-buffer transfers with matching UINT32 formats and fixed exclusive storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 2 | `TBUFFER_LOAD_FORMAT_XYZ` | Converted subset; acceptance pending | MSL typed-buffer transfers with matching UINT32 formats and fixed exclusive storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 3 | `TBUFFER_LOAD_FORMAT_XYZW` | Converted subset; acceptance pending | MSL typed-buffer transfers with matching UINT32 formats and fixed exclusive storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 4 | `TBUFFER_STORE_FORMAT_X` | Converted subset; acceptance pending | MSL typed-buffer transfers with matching UINT32 formats and fixed exclusive storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 5 | `TBUFFER_STORE_FORMAT_XY` | Converted subset; acceptance pending | MSL typed-buffer transfers with matching UINT32 formats and fixed exclusive storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 6 | `TBUFFER_STORE_FORMAT_XYZ` | Converted subset; acceptance pending | MSL typed-buffer transfers with matching UINT32 formats and fixed exclusive storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 7 | `TBUFFER_STORE_FORMAT_XYZW` | Converted subset; acceptance pending | MSL typed-buffer transfers with matching UINT32 formats and fixed exclusive storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 8 | `TBUFFER_LOAD_FORMAT_D16_X` | Converted subset; acceptance pending | MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 9 | `TBUFFER_LOAD_FORMAT_D16_XY` | Converted subset; acceptance pending | MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 10 | `TBUFFER_LOAD_FORMAT_D16_XYZ` | Converted subset; acceptance pending | MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 11 | `TBUFFER_LOAD_FORMAT_D16_XYZW` | Converted subset; acceptance pending | MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 12 | `TBUFFER_STORE_FORMAT_D16_X` | Converted subset; acceptance pending | MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 13 | `TBUFFER_STORE_FORMAT_D16_XY` | Converted subset; acceptance pending | MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 14 | `TBUFFER_STORE_FORMAT_D16_XYZ` | Converted subset; acceptance pending | MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 15 | `TBUFFER_STORE_FORMAT_D16_XYZW` | Converted subset; acceptance pending | MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 
 ## MUBUF
 
@@ -520,13 +520,13 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 35 | `BUFFER_LOAD_SBYTE_D16_HI` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 36 | `BUFFER_LOAD_SHORT_D16` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 37 | `BUFFER_LOAD_SHORT_D16_HI` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
-| 38 | `BUFFER_LOAD_FORMAT_D16_HI_X` | Not converted | — | — | — |
-| 39 | `BUFFER_STORE_FORMAT_D16_HI_X` | Not converted | — | — | — |
+| 38 | `BUFFER_LOAD_FORMAT_D16_HI_X` | Converted subset; acceptance pending | MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 39 | `BUFFER_STORE_FORMAT_D16_HI_X` | Converted subset; acceptance pending | MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 48 | `BUFFER_ATOMIC_SWAP` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 49 | `BUFFER_ATOMIC_CMPSWAP` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 50 | `BUFFER_ATOMIC_ADD` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 51 | `BUFFER_ATOMIC_SUB` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
-| 52 | `BUFFER_ATOMIC_CSUB` | Not converted | — | — | — |
+| 52 | `BUFFER_ATOMIC_CSUB` | Converted subset; acceptance pending | MSL unsigned conditional subtract in exclusive storage; canonical return mode and completion wait | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 53 | `BUFFER_ATOMIC_SMIN` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 54 | `BUFFER_ATOMIC_UMIN` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 55 | `BUFFER_ATOMIC_SMAX` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
@@ -557,14 +557,14 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 96 | `BUFFER_ATOMIC_FMAX_X2` | Not converted | — | — | — |
 | 113 | `BUFFER_GL0_INV` | Not converted | — | — | — |
 | 114 | `BUFFER_GL1_INV` | Not converted | — | — | — |
-| 128 | `BUFFER_LOAD_FORMAT_D16_X` | Not converted | — | — | — |
-| 129 | `BUFFER_LOAD_FORMAT_D16_XY` | Not converted | — | — | — |
-| 130 | `BUFFER_LOAD_FORMAT_D16_XYZ` | Not converted | — | — | — |
-| 131 | `BUFFER_LOAD_FORMAT_D16_XYZW` | Not converted | — | — | — |
-| 132 | `BUFFER_STORE_FORMAT_D16_X` | Not converted | — | — | — |
-| 133 | `BUFFER_STORE_FORMAT_D16_XY` | Not converted | — | — | — |
-| 134 | `BUFFER_STORE_FORMAT_D16_XYZ` | Not converted | — | — | — |
-| 135 | `BUFFER_STORE_FORMAT_D16_XYZW` | Not converted | — | — | — |
+| 128 | `BUFFER_LOAD_FORMAT_D16_X` | Converted subset; acceptance pending | MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 129 | `BUFFER_LOAD_FORMAT_D16_XY` | Converted subset; acceptance pending | MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 130 | `BUFFER_LOAD_FORMAT_D16_XYZ` | Converted subset; acceptance pending | MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 131 | `BUFFER_LOAD_FORMAT_D16_XYZW` | Converted subset; acceptance pending | MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 132 | `BUFFER_STORE_FORMAT_D16_X` | Converted subset; acceptance pending | MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 133 | `BUFFER_STORE_FORMAT_D16_XY` | Converted subset; acceptance pending | MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 134 | `BUFFER_STORE_FORMAT_D16_XYZ` | Converted subset; acceptance pending | MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 135 | `BUFFER_STORE_FORMAT_D16_XYZW` | Converted subset; acceptance pending | MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 
 ## SCRATCH
 
@@ -597,16 +597,16 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 
 | OP | Instruction | Conversion status | Recorded lowering | CPU evidence | GPU evidence |
 | ---: | --- | --- | --- | --- | --- |
-| 0 | `S_LOAD_DWORD` | Not converted | — | — | — |
-| 1 | `S_LOAD_DWORDX2` | Not converted | — | — | — |
-| 2 | `S_LOAD_DWORDX4` | Not converted | — | — | — |
-| 3 | `S_LOAD_DWORDX8` | Not converted | — | — | — |
-| 4 | `S_LOAD_DWORDX16` | Not converted | — | — | — |
-| 8 | `S_BUFFER_LOAD_DWORD` | Not converted | — | — | — |
-| 9 | `S_BUFFER_LOAD_DWORDX2` | Not converted | — | — | — |
-| 10 | `S_BUFFER_LOAD_DWORDX4` | Not converted | — | — | — |
-| 11 | `S_BUFFER_LOAD_DWORDX8` | Not converted | — | — | — |
-| 12 | `S_BUFFER_LOAD_DWORDX16` | Not converted | — | — | — |
+| 0 | `S_LOAD_DWORD` | Converted subset; acceptance pending | MSL readonly input shared within each wave; fixed scalar base, complete SGPR spans and LGKM readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 1 | `S_LOAD_DWORDX2` | Converted subset; acceptance pending | MSL readonly input shared within each wave; fixed scalar base, complete SGPR spans and LGKM readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 2 | `S_LOAD_DWORDX4` | Converted subset; acceptance pending | MSL readonly input shared within each wave; fixed scalar base, complete SGPR spans and LGKM readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 3 | `S_LOAD_DWORDX8` | Converted subset; acceptance pending | MSL readonly input shared within each wave; fixed scalar base, complete SGPR spans and LGKM readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 4 | `S_LOAD_DWORDX16` | Converted subset; acceptance pending | MSL readonly input shared within each wave; fixed scalar base, complete SGPR spans and LGKM readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 8 | `S_BUFFER_LOAD_DWORD` | Converted subset; acceptance pending | MSL readonly input shared within each wave; fixed scalar base, complete SGPR spans and LGKM readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 9 | `S_BUFFER_LOAD_DWORDX2` | Converted subset; acceptance pending | MSL readonly input shared within each wave; fixed scalar base, complete SGPR spans and LGKM readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 10 | `S_BUFFER_LOAD_DWORDX4` | Converted subset; acceptance pending | MSL readonly input shared within each wave; fixed scalar base, complete SGPR spans and LGKM readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 11 | `S_BUFFER_LOAD_DWORDX8` | Converted subset; acceptance pending | MSL readonly input shared within each wave; fixed scalar base, complete SGPR spans and LGKM readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 12 | `S_BUFFER_LOAD_DWORDX16` | Converted subset; acceptance pending | MSL readonly input shared within each wave; fixed scalar base, complete SGPR spans and LGKM readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 31 | `S_GL1_INV` | Not converted | — | — | — |
 | 32 | `S_DCACHE_INV` | Not converted | — | — | — |
 | 36 | `S_MEMTIME` | Not converted | — | — | — |

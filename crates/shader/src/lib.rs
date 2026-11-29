@@ -93,8 +93,19 @@ pub struct CompiledShader {
 
 impl CompiledShader {
     pub fn validate_launch(&self, word_count: usize) -> Result<(), LaunchError> {
-        if !(1..=4096).contains(&word_count) {
-            return Err(LaunchError("input word count must be in 1..=4096"));
+        let limit = if self.frame_words == memory::LARGE_LOCAL_FRAME_WORDS {
+            128 * self.frame_words
+        } else {
+            4096
+        };
+        if !(1..=limit).contains(&word_count) {
+            return Err(LaunchError(
+                if self.frame_words == memory::LARGE_LOCAL_FRAME_WORDS {
+                    "large local input must contain 1..=33792 words"
+                } else {
+                    "input word count must be in 1..=4096"
+                },
+            ));
         }
         if !word_count.is_multiple_of(self.frame_words) {
             return Err(LaunchError("input must contain complete memory frames"));
@@ -113,7 +124,7 @@ impl CompiledShader {
         }
         Ok(())
     }
-    /// Input/output words per logical lane (24 for bounded byte memory).
+    /// Input/output words per logical lane (24 normally; 264 for wide-stride local memory).
     pub fn memory_frame_words(&self) -> usize {
         self.frame_words
     }
@@ -1895,6 +1906,8 @@ pub fn compile_with_wave_config(
                 | Instruction::AtomicMemory { .. }
                 | Instruction::LocalMemory { .. }
                 | Instruction::BufferMemory { .. }
+                | Instruction::TypedBufferMemory { .. }
+                | Instruction::ScalarMemory { .. }
         )
     }) {
         return memory::compile(&decoded, bytes, config);

@@ -3433,3 +3433,53 @@ Reproduce with `./scripts/validate-memory.sh`. Logs are under ignored
 `artifacts/memory-0Zc5Fd/` and `artifacts/s35-memory5-*.log`. Cross-component
 source reviews found no outstanding functional issue; formal semantic acceptance
 remains pending. These are synthetic gfx1030 results, not Xbox hardware validation.
+
+## Stage 3.5 sixth fifty memory forms
+
+This batch adds sixteen typed-buffer forms, ten formatted D16 buffer forms,
+ten scalar loads, twelve local-memory forms and two conditional subtract
+atomics. S3.5 is **314/509** (195 remaining); overall inventory coverage is
+**1232/1465** (233 remaining).
+
+The [memory contracts](../shader-memory.md) remain bounded. Typed transfers use
+matching UINT32 formats. Formatted D16 loads require prior zero-extending D16
+stores, and only transferred halves can be consumed. Overlapping raw writes
+invalidate that proof. Arbitrary conversions and uncertain opposite-half
+behavior reject. Scalar inputs are readonly and uniform within each wave;
+ST64 local programs use exclusive 1024-byte windows with a 128-lane limit.
+GLOBAL CSUB requires GLC; FLAT CSUB remains unsupported.
+
+Local native Apple M4 Max evidence:
+
+- **300** exact LLVM encoding comparisons: 150 per wave mode. The expanded
+  three-way fixture comparison covers **1,208** distinct instruction forms.
+  The wider check caught numeric versus symbolic typed-format display output;
+  the display now agrees with LLVM for the supported UINT32 formats.
+- **113 matrix + 35 interaction cases** run at each of four launch shapes.
+  Independent reference and compiler checks pass all **592** programs and
+  reject **1,229** invalid programs. Graphics rejects every new identity,
+  including branch-skipped instructions.
+- **595** new native Metal dispatches pass with API and shader validation:
+  592 shared cases plus three known-answer dispatches. These include two full
+  Wave64 populations at the maximum large-local size and two Wave32 populations
+  with different wave-uniform scalar inputs. Complete output frames are compared.
+- Three deliberate faults fail native assertions: incorrect ST64 scaling,
+  lane-local scalar values instead of wave-uniform values, and nonzero upper
+  bytes in zero-extended D16 stores. Compiler source is restored byte-for-byte.
+
+Cross-component source reviews found no outstanding functional issue. Formal
+independent semantic acceptance remains pending; these synthetic gfx1030 tests
+are not Xbox hardware validation or demonstrated game compatibility.
+
+The final `scripts/validate-memory.sh` run passes all six batches: **11,067**
+native dispatches, CPU/reference and LLVM tests, fixture assembly and generated
+status/checklist checks. Strict all-target/all-feature Clippy, formatting,
+claims and dependency-direction audits pass. The native test binary is ARM64.
+
+Reproduce with `./scripts/validate-memory.sh`. Logs are under ignored
+`artifacts/memory-GX0TD4/` and `artifacts/s35-memory6-*.log`.
+
+The isolated full workspace rerun passes: **2,110 passed, zero failed,
+278 ignored**, including documentation tests. An earlier concurrent run
+failed its documentation step with missing dependency artifacts; running the
+workspace alone resolved it. Ignored tests are not native GPU evidence.

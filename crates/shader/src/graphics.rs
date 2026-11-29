@@ -769,6 +769,8 @@ fn lift(
                 | Instruction::AtomicMemory { .. }
                 | Instruction::LocalMemory { .. }
                 | Instruction::BufferMemory { .. }
+                | Instruction::TypedBufferMemory { .. }
+                | Instruction::ScalarMemory { .. }
         ) {
             return Err(CompileError::Verify {
                 offset: decoded.offset,
