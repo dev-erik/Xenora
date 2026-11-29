@@ -1888,10 +1888,12 @@ pub fn compile_with_wave_config(
         return Err(replay_error("Wave64 requires full waves"));
     }
     let decoded = decode_fixture(architecture, bytes)?;
-    if decoded
-        .iter()
-        .any(|line| matches!(line.instruction, Instruction::Memory { .. }))
-    {
+    if decoded.iter().any(|line| {
+        matches!(
+            line.instruction,
+            Instruction::Memory { .. } | Instruction::AtomicMemory { .. }
+        )
+    }) {
         return memory::compile(&decoded, bytes, config);
     }
     let operations = lift(&decoded, bytes.len(), config)?;

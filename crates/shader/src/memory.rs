@@ -173,6 +173,103 @@ pub(super) fn compile(
                     lgkm: op.space() == MemorySpace::Flat,
                 });
             }
+            Instruction::AtomicMemory {
+                op,
+                address,
+                data,
+                dst,
+                offset,
+            } => {
+                if pending.is_some() {
+                    return Err(error("atomic requires completion of prior transfer"));
+                }
+                if address != 0 {
+                    return Err(error("atomic address is outside fixed global frame"));
+                }
+                let words = usize::from(op.words());
+                let bytes = words * 4;
+                let position = i64::from(offset);
+                if position < 0
+                    || position + bytes as i64 > 64
+                    || !(position as usize).is_multiple_of(4)
+                {
+                    return Err(error("atomic requires aligned complete global span"));
+                }
+                let first = usize::from(data);
+                let data_words = usize::from(op.data_words());
+                if first < 3 || first + data_words > 256 {
+                    return Err(error("atomic source span outside data VGPRs"));
+                }
+                for r in first..first + data_words {
+                    read(r)?;
+                }
+                if dst.is_some_and(|d| d < 3 || usize::from(d) + words > 256) {
+                    return Err(error("atomic result span outside data VGPRs"));
+                }
+                let ty = if words == 2 { "ulong" } else { "uint" };
+                let old = (0..bytes)
+                    .map(|b| format!("({ty}(memory[{}]) << {}u)", position as usize + b, b * 8))
+                    .collect::<Vec<_>>()
+                    .join(" | ");
+                let source = |r: usize| {
+                    if words == 2 {
+                        format!("ulong(v[{r}]) | (ulong(v[{}]) << 32u)", r + 1)
+                    } else {
+                        format!("v[{r}]")
+                    }
+                };
+                let _ = writeln!(
+                    statement,
+                    "{{ {ty} before = {old}; {ty} source = {};",
+                    source(first)
+                );
+                let opcode = op.opcode();
+                let operation = if opcode >= 80 { opcode - 32 } else { opcode };
+                let expression = match operation {
+                    48 => "source",
+                    49 => {
+                        let _ = writeln!(statement, "{ty} compare = {};", source(first + words));
+                        "before == compare ? source : before"
+                    }
+                    50 => "before + source",
+                    51 => "before - source",
+                    53 => "as_type<int>(source) < as_type<int>(before) ? source : before",
+                    54 => "min(source, before)",
+                    55 => "as_type<int>(source) > as_type<int>(before) ? source : before",
+                    56 => "max(source, before)",
+                    57 => "before & source",
+                    58 => "before | source",
+                    59 => "before ^ source",
+                    60 => "before >= source ? 0u : before + 1u",
+                    61 => "before == 0u || before > source ? source : before - 1u",
+                    _ => return Err(error("unsupported atomic operation")),
+                };
+                let _ = writeln!(statement, "{ty} after = {expression};");
+                for b in 0..bytes {
+                    let _ = writeln!(
+                        statement,
+                        "memory[{}] = uchar(after >> {}u);",
+                        position as usize + b,
+                        b * 8
+                    );
+                }
+                if let Some(dst) = dst {
+                    for w in 0..words {
+                        let r = usize::from(dst) + w;
+                        let _ = writeln!(statement, "v[{r}] = uint(before >> {}u);", w * 32);
+                        ready[r] = false;
+                        known[r] = None;
+                    }
+                }
+                statement.push_str("}\n");
+                pending = Some(Pending {
+                    first: usize::from(dst.unwrap_or(0)),
+                    words: if dst.is_some() { words } else { 0 },
+                    vm: dst.is_some(),
+                    vs: dst.is_none(),
+                    lgkm: op.space() == MemorySpace::Flat,
+                });
+            }
             Instruction::WaitLoad
             | Instruction::WaitVmcnt
             | Instruction::WaitLgkm

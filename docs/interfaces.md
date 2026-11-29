@@ -2139,7 +2139,7 @@ broader-operand or independent-acceptance work.
 
 ## Bounded byte-memory compute frames
 
-Programs containing admitted GLOBAL/FLAT/SCRATCH transfers use a separate
+Programs containing admitted GLOBAL/FLAT/SCRATCH transfers or integer atomics use a separate
 24-word-per-logical-lane input/output layout: 64 global bytes and 32 scratch
 bytes. `CompiledShader::memory_frame_words()` exposes the required stride;
 `validate_launch` checks complete frames and full-wave logical populations.

@@ -10,6 +10,12 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Added another 50 bounded S3.5 forms: the remaining 16 SCRATCH transfers and
+  34 integer GLOBAL/FLAT atomics. Both return modes, captured operands,
+  compare-and-swap, signed comparisons and 32/64-bit wrapping execute under
+  the existing exclusive per-lane memory contract. Shared-address atomicity
+  remains unsupported. S3.5 reaches 114/509 forms (395 remaining);
+  independent acceptance remains pending.
 - Added the first 50 bounded S3.5 byte-memory forms: 22 GLOBAL, 22 FLAT and
   six SCRATCH loads. A 24-word per-lane memory frame supports narrow and
   multiword transfers, signed loads, half-register retention and explicit

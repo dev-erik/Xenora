@@ -12,7 +12,7 @@ use std::fmt;
 mod memory;
 pub mod meta;
 pub mod primitive;
-pub use memory::{MemoryOp, MemorySpace};
+pub use memory::{AtomicMemoryOp, MemoryOp, MemorySpace};
 mod scalar_mask;
 pub use scalar_mask::ScalarMaskOp;
 mod rdna2;
@@ -1384,6 +1384,13 @@ pub enum Instruction {
     /// Canonical FLAT/GLOBAL address pair or SCRATCH vector byte offset.
     /// Loads use `data` as VDST, stores as VDATA. D16 loads retain the other
     /// half of that VGPR. Runtime memory admission is checked by the compiler.
+    AtomicMemory {
+        op: AtomicMemoryOp,
+        address: u8,
+        data: u8,
+        dst: Option<u8>,
+        offset: i16,
+    },
     Memory {
         op: MemoryOp,
         address: u8,
@@ -1753,6 +1760,7 @@ impl Instruction {
             Self::WriteLaneB32 { .. } => "v_writelane_b32",
             Self::ReadFirstLaneB32 { .. } => "v_readfirstlane_b32",
             Self::ReadLaneB32 { .. } => "v_readlane_b32",
+            Self::AtomicMemory { op, .. } => op.mnemonic(),
             Self::Memory { op, .. } => op.mnemonic(),
             Self::BufferLoadDword { .. } => "buffer_load_dword",
             Self::BufferLoadNarrow { kind, .. } => kind.mnemonic(),
@@ -1910,6 +1918,40 @@ impl fmt::Display for Instruction {
             Self::WriteLaneB32 { dst, src, lane } => write!(formatter, " v{dst}, {src}, s{lane}"),
             Self::ReadFirstLaneB32 { dst, src } => write!(formatter, " s{dst}, v{src}"),
             Self::ReadLaneB32 { dst, src, lane } => write!(formatter, " s{dst}, v{src}, s{lane}"),
+            Self::AtomicMemory {
+                op,
+                address,
+                data,
+                dst,
+                offset,
+            } => {
+                let regs = |r: u8, w: u8| {
+                    if w == 1 {
+                        format!("v{r}")
+                    } else {
+                        format!("v[{r}:{}]", u16::from(r) + u16::from(w) - 1)
+                    }
+                };
+                if let Some(dst) = dst {
+                    write!(formatter, " {},", regs(dst, op.words()))?;
+                }
+                write!(
+                    formatter,
+                    " {}, {}",
+                    regs(address, 2),
+                    regs(data, op.data_words())
+                )?;
+                if op.space() == MemorySpace::Global {
+                    write!(formatter, ", off")?;
+                }
+                if offset != 0 {
+                    write!(formatter, " offset:{offset}")?;
+                }
+                if dst.is_some() {
+                    write!(formatter, " glc")?;
+                }
+                Ok(())
+            }
             Self::Memory {
                 op,
                 address,

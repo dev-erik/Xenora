@@ -128,16 +128,17 @@ fn fixture_exact_fifty_identities_operands_and_metadata() {
             "{name}"
         );
     }
-    assert_eq!(xenora_decoder::SEMANTIC_FORMS.len(), 982);
+    assert_eq!(xenora_decoder::SEMANTIC_FORMS.len(), 1032);
 }
 #[test]
 fn exact_opcode_space_admission() {
     for s in 0..4 {
         for o in 0..128 {
-            let expected = s != 3 && OPS.iter().any(|x| x.0 == o && (s != 1 || o <= 13));
+            let expected = s != 3 && OPS.iter().any(|x| x.0 == o);
+            let atomic = matches!(s, 0 | 2) && matches!(o, 48..=51 | 53..=61 | 80..=83);
             assert_eq!(
-                decode(Gfx1030, &raw(s, o, 0, 3, 0)).is_ok(),
-                expected,
+                decode(Gfx1030, &raw(s, o, 0, if atomic { 0 } else { 3 }, 0)).is_ok(),
+                expected || atomic,
                 "seg{s} op{o}"
             );
             if s != 3 {

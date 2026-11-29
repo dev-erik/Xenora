@@ -44,14 +44,49 @@ pub(super) fn decode(bytes: &[u8], offset: usize) -> Result<(Op, usize), Referen
     let second = u32::from_le_bytes(raw[4..].try_into().unwrap());
     let segment = ((first >> 14) & 3) as u8;
     let opcode = ((first >> 18) & 127) as u8;
-    let (size, store, _, _) =
-        layout(opcode).ok_or_else(|| error(offset, "unsupported memory opcode"))?;
-    if segment == 3 || (segment == 1 && !(8..=13).contains(&opcode)) {
-        return Err(error(
-            offset,
-            "unsupported memory segment or scratch opcode",
+    let atomic = matches!(opcode, 48..=51 | 53..=61 | 80..=83);
+    if segment == 3 || (segment == 1 && atomic) {
+        return Err(error(offset, "unsupported memory segment"));
+    }
+    let immediate = (first & 4095) as i16;
+    let displacement = if segment == 0 {
+        immediate
+    } else {
+        (immediate << 4) >> 4
+    };
+    if atomic {
+        let words = if opcode >= 80 { 2 } else { 1 };
+        let source_words = words * if matches!(opcode, 49 | 81) { 2 } else { 1 };
+        let data = (second >> 8) as u8;
+        let dst = (first & (1 << 16) != 0).then_some((second >> 24) as u8);
+        if first >> 26 != 55
+            || first & 0x02023000 != 0
+            || (segment == 0 && first & 0x800 != 0)
+            || (second >> 16) & 255 != 125
+            || (dst.is_none() && second >> 24 != 0)
+        {
+            return Err(error(offset, "noncanonical atomic fields"));
+        }
+        if second as u8 == 255
+            || usize::from(data) + source_words > 256
+            || dst.is_some_and(|d| usize::from(d) + words > 256)
+        {
+            return Err(error(offset, "atomic register span exceeds v255"));
+        }
+        return Ok((
+            Op::AtomicMemory {
+                segment,
+                opcode,
+                address: second as u8,
+                data,
+                dst,
+                displacement,
+            },
+            8,
         ));
     }
+    let (size, store, _, _) =
+        layout(opcode).ok_or_else(|| error(offset, "unsupported memory opcode"))?;
     // Cache policy, LDS transfer, reserved bit25, reserved bit55, and all
     // noncanonical scalar addresses fail closed. LLVM encodes unused FLAT SADDR
     // as NULL too. Store VDST and load DATA are unused and must be zero.
@@ -73,12 +108,6 @@ pub(super) fn decode(bytes: &[u8], offset: usize) -> Result<(Op, usize), Referen
     if usize::from(data) + size.div_ceil(4) > 256 || (segment != 1 && address == 255) {
         return Err(error(offset, "memory register span exceeds v255"));
     }
-    let immediate = (first & 4095) as i16;
-    let displacement = if segment == 0 {
-        immediate
-    } else {
-        (immediate << 4) >> 4
-    };
     Ok((
         Op::Memory {
             segment,
@@ -92,8 +121,19 @@ pub(super) fn decode(bytes: &[u8], offset: usize) -> Result<(Op, usize), Referen
 }
 
 enum Transfer {
-    Load { register: usize, values: Vec<u32> },
-    Store { address: usize, bytes: Vec<u8> },
+    Load {
+        register: usize,
+        values: Vec<u32>,
+    },
+    Store {
+        address: usize,
+        bytes: Vec<u8>,
+    },
+    Atomic {
+        address: usize,
+        bytes: Vec<u8>,
+        returned: Option<(usize, Vec<u32>)>,
+    },
 }
 struct Pending {
     transfer: Transfer,
@@ -103,7 +143,17 @@ struct Pending {
 }
 impl Pending {
     fn blocks(&self, register: usize) -> bool {
-        matches!(&self.transfer, Transfer::Load { register: first, values } if (*first..*first + values.len()).contains(&register))
+        match &self.transfer {
+            Transfer::Load {
+                register: first,
+                values,
+            } => (*first..*first + values.len()).contains(&register),
+            Transfer::Atomic {
+                returned: Some((first, values)),
+                ..
+            } => (*first..*first + values.len()).contains(&register),
+            _ => false,
+        }
     }
 }
 fn read(
@@ -155,7 +205,11 @@ pub(super) fn execute(
     }
     for instruction in program {
         match instruction.op {
-            Op::Memory { .. } | Op::WaitRead | Op::WaitWrite | Op::WaitLgkm => {}
+            Op::Memory { .. }
+            | Op::AtomicMemory { .. }
+            | Op::WaitRead
+            | Op::WaitWrite
+            | Op::WaitLgkm => {}
             Op::Move(..) => {
                 let first = u32::from_le_bytes(
                     code[instruction.offset..instruction.offset + 4]
@@ -201,6 +255,105 @@ pub(super) fn execute(
                         Source::Register(register) => read(register, &registers, &pending, offset)?,
                     };
                     registers[usize::from(dst)] = Some(value);
+                }
+                Op::AtomicMemory {
+                    segment,
+                    opcode,
+                    address,
+                    data,
+                    dst,
+                    displacement,
+                } => {
+                    if pending.is_some() {
+                        return Err(error(offset, "atomic before prior transfer completion"));
+                    }
+                    if address != 0 || data < 3 || dst.is_some_and(|d| d < 3) {
+                        return Err(error(offset, "atomic operands outside frame ABI"));
+                    }
+                    let width = if opcode >= 80 { 8 } else { 4 };
+                    let position = i64::from(displacement);
+                    if position < 0
+                        || position + width as i64 > GLOBAL_BYTES as i64
+                        || position % 4 != 0
+                    {
+                        return Err(error(offset, "atomic span outside aligned global window"));
+                    }
+                    let position = position as usize;
+                    let source_words = width / 4 * if matches!(opcode, 49 | 81) { 2 } else { 1 };
+                    let mut operands = Vec::with_capacity(source_words);
+                    for i in 0..source_words {
+                        operands.push(read(data + i as u8, &registers, &pending, offset)?);
+                    }
+                    let mut raw = [0u8; 8];
+                    raw[..width].copy_from_slice(&memory[position..position + width]);
+                    let old = u64::from_le_bytes(raw);
+                    let source = u64::from(operands[0])
+                        | if width == 8 {
+                            u64::from(operands[1]) << 32
+                        } else {
+                            0
+                        };
+                    let compare = if matches!(opcode, 49 | 81) {
+                        u64::from(operands[width / 4])
+                            | if width == 8 {
+                                u64::from(operands[3]) << 32
+                            } else {
+                                0
+                            }
+                    } else {
+                        0
+                    };
+                    // Primary guide §12.18: all arithmetic is modulo the transfer width.
+                    let value = match opcode {
+                        48 | 80 => source,
+                        49 | 81 => {
+                            if old == compare {
+                                source
+                            } else {
+                                old
+                            }
+                        }
+                        50 | 82 => old.wrapping_add(source),
+                        51 | 83 => old.wrapping_sub(source),
+                        53 => (old as u32 as i32).min(source as u32 as i32) as u32 as u64,
+                        54 => old.min(source),
+                        55 => (old as u32 as i32).max(source as u32 as i32) as u32 as u64,
+                        56 => old.max(source),
+                        57 => old & source,
+                        58 => old | source,
+                        59 => old ^ source,
+                        60 => {
+                            if old >= source {
+                                0
+                            } else {
+                                old + 1
+                            }
+                        }
+                        61 => {
+                            if old == 0 || old > source {
+                                source
+                            } else {
+                                old - 1
+                            }
+                        }
+                        _ => unreachable!("validated integer atomic"),
+                    };
+                    let returned = dst.map(|d| {
+                        (
+                            usize::from(d),
+                            (0..width / 4).map(|i| (old >> (i * 32)) as u32).collect(),
+                        )
+                    });
+                    pending = Some(Pending {
+                        transfer: Transfer::Atomic {
+                            address: position,
+                            bytes: value.to_le_bytes()[..width].to_vec(),
+                            returned,
+                        },
+                        vm: dst.is_some(),
+                        vs: dst.is_none(),
+                        lgkm: segment == 0,
+                    });
                 }
                 Op::Memory {
                     segment,
@@ -300,6 +453,18 @@ pub(super) fn execute(
                                 Transfer::Load { register, values } => {
                                     for (i, value) in values.into_iter().enumerate() {
                                         registers[register + i] = Some(value);
+                                    }
+                                }
+                                Transfer::Atomic {
+                                    address,
+                                    bytes,
+                                    returned,
+                                } => {
+                                    memory[address..address + bytes.len()].copy_from_slice(&bytes);
+                                    if let Some((first, values)) = returned {
+                                        for (i, value) in values.into_iter().enumerate() {
+                                            registers[first + i] = Some(value);
+                                        }
                                     }
                                 }
                                 Transfer::Store { address, bytes } => {

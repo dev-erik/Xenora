@@ -305,6 +305,24 @@ fn reference_scalar(scalar: ScalarSource) -> Source {
 
 fn reference_op(instruction: Instruction) -> Op {
     match instruction {
+        Instruction::AtomicMemory {
+            op,
+            address,
+            data,
+            dst,
+            offset,
+        } => Op::AtomicMemory {
+            segment: match op.space() {
+                xenora_decoder::MemorySpace::Flat => 0,
+                xenora_decoder::MemorySpace::Global => 2,
+                xenora_decoder::MemorySpace::Scratch => 1,
+            },
+            opcode: op.opcode(),
+            address,
+            data,
+            dst,
+            displacement: offset,
+        },
         Instruction::Memory {
             op,
             address,
@@ -1198,6 +1216,7 @@ fn compares_fixture_instructions_against_llvm() {
         include_bytes!("../../../fixtures/rdna2/mask-completion.bin"),
         include_bytes!("../../../fixtures/rdna2/carry-completion.bin"),
         include_bytes!("../../../fixtures/rdna2/memory-batch.bin"),
+        include_bytes!("../../../fixtures/rdna2/memory-batch2.bin"),
         include_bytes!("../../../fixtures/rdna2/scalar-mask.bin"),
         include_bytes!("../../../fixtures/rdna2/vector-compare.bin"),
         high_registers,
@@ -1218,7 +1237,7 @@ fn compares_fixture_instructions_against_llvm() {
         count += compare_against_llvm(fixture, &mut forms);
     }
     // VOP3 move canonicalizes to the existing e32 move IR mnemonic.
-    assert_eq!(forms.len(), 958, "forms compared: {forms:?}");
+    assert_eq!(forms.len(), 1008, "forms compared: {forms:?}");
     eprintln!(
         "{count} three-way instruction comparisons across {} forms",
         forms.len()

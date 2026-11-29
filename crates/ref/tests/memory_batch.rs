@@ -257,7 +257,7 @@ fn malformed_raw_memory_and_noncanonical_fields() {
         w[1] |= if f.store { 1 << 24 } else { 1 << 8 };
         assert!(xenora_ref::decode(&cases::words_bytes(&w)).is_err());
     }
-    for (seg, op) in [(3, 8), (1, 14), (1, 24), (0, 16), (2, 48)] {
+    for (seg, op) in [(3, 8), (1, 16), (1, 48), (0, 16), (2, 52)] {
         assert!(xenora_ref::decode(&cases::words_bytes(&cases::memory(seg, op, 3, 0))).is_err());
     }
 }

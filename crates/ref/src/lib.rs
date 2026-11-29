@@ -51,6 +51,15 @@ pub enum Op {
         data: u8,
         displacement: i16,
     },
+    /// Independent atomic fields; GLC is represented solely by the return destination.
+    AtomicMemory {
+        segment: u8,
+        opcode: u8,
+        address: u8,
+        data: u8,
+        dst: Option<u8>,
+        displacement: i16,
+    },
     ScalarRelative(u8, u8, u8),
     VectorRelative(u8, u8, u8),
     DsPermuteB32 {
@@ -854,7 +863,7 @@ pub fn execute_with_wave_config(
     let program = decode(code)?;
     if program
         .iter()
-        .any(|instruction| matches!(instruction.op, Op::Memory { .. }))
+        .any(|instruction| matches!(instruction.op, Op::Memory { .. } | Op::AtomicMemory { .. }))
     {
         return memory::execute(&program, code, input, config);
     }
@@ -2794,7 +2803,7 @@ fn execute_wave(
         // Per-lane results of a vector ALU instruction, applied after all lanes read.
         let mut results: Vec<Option<(u8, u32)>> = vec![None; lanes];
         match op {
-            Op::Memory { .. } => {
+            Op::Memory { .. } | Op::AtomicMemory { .. } => {
                 return Err(error(offset, "memory operation requires frame interpreter"));
             }
             Op::ScalarRelative(kind, destination, source) => {

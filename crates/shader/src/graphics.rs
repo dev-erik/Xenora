@@ -763,7 +763,10 @@ fn lift(
     extended: bool,
 ) -> Result<StageIr, CompileError> {
     for decoded in decoded {
-        if matches!(decoded.instruction, Instruction::Memory { .. }) {
+        if matches!(
+            decoded.instruction,
+            Instruction::Memory { .. } | Instruction::AtomicMemory { .. }
+        ) {
             return Err(CompileError::Verify {
                 offset: decoded.offset,
                 reason: "bounded memory frames have no graphics contract",

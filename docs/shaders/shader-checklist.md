@@ -11,11 +11,11 @@ For the Xbox Series X|S target and non-shader requirements, see the [master comp
 | Status | Forms | Meaning |
 | --- | ---: | --- |
 | Converted subset; fixture accepted | 122 | Translation is recorded and the status registry records accepted native fixture evidence; only the documented operand subset is covered. |
-| Converted subset; acceptance pending | 855 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
+| Converted subset; acceptance pending | 905 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
 | Decoded; translation evidence unrecorded | 5 | The decoder lists the form, but no translation evidence row is recorded. This is an evidence gap, not proof that lowering is absent. |
-| Not converted | 483 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
+| Not converted | 433 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
 
-**Decoder coverage: 982/1465. Not yet decoded: 483.**
+**Decoder coverage: 1032/1465. Not yet decoded: 433.**
 
 No row means “all operand modes complete.” Sources, literals, modifiers, register widths, execution masks, graphics versus compute applicability, control-flow interactions and numerical behavior still require their own contracts and tests. This list covers the pinned inventory, not every future AMD instruction or every Xbox graphics method.
 
@@ -33,7 +33,7 @@ The partition below includes SOPP control flow and memory families alongside ari
 | S3.2 Control flow | 24 | 8 | 16 |
 | S3.3 Masks / comparisons | 419 | 419 | 0 |
 | S3.4 Wave / lane | 11 | 11 | 0 |
-| S3.5 Memory / interfaces | 509 | 64 | 445 |
+| S3.5 Memory / interfaces | 509 | 114 | 395 |
 | State / assignment pending | 22 | 0 | 22 |
 
 **480/480 arithmetic forms decoded is not 480 accepted or fully converted forms.** This distinction corrects the earlier shorthand used in progress updates.
@@ -44,12 +44,12 @@ The partition below includes SOPP control flow and memory families alongside ari
 | --- | ---: | ---: | ---: | ---: | ---: |
 | [DS](#ds) | 123 | 3 | 0 | 0 | 120 |
 | [EXP](#exp) | 1 | 0 | 0 | 1 | 0 |
-| [FLAT](#flat) | 54 | 0 | 22 | 0 | 32 |
-| [GLOBAL](#global) | 57 | 0 | 22 | 0 | 35 |
+| [FLAT](#flat) | 54 | 0 | 39 | 0 | 15 |
+| [GLOBAL](#global) | 57 | 0 | 39 | 0 | 18 |
 | [MIMG](#mimg) | 130 | 0 | 0 | 2 | 128 |
 | [MTBUF](#mtbuf) | 16 | 0 | 0 | 0 | 16 |
 | [MUBUF](#mubuf) | 75 | 6 | 0 | 0 | 69 |
-| [SCRATCH](#scratch) | 22 | 0 | 6 | 0 | 16 |
+| [SCRATCH](#scratch) | 22 | 0 | 22 | 0 | 0 |
 | [SMEM](#smem) | 14 | 0 | 0 | 0 | 14 |
 | [SOP1](#sop1) | 65 | 4 | 57 | 0 | 4 |
 | [SOP2](#sop2) | 51 | 3 | 48 | 0 | 0 |
@@ -235,26 +235,26 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 35 | `FLAT_LOAD_SBYTE_D16_HI` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 36 | `FLAT_LOAD_SHORT_D16` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 37 | `FLAT_LOAD_SHORT_D16_HI` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 48 | `FLAT_ATOMIC_SWAP` | Not converted | — | — | — |
-| 49 | `FLAT_ATOMIC_CMPSWAP` | Not converted | — | — | — |
-| 50 | `FLAT_ATOMIC_ADD` | Not converted | — | — | — |
-| 51 | `FLAT_ATOMIC_SUB` | Not converted | — | — | — |
-| 53 | `FLAT_ATOMIC_SMIN` | Not converted | — | — | — |
-| 54 | `FLAT_ATOMIC_UMIN` | Not converted | — | — | — |
-| 55 | `FLAT_ATOMIC_SMAX` | Not converted | — | — | — |
-| 56 | `FLAT_ATOMIC_UMAX` | Not converted | — | — | — |
-| 57 | `FLAT_ATOMIC_AND` | Not converted | — | — | — |
-| 58 | `FLAT_ATOMIC_OR` | Not converted | — | — | — |
-| 59 | `FLAT_ATOMIC_XOR` | Not converted | — | — | — |
-| 60 | `FLAT_ATOMIC_INC` | Not converted | — | — | — |
-| 61 | `FLAT_ATOMIC_DEC` | Not converted | — | — | — |
+| 48 | `FLAT_ATOMIC_SWAP` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 49 | `FLAT_ATOMIC_CMPSWAP` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 50 | `FLAT_ATOMIC_ADD` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 51 | `FLAT_ATOMIC_SUB` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 53 | `FLAT_ATOMIC_SMIN` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 54 | `FLAT_ATOMIC_UMIN` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 55 | `FLAT_ATOMIC_SMAX` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 56 | `FLAT_ATOMIC_UMAX` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 57 | `FLAT_ATOMIC_AND` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 58 | `FLAT_ATOMIC_OR` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 59 | `FLAT_ATOMIC_XOR` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 60 | `FLAT_ATOMIC_INC` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 61 | `FLAT_ATOMIC_DEC` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 62 | `FLAT_ATOMIC_FCMPSWAP` | Not converted | — | — | — |
 | 63 | `FLAT_ATOMIC_FMIN` | Not converted | — | — | — |
 | 64 | `FLAT_ATOMIC_FMAX` | Not converted | — | — | — |
-| 80 | `FLAT_ATOMIC_SWAP_X2` | Not converted | — | — | — |
-| 81 | `FLAT_ATOMIC_CMPSWAP_X2` | Not converted | — | — | — |
-| 82 | `FLAT_ATOMIC_ADD_X2` | Not converted | — | — | — |
-| 83 | `FLAT_ATOMIC_SUB_X2` | Not converted | — | — | — |
+| 80 | `FLAT_ATOMIC_SWAP_X2` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 81 | `FLAT_ATOMIC_CMPSWAP_X2` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 82 | `FLAT_ATOMIC_ADD_X2` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 83 | `FLAT_ATOMIC_SUB_X2` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 85 | `FLAT_ATOMIC_SMIN_X2` | Not converted | — | — | — |
 | 86 | `FLAT_ATOMIC_UMIN_X2` | Not converted | — | — | — |
 | 87 | `FLAT_ATOMIC_SMAX_X2` | Not converted | — | — | — |
@@ -296,27 +296,27 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 35 | `GLOBAL_LOAD_SBYTE_D16_HI` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 36 | `GLOBAL_LOAD_SHORT_D16` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 37 | `GLOBAL_LOAD_SHORT_D16_HI` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 48 | `GLOBAL_ATOMIC_SWAP` | Not converted | — | — | — |
-| 49 | `GLOBAL_ATOMIC_CMPSWAP` | Not converted | — | — | — |
-| 50 | `GLOBAL_ATOMIC_ADD` | Not converted | — | — | — |
-| 51 | `GLOBAL_ATOMIC_SUB` | Not converted | — | — | — |
+| 48 | `GLOBAL_ATOMIC_SWAP` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 49 | `GLOBAL_ATOMIC_CMPSWAP` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 50 | `GLOBAL_ATOMIC_ADD` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 51 | `GLOBAL_ATOMIC_SUB` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 52 | `GLOBAL_ATOMIC_CSUB` | Not converted | — | — | — |
-| 53 | `GLOBAL_ATOMIC_SMIN` | Not converted | — | — | — |
-| 54 | `GLOBAL_ATOMIC_UMIN` | Not converted | — | — | — |
-| 55 | `GLOBAL_ATOMIC_SMAX` | Not converted | — | — | — |
-| 56 | `GLOBAL_ATOMIC_UMAX` | Not converted | — | — | — |
-| 57 | `GLOBAL_ATOMIC_AND` | Not converted | — | — | — |
-| 58 | `GLOBAL_ATOMIC_OR` | Not converted | — | — | — |
-| 59 | `GLOBAL_ATOMIC_XOR` | Not converted | — | — | — |
-| 60 | `GLOBAL_ATOMIC_INC` | Not converted | — | — | — |
-| 61 | `GLOBAL_ATOMIC_DEC` | Not converted | — | — | — |
+| 53 | `GLOBAL_ATOMIC_SMIN` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 54 | `GLOBAL_ATOMIC_UMIN` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 55 | `GLOBAL_ATOMIC_SMAX` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 56 | `GLOBAL_ATOMIC_UMAX` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 57 | `GLOBAL_ATOMIC_AND` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 58 | `GLOBAL_ATOMIC_OR` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 59 | `GLOBAL_ATOMIC_XOR` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 60 | `GLOBAL_ATOMIC_INC` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 61 | `GLOBAL_ATOMIC_DEC` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 62 | `GLOBAL_ATOMIC_FCMPSWAP` | Not converted | — | — | — |
 | 63 | `GLOBAL_ATOMIC_FMIN` | Not converted | — | — | — |
 | 64 | `GLOBAL_ATOMIC_FMAX` | Not converted | — | — | — |
-| 80 | `GLOBAL_ATOMIC_SWAP_X2` | Not converted | — | — | — |
-| 81 | `GLOBAL_ATOMIC_CMPSWAP_X2` | Not converted | — | — | — |
-| 82 | `GLOBAL_ATOMIC_ADD_X2` | Not converted | — | — | — |
-| 83 | `GLOBAL_ATOMIC_SUB_X2` | Not converted | — | — | — |
+| 80 | `GLOBAL_ATOMIC_SWAP_X2` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 81 | `GLOBAL_ATOMIC_CMPSWAP_X2` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 82 | `GLOBAL_ATOMIC_ADD_X2` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 83 | `GLOBAL_ATOMIC_SUB_X2` | Converted subset; acceptance pending | MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 85 | `GLOBAL_ATOMIC_SMIN_X2` | Not converted | — | — | — |
 | 86 | `GLOBAL_ATOMIC_UMIN_X2` | Not converted | — | — | — |
 | 87 | `GLOBAL_ATOMIC_SMAX_X2` | Not converted | — | — | — |
@@ -576,22 +576,22 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 11 | `SCRATCH_LOAD_SSHORT` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 12 | `SCRATCH_LOAD_DWORD` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 13 | `SCRATCH_LOAD_DWORDX2` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 14 | `SCRATCH_LOAD_DWORDX4` | Not converted | — | — | — |
-| 15 | `SCRATCH_LOAD_DWORDX3` | Not converted | — | — | — |
-| 24 | `SCRATCH_STORE_BYTE` | Not converted | — | — | — |
-| 25 | `SCRATCH_STORE_BYTE_D16_HI` | Not converted | — | — | — |
-| 26 | `SCRATCH_STORE_SHORT` | Not converted | — | — | — |
-| 27 | `SCRATCH_STORE_SHORT_D16_HI` | Not converted | — | — | — |
-| 28 | `SCRATCH_STORE_DWORD` | Not converted | — | — | — |
-| 29 | `SCRATCH_STORE_DWORDX2` | Not converted | — | — | — |
-| 30 | `SCRATCH_STORE_DWORDX4` | Not converted | — | — | — |
-| 31 | `SCRATCH_STORE_DWORDX3` | Not converted | — | — | — |
-| 32 | `SCRATCH_LOAD_UBYTE_D16` | Not converted | — | — | — |
-| 33 | `SCRATCH_LOAD_UBYTE_D16_HI` | Not converted | — | — | — |
-| 34 | `SCRATCH_LOAD_SBYTE_D16` | Not converted | — | — | — |
-| 35 | `SCRATCH_LOAD_SBYTE_D16_HI` | Not converted | — | — | — |
-| 36 | `SCRATCH_LOAD_SHORT_D16` | Not converted | — | — | — |
-| 37 | `SCRATCH_LOAD_SHORT_D16_HI` | Not converted | — | — | — |
+| 14 | `SCRATCH_LOAD_DWORDX4` | Converted subset; acceptance pending | MSL scratch byte transfers with sign extension and D16 half preservation | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 15 | `SCRATCH_LOAD_DWORDX3` | Converted subset; acceptance pending | MSL scratch byte transfers with sign extension and D16 half preservation | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 24 | `SCRATCH_STORE_BYTE` | Converted subset; acceptance pending | MSL scratch byte transfers with sign extension and D16 half preservation | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 25 | `SCRATCH_STORE_BYTE_D16_HI` | Converted subset; acceptance pending | MSL scratch byte transfers with sign extension and D16 half preservation | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 26 | `SCRATCH_STORE_SHORT` | Converted subset; acceptance pending | MSL scratch byte transfers with sign extension and D16 half preservation | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 27 | `SCRATCH_STORE_SHORT_D16_HI` | Converted subset; acceptance pending | MSL scratch byte transfers with sign extension and D16 half preservation | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 28 | `SCRATCH_STORE_DWORD` | Converted subset; acceptance pending | MSL scratch byte transfers with sign extension and D16 half preservation | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 29 | `SCRATCH_STORE_DWORDX2` | Converted subset; acceptance pending | MSL scratch byte transfers with sign extension and D16 half preservation | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 30 | `SCRATCH_STORE_DWORDX4` | Converted subset; acceptance pending | MSL scratch byte transfers with sign extension and D16 half preservation | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 31 | `SCRATCH_STORE_DWORDX3` | Converted subset; acceptance pending | MSL scratch byte transfers with sign extension and D16 half preservation | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 32 | `SCRATCH_LOAD_UBYTE_D16` | Converted subset; acceptance pending | MSL scratch byte transfers with sign extension and D16 half preservation | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 33 | `SCRATCH_LOAD_UBYTE_D16_HI` | Converted subset; acceptance pending | MSL scratch byte transfers with sign extension and D16 half preservation | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 34 | `SCRATCH_LOAD_SBYTE_D16` | Converted subset; acceptance pending | MSL scratch byte transfers with sign extension and D16 half preservation | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 35 | `SCRATCH_LOAD_SBYTE_D16_HI` | Converted subset; acceptance pending | MSL scratch byte transfers with sign extension and D16 half preservation | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 36 | `SCRATCH_LOAD_SHORT_D16` | Converted subset; acceptance pending | MSL scratch byte transfers with sign extension and D16 half preservation | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 37 | `SCRATCH_LOAD_SHORT_D16_HI` | Converted subset; acceptance pending | MSL scratch byte transfers with sign extension and D16 half preservation | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 
 ## SMEM
 

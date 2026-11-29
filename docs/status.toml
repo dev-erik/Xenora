@@ -11778,3 +11778,603 @@ gpu = "acceptance pending"
 recognized = true
 decoded = true
 llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "scratch_load_dwordx4"
+encoding = "SCRATCH; canonical null scalar address, bounded VGPR spans and lane-private address; default flags"
+representation = "MemoryOp; complete scratch byte span and pending transfer"
+lowering = "MSL scratch byte transfers with sign extension and D16 half preservation"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "scratch_load_dwordx3"
+encoding = "SCRATCH; canonical null scalar address, bounded VGPR spans and lane-private address; default flags"
+representation = "MemoryOp; complete scratch byte span and pending transfer"
+lowering = "MSL scratch byte transfers with sign extension and D16 half preservation"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "scratch_store_byte"
+encoding = "SCRATCH; canonical null scalar address, bounded VGPR spans and lane-private address; default flags"
+representation = "MemoryOp; complete scratch byte span and pending transfer"
+lowering = "MSL scratch byte transfers with sign extension and D16 half preservation"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "scratch_store_byte_d16_hi"
+encoding = "SCRATCH; canonical null scalar address, bounded VGPR spans and lane-private address; default flags"
+representation = "MemoryOp; complete scratch byte span and pending transfer"
+lowering = "MSL scratch byte transfers with sign extension and D16 half preservation"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "scratch_store_short"
+encoding = "SCRATCH; canonical null scalar address, bounded VGPR spans and lane-private address; default flags"
+representation = "MemoryOp; complete scratch byte span and pending transfer"
+lowering = "MSL scratch byte transfers with sign extension and D16 half preservation"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "scratch_store_short_d16_hi"
+encoding = "SCRATCH; canonical null scalar address, bounded VGPR spans and lane-private address; default flags"
+representation = "MemoryOp; complete scratch byte span and pending transfer"
+lowering = "MSL scratch byte transfers with sign extension and D16 half preservation"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "scratch_store_dword"
+encoding = "SCRATCH; canonical null scalar address, bounded VGPR spans and lane-private address; default flags"
+representation = "MemoryOp; complete scratch byte span and pending transfer"
+lowering = "MSL scratch byte transfers with sign extension and D16 half preservation"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "scratch_store_dwordx2"
+encoding = "SCRATCH; canonical null scalar address, bounded VGPR spans and lane-private address; default flags"
+representation = "MemoryOp; complete scratch byte span and pending transfer"
+lowering = "MSL scratch byte transfers with sign extension and D16 half preservation"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "scratch_store_dwordx4"
+encoding = "SCRATCH; canonical null scalar address, bounded VGPR spans and lane-private address; default flags"
+representation = "MemoryOp; complete scratch byte span and pending transfer"
+lowering = "MSL scratch byte transfers with sign extension and D16 half preservation"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "scratch_store_dwordx3"
+encoding = "SCRATCH; canonical null scalar address, bounded VGPR spans and lane-private address; default flags"
+representation = "MemoryOp; complete scratch byte span and pending transfer"
+lowering = "MSL scratch byte transfers with sign extension and D16 half preservation"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "scratch_load_ubyte_d16"
+encoding = "SCRATCH; canonical null scalar address, bounded VGPR spans and lane-private address; default flags"
+representation = "MemoryOp; complete scratch byte span and pending transfer"
+lowering = "MSL scratch byte transfers with sign extension and D16 half preservation"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "scratch_load_ubyte_d16_hi"
+encoding = "SCRATCH; canonical null scalar address, bounded VGPR spans and lane-private address; default flags"
+representation = "MemoryOp; complete scratch byte span and pending transfer"
+lowering = "MSL scratch byte transfers with sign extension and D16 half preservation"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "scratch_load_sbyte_d16"
+encoding = "SCRATCH; canonical null scalar address, bounded VGPR spans and lane-private address; default flags"
+representation = "MemoryOp; complete scratch byte span and pending transfer"
+lowering = "MSL scratch byte transfers with sign extension and D16 half preservation"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "scratch_load_sbyte_d16_hi"
+encoding = "SCRATCH; canonical null scalar address, bounded VGPR spans and lane-private address; default flags"
+representation = "MemoryOp; complete scratch byte span and pending transfer"
+lowering = "MSL scratch byte transfers with sign extension and D16 half preservation"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "scratch_load_short_d16"
+encoding = "SCRATCH; canonical null scalar address, bounded VGPR spans and lane-private address; default flags"
+representation = "MemoryOp; complete scratch byte span and pending transfer"
+lowering = "MSL scratch byte transfers with sign extension and D16 half preservation"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "scratch_load_short_d16_hi"
+encoding = "SCRATCH; canonical null scalar address, bounded VGPR spans and lane-private address; default flags"
+representation = "MemoryOp; complete scratch byte span and pending transfer"
+lowering = "MSL scratch byte transfers with sign extension and D16 half preservation"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_swap"
+encoding = "GLOBAL; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_cmpswap"
+encoding = "GLOBAL; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_add"
+encoding = "GLOBAL; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_sub"
+encoding = "GLOBAL; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_smin"
+encoding = "GLOBAL; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_umin"
+encoding = "GLOBAL; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_smax"
+encoding = "GLOBAL; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_umax"
+encoding = "GLOBAL; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_and"
+encoding = "GLOBAL; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_or"
+encoding = "GLOBAL; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_xor"
+encoding = "GLOBAL; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_inc"
+encoding = "GLOBAL; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_dec"
+encoding = "GLOBAL; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_swap_x2"
+encoding = "GLOBAL; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_cmpswap_x2"
+encoding = "GLOBAL; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_add_x2"
+encoding = "GLOBAL; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_atomic_sub_x2"
+encoding = "GLOBAL; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_atomic_swap"
+encoding = "FLAT; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_atomic_cmpswap"
+encoding = "FLAT; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_atomic_add"
+encoding = "FLAT; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_atomic_sub"
+encoding = "FLAT; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_atomic_smin"
+encoding = "FLAT; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_atomic_umin"
+encoding = "FLAT; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_atomic_smax"
+encoding = "FLAT; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_atomic_umax"
+encoding = "FLAT; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_atomic_and"
+encoding = "FLAT; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_atomic_or"
+encoding = "FLAT; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_atomic_xor"
+encoding = "FLAT; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_atomic_inc"
+encoding = "FLAT; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_atomic_dec"
+encoding = "FLAT; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_atomic_swap_x2"
+encoding = "FLAT; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_atomic_cmpswap_x2"
+encoding = "FLAT; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_atomic_add_x2"
+encoding = "FLAT; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_atomic_sub_x2"
+encoding = "FLAT; canonical null scalar address, bounded VGPR spans and lane-private address; GLC return or nonreturn"
+representation = "AtomicMemoryOp; captured inputs and pending old-value result"
+lowering = "MSL integer read-modify-write in exclusive lane window; 32/64-bit wrapping and old-value return, no shared contention"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"

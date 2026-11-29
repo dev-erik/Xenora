@@ -3253,3 +3253,42 @@ General guest addressing, arithmetic/control-flow composition, other scratch
 forms, descriptors, shared memory, atomics, image operations and graphics
 interfaces remain open. FLAT only aliases the lane's GLOBAL window; memory
 ordering is single-outstanding-transfer admission, not a hardware cache model.
+
+## Stage 3.5 second fifty memory forms
+
+29 November 2026: added the remaining 16 SCRATCH transfers and 34 integer
+GLOBAL/FLAT atomic forms (17 per address space). Both atomic return modes are
+implemented, counted once per opcode. S3.5 rises to **114/509** (395 remaining),
+and the complete inventory to **1032/1465** (433 remaining).
+
+The [memory contract](../shader-memory.md#integer-atomic-forms) retains exclusive
+per-lane windows. Atomics implement captured-input read-modify-write and optional
+old-value returns, with VM/VSCNT and conservative FLAT LGKM completion. This is
+not shared-address atomicity or a cache/coherence model. General addressing,
+inter-lane contention, remaining atomics and independent acceptance stay open.
+
+Local ARM64 Apple M4 Max evidence:
+
+- 6,948 exact LLVM encoding comparisons (3,474 per wave mode), including both
+  GLC modes, signed/canonical offsets, high register spans and operand overlap.
+- Four new decoder CPU tests, seven independent reference tests and four
+  compiler tests pass. The shared matrix contains 848 cases per launch shape,
+  plus 20 additional compare-and-swap overlaps. All 1,507 new negative cases
+  fail closed. Graphics rejects all 50 forms even in skipped instructions.
+- 3,473 new native Metal dispatches pass: 3,392 matrix cases, 80 additional
+  overlaps and one fixed atomic-add known answer. Populations are 1, 13, 32
+  and 64 logical lanes. API and shader validation are enabled.
+- Three deliberate faults are caught by assertions: returning updated memory
+  instead of the old value, exchanging compare/replacement operands, and
+  releasing a returning atomic with the wrong wait. Source is restored
+  byte-for-byte before final validation.
+- Full workspace regression suite passes: 2051 passed, 274 ignored.
+- `scripts/validate-memory.sh` passes both batches, including the original 412
+  native dispatches, LLVM/reference comparisons, fixture assembly and generated
+  documentation checks. Strict workspace Clippy, formatting, claims and
+  dependency-direction audits pass. Ignored tests are not GPU evidence.
+
+Reproduce with `./scripts/validate-memory.sh`. Local logs are under ignored
+`artifacts/memory-mXUV9r/` and `artifacts/s35-memory2-*.log`. Independent source
+reviews found no blocking issue in this bounded implementation; formal semantic
+acceptance remains pending.

@@ -1,7 +1,7 @@
 # Bounded shader byte memory
 
-The first S3.5 batch adds 50 desktop gfx1030 encoding forms: 22 GLOBAL,
-22 FLAT and six SCRATCH loads. This is an executable synthetic compute
+The first two S3.5 batches add 100 desktop gfx1030 encoding forms: 22 GLOBAL
+transfers, 22 FLAT transfers, 22 SCRATCH transfers and 34 integer atomics. This is an executable synthetic compute
 contract, not general guest addressing or Xbox compatibility. Independent
 semantic acceptance remains pending.
 
@@ -10,9 +10,33 @@ semantic acceptance remains pending.
 GLOBAL and FLAT support opcodes 8–15 (unsigned/signed byte and halfword,
 dword and two/three/four dword loads), 24–31 (byte/halfword/dword and
 multiword stores, including high-half byte/halfword stores), and 32–37
-(byte/halfword loads into either destination half). SCRATCH supports 8–13.
+(byte/halfword loads into either destination half). SCRATCH supports the same transfer opcodes (8–15 and 24–37).
 D16 loads retain the opposite destination half. Signed byte D16 loads
 sign-extend to 16 bits; ordinary signed loads extend to 32 bits.
+
+## Integer atomic forms
+
+GLOBAL and FLAT each support 17 integer atomic forms: 32-bit SWAP, CMPSWAP,
+ADD, SUB, signed/unsigned MIN/MAX, AND, OR, XOR, INC and DEC, plus 64-bit
+SWAP, CMPSWAP, ADD and SUB. This is 34 forms; return and nonreturn modes
+are both supported but do not add separate inventory counts.
+
+GLC selects whether the original memory value is returned. A returning atomic
+owns its complete pending destination range until VM completion; a nonreturning
+atomic requires VSCNT completion. FLAT additionally requires LGKM completion.
+Inputs are captured before memory or destinations change, including when
+sources overlap the return range. Compare-and-swap takes replacement first,
+then comparison; its 64-bit form reads four consecutive source VGPRs. ADD/SUB
+wrap at the operation width. INC resets to zero at or above its unsigned limit;
+DEC resets to the limit when the old value is zero or above that limit.
+
+All atomic addresses remain inside the lane's exclusive 64-byte GLOBAL window;
+FLAT aliases that window. The compiler uses integer read-modify-write expressions
+on its private byte array. This implements atomic instruction results only
+under exclusive addressing: it does **not** provide shared-address atomicity,
+inter-lane contention, device atomic scopes or cache coherence. Four-byte
+alignment and complete 4/8-byte span validation apply. Floating-point atomics,
+CSUB, other 64-bit atomic forms and unsupported flags are rejected.
 
 ## Host and guest contract
 
@@ -38,7 +62,7 @@ are signed 12-bit values; FLAT admits canonical nonnegative 11-bit offsets.
 FLAT bit 11 is ignored by hardware but rejected here as a noncanonical encoding.
 Known scratch base plus displacement is checked before translation.
 
-Only plain e32 V_MOV_B32, admitted transfers, zero-counter waits and a final
+Only plain e32 V_MOV_B32, admitted transfers/atomics, zero-counter waits and a final
 S_ENDPGM may appear. There is one outstanding transfer at most. Load results
 are unavailable until completion; pending destinations cannot be read or
 overwritten. Stores capture their source values. GLOBAL/SCRATCH loads require
@@ -63,10 +87,10 @@ readback. Metal API and shader validation are required. The generated
 [coverage map](shaders/shader-checklist.md) records bounded implementation
 separately from acceptance.
 
-Remaining work includes the other SCRATCH forms, general addressing and
+Remaining work includes general addressing and
 resource descriptors, shared memory, atomics, images, barriers/cache visibility,
 graphics interfaces, composition with arithmetic/control flow and independent
-acceptance. These 50 forms do not close S3.5.
+acceptance. These 100 forms do not close S3.5.
 
 ## Public sources
 

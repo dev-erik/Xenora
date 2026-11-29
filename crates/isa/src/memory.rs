@@ -10,7 +10,7 @@ pub enum MemorySpace {
     Scratch,
 }
 
-/// Validated identity: exactly 22 FLAT, 22 GLOBAL and six SCRATCH forms.
+/// Validated identity: exactly 22 FLAT, 22 GLOBAL and 22 SCRATCH forms.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MemoryOp {
     space: MemorySpace,
@@ -20,7 +20,7 @@ impl MemoryOp {
     pub const fn from_opcode(space: MemorySpace, opcode: u8) -> Option<Self> {
         let supported = match space {
             MemorySpace::Flat | MemorySpace::Global => matches!(opcode, 8..=15 | 24..=37),
-            MemorySpace::Scratch => matches!(opcode, 8..=13),
+            MemorySpace::Scratch => matches!(opcode, 8..=15 | 24..=37),
         };
         if supported {
             Some(Self { space, opcode })
@@ -117,6 +117,95 @@ impl MemoryOp {
             (MemorySpace::Scratch, 11) => "scratch_load_sshort",
             (MemorySpace::Scratch, 12) => "scratch_load_dword",
             (MemorySpace::Scratch, 13) => "scratch_load_dwordx2",
+            (MemorySpace::Scratch, 14) => "scratch_load_dwordx4",
+            (MemorySpace::Scratch, 15) => "scratch_load_dwordx3",
+            (MemorySpace::Scratch, 24) => "scratch_store_byte",
+            (MemorySpace::Scratch, 25) => "scratch_store_byte_d16_hi",
+            (MemorySpace::Scratch, 26) => "scratch_store_short",
+            (MemorySpace::Scratch, 27) => "scratch_store_short_d16_hi",
+            (MemorySpace::Scratch, 28) => "scratch_store_dword",
+            (MemorySpace::Scratch, 29) => "scratch_store_dwordx2",
+            (MemorySpace::Scratch, 30) => "scratch_store_dwordx4",
+            (MemorySpace::Scratch, 31) => "scratch_store_dwordx3",
+            (MemorySpace::Scratch, 32) => "scratch_load_ubyte_d16",
+            (MemorySpace::Scratch, 33) => "scratch_load_ubyte_d16_hi",
+            (MemorySpace::Scratch, 34) => "scratch_load_sbyte_d16",
+            (MemorySpace::Scratch, 35) => "scratch_load_sbyte_d16_hi",
+            (MemorySpace::Scratch, 36) => "scratch_load_short_d16",
+            (MemorySpace::Scratch, 37) => "scratch_load_short_d16_hi",
+            _ => unreachable!(),
+        }
+    }
+}
+
+/// Bounded integer atomic identity; GLC return selection belongs to the instruction.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AtomicMemoryOp {
+    space: MemorySpace,
+    opcode: u8,
+}
+impl AtomicMemoryOp {
+    pub const fn from_opcode(space: MemorySpace, opcode: u8) -> Option<Self> {
+        if matches!(space, MemorySpace::Flat | MemorySpace::Global)
+            && matches!(opcode,48..=51 | 53..=61 | 80..=83)
+        {
+            Some(Self { space, opcode })
+        } else {
+            None
+        }
+    }
+    pub const fn space(self) -> MemorySpace {
+        self.space
+    }
+    pub const fn opcode(self) -> u8 {
+        self.opcode
+    }
+    pub const fn words(self) -> u8 {
+        if self.opcode >= 80 { 2 } else { 1 }
+    }
+    pub const fn data_words(self) -> u8 {
+        if matches!(self.opcode, 49 | 81) {
+            self.words() * 2
+        } else {
+            self.words()
+        }
+    }
+    pub const fn mnemonic(self) -> &'static str {
+        match (self.space, self.opcode) {
+            (MemorySpace::Flat, 48) => "flat_atomic_swap",
+            (MemorySpace::Flat, 49) => "flat_atomic_cmpswap",
+            (MemorySpace::Flat, 50) => "flat_atomic_add",
+            (MemorySpace::Flat, 51) => "flat_atomic_sub",
+            (MemorySpace::Flat, 53) => "flat_atomic_smin",
+            (MemorySpace::Flat, 54) => "flat_atomic_umin",
+            (MemorySpace::Flat, 55) => "flat_atomic_smax",
+            (MemorySpace::Flat, 56) => "flat_atomic_umax",
+            (MemorySpace::Flat, 57) => "flat_atomic_and",
+            (MemorySpace::Flat, 58) => "flat_atomic_or",
+            (MemorySpace::Flat, 59) => "flat_atomic_xor",
+            (MemorySpace::Flat, 60) => "flat_atomic_inc",
+            (MemorySpace::Flat, 61) => "flat_atomic_dec",
+            (MemorySpace::Flat, 80) => "flat_atomic_swap_x2",
+            (MemorySpace::Flat, 81) => "flat_atomic_cmpswap_x2",
+            (MemorySpace::Flat, 82) => "flat_atomic_add_x2",
+            (MemorySpace::Flat, 83) => "flat_atomic_sub_x2",
+            (MemorySpace::Global, 48) => "global_atomic_swap",
+            (MemorySpace::Global, 49) => "global_atomic_cmpswap",
+            (MemorySpace::Global, 50) => "global_atomic_add",
+            (MemorySpace::Global, 51) => "global_atomic_sub",
+            (MemorySpace::Global, 53) => "global_atomic_smin",
+            (MemorySpace::Global, 54) => "global_atomic_umin",
+            (MemorySpace::Global, 55) => "global_atomic_smax",
+            (MemorySpace::Global, 56) => "global_atomic_umax",
+            (MemorySpace::Global, 57) => "global_atomic_and",
+            (MemorySpace::Global, 58) => "global_atomic_or",
+            (MemorySpace::Global, 59) => "global_atomic_xor",
+            (MemorySpace::Global, 60) => "global_atomic_inc",
+            (MemorySpace::Global, 61) => "global_atomic_dec",
+            (MemorySpace::Global, 80) => "global_atomic_swap_x2",
+            (MemorySpace::Global, 81) => "global_atomic_cmpswap_x2",
+            (MemorySpace::Global, 82) => "global_atomic_add_x2",
+            (MemorySpace::Global, 83) => "global_atomic_sub_x2",
             _ => unreachable!(),
         }
     }

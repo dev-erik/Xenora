@@ -3,9 +3,9 @@
 use std::fmt;
 
 pub use xenora_isa::{
-    Architecture, BufferLoadKind, CompareRelation, ExportTarget, Instruction, InterpolationPhase,
-    MemoryOp, MemorySpace, PackedBinaryOp, ScalarAluOp, ScalarCompareOp, ScalarMaskOp,
-    ScalarSource, ScalarUnaryOp, TypedVectorCompareOp, VectorAluOp, VectorBinaryOp,
+    Architecture, AtomicMemoryOp, BufferLoadKind, CompareRelation, ExportTarget, Instruction,
+    InterpolationPhase, MemoryOp, MemorySpace, PackedBinaryOp, ScalarAluOp, ScalarCompareOp,
+    ScalarMaskOp, ScalarSource, ScalarUnaryOp, TypedVectorCompareOp, VectorAluOp, VectorBinaryOp,
     VectorBitBinaryOp, VectorClampOp, VectorCompareOp, VectorMadSadOp, VectorMaskOp,
     VectorProductOp, VectorSource, VectorTernaryOp, VectorUnaryOp, wide_input_pair,
     wide_output_pair,
@@ -48,7 +48,57 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 906] = [
+static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 956] = [
+    ("SCRATCH_LOAD_DWORDX4", EncodingFamily::Scratch),
+    ("SCRATCH_LOAD_DWORDX3", EncodingFamily::Scratch),
+    ("SCRATCH_STORE_BYTE", EncodingFamily::Scratch),
+    ("SCRATCH_STORE_BYTE_D16_HI", EncodingFamily::Scratch),
+    ("SCRATCH_STORE_SHORT", EncodingFamily::Scratch),
+    ("SCRATCH_STORE_SHORT_D16_HI", EncodingFamily::Scratch),
+    ("SCRATCH_STORE_DWORD", EncodingFamily::Scratch),
+    ("SCRATCH_STORE_DWORDX2", EncodingFamily::Scratch),
+    ("SCRATCH_STORE_DWORDX4", EncodingFamily::Scratch),
+    ("SCRATCH_STORE_DWORDX3", EncodingFamily::Scratch),
+    ("SCRATCH_LOAD_UBYTE_D16", EncodingFamily::Scratch),
+    ("SCRATCH_LOAD_UBYTE_D16_HI", EncodingFamily::Scratch),
+    ("SCRATCH_LOAD_SBYTE_D16", EncodingFamily::Scratch),
+    ("SCRATCH_LOAD_SBYTE_D16_HI", EncodingFamily::Scratch),
+    ("SCRATCH_LOAD_SHORT_D16", EncodingFamily::Scratch),
+    ("SCRATCH_LOAD_SHORT_D16_HI", EncodingFamily::Scratch),
+    ("GLOBAL_ATOMIC_SWAP", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_CMPSWAP", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_ADD", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_SUB", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_SMIN", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_UMIN", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_SMAX", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_UMAX", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_AND", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_OR", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_XOR", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_INC", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_DEC", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_SWAP_X2", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_CMPSWAP_X2", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_ADD_X2", EncodingFamily::Global),
+    ("GLOBAL_ATOMIC_SUB_X2", EncodingFamily::Global),
+    ("FLAT_ATOMIC_SWAP", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_CMPSWAP", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_ADD", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_SUB", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_SMIN", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_UMIN", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_SMAX", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_UMAX", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_AND", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_OR", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_XOR", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_INC", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_DEC", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_SWAP_X2", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_CMPSWAP_X2", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_ADD_X2", EncodingFamily::Flat),
+    ("FLAT_ATOMIC_SUB_X2", EncodingFamily::Flat),
     ("GLOBAL_LOAD_UBYTE", EncodingFamily::Global),
     ("GLOBAL_LOAD_SBYTE", EncodingFamily::Global),
     ("GLOBAL_LOAD_USHORT", EncodingFamily::Global),
@@ -1148,6 +1198,56 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
             _ => return Err(unsupported("memory", "reserved memory segment")),
         };
         let opcode = ((first >> 18) & 127) as u8;
+        if let Some(op) = AtomicMemoryOp::from_opcode(space, opcode) {
+            if first & 0x0202_3000 != 0 || second & 0x00ff_0000 != 0x007d_0000 {
+                return Err(unsupported(
+                    op.mnemonic(),
+                    "atomic requires default modifiers and null scalar address",
+                ));
+            }
+            if space == MemorySpace::Flat && first & 0x800 != 0 {
+                return Err(unsupported(
+                    op.mnemonic(),
+                    "FLAT offset must be canonical unsigned 11-bit",
+                ));
+            }
+            let address = second as u8;
+            let data = (second >> 8) as u8;
+            let returned = (second >> 24) as u8;
+            let dst = if first & (1 << 16) != 0 {
+                Some(returned)
+            } else {
+                if returned != 0 {
+                    return Err(unsupported(
+                        op.mnemonic(),
+                        "nonreturning atomic requires zero VDST",
+                    ));
+                }
+                None
+            };
+            if address == 255
+                || u16::from(data) + u16::from(op.data_words()) > 256
+                || dst.is_some_and(|d| u16::from(d) + u16::from(op.words()) > 256)
+            {
+                return Err(unsupported(op.mnemonic(), "atomic VGPR span exceeds v255"));
+            }
+            let immediate = (first & 4095) as i16;
+            let offset = if space == MemorySpace::Global && immediate & 2048 != 0 {
+                immediate - 4096
+            } else {
+                immediate
+            };
+            return Ok((
+                Instruction::AtomicMemory {
+                    op,
+                    address,
+                    data,
+                    dst,
+                    offset,
+                },
+                8,
+            ));
+        }
         let op = MemoryOp::from_opcode(space, opcode)
             .ok_or_else(|| unsupported("memory", "opcode outside bounded memory forms"))?;
         if first & 0x0203_3000 != 0 || second & 0x00ff_0000 != 0x007d_0000 {
