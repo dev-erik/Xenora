@@ -3214,3 +3214,42 @@ borrow comparison, and omitted reverse operand swap—each failed a native outpu
 assertion. Production source was restored byte-for-byte, and all 2,058 native
 cases passed again. Logs: `artifacts/carry-completion-integrated.log`,
 `carry-completion-mutations.log`, and `carry-completion-metal-restored.log`.
+
+## Stage 3.5 first fifty byte-memory forms
+
+29 November 2026: added 22 GLOBAL, 22 FLAT and six SCRATCH load forms under
+[the bounded memory frame ABI](../shader-memory.md). S3.5 rises from 14 to
+**64/509** (445 remaining); overall form coverage rises from 932 to
+**982/1465** (483 remaining). These counts describe implemented operand
+subsets, not independent acceptance or Xbox compatibility.
+
+Local evidence on native ARM64 Apple M4 Max:
+
+- 50-form fixture; 924 exact LLVM byte comparisons, 462 for each wave mode.
+  Exhaustive SEG/opcode admission covers all 512 combinations. The existing
+  three-way LLVM/reference/decoder fixture suite also passes.
+- 21 focused CPU tests pass (four decoder, thirteen independent reference,
+  four compiler), including 707 shared rejection cases and graphics rejection
+  in both stages, including skipped instructions.
+- 412 native Metal dispatches pass with API and shader validation enabled:
+  400 width/sign/half/boundary cases and twelve aliasing, source-capture and
+  scratch-offset cases. Populations are 1, 13, 32 and 64 logical lanes.
+- Three deliberate faults are detected by test assertions: permitting a
+  one-byte span overrun, releasing a load with the wrong wait domain, and
+  omitting sign extension. Source was restored byte-for-byte afterward;
+  the complete memory validation script then passed on restored code.
+- Full workspace tests pass: 2036 passed, 273 ignored. Ignored native
+  tests are not counted as GPU evidence; the 412 dispatches above ran separately.
+- Strict workspace Clippy (all targets/features), formatting, fixture assembly,
+  generated status/checklist, claims and dependency-direction audits pass.
+
+Reproduce with `./scripts/validate-memory.sh`. Logs from this local run are
+under ignored `artifacts/memory-973Zx2/` and `artifacts/s35-memory-*.log`.
+Independent source reviews found no blocking defect in the bounded contract;
+launch/error wording and the v2-copy documentation were clarified. These
+reviews do not replace the independent semantic acceptance process.
+
+General guest addressing, arithmetic/control-flow composition, other scratch
+forms, descriptors, shared memory, atomics, image operations and graphics
+interfaces remain open. FLAT only aliases the lane's GLOBAL window; memory
+ordering is single-outstanding-transfer admission, not a hardware cache model.

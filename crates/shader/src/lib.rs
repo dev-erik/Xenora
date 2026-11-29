@@ -9,6 +9,7 @@ mod fp64_arithmetic;
 mod fused_extra;
 mod fused_math;
 mod graphics;
+mod memory;
 mod wide_math;
 pub use graphics::{
     CompiledGraphics, CompiledGraphics4, GraphicsArrayLayer, GraphicsExportType,
@@ -84,6 +85,7 @@ impl std::error::Error for LaunchError {}
 #[derive(Debug)]
 pub struct CompiledShader {
     config: WaveConfig,
+    frame_words: usize,
     pub disassembly: String,
     pub ir: String,
     pub msl: String,
@@ -94,16 +96,26 @@ impl CompiledShader {
         if !(1..=4096).contains(&word_count) {
             return Err(LaunchError("input word count must be in 1..=4096"));
         }
+        if !word_count.is_multiple_of(self.frame_words) {
+            return Err(LaunchError("input must contain complete memory frames"));
+        }
+        let lane_count = word_count / self.frame_words;
         if self.config.launch == WaveLaunch::FullWavesRequired
-            && !word_count.is_multiple_of(self.config.size.lanes() as usize)
+            && !lane_count.is_multiple_of(self.config.size.lanes() as usize)
         {
-            return Err(LaunchError(if self.config.size == WaveSize::Wave64 {
+            return Err(LaunchError(if self.frame_words != 1 {
+                "full memory wave launch requires a multiple of the wave size in logical frames"
+            } else if self.config.size == WaveSize::Wave64 {
                 "full Wave64 launch requires a multiple of 64 words"
             } else {
                 "full Wave32 launch requires a multiple of 32 words"
             }));
         }
         Ok(())
+    }
+    /// Input/output words per logical lane (24 for bounded byte memory).
+    pub fn memory_frame_words(&self) -> usize {
+        self.frame_words
     }
     pub fn wave_config(&self) -> WaveConfig {
         self.config
@@ -1876,6 +1888,12 @@ pub fn compile_with_wave_config(
         return Err(replay_error("Wave64 requires full waves"));
     }
     let decoded = decode_fixture(architecture, bytes)?;
+    if decoded
+        .iter()
+        .any(|line| matches!(line.instruction, Instruction::Memory { .. }))
+    {
+        return memory::compile(&decoded, bytes, config);
+    }
     let operations = lift(&decoded, bytes.len(), config)?;
     let lane = format!("(index & {}u)", config.size.lanes() - 1);
 
@@ -2223,6 +2241,7 @@ pub fn compile_with_wave_config(
     append_msl(&mut msl, "}\n")?;
     Ok(CompiledShader {
         config,
+        frame_words: 1,
         disassembly,
         ir,
         msl,

@@ -2136,3 +2136,15 @@ unknown/runtime VCC. All require static EXEC and plain VGPR data; Wave32 output
 invalidates VCC_HI. SUBREV swaps both arithmetic and borrow-comparison operands.
 The completed encoding inventory does not close dynamic-mask, graphics,
 broader-operand or independent-acceptance work.
+
+## Bounded byte-memory compute frames
+
+Programs containing admitted GLOBAL/FLAT/SCRATCH transfers use a separate
+24-word-per-logical-lane input/output layout: 64 global bytes and 32 scratch
+bytes. `CompiledShader::memory_frame_words()` exposes the required stride;
+`validate_launch` checks complete frames and full-wave logical populations.
+Use `NativeCompute::run_compiled_words` to enforce launch validation.
+Programs without these transfers retain their previous word ABI. See the
+[complete memory contract](shader-memory.md) for address, register, alignment
+and synchronization admission. This ABI cannot be mixed with the legacy
+word-buffer, graphics or general wave-control contracts.

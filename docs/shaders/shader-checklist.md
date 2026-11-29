@@ -11,11 +11,11 @@ For the Xbox Series X|S target and non-shader requirements, see the [master comp
 | Status | Forms | Meaning |
 | --- | ---: | --- |
 | Converted subset; fixture accepted | 122 | Translation is recorded and the status registry records accepted native fixture evidence; only the documented operand subset is covered. |
-| Converted subset; acceptance pending | 805 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
+| Converted subset; acceptance pending | 855 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
 | Decoded; translation evidence unrecorded | 5 | The decoder lists the form, but no translation evidence row is recorded. This is an evidence gap, not proof that lowering is absent. |
-| Not converted | 533 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
+| Not converted | 483 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
 
-**Decoder coverage: 932/1465. Not yet decoded: 533.**
+**Decoder coverage: 982/1465. Not yet decoded: 483.**
 
 No row means “all operand modes complete.” Sources, literals, modifiers, register widths, execution masks, graphics versus compute applicability, control-flow interactions and numerical behavior still require their own contracts and tests. This list covers the pinned inventory, not every future AMD instruction or every Xbox graphics method.
 
@@ -33,7 +33,7 @@ The partition below includes SOPP control flow and memory families alongside ari
 | S3.2 Control flow | 24 | 8 | 16 |
 | S3.3 Masks / comparisons | 419 | 419 | 0 |
 | S3.4 Wave / lane | 11 | 11 | 0 |
-| S3.5 Memory / interfaces | 509 | 14 | 495 |
+| S3.5 Memory / interfaces | 509 | 64 | 445 |
 | State / assignment pending | 22 | 0 | 22 |
 
 **480/480 arithmetic forms decoded is not 480 accepted or fully converted forms.** This distinction corrects the earlier shorthand used in progress updates.
@@ -44,12 +44,12 @@ The partition below includes SOPP control flow and memory families alongside ari
 | --- | ---: | ---: | ---: | ---: | ---: |
 | [DS](#ds) | 123 | 3 | 0 | 0 | 120 |
 | [EXP](#exp) | 1 | 0 | 0 | 1 | 0 |
-| [FLAT](#flat) | 54 | 0 | 0 | 0 | 54 |
-| [GLOBAL](#global) | 57 | 0 | 0 | 0 | 57 |
+| [FLAT](#flat) | 54 | 0 | 22 | 0 | 32 |
+| [GLOBAL](#global) | 57 | 0 | 22 | 0 | 35 |
 | [MIMG](#mimg) | 130 | 0 | 0 | 2 | 128 |
 | [MTBUF](#mtbuf) | 16 | 0 | 0 | 0 | 16 |
 | [MUBUF](#mubuf) | 75 | 6 | 0 | 0 | 69 |
-| [SCRATCH](#scratch) | 22 | 0 | 0 | 0 | 22 |
+| [SCRATCH](#scratch) | 22 | 0 | 6 | 0 | 16 |
 | [SMEM](#smem) | 14 | 0 | 0 | 0 | 14 |
 | [SOP1](#sop1) | 65 | 4 | 57 | 0 | 4 |
 | [SOP2](#sop2) | 51 | 3 | 48 | 0 | 0 |
@@ -213,28 +213,28 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 
 | OP | Instruction | Conversion status | Recorded lowering | CPU evidence | GPU evidence |
 | ---: | --- | --- | --- | --- | --- |
-| 8 | `FLAT_LOAD_UBYTE` | Not converted | — | — | — |
-| 9 | `FLAT_LOAD_SBYTE` | Not converted | — | — | — |
-| 10 | `FLAT_LOAD_USHORT` | Not converted | — | — | — |
-| 11 | `FLAT_LOAD_SSHORT` | Not converted | — | — | — |
-| 12 | `FLAT_LOAD_DWORD` | Not converted | — | — | — |
-| 13 | `FLAT_LOAD_DWORDX2` | Not converted | — | — | — |
-| 14 | `FLAT_LOAD_DWORDX4` | Not converted | — | — | — |
-| 15 | `FLAT_LOAD_DWORDX3` | Not converted | — | — | — |
-| 24 | `FLAT_STORE_BYTE` | Not converted | — | — | — |
-| 25 | `FLAT_STORE_BYTE_D16_HI` | Not converted | — | — | — |
-| 26 | `FLAT_STORE_SHORT` | Not converted | — | — | — |
-| 27 | `FLAT_STORE_SHORT_D16_HI` | Not converted | — | — | — |
-| 28 | `FLAT_STORE_DWORD` | Not converted | — | — | — |
-| 29 | `FLAT_STORE_DWORDX2` | Not converted | — | — | — |
-| 30 | `FLAT_STORE_DWORDX4` | Not converted | — | — | — |
-| 31 | `FLAT_STORE_DWORDX3` | Not converted | — | — | — |
-| 32 | `FLAT_LOAD_UBYTE_D16` | Not converted | — | — | — |
-| 33 | `FLAT_LOAD_UBYTE_D16_HI` | Not converted | — | — | — |
-| 34 | `FLAT_LOAD_SBYTE_D16` | Not converted | — | — | — |
-| 35 | `FLAT_LOAD_SBYTE_D16_HI` | Not converted | — | — | — |
-| 36 | `FLAT_LOAD_SHORT_D16` | Not converted | — | — | — |
-| 37 | `FLAT_LOAD_SHORT_D16_HI` | Not converted | — | — | — |
+| 8 | `FLAT_LOAD_UBYTE` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 9 | `FLAT_LOAD_SBYTE` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 10 | `FLAT_LOAD_USHORT` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 11 | `FLAT_LOAD_SSHORT` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 12 | `FLAT_LOAD_DWORD` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 13 | `FLAT_LOAD_DWORDX2` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 14 | `FLAT_LOAD_DWORDX4` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 15 | `FLAT_LOAD_DWORDX3` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 24 | `FLAT_STORE_BYTE` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 25 | `FLAT_STORE_BYTE_D16_HI` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 26 | `FLAT_STORE_SHORT` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 27 | `FLAT_STORE_SHORT_D16_HI` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 28 | `FLAT_STORE_DWORD` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 29 | `FLAT_STORE_DWORDX2` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 30 | `FLAT_STORE_DWORDX4` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 31 | `FLAT_STORE_DWORDX3` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 32 | `FLAT_LOAD_UBYTE_D16` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 33 | `FLAT_LOAD_UBYTE_D16_HI` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 34 | `FLAT_LOAD_SBYTE_D16` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 35 | `FLAT_LOAD_SBYTE_D16_HI` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 36 | `FLAT_LOAD_SHORT_D16` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 37 | `FLAT_LOAD_SHORT_D16_HI` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 48 | `FLAT_ATOMIC_SWAP` | Not converted | — | — | — |
 | 49 | `FLAT_ATOMIC_CMPSWAP` | Not converted | — | — | — |
 | 50 | `FLAT_ATOMIC_ADD` | Not converted | — | — | — |
@@ -272,30 +272,30 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 
 | OP | Instruction | Conversion status | Recorded lowering | CPU evidence | GPU evidence |
 | ---: | --- | --- | --- | --- | --- |
-| 8 | `GLOBAL_LOAD_UBYTE` | Not converted | — | — | — |
-| 9 | `GLOBAL_LOAD_SBYTE` | Not converted | — | — | — |
-| 10 | `GLOBAL_LOAD_USHORT` | Not converted | — | — | — |
-| 11 | `GLOBAL_LOAD_SSHORT` | Not converted | — | — | — |
-| 12 | `GLOBAL_LOAD_DWORD` | Not converted | — | — | — |
-| 13 | `GLOBAL_LOAD_DWORDX2` | Not converted | — | — | — |
-| 14 | `GLOBAL_LOAD_DWORDX4` | Not converted | — | — | — |
-| 15 | `GLOBAL_LOAD_DWORDX3` | Not converted | — | — | — |
+| 8 | `GLOBAL_LOAD_UBYTE` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 9 | `GLOBAL_LOAD_SBYTE` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 10 | `GLOBAL_LOAD_USHORT` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 11 | `GLOBAL_LOAD_SSHORT` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 12 | `GLOBAL_LOAD_DWORD` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 13 | `GLOBAL_LOAD_DWORDX2` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 14 | `GLOBAL_LOAD_DWORDX4` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 15 | `GLOBAL_LOAD_DWORDX3` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 22 | `GLOBAL_LOAD_DWORD_ADDTID` | Not converted | — | — | — |
 | 23 | `GLOBAL_STORE_DWORD_ADDTID` | Not converted | — | — | — |
-| 24 | `GLOBAL_STORE_BYTE` | Not converted | — | — | — |
-| 25 | `GLOBAL_STORE_BYTE_D16_HI` | Not converted | — | — | — |
-| 26 | `GLOBAL_STORE_SHORT` | Not converted | — | — | — |
-| 27 | `GLOBAL_STORE_SHORT_D16_HI` | Not converted | — | — | — |
-| 28 | `GLOBAL_STORE_DWORD` | Not converted | — | — | — |
-| 29 | `GLOBAL_STORE_DWORDX2` | Not converted | — | — | — |
-| 30 | `GLOBAL_STORE_DWORDX4` | Not converted | — | — | — |
-| 31 | `GLOBAL_STORE_DWORDX3` | Not converted | — | — | — |
-| 32 | `GLOBAL_LOAD_UBYTE_D16` | Not converted | — | — | — |
-| 33 | `GLOBAL_LOAD_UBYTE_D16_HI` | Not converted | — | — | — |
-| 34 | `GLOBAL_LOAD_SBYTE_D16` | Not converted | — | — | — |
-| 35 | `GLOBAL_LOAD_SBYTE_D16_HI` | Not converted | — | — | — |
-| 36 | `GLOBAL_LOAD_SHORT_D16` | Not converted | — | — | — |
-| 37 | `GLOBAL_LOAD_SHORT_D16_HI` | Not converted | — | — | — |
+| 24 | `GLOBAL_STORE_BYTE` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 25 | `GLOBAL_STORE_BYTE_D16_HI` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 26 | `GLOBAL_STORE_SHORT` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 27 | `GLOBAL_STORE_SHORT_D16_HI` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 28 | `GLOBAL_STORE_DWORD` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 29 | `GLOBAL_STORE_DWORDX2` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 30 | `GLOBAL_STORE_DWORDX4` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 31 | `GLOBAL_STORE_DWORDX3` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 32 | `GLOBAL_LOAD_UBYTE_D16` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 33 | `GLOBAL_LOAD_UBYTE_D16_HI` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 34 | `GLOBAL_LOAD_SBYTE_D16` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 35 | `GLOBAL_LOAD_SBYTE_D16_HI` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 36 | `GLOBAL_LOAD_SHORT_D16` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 37 | `GLOBAL_LOAD_SHORT_D16_HI` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 48 | `GLOBAL_ATOMIC_SWAP` | Not converted | — | — | — |
 | 49 | `GLOBAL_ATOMIC_CMPSWAP` | Not converted | — | — | — |
 | 50 | `GLOBAL_ATOMIC_ADD` | Not converted | — | — | — |
@@ -570,12 +570,12 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 
 | OP | Instruction | Conversion status | Recorded lowering | CPU evidence | GPU evidence |
 | ---: | --- | --- | --- | --- | --- |
-| 8 | `SCRATCH_LOAD_UBYTE` | Not converted | — | — | — |
-| 9 | `SCRATCH_LOAD_SBYTE` | Not converted | — | — | — |
-| 10 | `SCRATCH_LOAD_USHORT` | Not converted | — | — | — |
-| 11 | `SCRATCH_LOAD_SSHORT` | Not converted | — | — | — |
-| 12 | `SCRATCH_LOAD_DWORD` | Not converted | — | — | — |
-| 13 | `SCRATCH_LOAD_DWORDX2` | Not converted | — | — | — |
+| 8 | `SCRATCH_LOAD_UBYTE` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 9 | `SCRATCH_LOAD_SBYTE` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 10 | `SCRATCH_LOAD_USHORT` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 11 | `SCRATCH_LOAD_SSHORT` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 12 | `SCRATCH_LOAD_DWORD` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
+| 13 | `SCRATCH_LOAD_DWORDX2` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 14 | `SCRATCH_LOAD_DWORDX4` | Not converted | — | — | — |
 | 15 | `SCRATCH_LOAD_DWORDX3` | Not converted | — | — | — |
 | 24 | `SCRATCH_STORE_BYTE` | Not converted | — | — | — |

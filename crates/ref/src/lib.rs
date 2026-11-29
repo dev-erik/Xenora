@@ -9,6 +9,7 @@ pub mod texture_sampling;
 
 mod division;
 mod fused;
+mod memory;
 mod trig_preop;
 use std::fmt;
 
@@ -42,6 +43,14 @@ pub type ScalarSource = Source;
 /// Operations decoded independently by the reference interpreter.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Op {
+    /// Independent raw fields for the bounded per-lane memory interpreter.
+    Memory {
+        segment: u8,
+        opcode: u8,
+        address: u8,
+        data: u8,
+        displacement: i16,
+    },
     ScalarRelative(u8, u8, u8),
     VectorRelative(u8, u8, u8),
     DsPermuteB32 {
@@ -836,12 +845,6 @@ pub fn execute_with_wave_config(
     if config.size == WaveSize::Wave64 && config.launch != WaveLaunch::FullWavesRequired {
         return Err(error(0, "Wave64 requires full waves"));
     }
-    if config.launch == WaveLaunch::FullWavesRequired && !input.len().is_multiple_of(width) {
-        return Err(error(
-            0,
-            "full wave input must contain a multiple of the wave size",
-        ));
-    }
     if input.is_empty() || input.len() > MAX_INPUT_WORDS {
         return Err(error(0, "input word count outside reference limits"));
     }
@@ -849,6 +852,18 @@ pub fn execute_with_wave_config(
         return Err(error(0, "instruction stream exceeds reference limit"));
     }
     let program = decode(code)?;
+    if program
+        .iter()
+        .any(|instruction| matches!(instruction.op, Op::Memory { .. }))
+    {
+        return memory::execute(&program, code, input, config);
+    }
+    if config.launch == WaveLaunch::FullWavesRequired && !input.len().is_multiple_of(width) {
+        return Err(error(
+            0,
+            "full wave input must contain a multiple of the wave size",
+        ));
+    }
     for instruction in &program {
         if config.size == WaveSize::Wave32
             && matches!(
@@ -1074,6 +1089,7 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
             .get(..4)
             .map(|b| u32::from_le_bytes(b.try_into().unwrap()));
         let (op, length) = match bytes {
+            _ if unary_word.is_some_and(|word| word >> 26 == 55) => memory::decode(bytes, offset)?,
             _ if unary_word.is_some_and(|w| matches!(w / 0x2000000, 1 | 40..=42) || matches!(w / 65536, 0xd501 | 0xd528..=0xd52a | 0xd70f | 0xd710 | 0xd719)) => {
                 let w = unary_word.unwrap();
                 let wide = w >= 0xd0000000;
@@ -2778,6 +2794,9 @@ fn execute_wave(
         // Per-lane results of a vector ALU instruction, applied after all lanes read.
         let mut results: Vec<Option<(u8, u32)>> = vec![None; lanes];
         match op {
+            Op::Memory { .. } => {
+                return Err(error(offset, "memory operation requires frame interpreter"));
+            }
             Op::ScalarRelative(kind, destination, source) => {
                 let index = read_scalar(Source::Register(124))?;
                 let width = if matches!(kind, 47 | 49) { 2 } else { 1 };

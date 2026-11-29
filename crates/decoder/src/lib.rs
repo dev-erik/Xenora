@@ -4,10 +4,11 @@ use std::fmt;
 
 pub use xenora_isa::{
     Architecture, BufferLoadKind, CompareRelation, ExportTarget, Instruction, InterpolationPhase,
-    PackedBinaryOp, ScalarAluOp, ScalarCompareOp, ScalarMaskOp, ScalarSource, ScalarUnaryOp,
-    TypedVectorCompareOp, VectorAluOp, VectorBinaryOp, VectorBitBinaryOp, VectorClampOp,
-    VectorCompareOp, VectorMadSadOp, VectorMaskOp, VectorProductOp, VectorSource, VectorTernaryOp,
-    VectorUnaryOp, wide_input_pair, wide_output_pair,
+    MemoryOp, MemorySpace, PackedBinaryOp, ScalarAluOp, ScalarCompareOp, ScalarMaskOp,
+    ScalarSource, ScalarUnaryOp, TypedVectorCompareOp, VectorAluOp, VectorBinaryOp,
+    VectorBitBinaryOp, VectorClampOp, VectorCompareOp, VectorMadSadOp, VectorMaskOp,
+    VectorProductOp, VectorSource, VectorTernaryOp, VectorUnaryOp, wide_input_pair,
+    wide_output_pair,
 };
 use xenora_isa::{
     BUFFER_LOAD_DWORD, BUFFER_LOAD_SBYTE, BUFFER_LOAD_SSHORT, BUFFER_LOAD_UBYTE,
@@ -47,7 +48,57 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 856] = [
+static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 906] = [
+    ("GLOBAL_LOAD_UBYTE", EncodingFamily::Global),
+    ("GLOBAL_LOAD_SBYTE", EncodingFamily::Global),
+    ("GLOBAL_LOAD_USHORT", EncodingFamily::Global),
+    ("GLOBAL_LOAD_SSHORT", EncodingFamily::Global),
+    ("GLOBAL_LOAD_DWORD", EncodingFamily::Global),
+    ("GLOBAL_LOAD_DWORDX2", EncodingFamily::Global),
+    ("GLOBAL_LOAD_DWORDX4", EncodingFamily::Global),
+    ("GLOBAL_LOAD_DWORDX3", EncodingFamily::Global),
+    ("GLOBAL_STORE_BYTE", EncodingFamily::Global),
+    ("GLOBAL_STORE_BYTE_D16_HI", EncodingFamily::Global),
+    ("GLOBAL_STORE_SHORT", EncodingFamily::Global),
+    ("GLOBAL_STORE_SHORT_D16_HI", EncodingFamily::Global),
+    ("GLOBAL_STORE_DWORD", EncodingFamily::Global),
+    ("GLOBAL_STORE_DWORDX2", EncodingFamily::Global),
+    ("GLOBAL_STORE_DWORDX4", EncodingFamily::Global),
+    ("GLOBAL_STORE_DWORDX3", EncodingFamily::Global),
+    ("GLOBAL_LOAD_UBYTE_D16", EncodingFamily::Global),
+    ("GLOBAL_LOAD_UBYTE_D16_HI", EncodingFamily::Global),
+    ("GLOBAL_LOAD_SBYTE_D16", EncodingFamily::Global),
+    ("GLOBAL_LOAD_SBYTE_D16_HI", EncodingFamily::Global),
+    ("GLOBAL_LOAD_SHORT_D16", EncodingFamily::Global),
+    ("GLOBAL_LOAD_SHORT_D16_HI", EncodingFamily::Global),
+    ("FLAT_LOAD_UBYTE", EncodingFamily::Flat),
+    ("FLAT_LOAD_SBYTE", EncodingFamily::Flat),
+    ("FLAT_LOAD_USHORT", EncodingFamily::Flat),
+    ("FLAT_LOAD_SSHORT", EncodingFamily::Flat),
+    ("FLAT_LOAD_DWORD", EncodingFamily::Flat),
+    ("FLAT_LOAD_DWORDX2", EncodingFamily::Flat),
+    ("FLAT_LOAD_DWORDX4", EncodingFamily::Flat),
+    ("FLAT_LOAD_DWORDX3", EncodingFamily::Flat),
+    ("FLAT_STORE_BYTE", EncodingFamily::Flat),
+    ("FLAT_STORE_BYTE_D16_HI", EncodingFamily::Flat),
+    ("FLAT_STORE_SHORT", EncodingFamily::Flat),
+    ("FLAT_STORE_SHORT_D16_HI", EncodingFamily::Flat),
+    ("FLAT_STORE_DWORD", EncodingFamily::Flat),
+    ("FLAT_STORE_DWORDX2", EncodingFamily::Flat),
+    ("FLAT_STORE_DWORDX4", EncodingFamily::Flat),
+    ("FLAT_STORE_DWORDX3", EncodingFamily::Flat),
+    ("FLAT_LOAD_UBYTE_D16", EncodingFamily::Flat),
+    ("FLAT_LOAD_UBYTE_D16_HI", EncodingFamily::Flat),
+    ("FLAT_LOAD_SBYTE_D16", EncodingFamily::Flat),
+    ("FLAT_LOAD_SBYTE_D16_HI", EncodingFamily::Flat),
+    ("FLAT_LOAD_SHORT_D16", EncodingFamily::Flat),
+    ("FLAT_LOAD_SHORT_D16_HI", EncodingFamily::Flat),
+    ("SCRATCH_LOAD_UBYTE", EncodingFamily::Scratch),
+    ("SCRATCH_LOAD_SBYTE", EncodingFamily::Scratch),
+    ("SCRATCH_LOAD_USHORT", EncodingFamily::Scratch),
+    ("SCRATCH_LOAD_SSHORT", EncodingFamily::Scratch),
+    ("SCRATCH_LOAD_DWORD", EncodingFamily::Scratch),
+    ("SCRATCH_LOAD_DWORDX2", EncodingFamily::Scratch),
     ("V_SUB_CO_CI_U32", EncodingFamily::Vop2),
     ("V_SUB_CO_CI_U32", EncodingFamily::Vop3Sdst),
     ("V_SUBREV_CO_CI_U32", EncodingFamily::Vop2),
@@ -1086,6 +1137,67 @@ fn unsupported(mnemonic: &'static str, detail: &'static str) -> DecodeErrorKind 
 
 fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), DecodeErrorKind> {
     let first = word(bytes, 4)?;
+    // Canonical 64-bit flat format, AMD RDNA2 Table 102; LLVM defaults use
+    // SADDR=null (125), including FLAT's otherwise-unused scalar address.
+    if first >> 26 == 0b110111 {
+        let second = word(bytes, 8)?;
+        let space = match (first >> 14) & 3 {
+            0 => MemorySpace::Flat,
+            1 => MemorySpace::Scratch,
+            2 => MemorySpace::Global,
+            _ => return Err(unsupported("memory", "reserved memory segment")),
+        };
+        let opcode = ((first >> 18) & 127) as u8;
+        let op = MemoryOp::from_opcode(space, opcode)
+            .ok_or_else(|| unsupported("memory", "opcode outside bounded memory forms"))?;
+        if first & 0x0203_3000 != 0 || second & 0x00ff_0000 != 0x007d_0000 {
+            return Err(unsupported(
+                op.mnemonic(),
+                "requires default modifiers and null scalar address",
+            ));
+        }
+        if space == MemorySpace::Flat && first & 0x800 != 0 {
+            return Err(unsupported(
+                op.mnemonic(),
+                "FLAT offset must be canonical unsigned 11-bit",
+            ));
+        }
+        let immediate = (first & 0xfff) as i16;
+        let offset = if space != MemorySpace::Flat && immediate & 0x800 != 0 {
+            immediate - 4096
+        } else {
+            immediate
+        };
+        let address = second as u8;
+        let data = if op.is_store() {
+            if second >> 24 != 0 {
+                return Err(unsupported(op.mnemonic(), "store requires zero VDST"));
+            }
+            (second >> 8) as u8
+        } else {
+            if second & 0xff00 != 0 {
+                return Err(unsupported(op.mnemonic(), "load requires zero VDATA"));
+            }
+            (second >> 24) as u8
+        };
+        if (space != MemorySpace::Scratch && address == 255)
+            || u16::from(data) + u16::from(op.words()) > 256
+        {
+            return Err(unsupported(
+                op.mnemonic(),
+                "VGPR address or data span exceeds v255",
+            ));
+        }
+        return Ok((
+            Instruction::Memory {
+                op,
+                address,
+                data,
+                offset,
+            },
+            8,
+        ));
+    }
     // Typed comparisons use the existing VCC lane-mask contract. Keep VOP3
     // operand admission explicit: no arbitrary SGPR destination or modifiers.
     let compare_wide = first >> 26 == 53;

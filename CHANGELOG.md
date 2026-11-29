@@ -10,6 +10,13 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Added the first 50 bounded S3.5 byte-memory forms: 22 GLOBAL, 22 FLAT and
+  six SCRATCH loads. A 24-word per-lane memory frame supports narrow and
+  multiword transfers, signed loads, half-register retention and explicit
+  pending-transfer checks. General addressing, shared memory, atomics,
+  images and graphics remain open. S3.5 reaches 64/509 encoding forms;
+  independent acceptance remains pending. `scripts/validate-memory.sh`
+  runs the CPU, LLVM and native Metal regression checks.
 - Added the final seven bounded S3.3 carry/borrow forms: SUB_CO_CI and
   SUBREV_CO_CI in e32/e64, plus ADD_CO, SUB_CO and SUBREV_CO in e64.
   No-carry-in forms overwrite VCC without requiring an initialized input;

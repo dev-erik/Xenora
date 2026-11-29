@@ -137,7 +137,7 @@ Local validation and independent acceptance are recorded separately.
 The [final carry/borrow batch](vector-compare.md#current-contract-final-carry-and-borrow-forms)
 closes the seven remaining encoding gaps. S3.3 is 419/419 decoded under bounded
 contracts; broader operands, dynamic masks, graphics and independent acceptance
-still keep the stage open. Inventory coverage is 932/1465, with 533 missing.
+still keep the stage open. Inventory coverage is 982/1465, with 483 missing.
 
 | Stage | Decoded / inventoried | Undecoded | Remaining work | Relative effort |
 | --- | ---: | ---: | --- | --- |
@@ -145,10 +145,10 @@ still keep the stage open. Inventory coverage is 932/1465, with 533 missing.
 | S3.2 Control flow | 8 / 24 | 16 | Compute loops, calls/returns, divergence, debug/trap/halt and termination protocols | L–XL |
 | S3.3 Masks and comparisons | 419 / 419 | 0 | Broader operands, dynamic mask consumers, graphics, reconvergence and independent acceptance | XL |
 | S3.4 Wave and lane | 11 / 11 | 0 | Broader operands, dynamic masks, partial populations, graphics/helper lanes and disputed semantics | L–XL |
-| S3.5 Memory and interfaces | 14 / 509 | 495 | Address spaces, descriptors, LDS, atomics, images, ordering and stage interfaces | XL |
+| S3.5 Memory and interfaces | 64 / 509 | 445 | Address spaces, descriptors, LDS, atomics, images, ordering and stage interfaces | XL |
 | S3.6 Numerical correctness | Cross-cutting | Not a separate instruction bucket | Rounding, special values, denormals, precision and differential tests | L–XL |
 | State operations awaiting assignment | 0 / 22 | 22 | Classify ownership, define state/runtime contracts and implement | Uncertain |
-| Inventory total | 932 / 1465 | 533 | Includes the state bucket; excludes a second count for S3.6 | Not additive |
+| Inventory total | 982 / 1465 | 483 | Includes the state bucket; excludes a second count for S3.6 | Not additive |
 
 Effort bands are planning judgments, not measured completion percentages or
 calendar promises. **L** means several substantial implementation-and-validation
@@ -251,3 +251,11 @@ other operand/modifier modes and independent acceptance remain open.
 Signed low-half add/subtract and all four byte-to-FP32 positions in VOP1 and
 VOP3 now have local native readback evidence. Conversion tests cover every byte
 value; scalar/literal inputs, modifiers and independent acceptance remain open.
+
+## S3.5 first fifty memory forms
+
+The [bounded byte-memory contract](../shader-memory.md) adds 22 GLOBAL,
+22 FLAT and six SCRATCH loads. S3.5 is **64/509 implemented forms**, with
+**445 remaining**. Full addressing, descriptors, atomics, images, LDS,
+ordering scopes, graphics interfaces and composition remain open. These are
+bounded implementation counts; independent acceptance is pending.

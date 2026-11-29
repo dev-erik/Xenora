@@ -1,0 +1,123 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! Bounded FLAT/GLOBAL/SCRATCH identities from public AMD RDNA2 guide 70648,
+//! sections 12.18 and 13.8, checked against AMD's public machine-readable ISA.
+//! Address apertures, alignment, waits and register readiness belong to callers.
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MemorySpace {
+    Flat,
+    Global,
+    Scratch,
+}
+
+/// Validated identity: exactly 22 FLAT, 22 GLOBAL and six SCRATCH forms.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MemoryOp {
+    space: MemorySpace,
+    opcode: u8,
+}
+impl MemoryOp {
+    pub const fn from_opcode(space: MemorySpace, opcode: u8) -> Option<Self> {
+        let supported = match space {
+            MemorySpace::Flat | MemorySpace::Global => matches!(opcode, 8..=15 | 24..=37),
+            MemorySpace::Scratch => matches!(opcode, 8..=13),
+        };
+        if supported {
+            Some(Self { space, opcode })
+        } else {
+            None
+        }
+    }
+    pub const fn space(self) -> MemorySpace {
+        self.space
+    }
+    pub const fn opcode(self) -> u8 {
+        self.opcode
+    }
+    pub const fn is_store(self) -> bool {
+        matches!(self.opcode, 24..=31)
+    }
+    /// Number of VGPR words transferred or accessed, including a retained D16 word.
+    pub const fn words(self) -> u8 {
+        match self.opcode {
+            13 | 29 => 2,
+            14 | 30 => 4,
+            15 | 31 => 3,
+            _ => 1,
+        }
+    }
+    /// Number of bytes accessed in memory (not the VGPR span).
+    pub const fn bytes(self) -> u8 {
+        match self.opcode {
+            8 | 9 | 24 | 25 | 32..=35 => 1,
+            10 | 11 | 26 | 27 | 36 | 37 => 2,
+            _ => self.words() * 4,
+        }
+    }
+    /// D16 loads retain the opposite destination half; D16 stores select its high half.
+    pub const fn is_d16(self) -> bool {
+        matches!(self.opcode, 25 | 27 | 32..=37)
+    }
+    pub const fn high_half(self) -> bool {
+        matches!(self.opcode, 25 | 27 | 33 | 35 | 37)
+    }
+    /// Sign extension applies to the loaded 32-bit value or selected 16-bit half.
+    pub const fn signed(self) -> bool {
+        matches!(self.opcode, 9 | 11 | 34 | 35)
+    }
+    pub const fn mnemonic(self) -> &'static str {
+        match (self.space, self.opcode) {
+            (MemorySpace::Global, 8) => "global_load_ubyte",
+            (MemorySpace::Global, 9) => "global_load_sbyte",
+            (MemorySpace::Global, 10) => "global_load_ushort",
+            (MemorySpace::Global, 11) => "global_load_sshort",
+            (MemorySpace::Global, 12) => "global_load_dword",
+            (MemorySpace::Global, 13) => "global_load_dwordx2",
+            (MemorySpace::Global, 14) => "global_load_dwordx4",
+            (MemorySpace::Global, 15) => "global_load_dwordx3",
+            (MemorySpace::Global, 24) => "global_store_byte",
+            (MemorySpace::Global, 25) => "global_store_byte_d16_hi",
+            (MemorySpace::Global, 26) => "global_store_short",
+            (MemorySpace::Global, 27) => "global_store_short_d16_hi",
+            (MemorySpace::Global, 28) => "global_store_dword",
+            (MemorySpace::Global, 29) => "global_store_dwordx2",
+            (MemorySpace::Global, 30) => "global_store_dwordx4",
+            (MemorySpace::Global, 31) => "global_store_dwordx3",
+            (MemorySpace::Global, 32) => "global_load_ubyte_d16",
+            (MemorySpace::Global, 33) => "global_load_ubyte_d16_hi",
+            (MemorySpace::Global, 34) => "global_load_sbyte_d16",
+            (MemorySpace::Global, 35) => "global_load_sbyte_d16_hi",
+            (MemorySpace::Global, 36) => "global_load_short_d16",
+            (MemorySpace::Global, 37) => "global_load_short_d16_hi",
+            (MemorySpace::Flat, 8) => "flat_load_ubyte",
+            (MemorySpace::Flat, 9) => "flat_load_sbyte",
+            (MemorySpace::Flat, 10) => "flat_load_ushort",
+            (MemorySpace::Flat, 11) => "flat_load_sshort",
+            (MemorySpace::Flat, 12) => "flat_load_dword",
+            (MemorySpace::Flat, 13) => "flat_load_dwordx2",
+            (MemorySpace::Flat, 14) => "flat_load_dwordx4",
+            (MemorySpace::Flat, 15) => "flat_load_dwordx3",
+            (MemorySpace::Flat, 24) => "flat_store_byte",
+            (MemorySpace::Flat, 25) => "flat_store_byte_d16_hi",
+            (MemorySpace::Flat, 26) => "flat_store_short",
+            (MemorySpace::Flat, 27) => "flat_store_short_d16_hi",
+            (MemorySpace::Flat, 28) => "flat_store_dword",
+            (MemorySpace::Flat, 29) => "flat_store_dwordx2",
+            (MemorySpace::Flat, 30) => "flat_store_dwordx4",
+            (MemorySpace::Flat, 31) => "flat_store_dwordx3",
+            (MemorySpace::Flat, 32) => "flat_load_ubyte_d16",
+            (MemorySpace::Flat, 33) => "flat_load_ubyte_d16_hi",
+            (MemorySpace::Flat, 34) => "flat_load_sbyte_d16",
+            (MemorySpace::Flat, 35) => "flat_load_sbyte_d16_hi",
+            (MemorySpace::Flat, 36) => "flat_load_short_d16",
+            (MemorySpace::Flat, 37) => "flat_load_short_d16_hi",
+            (MemorySpace::Scratch, 8) => "scratch_load_ubyte",
+            (MemorySpace::Scratch, 9) => "scratch_load_sbyte",
+            (MemorySpace::Scratch, 10) => "scratch_load_ushort",
+            (MemorySpace::Scratch, 11) => "scratch_load_sshort",
+            (MemorySpace::Scratch, 12) => "scratch_load_dword",
+            (MemorySpace::Scratch, 13) => "scratch_load_dwordx2",
+            _ => unreachable!(),
+        }
+    }
+}

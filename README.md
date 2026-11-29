@@ -42,6 +42,11 @@ pending acceptance, evidence gaps and forms not yet converted. The checklist
 separates decoder support from recorded translation and native validation;
 a decoded instruction is not automatically fully implemented.
 
+The first [S3.5 byte-memory batch](docs/shader-memory.md) adds 50 bounded
+GLOBAL/FLAT/SCRATCH forms. Memory/interface coverage is 64/509; the complete
+[visual instruction map](docs/shaders/shader-checklist.md) distinguishes
+implementation from acceptance. Run `./scripts/validate-memory.sh` for this batch.
+
 ## What works today?
 
 Xenora has progressed from executing individual x86-64 instructions to running original PE32+ guest programs that interact with translated GPU workloads on Apple Silicon.

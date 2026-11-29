@@ -9,8 +9,10 @@ pub use vector_wide::{wide_input_pair, wide_mnemonic, wide_opcode, wide_output_p
 
 use std::fmt;
 
+mod memory;
 pub mod meta;
 pub mod primitive;
+pub use memory::{MemoryOp, MemorySpace};
 mod scalar_mask;
 pub use scalar_mask::ScalarMaskOp;
 mod rdna2;
@@ -1379,6 +1381,15 @@ pub enum Instruction {
         src: u8,
         lane: u8,
     },
+    /// Canonical FLAT/GLOBAL address pair or SCRATCH vector byte offset.
+    /// Loads use `data` as VDST, stores as VDATA. D16 loads retain the other
+    /// half of that VGPR. Runtime memory admission is checked by the compiler.
+    Memory {
+        op: MemoryOp,
+        address: u8,
+        data: u8,
+        offset: i16,
+    },
     /// Indexed 32-bit buffer read into a VGPR.
     BufferLoadDword {
         data: u8,
@@ -1742,6 +1753,7 @@ impl Instruction {
             Self::WriteLaneB32 { .. } => "v_writelane_b32",
             Self::ReadFirstLaneB32 { .. } => "v_readfirstlane_b32",
             Self::ReadLaneB32 { .. } => "v_readlane_b32",
+            Self::Memory { op, .. } => op.mnemonic(),
             Self::BufferLoadDword { .. } => "buffer_load_dword",
             Self::BufferLoadNarrow { kind, .. } => kind.mnemonic(),
             Self::BufferStoreDword { .. } => "buffer_store_dword",
@@ -1898,6 +1910,35 @@ impl fmt::Display for Instruction {
             Self::WriteLaneB32 { dst, src, lane } => write!(formatter, " v{dst}, {src}, s{lane}"),
             Self::ReadFirstLaneB32 { dst, src } => write!(formatter, " s{dst}, v{src}"),
             Self::ReadLaneB32 { dst, src, lane } => write!(formatter, " s{dst}, v{src}, s{lane}"),
+            Self::Memory {
+                op,
+                address,
+                data,
+                offset,
+            } => {
+                let addr = if op.space() == MemorySpace::Scratch {
+                    format!("v{address}")
+                } else {
+                    format!("v[{address}:{}]", u16::from(address) + 1)
+                };
+                let data = if op.words() == 1 {
+                    format!("v{data}")
+                } else {
+                    format!("v[{data}:{}]", u16::from(data) + u16::from(op.words()) - 1)
+                };
+                if op.is_store() {
+                    write!(formatter, " {addr}, {data}")?;
+                } else {
+                    write!(formatter, " {data}, {addr}")?;
+                }
+                if op.space() != MemorySpace::Flat {
+                    write!(formatter, ", off")?;
+                }
+                if offset != 0 {
+                    write!(formatter, " offset:{offset}")?;
+                }
+                Ok(())
+            }
             Self::BufferLoadDword {
                 data,
                 index,

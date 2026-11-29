@@ -739,6 +739,7 @@ fn compile_graphics_core(
         types,
         storage,
         shader: CompiledShader {
+            frame_words: 1,
             config: crate::WaveConfig::default(),
             disassembly,
             ir,
@@ -762,6 +763,12 @@ fn lift(
     extended: bool,
 ) -> Result<StageIr, CompileError> {
     for decoded in decoded {
+        if matches!(decoded.instruction, Instruction::Memory { .. }) {
+            return Err(CompileError::Verify {
+                offset: decoded.offset,
+                reason: "bounded memory frames have no graphics contract",
+            });
+        }
         if matches!(
             decoded.instruction,
             Instruction::VectorMask { .. }

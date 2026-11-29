@@ -4,15 +4,15 @@
 <rect width="1040" height="1630" fill="#0d1117"/>
 <g font-family="system-ui,sans-serif" fill="#e6edf3">
 <text x="24" y="30" font-size="20">RDNA2 conversion checklist · 1,465 forms</text>
-<text x="24" y="55" font-size="14">932 decoded · 533 not converted · operand subsets only</text>
+<text x="24" y="55" font-size="14">982 decoded · 483 not converted · operand subsets only</text>
 <rect x="24" y="68" width="10" height="10" fill="#238636"/>
 <text x="42" y="78" font-size="12">Converted subset; fixture accepted: 122</text>
 <rect x="524" y="68" width="10" height="10" fill="#bf8700"/>
-<text x="542" y="78" font-size="12">Converted subset; acceptance pending: 805</text>
+<text x="542" y="78" font-size="12">Converted subset; acceptance pending: 855</text>
 <rect x="24" y="90" width="10" height="10" fill="#1f6feb"/>
 <text x="42" y="100" font-size="12">Decoded; translation evidence unrecorded: 5</text>
 <rect x="524" y="90" width="10" height="10" fill="#6e7681"/>
-<text x="542" y="100" font-size="12">Not converted: 533</text>
+<text x="542" y="100" font-size="12">Not converted: 483</text>
 <text x="24" y="135" font-size="17">S3 workstreams · all stages open</text>
 <text x="24" y="158" font-size="12">Provisional desktop inventory · decoded counts are not completion percentages</text>
 <text x="24" y="184" font-size="13">S3.1 Arithmetic</text>
@@ -24,7 +24,7 @@
 <text x="24" y="262" font-size="13">S3.4 Wave / lane</text>
 <text x="330" y="262" font-size="13">11/11 decoded · 0 not decoded</text>
 <text x="24" y="288" font-size="13">S3.5 Memory / interfaces</text>
-<text x="330" y="288" font-size="13">14/509 decoded · 495 not decoded</text>
+<text x="330" y="288" font-size="13">64/509 decoded · 445 not decoded</text>
 <text x="24" y="314" font-size="13">State / assignment pending</text>
 <text x="330" y="314" font-size="13">0/22 decoded · 22 not decoded</text>
 <text x="24" y="355" font-size="13">S3.6 Numerical correctness · cross-cutting · incomplete</text>
@@ -157,28 +157,28 @@
 <text x="24" y="496" font-size="13">EXP · 1</text>
 <rect x="24" y="506" width="10" height="10" fill="#1f6feb"><title>EXP EXP OP 0: Decoded; translation evidence unrecorded</title></rect>
 <text x="24" y="544" font-size="13">FLAT · 54</text>
-<rect x="24" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_LOAD_UBYTE OP 8: Not converted</title></rect>
-<rect x="37" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_LOAD_SBYTE OP 9: Not converted</title></rect>
-<rect x="50" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_LOAD_USHORT OP 10: Not converted</title></rect>
-<rect x="63" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_LOAD_SSHORT OP 11: Not converted</title></rect>
-<rect x="76" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_LOAD_DWORD OP 12: Not converted</title></rect>
-<rect x="89" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_LOAD_DWORDX2 OP 13: Not converted</title></rect>
-<rect x="102" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_LOAD_DWORDX4 OP 14: Not converted</title></rect>
-<rect x="115" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_LOAD_DWORDX3 OP 15: Not converted</title></rect>
-<rect x="128" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_STORE_BYTE OP 24: Not converted</title></rect>
-<rect x="141" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_STORE_BYTE_D16_HI OP 25: Not converted</title></rect>
-<rect x="154" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_STORE_SHORT OP 26: Not converted</title></rect>
-<rect x="167" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_STORE_SHORT_D16_HI OP 27: Not converted</title></rect>
-<rect x="180" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_STORE_DWORD OP 28: Not converted</title></rect>
-<rect x="193" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_STORE_DWORDX2 OP 29: Not converted</title></rect>
-<rect x="206" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_STORE_DWORDX4 OP 30: Not converted</title></rect>
-<rect x="219" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_STORE_DWORDX3 OP 31: Not converted</title></rect>
-<rect x="232" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_LOAD_UBYTE_D16 OP 32: Not converted</title></rect>
-<rect x="245" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_LOAD_UBYTE_D16_HI OP 33: Not converted</title></rect>
-<rect x="258" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_LOAD_SBYTE_D16 OP 34: Not converted</title></rect>
-<rect x="271" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_LOAD_SBYTE_D16_HI OP 35: Not converted</title></rect>
-<rect x="284" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_LOAD_SHORT_D16 OP 36: Not converted</title></rect>
-<rect x="297" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_LOAD_SHORT_D16_HI OP 37: Not converted</title></rect>
+<rect x="24" y="554" width="10" height="10" fill="#bf8700"><title>FLAT FLAT_LOAD_UBYTE OP 8: Converted subset; acceptance pending</title></rect>
+<rect x="37" y="554" width="10" height="10" fill="#bf8700"><title>FLAT FLAT_LOAD_SBYTE OP 9: Converted subset; acceptance pending</title></rect>
+<rect x="50" y="554" width="10" height="10" fill="#bf8700"><title>FLAT FLAT_LOAD_USHORT OP 10: Converted subset; acceptance pending</title></rect>
+<rect x="63" y="554" width="10" height="10" fill="#bf8700"><title>FLAT FLAT_LOAD_SSHORT OP 11: Converted subset; acceptance pending</title></rect>
+<rect x="76" y="554" width="10" height="10" fill="#bf8700"><title>FLAT FLAT_LOAD_DWORD OP 12: Converted subset; acceptance pending</title></rect>
+<rect x="89" y="554" width="10" height="10" fill="#bf8700"><title>FLAT FLAT_LOAD_DWORDX2 OP 13: Converted subset; acceptance pending</title></rect>
+<rect x="102" y="554" width="10" height="10" fill="#bf8700"><title>FLAT FLAT_LOAD_DWORDX4 OP 14: Converted subset; acceptance pending</title></rect>
+<rect x="115" y="554" width="10" height="10" fill="#bf8700"><title>FLAT FLAT_LOAD_DWORDX3 OP 15: Converted subset; acceptance pending</title></rect>
+<rect x="128" y="554" width="10" height="10" fill="#bf8700"><title>FLAT FLAT_STORE_BYTE OP 24: Converted subset; acceptance pending</title></rect>
+<rect x="141" y="554" width="10" height="10" fill="#bf8700"><title>FLAT FLAT_STORE_BYTE_D16_HI OP 25: Converted subset; acceptance pending</title></rect>
+<rect x="154" y="554" width="10" height="10" fill="#bf8700"><title>FLAT FLAT_STORE_SHORT OP 26: Converted subset; acceptance pending</title></rect>
+<rect x="167" y="554" width="10" height="10" fill="#bf8700"><title>FLAT FLAT_STORE_SHORT_D16_HI OP 27: Converted subset; acceptance pending</title></rect>
+<rect x="180" y="554" width="10" height="10" fill="#bf8700"><title>FLAT FLAT_STORE_DWORD OP 28: Converted subset; acceptance pending</title></rect>
+<rect x="193" y="554" width="10" height="10" fill="#bf8700"><title>FLAT FLAT_STORE_DWORDX2 OP 29: Converted subset; acceptance pending</title></rect>
+<rect x="206" y="554" width="10" height="10" fill="#bf8700"><title>FLAT FLAT_STORE_DWORDX4 OP 30: Converted subset; acceptance pending</title></rect>
+<rect x="219" y="554" width="10" height="10" fill="#bf8700"><title>FLAT FLAT_STORE_DWORDX3 OP 31: Converted subset; acceptance pending</title></rect>
+<rect x="232" y="554" width="10" height="10" fill="#bf8700"><title>FLAT FLAT_LOAD_UBYTE_D16 OP 32: Converted subset; acceptance pending</title></rect>
+<rect x="245" y="554" width="10" height="10" fill="#bf8700"><title>FLAT FLAT_LOAD_UBYTE_D16_HI OP 33: Converted subset; acceptance pending</title></rect>
+<rect x="258" y="554" width="10" height="10" fill="#bf8700"><title>FLAT FLAT_LOAD_SBYTE_D16 OP 34: Converted subset; acceptance pending</title></rect>
+<rect x="271" y="554" width="10" height="10" fill="#bf8700"><title>FLAT FLAT_LOAD_SBYTE_D16_HI OP 35: Converted subset; acceptance pending</title></rect>
+<rect x="284" y="554" width="10" height="10" fill="#bf8700"><title>FLAT FLAT_LOAD_SHORT_D16 OP 36: Converted subset; acceptance pending</title></rect>
+<rect x="297" y="554" width="10" height="10" fill="#bf8700"><title>FLAT FLAT_LOAD_SHORT_D16_HI OP 37: Converted subset; acceptance pending</title></rect>
 <rect x="310" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_ATOMIC_SWAP OP 48: Not converted</title></rect>
 <rect x="323" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_ATOMIC_CMPSWAP OP 49: Not converted</title></rect>
 <rect x="336" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_ATOMIC_ADD OP 50: Not converted</title></rect>
@@ -212,30 +212,30 @@
 <rect x="700" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_ATOMIC_FMIN_X2 OP 95: Not converted</title></rect>
 <rect x="713" y="554" width="10" height="10" fill="#6e7681"><title>FLAT FLAT_ATOMIC_FMAX_X2 OP 96: Not converted</title></rect>
 <text x="24" y="592" font-size="13">GLOBAL · 57</text>
-<rect x="24" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_LOAD_UBYTE OP 8: Not converted</title></rect>
-<rect x="37" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_LOAD_SBYTE OP 9: Not converted</title></rect>
-<rect x="50" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_LOAD_USHORT OP 10: Not converted</title></rect>
-<rect x="63" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_LOAD_SSHORT OP 11: Not converted</title></rect>
-<rect x="76" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_LOAD_DWORD OP 12: Not converted</title></rect>
-<rect x="89" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_LOAD_DWORDX2 OP 13: Not converted</title></rect>
-<rect x="102" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_LOAD_DWORDX4 OP 14: Not converted</title></rect>
-<rect x="115" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_LOAD_DWORDX3 OP 15: Not converted</title></rect>
+<rect x="24" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_LOAD_UBYTE OP 8: Converted subset; acceptance pending</title></rect>
+<rect x="37" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_LOAD_SBYTE OP 9: Converted subset; acceptance pending</title></rect>
+<rect x="50" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_LOAD_USHORT OP 10: Converted subset; acceptance pending</title></rect>
+<rect x="63" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_LOAD_SSHORT OP 11: Converted subset; acceptance pending</title></rect>
+<rect x="76" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_LOAD_DWORD OP 12: Converted subset; acceptance pending</title></rect>
+<rect x="89" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_LOAD_DWORDX2 OP 13: Converted subset; acceptance pending</title></rect>
+<rect x="102" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_LOAD_DWORDX4 OP 14: Converted subset; acceptance pending</title></rect>
+<rect x="115" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_LOAD_DWORDX3 OP 15: Converted subset; acceptance pending</title></rect>
 <rect x="128" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_LOAD_DWORD_ADDTID OP 22: Not converted</title></rect>
 <rect x="141" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_STORE_DWORD_ADDTID OP 23: Not converted</title></rect>
-<rect x="154" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_STORE_BYTE OP 24: Not converted</title></rect>
-<rect x="167" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_STORE_BYTE_D16_HI OP 25: Not converted</title></rect>
-<rect x="180" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_STORE_SHORT OP 26: Not converted</title></rect>
-<rect x="193" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_STORE_SHORT_D16_HI OP 27: Not converted</title></rect>
-<rect x="206" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_STORE_DWORD OP 28: Not converted</title></rect>
-<rect x="219" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_STORE_DWORDX2 OP 29: Not converted</title></rect>
-<rect x="232" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_STORE_DWORDX4 OP 30: Not converted</title></rect>
-<rect x="245" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_STORE_DWORDX3 OP 31: Not converted</title></rect>
-<rect x="258" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_LOAD_UBYTE_D16 OP 32: Not converted</title></rect>
-<rect x="271" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_LOAD_UBYTE_D16_HI OP 33: Not converted</title></rect>
-<rect x="284" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_LOAD_SBYTE_D16 OP 34: Not converted</title></rect>
-<rect x="297" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_LOAD_SBYTE_D16_HI OP 35: Not converted</title></rect>
-<rect x="310" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_LOAD_SHORT_D16 OP 36: Not converted</title></rect>
-<rect x="323" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_LOAD_SHORT_D16_HI OP 37: Not converted</title></rect>
+<rect x="154" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_STORE_BYTE OP 24: Converted subset; acceptance pending</title></rect>
+<rect x="167" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_STORE_BYTE_D16_HI OP 25: Converted subset; acceptance pending</title></rect>
+<rect x="180" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_STORE_SHORT OP 26: Converted subset; acceptance pending</title></rect>
+<rect x="193" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_STORE_SHORT_D16_HI OP 27: Converted subset; acceptance pending</title></rect>
+<rect x="206" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_STORE_DWORD OP 28: Converted subset; acceptance pending</title></rect>
+<rect x="219" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_STORE_DWORDX2 OP 29: Converted subset; acceptance pending</title></rect>
+<rect x="232" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_STORE_DWORDX4 OP 30: Converted subset; acceptance pending</title></rect>
+<rect x="245" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_STORE_DWORDX3 OP 31: Converted subset; acceptance pending</title></rect>
+<rect x="258" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_LOAD_UBYTE_D16 OP 32: Converted subset; acceptance pending</title></rect>
+<rect x="271" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_LOAD_UBYTE_D16_HI OP 33: Converted subset; acceptance pending</title></rect>
+<rect x="284" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_LOAD_SBYTE_D16 OP 34: Converted subset; acceptance pending</title></rect>
+<rect x="297" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_LOAD_SBYTE_D16_HI OP 35: Converted subset; acceptance pending</title></rect>
+<rect x="310" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_LOAD_SHORT_D16 OP 36: Converted subset; acceptance pending</title></rect>
+<rect x="323" y="602" width="10" height="10" fill="#bf8700"><title>GLOBAL GLOBAL_LOAD_SHORT_D16_HI OP 37: Converted subset; acceptance pending</title></rect>
 <rect x="336" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_ATOMIC_SWAP OP 48: Not converted</title></rect>
 <rect x="349" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_ATOMIC_CMPSWAP OP 49: Not converted</title></rect>
 <rect x="362" y="602" width="10" height="10" fill="#6e7681"><title>GLOBAL GLOBAL_ATOMIC_ADD OP 50: Not converted</title></rect>
@@ -494,12 +494,12 @@
 <rect x="141" y="785" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_STORE_FORMAT_D16_XYZ OP 134: Not converted</title></rect>
 <rect x="154" y="785" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_STORE_FORMAT_D16_XYZW OP 135: Not converted</title></rect>
 <text x="24" y="823" font-size="13">SCRATCH · 22</text>
-<rect x="24" y="833" width="10" height="10" fill="#6e7681"><title>SCRATCH SCRATCH_LOAD_UBYTE OP 8: Not converted</title></rect>
-<rect x="37" y="833" width="10" height="10" fill="#6e7681"><title>SCRATCH SCRATCH_LOAD_SBYTE OP 9: Not converted</title></rect>
-<rect x="50" y="833" width="10" height="10" fill="#6e7681"><title>SCRATCH SCRATCH_LOAD_USHORT OP 10: Not converted</title></rect>
-<rect x="63" y="833" width="10" height="10" fill="#6e7681"><title>SCRATCH SCRATCH_LOAD_SSHORT OP 11: Not converted</title></rect>
-<rect x="76" y="833" width="10" height="10" fill="#6e7681"><title>SCRATCH SCRATCH_LOAD_DWORD OP 12: Not converted</title></rect>
-<rect x="89" y="833" width="10" height="10" fill="#6e7681"><title>SCRATCH SCRATCH_LOAD_DWORDX2 OP 13: Not converted</title></rect>
+<rect x="24" y="833" width="10" height="10" fill="#bf8700"><title>SCRATCH SCRATCH_LOAD_UBYTE OP 8: Converted subset; acceptance pending</title></rect>
+<rect x="37" y="833" width="10" height="10" fill="#bf8700"><title>SCRATCH SCRATCH_LOAD_SBYTE OP 9: Converted subset; acceptance pending</title></rect>
+<rect x="50" y="833" width="10" height="10" fill="#bf8700"><title>SCRATCH SCRATCH_LOAD_USHORT OP 10: Converted subset; acceptance pending</title></rect>
+<rect x="63" y="833" width="10" height="10" fill="#bf8700"><title>SCRATCH SCRATCH_LOAD_SSHORT OP 11: Converted subset; acceptance pending</title></rect>
+<rect x="76" y="833" width="10" height="10" fill="#bf8700"><title>SCRATCH SCRATCH_LOAD_DWORD OP 12: Converted subset; acceptance pending</title></rect>
+<rect x="89" y="833" width="10" height="10" fill="#bf8700"><title>SCRATCH SCRATCH_LOAD_DWORDX2 OP 13: Converted subset; acceptance pending</title></rect>
 <rect x="102" y="833" width="10" height="10" fill="#6e7681"><title>SCRATCH SCRATCH_LOAD_DWORDX4 OP 14: Not converted</title></rect>
 <rect x="115" y="833" width="10" height="10" fill="#6e7681"><title>SCRATCH SCRATCH_LOAD_DWORDX3 OP 15: Not converted</title></rect>
 <rect x="128" y="833" width="10" height="10" fill="#6e7681"><title>SCRATCH SCRATCH_STORE_BYTE OP 24: Not converted</title></rect>

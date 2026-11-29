@@ -501,8 +501,9 @@ kernel void sample_rgba8(texture2d<float, access::sample> tex [[texture(0)]],
 
     /// Validate the compiled shader's immutable launch requirement before GPU work.
     ///
-    /// Full-wave shaders require 32-word multiples; all shaders require 1..=4096
-    /// words. Public mutable MSL remains trusted developer input: this validates
+    /// Full-wave shaders require complete 32/64-lane populations; memory shaders
+    /// count 24-word logical frames. All inputs contain 1..=4096 words.
+    /// Public mutable MSL remains trusted developer input: this validates
     /// launch metadata, not modifications to the source. The trusted-kernel
     /// requirements of [`Self::run_words`] still apply.
     ///
@@ -522,7 +523,8 @@ kernel void sample_rgba8(texture2d<float, access::sample> tex [[texture(0)]],
 
     /// Run trusted MSL with read-only words at buffer 0 and output words at buffer 1.
     ///
-    /// The kernel must use one invocation per word and restrict its memory accesses
+    /// The dispatch has one invocation per input word. Kernels may group words
+    /// into disjoint frames with one active invocation per frame, and must restrict accesses
     /// to these bindings and ranges. Run this inside a child process with a wall
     /// deadline. The backend caps resources and dispatch size but does not verify
     /// the MSL, its control flow, or its termination.

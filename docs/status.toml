@@ -11178,3 +11178,603 @@ gpu = "acceptance pending"
 recognized = true
 decoded = true
 llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_load_ubyte"
+encoding = "GLOBAL; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_load_sbyte"
+encoding = "GLOBAL; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_load_ushort"
+encoding = "GLOBAL; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_load_sshort"
+encoding = "GLOBAL; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_load_dword"
+encoding = "GLOBAL; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_load_dwordx2"
+encoding = "GLOBAL; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_load_dwordx4"
+encoding = "GLOBAL; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_load_dwordx3"
+encoding = "GLOBAL; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_store_byte"
+encoding = "GLOBAL; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_store_byte_d16_hi"
+encoding = "GLOBAL; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_store_short"
+encoding = "GLOBAL; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_store_short_d16_hi"
+encoding = "GLOBAL; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_store_dword"
+encoding = "GLOBAL; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_store_dwordx2"
+encoding = "GLOBAL; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_store_dwordx4"
+encoding = "GLOBAL; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_store_dwordx3"
+encoding = "GLOBAL; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_load_ubyte_d16"
+encoding = "GLOBAL; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_load_ubyte_d16_hi"
+encoding = "GLOBAL; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_load_sbyte_d16"
+encoding = "GLOBAL; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_load_sbyte_d16_hi"
+encoding = "GLOBAL; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_load_short_d16"
+encoding = "GLOBAL; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_load_short_d16_hi"
+encoding = "GLOBAL; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_load_ubyte"
+encoding = "FLAT; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_load_sbyte"
+encoding = "FLAT; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_load_ushort"
+encoding = "FLAT; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_load_sshort"
+encoding = "FLAT; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_load_dword"
+encoding = "FLAT; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_load_dwordx2"
+encoding = "FLAT; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_load_dwordx4"
+encoding = "FLAT; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_load_dwordx3"
+encoding = "FLAT; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_store_byte"
+encoding = "FLAT; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_store_byte_d16_hi"
+encoding = "FLAT; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_store_short"
+encoding = "FLAT; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_store_short_d16_hi"
+encoding = "FLAT; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_store_dword"
+encoding = "FLAT; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_store_dwordx2"
+encoding = "FLAT; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_store_dwordx4"
+encoding = "FLAT; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_store_dwordx3"
+encoding = "FLAT; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_load_ubyte_d16"
+encoding = "FLAT; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_load_ubyte_d16_hi"
+encoding = "FLAT; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_load_sbyte_d16"
+encoding = "FLAT; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_load_sbyte_d16_hi"
+encoding = "FLAT; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_load_short_d16"
+encoding = "FLAT; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "flat_load_short_d16_hi"
+encoding = "FLAT; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "scratch_load_ubyte"
+encoding = "SCRATCH; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "scratch_load_sbyte"
+encoding = "SCRATCH; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "scratch_load_ushort"
+encoding = "SCRATCH; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "scratch_load_sshort"
+encoding = "SCRATCH; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "scratch_load_dword"
+encoding = "SCRATCH; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "scratch_load_dwordx2"
+encoding = "SCRATCH; canonical null scalar address, default flags, full VGPR spans; fixed bounded frame address in compute"
+representation = "MemoryOp; complete byte span and pending transfer checked in 24-word per-lane frame"
+lowering = "MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only"
+reference = "implemented"
+cpu = "local known-answer and admission tests; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
