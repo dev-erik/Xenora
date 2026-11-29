@@ -11,11 +11,11 @@ For the Xbox Series X|S target and non-shader requirements, see the [master comp
 | Status | Forms | Meaning |
 | --- | ---: | --- |
 | Converted subset; fixture accepted | 122 | Translation is recorded and the status registry records accepted native fixture evidence; only the documented operand subset is covered. |
-| Converted subset; acceptance pending | 1005 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
+| Converted subset; acceptance pending | 1055 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
 | Decoded; translation evidence unrecorded | 5 | The decoder lists the form, but no translation evidence row is recorded. This is an evidence gap, not proof that lowering is absent. |
-| Not converted | 333 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
+| Not converted | 283 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
 
-**Decoder coverage: 1132/1465. Not yet decoded: 333.**
+**Decoder coverage: 1182/1465. Not yet decoded: 283.**
 
 No row means “all operand modes complete.” Sources, literals, modifiers, register widths, execution masks, graphics versus compute applicability, control-flow interactions and numerical behavior still require their own contracts and tests. This list covers the pinned inventory, not every future AMD instruction or every Xbox graphics method.
 
@@ -33,7 +33,7 @@ The partition below includes SOPP control flow and memory families alongside ari
 | S3.2 Control flow | 24 | 8 | 16 |
 | S3.3 Masks / comparisons | 419 | 419 | 0 |
 | S3.4 Wave / lane | 11 | 11 | 0 |
-| S3.5 Memory / interfaces | 509 | 214 | 295 |
+| S3.5 Memory / interfaces | 509 | 264 | 245 |
 | State / assignment pending | 22 | 0 | 22 |
 
 **480/480 arithmetic forms decoded is not 480 accepted or fully converted forms.** This distinction corrects the earlier shorthand used in progress updates.
@@ -48,7 +48,7 @@ The partition below includes SOPP control flow and memory families alongside ari
 | [GLOBAL](#global) | 57 | 0 | 48 | 0 | 9 |
 | [MIMG](#mimg) | 130 | 0 | 0 | 2 | 128 |
 | [MTBUF](#mtbuf) | 16 | 0 | 0 | 0 | 16 |
-| [MUBUF](#mubuf) | 75 | 6 | 0 | 0 | 69 |
+| [MUBUF](#mubuf) | 75 | 6 | 50 | 0 | 19 |
 | [SCRATCH](#scratch) | 22 | 0 | 22 | 0 | 0 |
 | [SMEM](#smem) | 14 | 0 | 0 | 0 | 14 |
 | [SOP1](#sop1) | 65 | 4 | 57 | 0 | 4 |
@@ -490,68 +490,68 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 
 | OP | Instruction | Conversion status | Recorded lowering | CPU evidence | GPU evidence |
 | ---: | --- | --- | --- | --- | --- |
-| 0 | `BUFFER_LOAD_FORMAT_X` | Not converted | — | — | — |
-| 1 | `BUFFER_LOAD_FORMAT_XY` | Not converted | — | — | — |
-| 2 | `BUFFER_LOAD_FORMAT_XYZ` | Not converted | — | — | — |
-| 3 | `BUFFER_LOAD_FORMAT_XYZW` | Not converted | — | — | — |
-| 4 | `BUFFER_STORE_FORMAT_X` | Not converted | — | — | — |
-| 5 | `BUFFER_STORE_FORMAT_XY` | Not converted | — | — | — |
-| 6 | `BUFFER_STORE_FORMAT_XYZ` | Not converted | — | — | — |
-| 7 | `BUFFER_STORE_FORMAT_XYZW` | Not converted | — | — | — |
+| 0 | `BUFFER_LOAD_FORMAT_X` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 1 | `BUFFER_LOAD_FORMAT_XY` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 2 | `BUFFER_LOAD_FORMAT_XYZ` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 3 | `BUFFER_LOAD_FORMAT_XYZW` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 4 | `BUFFER_STORE_FORMAT_X` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 5 | `BUFFER_STORE_FORMAT_XY` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 6 | `BUFFER_STORE_FORMAT_XYZ` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 7 | `BUFFER_STORE_FORMAT_XYZW` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 8 | `BUFFER_LOAD_UBYTE` | Converted subset; fixture accepted | MSL ubyte low-subword extension into uint; shared direct/comparison replay expression; explicit load wait | fixture verified | fixture verified |
 | 9 | `BUFFER_LOAD_SBYTE` | Converted subset; fixture accepted | MSL sbyte low-subword extension into uint; shared direct/comparison replay expression; explicit load wait | fixture verified | fixture verified |
 | 10 | `BUFFER_LOAD_USHORT` | Converted subset; fixture accepted | MSL ushort low-subword extension into uint; shared direct/comparison replay expression; explicit load wait | fixture verified | fixture verified |
 | 11 | `BUFFER_LOAD_SSHORT` | Converted subset; fixture accepted | MSL sshort low-subword extension into uint; shared direct/comparison replay expression; explicit load wait | fixture verified | fixture verified |
 | 12 | `BUFFER_LOAD_DWORD` | Converted subset; fixture accepted | MSL load | fixture verified | fixture verified |
-| 13 | `BUFFER_LOAD_DWORDX2` | Not converted | — | — | — |
-| 14 | `BUFFER_LOAD_DWORDX4` | Not converted | — | — | — |
-| 15 | `BUFFER_LOAD_DWORDX3` | Not converted | — | — | — |
-| 24 | `BUFFER_STORE_BYTE` | Not converted | — | — | — |
-| 25 | `BUFFER_STORE_BYTE_D16_HI` | Not converted | — | — | — |
-| 26 | `BUFFER_STORE_SHORT` | Not converted | — | — | — |
-| 27 | `BUFFER_STORE_SHORT_D16_HI` | Not converted | — | — | — |
+| 13 | `BUFFER_LOAD_DWORDX2` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 14 | `BUFFER_LOAD_DWORDX4` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 15 | `BUFFER_LOAD_DWORDX3` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 24 | `BUFFER_STORE_BYTE` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 25 | `BUFFER_STORE_BYTE_D16_HI` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 26 | `BUFFER_STORE_SHORT` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 27 | `BUFFER_STORE_SHORT_D16_HI` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 28 | `BUFFER_STORE_DWORD` | Converted subset; fixture accepted | MSL store | fixture verified | fixture verified |
-| 29 | `BUFFER_STORE_DWORDX2` | Not converted | — | — | — |
-| 30 | `BUFFER_STORE_DWORDX4` | Not converted | — | — | — |
-| 31 | `BUFFER_STORE_DWORDX3` | Not converted | — | — | — |
-| 32 | `BUFFER_LOAD_UBYTE_D16` | Not converted | — | — | — |
-| 33 | `BUFFER_LOAD_UBYTE_D16_HI` | Not converted | — | — | — |
-| 34 | `BUFFER_LOAD_SBYTE_D16` | Not converted | — | — | — |
-| 35 | `BUFFER_LOAD_SBYTE_D16_HI` | Not converted | — | — | — |
-| 36 | `BUFFER_LOAD_SHORT_D16` | Not converted | — | — | — |
-| 37 | `BUFFER_LOAD_SHORT_D16_HI` | Not converted | — | — | — |
+| 29 | `BUFFER_STORE_DWORDX2` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 30 | `BUFFER_STORE_DWORDX4` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 31 | `BUFFER_STORE_DWORDX3` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 32 | `BUFFER_LOAD_UBYTE_D16` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 33 | `BUFFER_LOAD_UBYTE_D16_HI` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 34 | `BUFFER_LOAD_SBYTE_D16` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 35 | `BUFFER_LOAD_SBYTE_D16_HI` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 36 | `BUFFER_LOAD_SHORT_D16` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 37 | `BUFFER_LOAD_SHORT_D16_HI` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 38 | `BUFFER_LOAD_FORMAT_D16_HI_X` | Not converted | — | — | — |
 | 39 | `BUFFER_STORE_FORMAT_D16_HI_X` | Not converted | — | — | — |
-| 48 | `BUFFER_ATOMIC_SWAP` | Not converted | — | — | — |
-| 49 | `BUFFER_ATOMIC_CMPSWAP` | Not converted | — | — | — |
-| 50 | `BUFFER_ATOMIC_ADD` | Not converted | — | — | — |
-| 51 | `BUFFER_ATOMIC_SUB` | Not converted | — | — | — |
+| 48 | `BUFFER_ATOMIC_SWAP` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 49 | `BUFFER_ATOMIC_CMPSWAP` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 50 | `BUFFER_ATOMIC_ADD` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 51 | `BUFFER_ATOMIC_SUB` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 52 | `BUFFER_ATOMIC_CSUB` | Not converted | — | — | — |
-| 53 | `BUFFER_ATOMIC_SMIN` | Not converted | — | — | — |
-| 54 | `BUFFER_ATOMIC_UMIN` | Not converted | — | — | — |
-| 55 | `BUFFER_ATOMIC_SMAX` | Not converted | — | — | — |
-| 56 | `BUFFER_ATOMIC_UMAX` | Not converted | — | — | — |
-| 57 | `BUFFER_ATOMIC_AND` | Not converted | — | — | — |
-| 58 | `BUFFER_ATOMIC_OR` | Not converted | — | — | — |
-| 59 | `BUFFER_ATOMIC_XOR` | Not converted | — | — | — |
-| 60 | `BUFFER_ATOMIC_INC` | Not converted | — | — | — |
-| 61 | `BUFFER_ATOMIC_DEC` | Not converted | — | — | — |
+| 53 | `BUFFER_ATOMIC_SMIN` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 54 | `BUFFER_ATOMIC_UMIN` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 55 | `BUFFER_ATOMIC_SMAX` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 56 | `BUFFER_ATOMIC_UMAX` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 57 | `BUFFER_ATOMIC_AND` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 58 | `BUFFER_ATOMIC_OR` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 59 | `BUFFER_ATOMIC_XOR` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 60 | `BUFFER_ATOMIC_INC` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 61 | `BUFFER_ATOMIC_DEC` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 62 | `BUFFER_ATOMIC_FCMPSWAP` | Not converted | — | — | — |
 | 63 | `BUFFER_ATOMIC_FMIN` | Not converted | — | — | — |
 | 64 | `BUFFER_ATOMIC_FMAX` | Not converted | — | — | — |
-| 80 | `BUFFER_ATOMIC_SWAP_X2` | Not converted | — | — | — |
-| 81 | `BUFFER_ATOMIC_CMPSWAP_X2` | Not converted | — | — | — |
-| 82 | `BUFFER_ATOMIC_ADD_X2` | Not converted | — | — | — |
-| 83 | `BUFFER_ATOMIC_SUB_X2` | Not converted | — | — | — |
-| 85 | `BUFFER_ATOMIC_SMIN_X2` | Not converted | — | — | — |
-| 86 | `BUFFER_ATOMIC_UMIN_X2` | Not converted | — | — | — |
-| 87 | `BUFFER_ATOMIC_SMAX_X2` | Not converted | — | — | — |
-| 88 | `BUFFER_ATOMIC_UMAX_X2` | Not converted | — | — | — |
-| 89 | `BUFFER_ATOMIC_AND_X2` | Not converted | — | — | — |
-| 90 | `BUFFER_ATOMIC_OR_X2` | Not converted | — | — | — |
-| 91 | `BUFFER_ATOMIC_XOR_X2` | Not converted | — | — | — |
-| 92 | `BUFFER_ATOMIC_INC_X2` | Not converted | — | — | — |
-| 93 | `BUFFER_ATOMIC_DEC_X2` | Not converted | — | — | — |
+| 80 | `BUFFER_ATOMIC_SWAP_X2` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 81 | `BUFFER_ATOMIC_CMPSWAP_X2` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 82 | `BUFFER_ATOMIC_ADD_X2` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 83 | `BUFFER_ATOMIC_SUB_X2` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 85 | `BUFFER_ATOMIC_SMIN_X2` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 86 | `BUFFER_ATOMIC_UMIN_X2` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 87 | `BUFFER_ATOMIC_SMAX_X2` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 88 | `BUFFER_ATOMIC_UMAX_X2` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 89 | `BUFFER_ATOMIC_AND_X2` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 90 | `BUFFER_ATOMIC_OR_X2` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 91 | `BUFFER_ATOMIC_XOR_X2` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 92 | `BUFFER_ATOMIC_INC_X2` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 93 | `BUFFER_ATOMIC_DEC_X2` | Converted subset; acceptance pending | MSL bounded buffer byte transfers and integer updates; fixed UINT32 formatted components, exclusive lane storage | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 94 | `BUFFER_ATOMIC_FCMPSWAP_X2` | Not converted | — | — | — |
 | 95 | `BUFFER_ATOMIC_FMIN_X2` | Not converted | — | — | — |
 | 96 | `BUFFER_ATOMIC_FMAX_X2` | Not converted | — | — | — |

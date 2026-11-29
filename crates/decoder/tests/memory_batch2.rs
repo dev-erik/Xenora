@@ -174,7 +174,7 @@ fn fixture_fifty_names_fields_and_metadata() {
             1
         );
     }
-    assert_eq!(xenora_decoder::SEMANTIC_FORMS.len(), 1132);
+    assert_eq!(xenora_decoder::SEMANTIC_FORMS.len(), 1182);
 }
 #[test]
 fn atomic_opcode_admission_and_exact_operands() {

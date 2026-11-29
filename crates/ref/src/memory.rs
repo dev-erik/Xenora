@@ -452,6 +452,24 @@ pub(super) fn execute(
     if !program.last().is_some_and(|i| i.op == Op::End) {
         return Err(error(code.len(), "memory program requires s_endpgm"));
     }
+    let buffer_program = program
+        .iter()
+        .any(|i| matches!(i.op, Op::BufferMemory { .. }));
+    if buffer_program
+        && program.iter().any(|i| {
+            matches!(
+                i.op,
+                Op::Memory { .. }
+                    | Op::AtomicMemory { .. }
+                    | Op::LocalMemory { .. }
+                    | Op::Load { .. }
+                    | Op::LoadNarrow { .. }
+                    | Op::Store { .. }
+            )
+        })
+    {
+        return Err(error(0, "buffer requires a dedicated OFFEN program"));
+    }
     let local_program = program
         .iter()
         .any(|i| matches!(i.op, Op::LocalMemory { .. }));
@@ -464,7 +482,8 @@ pub(super) fn execute(
     }
     for instruction in program {
         match instruction.op {
-            Op::Memory { .. }
+            Op::BufferMemory { .. }
+            | Op::Memory { .. }
             | Op::AtomicMemory { .. }
             | Op::LocalMemory { .. }
             | Op::WaitRead
@@ -515,6 +534,12 @@ pub(super) fn execute(
                         Source::Register(register) => read(register, &registers, &pending, offset)?,
                     };
                     registers[usize::from(dst)] = Some(value);
+                }
+                op @ Op::BufferMemory { .. } => {
+                    if pending.is_some() {
+                        return Err(error(offset, "buffer operation before prior completion"));
+                    }
+                    pending = Some(issue_buffer(op, &registers, &memory, offset)?);
                 }
                 op @ Op::LocalMemory { .. } => {
                     if pending.is_some() {
@@ -775,4 +800,220 @@ pub(super) fn execute(
         );
     }
     Ok(output)
+}
+
+// RDNA2 §8.1: OFFEN byte offsets, inline-zero SOFFSET, no indexed/swizzled
+// addressing. Encoding admission is separate from the fixed descriptor ABI.
+fn buffer_atomic(op: u8) -> bool {
+    matches!(op, 48..=51 | 53..=61 | 80..=83 | 85..=93)
+}
+fn buffer_layout(op: u8) -> Option<(usize, bool, bool, Option<u32>)> {
+    if op < 8 {
+        Some((usize::from(op % 4 + 1) * 4, op >= 4, false, None))
+    } else {
+        layout(op)
+    }
+}
+pub(super) fn decode_buffer(bytes: &[u8], offset: usize) -> Result<(Op, usize), ReferenceError> {
+    let raw = bytes
+        .get(..8)
+        .ok_or_else(|| error(offset, "truncated buffer instruction"))?;
+    let first = u32::from_le_bytes(raw[..4].try_into().unwrap());
+    let second = u32::from_le_bytes(raw[4..].try_into().unwrap());
+    let opcode = ((first >> 18) & 127) as u8;
+    let atomic = buffer_atomic(opcode);
+    let returning = first & (1 << 14) != 0;
+    if first >> 26 != 56
+        || first & 0x0203a000 != 0
+        || first & 0x1000 == 0
+        || second >> 24 != 128
+        || second & 0x00e00000 != 0
+        || (!atomic && returning)
+    {
+        return Err(error(offset, "noncanonical buffer fields"));
+    }
+    let words = if atomic {
+        (if opcode >= 80 { 2 } else { 1 }) * if matches!(opcode, 49 | 81) { 2 } else { 1 }
+    } else {
+        buffer_layout(opcode)
+            .ok_or_else(|| error(offset, "unsupported buffer opcode"))?
+            .0
+            .div_ceil(4)
+    };
+    let data = (second >> 8) as u8;
+    if usize::from(data) + words > 256 {
+        return Err(error(offset, "buffer data span exceeds v255"));
+    }
+    let resource = (((second >> 16) & 31) * 4) as u8;
+    if resource > 100 {
+        return Err(error(offset, "buffer descriptor exceeds normal SGPR span"));
+    }
+    Ok((
+        Op::BufferMemory {
+            opcode,
+            address: second as u8,
+            data,
+            resource,
+            offset: (first & 4095) as u16,
+            returning,
+        },
+        8,
+    ))
+}
+fn issue_buffer(
+    op: Op,
+    registers: &[Option<u32>; 256],
+    memory: &[u8],
+    offset: usize,
+) -> Result<Pending, ReferenceError> {
+    let Op::BufferMemory {
+        opcode,
+        address,
+        data,
+        resource,
+        offset: immediate,
+        returning,
+    } = op
+    else {
+        unreachable!()
+    };
+    if address != 2 || data < 3 || resource != if opcode < 8 { (opcode % 4) * 4 } else { 0 } {
+        return Err(error(
+            offset,
+            "buffer operands outside fixed descriptor ABI",
+        ));
+    }
+    let atomic = buffer_atomic(opcode);
+    let (size, store, signed, half) = if atomic {
+        (if opcode >= 80 { 8 } else { 4 }, false, false, None)
+    } else {
+        buffer_layout(opcode).unwrap()
+    };
+    let position = u64::from(registers[2].unwrap()) + u64::from(immediate);
+    if position + size as u64 > GLOBAL_BYTES as u64 || !position.is_multiple_of(size.min(4) as u64)
+    {
+        return Err(error(offset, "buffer complete span outside aligned window"));
+    }
+    let position = position as usize;
+    let transfer = if atomic {
+        let width = size;
+        let count = width / 4 * if matches!(opcode, 49 | 81) { 2 } else { 1 };
+        let operands: Vec<u32> = (0..count)
+            .map(|i| read(data + i as u8, registers, &None, offset))
+            .collect::<Result<_, _>>()?;
+        let mut raw = [0u8; 8];
+        raw[..width].copy_from_slice(&memory[position..position + width]);
+        let old = u64::from_le_bytes(raw);
+        let source = u64::from(operands[0])
+            | if width == 8 {
+                u64::from(operands[1]) << 32
+            } else {
+                0
+            };
+        // MUBUF compare/swap stores replacement first and comparison second.
+        // Capture the entire source span before the in-place return is pending.
+        let compare = if matches!(opcode, 49 | 81) {
+            u64::from(operands[width / 4])
+                | if width == 8 {
+                    u64::from(operands[3]) << 32
+                } else {
+                    0
+                }
+        } else {
+            0
+        };
+        let value = match opcode {
+            48 | 80 => source,
+            49 | 81 => {
+                if old == compare {
+                    source
+                } else {
+                    old
+                }
+            }
+            50 | 82 => old.wrapping_add(source),
+            51 | 83 => old.wrapping_sub(source),
+            53 => (old as u32 as i32).min(source as u32 as i32) as u32 as u64,
+            85 => (old as i64).min(source as i64) as u64,
+            54 | 86 => old.min(source),
+            55 => (old as u32 as i32).max(source as u32 as i32) as u32 as u64,
+            87 => (old as i64).max(source as i64) as u64,
+            56 | 88 => old.max(source),
+            57 | 89 => old & source,
+            58 | 90 => old | source,
+            59 | 91 => old ^ source,
+            60 | 92 => {
+                if old >= source {
+                    0
+                } else {
+                    old + 1
+                }
+            }
+            61 | 93 => {
+                if old == 0 || old > source {
+                    source
+                } else {
+                    old - 1
+                }
+            }
+            _ => unreachable!("validated integer atomic"),
+        };
+
+        Transfer::Atomic {
+            address: position,
+            bytes: value.to_le_bytes()[..width].to_vec(),
+            returned: returning.then(|| {
+                (
+                    usize::from(data),
+                    (0..width / 4).map(|i| (old >> (32 * i)) as u32).collect(),
+                )
+            }),
+        }
+    } else if store {
+        let mut bytes = Vec::with_capacity(size);
+        for i in 0..size.div_ceil(4) {
+            let value = read(data + i as u8, registers, &None, offset)?;
+            bytes.extend((if half == Some(1) { value >> 16 } else { value }).to_le_bytes());
+        }
+        bytes.truncate(size);
+        Transfer::Store {
+            address: position,
+            bytes,
+        }
+    } else {
+        let raw = &memory[position..position + size];
+        let values = if size >= 4 {
+            raw.as_chunks::<4>()
+                .0
+                .iter()
+                .map(|b| u32::from_le_bytes(*b))
+                .collect()
+        } else {
+            let value = match (size, signed) {
+                (1, true) => i32::from(raw[0] as i8) as u32,
+                (1, false) => u32::from(raw[0]),
+                (_, true) => i32::from(i16::from_le_bytes([raw[0], raw[1]])) as u32,
+                (_, false) => u32::from(u16::from_le_bytes([raw[0], raw[1]])),
+            };
+            let value = if let Some(half) = half {
+                let prior = read(data, registers, &None, offset)?;
+                let shift = 16 * half;
+                (prior & !(65535 << shift)) | ((value & 65535) << shift)
+            } else {
+                value
+            };
+            vec![value]
+        };
+        Transfer::Load {
+            register: usize::from(data),
+            values,
+        }
+    };
+    let vm = if atomic { returning } else { !store };
+    Ok(Pending {
+        transfer,
+        vm,
+        vs: !vm,
+        lgkm: false,
+    })
 }

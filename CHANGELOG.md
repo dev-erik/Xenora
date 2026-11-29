@@ -10,6 +10,11 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Added 50 bounded buffer-memory forms: formatted UINT32 component transfers,
+  multiword and D16 transfers, and 32/64-bit integer atomics. Fixed descriptors,
+  complete byte spans, captured operands and completion waits are enforced.
+  Existing indexed buffer programs retain their interface. S3.5 reaches
+  264/509 forms (245 remaining); independent acceptance remains pending.
 - Added 50 DS local-memory forms for 64-bit integer updates, compare/store,
   exchanges, paired transfers and D16 reads/writes. Both transfer addresses,
   full register spans and retained halves are checked; sources are captured

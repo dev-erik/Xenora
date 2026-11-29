@@ -1,7 +1,7 @@
 # Bounded shader byte memory
 
-The first four S3.5 batches add 200 desktop gfx1030 encoding forms: 22 GLOBAL
-transfers, 22 FLAT transfers, 22 SCRATCH transfers and 52 integer atomics, plus 82 local-memory forms. This is an executable synthetic compute
+The first five S3.5 batches add 250 desktop gfx1030 encoding forms: 22 GLOBAL
+transfers, 22 FLAT transfers, 22 SCRATCH transfers and 52 integer atomics, plus 82 local-memory forms and 50 additional buffer forms. This is an executable synthetic compute
 contract, not general guest addressing or Xbox compatibility. Independent
 semantic acceptance remains pending.
 
@@ -97,6 +97,48 @@ selection. Ordinary byte/halfword stores preserve neighboring bytes.
 This adds no shared LDS, workgroup barriers, general address-space composition
 or floating-point local atomics. The existing host frame and launch rules apply.
 
+## Fixed buffer descriptors
+
+The fifth batch adds 50 MUBUF forms: eight formatted transfers, sixteen further
+unformatted transfers and twenty-six integer atomics. The six existing buffer
+forms also accept this byte-offset contract without increasing the inventory.
+Their original indexed, one-word contract remains available separately.
+
+Buffer programs use the 24-word frame with 64 exclusive buffer bytes and 32
+preserved bytes. They cannot mix with the other memory contracts. Four implicit,
+immutable resource descriptors alias the same exclusive buffer:
+
+| SGPR range | Format | Channels |
+| --- | --- | --- |
+| s[0:3] | 32_UINT (20) | X |
+| s[4:7] | 32_32_UINT (62) | XY |
+| s[8:11] | 32_32_32_UINT (72) | XYZ |
+| s[12:15] | 32_32_32_32_UINT (75) | XYZW |
+
+Each descriptor has zero stride and NUM_RECORDS=64, measured in bytes because
+stride is zero. Swizzle and thread-ID addition are disabled; component selection
+is identity for the declared width and bounds checking is raw. Formatted
+instructions require the descriptor matching their component count. This
+implements complete unsigned 32-bit component transfers; it does not implement
+arbitrary format conversion or runtime descriptor updates. Unformatted and
+atomic operations require s[0:3]. No guest SGPR contents are imported.
+
+Only OFFEN is enabled, with v2 supplying a known byte offset and inline zero
+SOFFSET. The unsigned 12-bit instruction displacement is added without wrapping.
+The entire access must fit the 64-byte window and be naturally aligned up to
+four bytes. Out-of-bounds programs reject rather than emulate hardware zero
+loads or suppressed writes. IDXEN, LDS, TFE, cache flags and reserved bits reject;
+GLC is accepted only to select an atomic's old-value return. Data starts at v3
+or later and every source/result word must fit the register bank.
+
+Returning atomics capture all inputs before replacing VDATA with the old memory
+value. Compare-and-swap uses replacement then comparison, including four source
+words for its 64-bit form. Loads and returning atomics require VM completion;
+stores and nonreturning atomics require VSCNT completion. D16 reads preserve the
+other initialized half. Source capture, pending spans and exclusive-address
+limitations are the same as the earlier byte-memory contract. No cross-lane
+atomicity or graphics-stage integration is added.
+
 ## Host and guest contract
 
 Each logical lane consumes and produces **24 u32 words**. Words 0–15 are
@@ -149,7 +191,7 @@ separately from acceptance.
 Remaining work includes general addressing and
 resource descriptors, shared memory, atomics, images, barriers/cache visibility,
 graphics interfaces, composition with arithmetic/control flow and independent
-acceptance. These 200 forms do not close S3.5.
+acceptance. These 250 forms do not close S3.5.
 
 ## Public sources
 

@@ -60,6 +60,15 @@ pub enum Op {
         dst: Option<u8>,
         displacement: i16,
     },
+    /// Independent OFFEN fields for fixed, immutable buffer descriptors.
+    BufferMemory {
+        opcode: u8,
+        address: u8,
+        data: u8,
+        resource: u8,
+        offset: u16,
+        returning: bool,
+    },
     /// Independent DS fields for exclusive per-lane local storage.
     LocalMemory {
         opcode: u8,
@@ -873,7 +882,10 @@ pub fn execute_with_wave_config(
     if program.iter().any(|instruction| {
         matches!(
             instruction.op,
-            Op::Memory { .. } | Op::AtomicMemory { .. } | Op::LocalMemory { .. }
+            Op::Memory { .. }
+                | Op::AtomicMemory { .. }
+                | Op::LocalMemory { .. }
+                | Op::BufferMemory { .. }
         )
     }) {
         return memory::execute(&program, code, input, config);
@@ -1109,6 +1121,7 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
             .get(..4)
             .map(|b| u32::from_le_bytes(b.try_into().unwrap()));
         let (op, length) = match bytes {
+            _ if unary_word.is_some_and(|word| word >> 26 == 56 && word & 0x1000 != 0) => memory::decode_buffer(bytes, offset)?,
             _ if unary_word.is_some_and(|word| word >> 26 == 55) => memory::decode(bytes, offset)?,
             _ if unary_word.is_some_and(|word| word >> 26 == 54
                 && memory::is_local_opcode(((word >> 18) & 255) as u8)) => memory::decode_local(bytes, offset)?,
@@ -2816,7 +2829,10 @@ fn execute_wave(
         // Per-lane results of a vector ALU instruction, applied after all lanes read.
         let mut results: Vec<Option<(u8, u32)>> = vec![None; lanes];
         match op {
-            Op::Memory { .. } | Op::AtomicMemory { .. } | Op::LocalMemory { .. } => {
+            Op::Memory { .. }
+            | Op::AtomicMemory { .. }
+            | Op::LocalMemory { .. }
+            | Op::BufferMemory { .. } => {
                 return Err(error(offset, "memory operation requires frame interpreter"));
             }
             Op::ScalarRelative(kind, destination, source) => {

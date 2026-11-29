@@ -4,15 +4,15 @@
 <rect width="1040" height="1630" fill="#0d1117"/>
 <g font-family="system-ui,sans-serif" fill="#e6edf3">
 <text x="24" y="30" font-size="20">RDNA2 conversion checklist · 1,465 forms</text>
-<text x="24" y="55" font-size="14">1132 decoded · 333 not converted · operand subsets only</text>
+<text x="24" y="55" font-size="14">1182 decoded · 283 not converted · operand subsets only</text>
 <rect x="24" y="68" width="10" height="10" fill="#238636"/>
 <text x="42" y="78" font-size="12">Converted subset; fixture accepted: 122</text>
 <rect x="524" y="68" width="10" height="10" fill="#bf8700"/>
-<text x="542" y="78" font-size="12">Converted subset; acceptance pending: 1005</text>
+<text x="542" y="78" font-size="12">Converted subset; acceptance pending: 1055</text>
 <rect x="24" y="90" width="10" height="10" fill="#1f6feb"/>
 <text x="42" y="100" font-size="12">Decoded; translation evidence unrecorded: 5</text>
 <rect x="524" y="90" width="10" height="10" fill="#6e7681"/>
-<text x="542" y="100" font-size="12">Not converted: 333</text>
+<text x="542" y="100" font-size="12">Not converted: 283</text>
 <text x="24" y="135" font-size="17">S3 workstreams · all stages open</text>
 <text x="24" y="158" font-size="12">Provisional desktop inventory · decoded counts are not completion percentages</text>
 <text x="24" y="184" font-size="13">S3.1 Arithmetic</text>
@@ -24,7 +24,7 @@
 <text x="24" y="262" font-size="13">S3.4 Wave / lane</text>
 <text x="330" y="262" font-size="13">11/11 decoded · 0 not decoded</text>
 <text x="24" y="288" font-size="13">S3.5 Memory / interfaces</text>
-<text x="330" y="288" font-size="13">214/509 decoded · 295 not decoded</text>
+<text x="330" y="288" font-size="13">264/509 decoded · 245 not decoded</text>
 <text x="24" y="314" font-size="13">State / assignment pending</text>
 <text x="330" y="314" font-size="13">0/22 decoded · 22 not decoded</text>
 <text x="24" y="355" font-size="13">S3.6 Numerical correctness · cross-cutting · incomplete</text>
@@ -418,68 +418,68 @@
 <rect x="206" y="724" width="10" height="10" fill="#6e7681"><title>MTBUF TBUFFER_STORE_FORMAT_D16_XYZ OP 14: Not converted</title></rect>
 <rect x="219" y="724" width="10" height="10" fill="#6e7681"><title>MTBUF TBUFFER_STORE_FORMAT_D16_XYZW OP 15: Not converted</title></rect>
 <text x="24" y="762" font-size="13">MUBUF · 75</text>
-<rect x="24" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_LOAD_FORMAT_X OP 0: Not converted</title></rect>
-<rect x="37" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_LOAD_FORMAT_XY OP 1: Not converted</title></rect>
-<rect x="50" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_LOAD_FORMAT_XYZ OP 2: Not converted</title></rect>
-<rect x="63" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_LOAD_FORMAT_XYZW OP 3: Not converted</title></rect>
-<rect x="76" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_STORE_FORMAT_X OP 4: Not converted</title></rect>
-<rect x="89" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_STORE_FORMAT_XY OP 5: Not converted</title></rect>
-<rect x="102" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_STORE_FORMAT_XYZ OP 6: Not converted</title></rect>
-<rect x="115" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_STORE_FORMAT_XYZW OP 7: Not converted</title></rect>
+<rect x="24" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_LOAD_FORMAT_X OP 0: Converted subset; acceptance pending</title></rect>
+<rect x="37" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_LOAD_FORMAT_XY OP 1: Converted subset; acceptance pending</title></rect>
+<rect x="50" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_LOAD_FORMAT_XYZ OP 2: Converted subset; acceptance pending</title></rect>
+<rect x="63" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_LOAD_FORMAT_XYZW OP 3: Converted subset; acceptance pending</title></rect>
+<rect x="76" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_STORE_FORMAT_X OP 4: Converted subset; acceptance pending</title></rect>
+<rect x="89" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_STORE_FORMAT_XY OP 5: Converted subset; acceptance pending</title></rect>
+<rect x="102" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_STORE_FORMAT_XYZ OP 6: Converted subset; acceptance pending</title></rect>
+<rect x="115" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_STORE_FORMAT_XYZW OP 7: Converted subset; acceptance pending</title></rect>
 <rect x="128" y="772" width="10" height="10" fill="#238636"><title>MUBUF BUFFER_LOAD_UBYTE OP 8: Converted subset; fixture accepted</title></rect>
 <rect x="141" y="772" width="10" height="10" fill="#238636"><title>MUBUF BUFFER_LOAD_SBYTE OP 9: Converted subset; fixture accepted</title></rect>
 <rect x="154" y="772" width="10" height="10" fill="#238636"><title>MUBUF BUFFER_LOAD_USHORT OP 10: Converted subset; fixture accepted</title></rect>
 <rect x="167" y="772" width="10" height="10" fill="#238636"><title>MUBUF BUFFER_LOAD_SSHORT OP 11: Converted subset; fixture accepted</title></rect>
 <rect x="180" y="772" width="10" height="10" fill="#238636"><title>MUBUF BUFFER_LOAD_DWORD OP 12: Converted subset; fixture accepted</title></rect>
-<rect x="193" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_LOAD_DWORDX2 OP 13: Not converted</title></rect>
-<rect x="206" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_LOAD_DWORDX4 OP 14: Not converted</title></rect>
-<rect x="219" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_LOAD_DWORDX3 OP 15: Not converted</title></rect>
-<rect x="232" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_STORE_BYTE OP 24: Not converted</title></rect>
-<rect x="245" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_STORE_BYTE_D16_HI OP 25: Not converted</title></rect>
-<rect x="258" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_STORE_SHORT OP 26: Not converted</title></rect>
-<rect x="271" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_STORE_SHORT_D16_HI OP 27: Not converted</title></rect>
+<rect x="193" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_LOAD_DWORDX2 OP 13: Converted subset; acceptance pending</title></rect>
+<rect x="206" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_LOAD_DWORDX4 OP 14: Converted subset; acceptance pending</title></rect>
+<rect x="219" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_LOAD_DWORDX3 OP 15: Converted subset; acceptance pending</title></rect>
+<rect x="232" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_STORE_BYTE OP 24: Converted subset; acceptance pending</title></rect>
+<rect x="245" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_STORE_BYTE_D16_HI OP 25: Converted subset; acceptance pending</title></rect>
+<rect x="258" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_STORE_SHORT OP 26: Converted subset; acceptance pending</title></rect>
+<rect x="271" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_STORE_SHORT_D16_HI OP 27: Converted subset; acceptance pending</title></rect>
 <rect x="284" y="772" width="10" height="10" fill="#238636"><title>MUBUF BUFFER_STORE_DWORD OP 28: Converted subset; fixture accepted</title></rect>
-<rect x="297" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_STORE_DWORDX2 OP 29: Not converted</title></rect>
-<rect x="310" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_STORE_DWORDX4 OP 30: Not converted</title></rect>
-<rect x="323" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_STORE_DWORDX3 OP 31: Not converted</title></rect>
-<rect x="336" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_LOAD_UBYTE_D16 OP 32: Not converted</title></rect>
-<rect x="349" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_LOAD_UBYTE_D16_HI OP 33: Not converted</title></rect>
-<rect x="362" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_LOAD_SBYTE_D16 OP 34: Not converted</title></rect>
-<rect x="375" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_LOAD_SBYTE_D16_HI OP 35: Not converted</title></rect>
-<rect x="388" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_LOAD_SHORT_D16 OP 36: Not converted</title></rect>
-<rect x="401" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_LOAD_SHORT_D16_HI OP 37: Not converted</title></rect>
+<rect x="297" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_STORE_DWORDX2 OP 29: Converted subset; acceptance pending</title></rect>
+<rect x="310" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_STORE_DWORDX4 OP 30: Converted subset; acceptance pending</title></rect>
+<rect x="323" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_STORE_DWORDX3 OP 31: Converted subset; acceptance pending</title></rect>
+<rect x="336" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_LOAD_UBYTE_D16 OP 32: Converted subset; acceptance pending</title></rect>
+<rect x="349" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_LOAD_UBYTE_D16_HI OP 33: Converted subset; acceptance pending</title></rect>
+<rect x="362" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_LOAD_SBYTE_D16 OP 34: Converted subset; acceptance pending</title></rect>
+<rect x="375" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_LOAD_SBYTE_D16_HI OP 35: Converted subset; acceptance pending</title></rect>
+<rect x="388" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_LOAD_SHORT_D16 OP 36: Converted subset; acceptance pending</title></rect>
+<rect x="401" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_LOAD_SHORT_D16_HI OP 37: Converted subset; acceptance pending</title></rect>
 <rect x="414" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_LOAD_FORMAT_D16_HI_X OP 38: Not converted</title></rect>
 <rect x="427" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_STORE_FORMAT_D16_HI_X OP 39: Not converted</title></rect>
-<rect x="440" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_SWAP OP 48: Not converted</title></rect>
-<rect x="453" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_CMPSWAP OP 49: Not converted</title></rect>
-<rect x="466" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_ADD OP 50: Not converted</title></rect>
-<rect x="479" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_SUB OP 51: Not converted</title></rect>
+<rect x="440" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_SWAP OP 48: Converted subset; acceptance pending</title></rect>
+<rect x="453" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_CMPSWAP OP 49: Converted subset; acceptance pending</title></rect>
+<rect x="466" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_ADD OP 50: Converted subset; acceptance pending</title></rect>
+<rect x="479" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_SUB OP 51: Converted subset; acceptance pending</title></rect>
 <rect x="492" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_CSUB OP 52: Not converted</title></rect>
-<rect x="505" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_SMIN OP 53: Not converted</title></rect>
-<rect x="518" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_UMIN OP 54: Not converted</title></rect>
-<rect x="531" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_SMAX OP 55: Not converted</title></rect>
-<rect x="544" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_UMAX OP 56: Not converted</title></rect>
-<rect x="557" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_AND OP 57: Not converted</title></rect>
-<rect x="570" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_OR OP 58: Not converted</title></rect>
-<rect x="583" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_XOR OP 59: Not converted</title></rect>
-<rect x="596" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_INC OP 60: Not converted</title></rect>
-<rect x="609" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_DEC OP 61: Not converted</title></rect>
+<rect x="505" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_SMIN OP 53: Converted subset; acceptance pending</title></rect>
+<rect x="518" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_UMIN OP 54: Converted subset; acceptance pending</title></rect>
+<rect x="531" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_SMAX OP 55: Converted subset; acceptance pending</title></rect>
+<rect x="544" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_UMAX OP 56: Converted subset; acceptance pending</title></rect>
+<rect x="557" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_AND OP 57: Converted subset; acceptance pending</title></rect>
+<rect x="570" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_OR OP 58: Converted subset; acceptance pending</title></rect>
+<rect x="583" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_XOR OP 59: Converted subset; acceptance pending</title></rect>
+<rect x="596" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_INC OP 60: Converted subset; acceptance pending</title></rect>
+<rect x="609" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_DEC OP 61: Converted subset; acceptance pending</title></rect>
 <rect x="622" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_FCMPSWAP OP 62: Not converted</title></rect>
 <rect x="635" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_FMIN OP 63: Not converted</title></rect>
 <rect x="648" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_FMAX OP 64: Not converted</title></rect>
-<rect x="661" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_SWAP_X2 OP 80: Not converted</title></rect>
-<rect x="674" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_CMPSWAP_X2 OP 81: Not converted</title></rect>
-<rect x="687" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_ADD_X2 OP 82: Not converted</title></rect>
-<rect x="700" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_SUB_X2 OP 83: Not converted</title></rect>
-<rect x="713" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_SMIN_X2 OP 85: Not converted</title></rect>
-<rect x="726" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_UMIN_X2 OP 86: Not converted</title></rect>
-<rect x="739" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_SMAX_X2 OP 87: Not converted</title></rect>
-<rect x="752" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_UMAX_X2 OP 88: Not converted</title></rect>
-<rect x="765" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_AND_X2 OP 89: Not converted</title></rect>
-<rect x="778" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_OR_X2 OP 90: Not converted</title></rect>
-<rect x="791" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_XOR_X2 OP 91: Not converted</title></rect>
-<rect x="804" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_INC_X2 OP 92: Not converted</title></rect>
-<rect x="817" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_DEC_X2 OP 93: Not converted</title></rect>
+<rect x="661" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_SWAP_X2 OP 80: Converted subset; acceptance pending</title></rect>
+<rect x="674" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_CMPSWAP_X2 OP 81: Converted subset; acceptance pending</title></rect>
+<rect x="687" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_ADD_X2 OP 82: Converted subset; acceptance pending</title></rect>
+<rect x="700" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_SUB_X2 OP 83: Converted subset; acceptance pending</title></rect>
+<rect x="713" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_SMIN_X2 OP 85: Converted subset; acceptance pending</title></rect>
+<rect x="726" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_UMIN_X2 OP 86: Converted subset; acceptance pending</title></rect>
+<rect x="739" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_SMAX_X2 OP 87: Converted subset; acceptance pending</title></rect>
+<rect x="752" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_UMAX_X2 OP 88: Converted subset; acceptance pending</title></rect>
+<rect x="765" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_AND_X2 OP 89: Converted subset; acceptance pending</title></rect>
+<rect x="778" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_OR_X2 OP 90: Converted subset; acceptance pending</title></rect>
+<rect x="791" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_XOR_X2 OP 91: Converted subset; acceptance pending</title></rect>
+<rect x="804" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_INC_X2 OP 92: Converted subset; acceptance pending</title></rect>
+<rect x="817" y="772" width="10" height="10" fill="#bf8700"><title>MUBUF BUFFER_ATOMIC_DEC_X2 OP 93: Converted subset; acceptance pending</title></rect>
 <rect x="830" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_FCMPSWAP_X2 OP 94: Not converted</title></rect>
 <rect x="843" y="772" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_FMIN_X2 OP 95: Not converted</title></rect>
 <rect x="24" y="785" width="10" height="10" fill="#6e7681"><title>MUBUF BUFFER_ATOMIC_FMAX_X2 OP 96: Not converted</title></rect>

@@ -3,10 +3,10 @@
 use std::fmt;
 
 pub use xenora_isa::{
-    Architecture, AtomicMemoryOp, BufferLoadKind, CompareRelation, ExportTarget, Instruction,
-    InterpolationPhase, LocalMemoryOp, MemoryOp, MemorySpace, PackedBinaryOp, ScalarAluOp,
-    ScalarCompareOp, ScalarMaskOp, ScalarSource, ScalarUnaryOp, TypedVectorCompareOp, VectorAluOp,
-    VectorBinaryOp, VectorBitBinaryOp, VectorClampOp, VectorCompareOp, VectorMadSadOp,
+    Architecture, AtomicMemoryOp, BufferLoadKind, BufferMemoryOp, CompareRelation, ExportTarget,
+    Instruction, InterpolationPhase, LocalMemoryOp, MemoryOp, MemorySpace, PackedBinaryOp,
+    ScalarAluOp, ScalarCompareOp, ScalarMaskOp, ScalarSource, ScalarUnaryOp, TypedVectorCompareOp,
+    VectorAluOp, VectorBinaryOp, VectorBitBinaryOp, VectorClampOp, VectorCompareOp, VectorMadSadOp,
     VectorMaskOp, VectorProductOp, VectorSource, VectorTernaryOp, VectorUnaryOp, wide_input_pair,
     wide_output_pair,
 };
@@ -48,7 +48,57 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 1056] = [
+static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 1106] = [
+    ("BUFFER_LOAD_FORMAT_X", EncodingFamily::Mubuf),
+    ("BUFFER_LOAD_FORMAT_XY", EncodingFamily::Mubuf),
+    ("BUFFER_LOAD_FORMAT_XYZ", EncodingFamily::Mubuf),
+    ("BUFFER_LOAD_FORMAT_XYZW", EncodingFamily::Mubuf),
+    ("BUFFER_STORE_FORMAT_X", EncodingFamily::Mubuf),
+    ("BUFFER_STORE_FORMAT_XY", EncodingFamily::Mubuf),
+    ("BUFFER_STORE_FORMAT_XYZ", EncodingFamily::Mubuf),
+    ("BUFFER_STORE_FORMAT_XYZW", EncodingFamily::Mubuf),
+    ("BUFFER_LOAD_DWORDX2", EncodingFamily::Mubuf),
+    ("BUFFER_LOAD_DWORDX4", EncodingFamily::Mubuf),
+    ("BUFFER_LOAD_DWORDX3", EncodingFamily::Mubuf),
+    ("BUFFER_STORE_BYTE", EncodingFamily::Mubuf),
+    ("BUFFER_STORE_BYTE_D16_HI", EncodingFamily::Mubuf),
+    ("BUFFER_STORE_SHORT", EncodingFamily::Mubuf),
+    ("BUFFER_STORE_SHORT_D16_HI", EncodingFamily::Mubuf),
+    ("BUFFER_STORE_DWORDX2", EncodingFamily::Mubuf),
+    ("BUFFER_STORE_DWORDX4", EncodingFamily::Mubuf),
+    ("BUFFER_STORE_DWORDX3", EncodingFamily::Mubuf),
+    ("BUFFER_LOAD_UBYTE_D16", EncodingFamily::Mubuf),
+    ("BUFFER_LOAD_UBYTE_D16_HI", EncodingFamily::Mubuf),
+    ("BUFFER_LOAD_SBYTE_D16", EncodingFamily::Mubuf),
+    ("BUFFER_LOAD_SBYTE_D16_HI", EncodingFamily::Mubuf),
+    ("BUFFER_LOAD_SHORT_D16", EncodingFamily::Mubuf),
+    ("BUFFER_LOAD_SHORT_D16_HI", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_SWAP", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_CMPSWAP", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_ADD", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_SUB", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_SMIN", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_UMIN", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_SMAX", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_UMAX", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_AND", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_OR", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_XOR", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_INC", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_DEC", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_SWAP_X2", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_CMPSWAP_X2", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_ADD_X2", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_SUB_X2", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_SMIN_X2", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_UMIN_X2", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_SMAX_X2", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_UMAX_X2", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_AND_X2", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_OR_X2", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_XOR_X2", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_INC_X2", EncodingFamily::Mubuf),
+    ("BUFFER_ATOMIC_DEC_X2", EncodingFamily::Mubuf),
     ("DS_WRITE2_B32", EncodingFamily::Ds),
     ("DS_CMPST_B32", EncodingFamily::Ds),
     ("DS_WRITE_B8", EncodingFamily::Ds),
@@ -2444,6 +2494,44 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
                 dst,
                 src: source as u8,
                 lane: lane as u8,
+            },
+            8,
+        ));
+    }
+    // OFFEN selects the separate bounded buffer-frame contract. Leave the
+    // exact six legacy IDXEN forms below unchanged, including zero offsets.
+    if first >> 26 == 0b111000 && first & 0x3000 == 0x1000 {
+        let second = word(bytes, 8)?;
+        let opcode = ((first >> 18) & 255) as u8;
+        let op = BufferMemoryOp::from_opcode(opcode)
+            .ok_or_else(|| unsupported("buffer memory", "opcode outside bounded OFFEN forms"))?;
+        let returning = first & (1 << 14) != 0;
+        if first & 0x0003_8000 != 0
+            || second & 0xffe0_0000 != 0x8000_0000
+            || (returning && !op.is_atomic())
+        {
+            return Err(unsupported(
+                op.mnemonic(),
+                "requires OFFEN only, inline-zero SOFFSET and atomic-only GLC",
+            ));
+        }
+        let address = second as u8;
+        let data = (second >> 8) as u8;
+        let resource = ((second >> 16) & 31) as u8 * 4;
+        if resource > 100 || u16::from(data) + u16::from(op.data_words()) > 256 {
+            return Err(unsupported(
+                op.mnemonic(),
+                "buffer register span exceeds normal registers",
+            ));
+        }
+        return Ok((
+            Instruction::BufferMemory {
+                op,
+                address,
+                data,
+                resource,
+                offset: (first & 4095) as u16,
+                returning,
             },
             8,
         ));

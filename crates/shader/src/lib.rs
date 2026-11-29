@@ -1894,6 +1894,7 @@ pub fn compile_with_wave_config(
             Instruction::Memory { .. }
                 | Instruction::AtomicMemory { .. }
                 | Instruction::LocalMemory { .. }
+                | Instruction::BufferMemory { .. }
         )
     }) {
         return memory::compile(&decoded, bytes, config);

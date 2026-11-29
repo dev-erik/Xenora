@@ -2164,3 +2164,11 @@ and both addresses are validated; pending state covers every result word.
 D16 reads require initialized retained halves. Equal paired offsets reject;
 other exclusive-slice and synchronization restrictions remain. See the
 [wide and paired contract](shader-memory.md#wide-paired-and-d16-local-memory).
+
+### Fixed buffer-memory frames
+
+MUBUF byte-offset programs use the 24-word frame, four immutable matching UINT32
+resource descriptors and complete-span validation. Formatted widths select their
+matching descriptor; raw transfers and integer atomics use s[0:3]. Buffer and
+other memory contracts cannot mix. The previous indexed word interface is
+preserved. See [fixed buffer descriptors](shader-memory.md#fixed-buffer-descriptors).

@@ -390,3 +390,130 @@ impl LocalMemoryOp {
         }
     }
 }
+
+/// Validated identity for 56 bounded OFFEN MUBUF forms. Descriptor and frame
+/// admission belong to callers; the six legacy IDXEN forms remain separate.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BufferMemoryOp {
+    opcode: u8,
+}
+impl BufferMemoryOp {
+    pub const fn from_opcode(opcode: u8) -> Option<Self> {
+        if matches!(opcode, 0..=15 | 24..=37 | 48..=51 | 53..=61 | 80..=83 | 85..=93) {
+            Some(Self { opcode })
+        } else {
+            None
+        }
+    }
+    pub const fn opcode(self) -> u8 {
+        self.opcode
+    }
+    pub const fn is_formatted(self) -> bool {
+        self.opcode < 8
+    }
+    pub const fn is_atomic(self) -> bool {
+        self.opcode >= 48
+    }
+    pub const fn is_store(self) -> bool {
+        matches!(self.opcode, 4..=7 | 24..=31)
+    }
+    pub const fn is_load(self) -> bool {
+        !self.is_store() && !self.is_atomic()
+    }
+    /// Transfer/result words. Formatted widths assume the matched UINT32 descriptor.
+    pub const fn words(self) -> u8 {
+        match self.opcode {
+            0..=7 => self.opcode % 4 + 1,
+            13 | 29 | 80..=93 => 2,
+            14 | 30 => 4,
+            15 | 31 => 3,
+            _ => 1,
+        }
+    }
+    /// Complete encoded VDATA span, including both compare-and-swap inputs.
+    pub const fn data_words(self) -> u8 {
+        if matches!(self.opcode, 49 | 81) {
+            self.words() * 2
+        } else {
+            self.words()
+        }
+    }
+    /// Access size for raw forms or matched-width UINT32 formatted descriptors.
+    pub const fn bytes(self) -> u8 {
+        match self.opcode {
+            8 | 9 | 24 | 25 | 32..=35 => 1,
+            10 | 11 | 26 | 27 | 36 | 37 => 2,
+            _ => self.words() * 4,
+        }
+    }
+    pub const fn is_d16(self) -> bool {
+        matches!(self.opcode, 25 | 27 | 32..=37)
+    }
+    pub const fn high_half(self) -> bool {
+        matches!(self.opcode, 25 | 27 | 33 | 35 | 37)
+    }
+    pub const fn signed(self) -> bool {
+        matches!(self.opcode, 9 | 11 | 34 | 35)
+    }
+    pub const fn mnemonic(self) -> &'static str {
+        match self.opcode {
+            0 => "buffer_load_format_x",
+            1 => "buffer_load_format_xy",
+            2 => "buffer_load_format_xyz",
+            3 => "buffer_load_format_xyzw",
+            4 => "buffer_store_format_x",
+            5 => "buffer_store_format_xy",
+            6 => "buffer_store_format_xyz",
+            7 => "buffer_store_format_xyzw",
+            8 => "buffer_load_ubyte",
+            9 => "buffer_load_sbyte",
+            10 => "buffer_load_ushort",
+            11 => "buffer_load_sshort",
+            12 => "buffer_load_dword",
+            13 => "buffer_load_dwordx2",
+            14 => "buffer_load_dwordx4",
+            15 => "buffer_load_dwordx3",
+            24 => "buffer_store_byte",
+            25 => "buffer_store_byte_d16_hi",
+            26 => "buffer_store_short",
+            27 => "buffer_store_short_d16_hi",
+            28 => "buffer_store_dword",
+            29 => "buffer_store_dwordx2",
+            30 => "buffer_store_dwordx4",
+            31 => "buffer_store_dwordx3",
+            32 => "buffer_load_ubyte_d16",
+            33 => "buffer_load_ubyte_d16_hi",
+            34 => "buffer_load_sbyte_d16",
+            35 => "buffer_load_sbyte_d16_hi",
+            36 => "buffer_load_short_d16",
+            37 => "buffer_load_short_d16_hi",
+            48 => "buffer_atomic_swap",
+            49 => "buffer_atomic_cmpswap",
+            50 => "buffer_atomic_add",
+            51 => "buffer_atomic_sub",
+            53 => "buffer_atomic_smin",
+            54 => "buffer_atomic_umin",
+            55 => "buffer_atomic_smax",
+            56 => "buffer_atomic_umax",
+            57 => "buffer_atomic_and",
+            58 => "buffer_atomic_or",
+            59 => "buffer_atomic_xor",
+            60 => "buffer_atomic_inc",
+            61 => "buffer_atomic_dec",
+            80 => "buffer_atomic_swap_x2",
+            81 => "buffer_atomic_cmpswap_x2",
+            82 => "buffer_atomic_add_x2",
+            83 => "buffer_atomic_sub_x2",
+            85 => "buffer_atomic_smin_x2",
+            86 => "buffer_atomic_umin_x2",
+            87 => "buffer_atomic_smax_x2",
+            88 => "buffer_atomic_umax_x2",
+            89 => "buffer_atomic_and_x2",
+            90 => "buffer_atomic_or_x2",
+            91 => "buffer_atomic_xor_x2",
+            92 => "buffer_atomic_inc_x2",
+            93 => "buffer_atomic_dec_x2",
+            _ => unreachable!(),
+        }
+    }
+}

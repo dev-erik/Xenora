@@ -3384,3 +3384,52 @@ Reproduce with `./scripts/validate-memory.sh`. Logs are under ignored
 `artifacts/memory-zeWTOu/` and `artifacts/s35-memory4-*.log`. Cross-component
 source reviews found no outstanding issue; formal semantic acceptance remains
 pending. These are synthetic gfx1030 results, not Xbox hardware validation.
+
+
+## Stage 3.5 fifth fifty buffer-memory forms
+
+On the local native Apple M4 Max, this batch adds 50 gfx1030 MUBUF identities:
+eight matching UINT32 formatted transfers, sixteen further raw transfers and
+twenty-six integer atomics. S3.5 is **264/509** (245 remaining); overall inventory
+coverage is **1182/1465** (283 remaining). The existing six indexed forms also
+accept the bounded OFFEN interface without adding inventory counts.
+
+The [fixed buffer contract](../shader-memory.md#fixed-buffer-descriptors) uses
+four immutable, width-matched descriptors, known byte offsets and exclusive
+64-byte lane windows. It retains the old indexed word interface separately.
+General descriptors, other formats, shared contention and graphics integration
+remain outside this contract.
+
+Validation completed:
+
+- **2,068** exact LLVM encoding comparisons: 1,034 per wave mode, covering
+  new and legacy OFFEN forms, register boundaries, resources, offsets and GLC.
+- Four decoder CPU tests, six independent reference tests and four compiler
+  tests pass. **438 matrix + 50 interaction cases** run for each launch shape;
+  all **2,591** invalid programs reject. Graphics rejects every new form even
+  when skipped by a branch. The legacy indexed interface still executes.
+- **1,953** new native Metal dispatches pass: 1,952 matrix/interaction programs
+  across 1, 13, 32 and 64 logical lanes, plus a fixed formatted-transfer answer.
+  Metal API and shader validation are enabled. Coverage includes complete
+  register/address spans, retained halves, signed/unsigned atomic boundaries,
+  in-place compare/swap returns, descriptor aliasing and overlapping transfers.
+- The first native matrix exposed incorrect narrow-load boundary expectations:
+  byte offset 63 selects 0x80 and halfword offset 62 selects 0x80ff in the
+  repeated 0x80ff7f81 input pattern. Independent literals were corrected and
+  signed/retained-half and bit-pattern cases expanded; production lowering
+  did not change for this finding.
+- Three deliberate faults fail native assertions: ignoring the byte-offset
+  register, returning the atomic source instead of the old value, and losing
+  the retained D16 half. Compiler source is restored byte-for-byte afterward.
+- Full workspace: **2,091 passed, zero failed, 277 ignored**. Strict all-target,
+  all-feature Clippy, formatting, claims and dependency-direction audits pass.
+  Ignored tests are not GPU evidence.
+
+The final `scripts/validate-memory.sh` run passes all five batches: **10,472**
+native dispatches, CPU/reference and LLVM checks, fixture assembly, and generated
+status/checklist validation. The test executable is native ARM64.
+
+Reproduce with `./scripts/validate-memory.sh`. Logs are under ignored
+`artifacts/memory-0Zc5Fd/` and `artifacts/s35-memory5-*.log`. Cross-component
+source reviews found no outstanding functional issue; formal semantic acceptance
+remains pending. These are synthetic gfx1030 results, not Xbox hardware validation.

@@ -33,6 +33,27 @@ pub(super) fn compile(
             reason: "local and global/scratch frame contracts cannot be mixed",
         });
     }
+    let buffer_mode = decoded
+        .iter()
+        .any(|i| matches!(i.instruction, Instruction::BufferMemory { .. }));
+    if buffer_mode
+        && let Some(i) = decoded.iter().find(|i| {
+            matches!(
+                i.instruction,
+                Instruction::Memory { .. }
+                    | Instruction::AtomicMemory { .. }
+                    | Instruction::LocalMemory { .. }
+                    | Instruction::BufferLoadDword { .. }
+                    | Instruction::BufferLoadNarrow { .. }
+                    | Instruction::BufferStoreDword { .. }
+            )
+        })
+    {
+        return Err(CompileError::Verify {
+            offset: i.offset,
+            reason: "buffer frames cannot mix other memory contracts",
+        });
+    }
     let mut ready = [false; 256];
     let mut known = [None; 256];
     ready[2] = true;
@@ -47,6 +68,11 @@ pub(super) fn compile(
     if local_mode {
         ir = String::from(
             "memory frame: 64 exclusive local bytes + 32 preserved bytes per logical lane\n",
+        );
+    }
+    if buffer_mode {
+        ir = String::from(
+            "memory frame: 64 exclusive buffer bytes + 32 preserved bytes per logical lane; fixed UINT descriptors\n",
         );
     }
     for line in decoded {
@@ -67,7 +93,58 @@ pub(super) fn compile(
             }
         };
         let mut statement = String::new();
-        match line.instruction {
+        // Resolve the bounded descriptor/address contract before using the common
+        // byte-transfer emitter. Formatted operations admit matching UINT32 channels
+        // only; their conversion is bit-preserving. Preserve original disassembly.
+        let instruction = if let Instruction::BufferMemory {
+            op,
+            address,
+            data,
+            resource,
+            offset,
+            returning,
+        } = line.instruction
+        {
+            let opcode = op.opcode();
+            let expected_resource = if opcode < 8 { (opcode % 4) * 4 } else { 0 };
+            if resource != expected_resource || address != 2 {
+                return Err(error(
+                    "buffer requires fixed matching UINT descriptor and v2 offset",
+                ));
+            }
+            let position =
+                u64::from(known[2].ok_or_else(|| error("buffer offset must be a known constant"))?)
+                    + u64::from(offset);
+            if position >= 64 {
+                return Err(error("buffer offset exceeds the exclusive lane window"));
+            }
+            if opcode >= 48 {
+                Instruction::AtomicMemory {
+                    op: xenora_decoder::AtomicMemoryOp::from_opcode(MemorySpace::Global, opcode)
+                        .ok_or_else(|| error("unsupported buffer atomic"))?,
+                    address: 0,
+                    data,
+                    dst: returning.then_some(data),
+                    offset: position as i16,
+                }
+            } else {
+                let mapped = match opcode {
+                    0..=3 => [12, 13, 15, 14][usize::from(opcode)],
+                    4..=7 => [28, 29, 31, 30][usize::from(opcode - 4)],
+                    _ => opcode,
+                };
+                Instruction::Memory {
+                    op: xenora_decoder::MemoryOp::from_opcode(MemorySpace::Global, mapped)
+                        .ok_or_else(|| error("unsupported buffer transfer"))?,
+                    address: 0,
+                    data,
+                    offset: position as i16,
+                }
+            }
+        } else {
+            line.instruction
+        };
+        match instruction {
             Instruction::MoveB32 { dst, src } => {
                 let raw =
                     u32::from_le_bytes(code[line.offset..line.offset + 4].try_into().unwrap());

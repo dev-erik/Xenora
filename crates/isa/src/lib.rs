@@ -12,7 +12,7 @@ use std::fmt;
 mod memory;
 pub mod meta;
 pub mod primitive;
-pub use memory::{AtomicMemoryOp, LocalMemoryOp, MemoryOp, MemorySpace};
+pub use memory::{AtomicMemoryOp, BufferMemoryOp, LocalMemoryOp, MemoryOp, MemorySpace};
 mod scalar_mask;
 pub use scalar_mask::ScalarMaskOp;
 mod rdna2;
@@ -1408,6 +1408,16 @@ pub enum Instruction {
         data: u8,
         offset: i16,
     },
+    /// OFFEN-only MUBUF. `resource` is the four-aligned SGPR start; `offset`
+    /// is unsigned 12-bit. Atomic GLC returns the old value into VDATA itself.
+    BufferMemory {
+        op: BufferMemoryOp,
+        address: u8,
+        data: u8,
+        resource: u8,
+        offset: u16,
+        returning: bool,
+    },
     /// Indexed 32-bit buffer read into a VGPR.
     BufferLoadDword {
         data: u8,
@@ -1771,6 +1781,7 @@ impl Instruction {
             Self::WriteLaneB32 { .. } => "v_writelane_b32",
             Self::ReadFirstLaneB32 { .. } => "v_readfirstlane_b32",
             Self::ReadLaneB32 { .. } => "v_readlane_b32",
+            Self::BufferMemory { op, .. } => op.mnemonic(),
             Self::LocalMemory { op, .. } => op.mnemonic(),
             Self::AtomicMemory { op, .. } => op.mnemonic(),
             Self::Memory { op, .. } => op.mnemonic(),
@@ -1930,6 +1941,36 @@ impl fmt::Display for Instruction {
             Self::WriteLaneB32 { dst, src, lane } => write!(formatter, " v{dst}, {src}, s{lane}"),
             Self::ReadFirstLaneB32 { dst, src } => write!(formatter, " s{dst}, v{src}"),
             Self::ReadLaneB32 { dst, src, lane } => write!(formatter, " s{dst}, v{src}, s{lane}"),
+            Self::BufferMemory {
+                op,
+                address,
+                data,
+                resource,
+                offset,
+                returning,
+            } => {
+                if op.data_words() == 1 {
+                    write!(formatter, " v{data}")?;
+                } else {
+                    write!(
+                        formatter,
+                        " v[{data}:{}]",
+                        u16::from(data) + u16::from(op.data_words()) - 1
+                    )?;
+                }
+                write!(
+                    formatter,
+                    ", v{address}, s[{resource}:{}], 0 offen",
+                    u16::from(resource) + 3
+                )?;
+                if offset != 0 {
+                    write!(formatter, " offset:{offset}")?;
+                }
+                if returning {
+                    write!(formatter, " glc")?;
+                }
+                Ok(())
+            }
             Self::LocalMemory {
                 op,
                 address,
