@@ -3156,3 +3156,61 @@ mask forms, retaining explicit reserved-source rejection cases for each.
 The final workspace regression passed 2005 tests with zero failures and
 271 ignored tests; ignored tests are not native verification. Strict workspace
 all-target/all-feature Clippy, formatting, claims and dependency audits passed.
+
+## Stage 3.3: final carry and borrow forms
+
+29 November 2026. Implemented the last seven encoding identities: SUB_CO_CI
+and SUBREV_CO_CI in e32/e64, and ADD_CO, SUB_CO and SUBREV_CO in e64.
+S3.3 reaches 419/419 decoded forms; the complete pinned inventory reaches
+932/1465 (533 missing). This closes the encoding inventory, not independent
+semantic acceptance or broad mask/operand/stage compatibility.
+The [contract](../shaders/vector-compare.md#current-contract-final-carry-and-borrow-forms)
+records static EXEC, plain VGPR, fixed VCC and canonical field restrictions.
+
+Non-carry-in forms overwrite unknown/runtime VCC without reading it.
+Carry-in forms require static VCC, including both halves for Wave64. Subtract
+and reverse-subtract publish unsigned borrow using a widened comparison;
+Wave32 invalidates VCC_HI. Inactive destinations and SCC/EXEC are preserved.
+The RDNA2 opcode-42 reverse-borrow equation appears inconsistent with its own
+operand-order description. The documented interpretation is supported by the
+same guide's opcode 793, AMD XML and LLVM's reversed-operation mapping; no AMD
+erratum or hardware-equivalence claim is made.
+
+The initial decoder fixture failed on unsupported opcode before production
+changes. The completed new CPU suite passed eleven tests, including exact LLVM
+assembly in both wave modes, operand boundaries, modifier rejection, independent
+bit-serial known answers and exact graphics-stage rejection. The broader LLVM
+corpus passed 37 tests, with 2,200 three-way instruction comparisons across
+908 fixture forms. The registry reports 932 identities; fixture mnemonics
+canonicalize some aliases and are a different count.
+
+Native Metal passed all 2,058 new dispatches: 1,386 full-wave, 630 partial
+Wave32, and 42 equal-operand/alias/high-half-reset cases. Every form is covered;
+partial cases exercise all six input/mask profiles, three destination aliases,
+values, carry masks, SCC and both EXEC halves. Full cases cover Wave32 and
+Wave64, MAX+borrow, unknown/runtime VCC overwrites, both SCC values and empty
+or sparse EXEC. The oracle uses bit-serial arithmetic, separate from production
+widened carry/borrow comparisons. All four Metal API/shader validation flags
+were enabled; the native target had zero skipped tests.
+
+Run `./scripts/validate-comparisons.sh` for CPU, LLVM, Metal, fixtures and
+coverage checks. New targets are named `carry_completion`. Local logs include
+`artifacts/carry-completion-red-decoder.log`, `carry-completion-green.log`,
+`carry-completion-llvm-corpus.log` and `carry-completion-metal.log`.
+Independent acceptance remains pending; synthetic validation does not establish
+Xbox hardware equivalence or game execution.
+
+The full workspace regression passed 2,015 tests with zero failures and 272
+ignored tests (ignored tests are not native evidence). Strict workspace
+all-target/all-feature Clippy, formatting, claims and dependency checks passed.
+A separate LOW-effort read-only review found no concrete production blocker;
+it does not replace the independent acceptance process.
+
+The combined comparison script passed (279 test passes across CPU/LLVM/native
+invocations; 13 CPU-phase ignores were not counted as GPU evidence). Fixture
+reassembly and generated documentation checks passed. Three temporary
+production mutations—borrow `>=` instead of `>`, 32-bit rather than widened
+borrow comparison, and omitted reverse operand swap—each failed a native output
+assertion. Production source was restored byte-for-byte, and all 2,058 native
+cases passed again. Logs: `artifacts/carry-completion-integrated.log`,
+`carry-completion-mutations.log`, and `carry-completion-metal-restored.log`.

@@ -2126,3 +2126,13 @@ EXEC/VCC and plain VGPRs; runtime carry masks can be read but cannot yet feed
 another select/add. WREXEC writes its result to destination and EXEC;
 QUADMASK preserves EXEC. Unsupported dynamic inputs and graphics stages fail
 explicitly. Independent semantic acceptance remains pending.
+
+## Final carry/borrow encoding subset
+
+All seven remaining carry/borrow encodings share the fixed-VCC compute
+[contract](shaders/vector-compare.md#current-contract-final-carry-and-borrow-forms).
+Only carry-in operations consume existing VCC. Other operations may overwrite
+unknown/runtime VCC. All require static EXEC and plain VGPR data; Wave32 output
+invalidates VCC_HI. SUBREV swaps both arithmetic and borrow-comparison operands.
+The completed encoding inventory does not close dynamic-mask, graphics,
+broader-operand or independent-acceptance work.

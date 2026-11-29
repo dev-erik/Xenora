@@ -10,6 +10,13 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Changed
+- Added the final seven bounded S3.3 carry/borrow forms: SUB_CO_CI and
+  SUBREV_CO_CI in e32/e64, plus ADD_CO, SUB_CO and SUBREV_CO in e64.
+  No-carry-in forms overwrite VCC without requiring an initialized input;
+  borrow detection widens operands before adding borrow-in. Existing static
+  EXEC, fixed-VCC, plain-VGPR and compute-only restrictions remain.
+  S3.3 reaches 419/419 encoding forms, overall 932/1465. Broader operand/mask
+  integration and independent acceptance remain open.
 - Added 50 bounded integer CMPX, scalar QUADMASK/WREXEC and vector
   select/add-with-carry forms. Integer comparisons preserve inactive lanes;
   select/add accepts static input masks and exposes runtime carry output.

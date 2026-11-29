@@ -1,5 +1,41 @@
 # Execution contract: bounded vector comparisons
 
+## Current contract: final carry and borrow forms
+
+The final seven inventoried S3.3 forms now have bounded compute implementations:
+SUB_CO_CI_U32 and SUBREV_CO_CI_U32 in e32/e64, and ADD_CO_U32, SUB_CO_U32,
+SUBREV_CO_U32 in e64. S3.3 is **419/419 decoded**, with zero missing encoding
+identities; overall coverage is **932/1465** (533 missing). This closes the
+encoding inventory, not the whole S3.3 stage or Xbox compatibility.
+
+Inputs are plain VGPRs, the scalar destination is fixed VCC, and EXEC must be
+statically known. Carry-in forms require known VCC input (both halves in
+Wave64). Forms without carry-in ignore old VCC, including unknown or runtime
+values. E64 fields must be canonical: no modifiers, SRC2=VCC for carry-in and
+the LLVM-emitted inline-zero selector 128 for forms without carry-in.
+
+Subtraction wraps the 32-bit destination and produces an unsigned borrow bit.
+SUBREV exchanges the two operands before both subtraction and borrow testing.
+The borrow comparison widens before adding borrow-in, so UINT_MAX + 1 cannot
+wrap and lose a borrow.
+For SUBREV, borrow is `u64(SRC0) + borrow_in > u64(SRC1)`. The
+[AMD RDNA2 guide](https://www.amd.com/content/dam/amd/en/documents/radeon-tech-docs/instruction-set-architectures/rdna2-shader-instruction-set-architecture.pdf)
+opcode-42 carry equation appears to repeat the nonreverse formula. This
+interpretation follows its reversed operand description, opcode 793's explicit
+borrow equation, AMD's [machine-readable ISA](https://gpuopen.com/machine-readable-isa/)
+and LLVM's [reverse-operation mapping](https://llvm.googlesource.com/llvm-project/+/f09055435965fb084afb51edf09dfc4d0cfcce4f/llvm/lib/Target/AMDGPU/VOP2Instructions.td).
+It is an interpretation supported by primary sources, not an AMD erratum or
+hardware verification. Active lanes replace VCC bits; inactive bits are zero.
+Inactive destination words, SCC and EXEC are preserved. Wave32 carry/borrow
+output invalidates VCC_HI; reading it requires explicit initialization.
+
+Runtime carry output remains readable through existing mask readers. Passing
+it directly to a carry-in instruction still fails explicitly; a no-carry-in
+operation may overwrite it. Partial Wave32 and complete Wave64 are supported;
+arbitrary dynamic EXEC, general SGPR carry destinations, wider operand modes,
+graphics and independent acceptance remain open.
+See the [validation checkpoint](../testing/local-graphics-checkpoint.md#stage-33-final-carry-and-borrow-forms).
+
 ## Current contract: integer EXEC and mask completion
 
 This batch adds 50 forms: I16/U16/U64 CMPX (40 e32/e64 forms), six

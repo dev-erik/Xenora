@@ -281,7 +281,7 @@ enum Op {
         data: Value,
         old: Value,
     },
-    // part 0 selects, part 1 sums, part 2 computes the carry bit.
+    // Parts: 0 select, 1 sum, 2 carry, 3 difference, 4 borrow.
     MaskArithmetic {
         part: u8,
         a: Value,
@@ -433,7 +433,10 @@ impl Op {
                 match part {
                     0 => format!("(({bit}) ? ({b}) : ({a}))"),
                     1 => format!("(({a}) + ({b}) + uint({bit}))"),
-                    _ => format!("uint((ulong({a}) + ulong({b}) + ulong({bit})) > 0xfffffffful)"),
+                    2 => format!("uint((ulong({a}) + ulong({b}) + ulong({bit})) > 0xfffffffful)"),
+                    3 => format!("(({a}) - ({b}) - uint({bit}))"),
+                    4 => format!("uint((ulong({b}) + ulong({bit})) > ulong({a}))"),
+                    _ => unreachable!(),
                 }
             }
             Self::Constant(value) => format!("0x{value:08x}u"),
@@ -2934,7 +2937,7 @@ fn lift(
         };
         let (dest, operation) = match normalized {
             Instruction::VectorMask {
-                add,
+                op,
                 dst,
                 src0,
                 src1,
@@ -2942,12 +2945,16 @@ fn lift(
             } => {
                 // This bounded contract accepts only compile-time EXEC/VCC inputs.
                 // Carry output remains a runtime mask, available to existing readers.
-                let mut vcc = u64::from(read_scalar(ScalarSource::Register(106))?);
-                if wave == WaveSize::Wave64 {
+                let mut vcc = if op.reads_vcc() {
+                    u64::from(read_scalar(ScalarSource::Register(106))?)
+                } else {
+                    0
+                };
+                if op.reads_vcc() && wave == WaveSize::Wave64 {
                     vcc |= u64::from(read_scalar(ScalarSource::Register(107))?) << 32;
                 }
                 if exec == 0 {
-                    if add {
+                    if op.writes_vcc() {
                         scalars[106] = Some(0);
                         scalars[107] = if wave == WaveSize::Wave64 {
                             Some(0)
@@ -2960,9 +2967,18 @@ fn lift(
                     continue;
                 }
                 let (a, b) = (read(src0)?, read(src1)?);
-                if add {
+                let (a, b) = if op.reverses() { (b, a) } else { (a, b) };
+                if op.writes_vcc() {
                     let carry = Value(operations.len());
-                    operations.push((offset, Op::MaskArithmetic { part: 2, a, b, vcc }));
+                    operations.push((
+                        offset,
+                        Op::MaskArithmetic {
+                            part: if op.subtracts() { 4 } else { 2 },
+                            a,
+                            b,
+                            vcc,
+                        },
+                    ));
                     facts.push(KnownBits::UNKNOWN);
                     let zero = constant(&mut operations, &mut facts, offset, 0);
                     for half in 0..if wave == WaveSize::Wave64 { 2 } else { 1 } {
@@ -2991,7 +3007,11 @@ fn lift(
                 (
                     Some(dst),
                     Op::MaskArithmetic {
-                        part: u8::from(add),
+                        part: if op.subtracts() {
+                            3
+                        } else {
+                            u8::from(op.writes_vcc())
+                        },
                         a,
                         b,
                         vcc,

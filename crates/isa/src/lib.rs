@@ -1240,6 +1240,53 @@ impl BufferLoadKind {
     }
 }
 
+/// Bounded fixed-VCC selection and unsigned carry/borrow operations.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum VectorMaskOp {
+    Select,
+    AddCarry,
+    SubBorrow,
+    SubRevBorrow,
+    Add,
+    Sub,
+    SubRev,
+}
+impl VectorMaskOp {
+    pub const fn reads_vcc(self) -> bool {
+        matches!(
+            self,
+            Self::Select | Self::AddCarry | Self::SubBorrow | Self::SubRevBorrow
+        )
+    }
+    pub const fn writes_vcc(self) -> bool {
+        !matches!(self, Self::Select)
+    }
+    pub const fn subtracts(self) -> bool {
+        matches!(
+            self,
+            Self::SubBorrow | Self::SubRevBorrow | Self::Sub | Self::SubRev
+        )
+    }
+    pub const fn reverses(self) -> bool {
+        matches!(self, Self::SubRevBorrow | Self::SubRev)
+    }
+    pub const fn mnemonic(self, wide: bool) -> &'static str {
+        match (self, wide) {
+            (Self::Select, false) => "v_cndmask_b32_e32",
+            (Self::Select, true) => "v_cndmask_b32_e64",
+            (Self::AddCarry, false) => "v_add_co_ci_u32_e32",
+            (Self::AddCarry, true) => "v_add_co_ci_u32_e64",
+            (Self::SubBorrow, false) => "v_sub_co_ci_u32_e32",
+            (Self::SubBorrow, true) => "v_sub_co_ci_u32_e64",
+            (Self::SubRevBorrow, false) => "v_subrev_co_ci_u32_e32",
+            (Self::SubRevBorrow, true) => "v_subrev_co_ci_u32_e64",
+            (Self::Add, _) => "v_add_co_u32",
+            (Self::Sub, _) => "v_sub_co_u32",
+            (Self::SubRev, _) => "v_subrev_co_u32",
+        }
+    }
+}
+
 /// Instruction forms accepted by the gfx1030 decoder.
 ///
 /// Vector operations use VGPR indices and scalar operations use SGPR indices.
@@ -1468,12 +1515,12 @@ pub enum Instruction {
         immediate: i16,
     },
     /// Fixed VCC, plain VGPR mask selection or carry arithmetic.
-    /// Compute admission requires statically known incoming EXEC and VCC.
-    /// ADD produces a runtime VCC mask; consuming it in another VectorMask
+    /// Compute admission requires static EXEC; carry-in/select also require static VCC.
+    /// Carry/borrow output is runtime; consuming it in another carry-in VectorMask
     /// requires an explicit static VCC reset. SCC and EXEC are preserved.
-    /// Wave32 ADD leaves VCC_HI unknown; CNDMASK preserves both halves.
+    /// Wave32 carry/borrow output leaves VCC_HI unknown; CNDMASK preserves both halves.
     VectorMask {
-        add: bool,
+        op: VectorMaskOp,
         wide: bool,
         dst: u8,
         src0: u8,
@@ -1758,12 +1805,7 @@ impl Instruction {
             Self::ScalarBitCompareB32 { value: true, .. } => "s_bitcmp1_b32",
             Self::ScalarConditionalMoveB32 { .. } => "s_cmov_b32",
             Self::ScalarConditionalMoveImmediateI32 { .. } => "s_cmovk_i32",
-            Self::VectorMask { add, wide, .. } => match (add, wide) {
-                (false, false) => "v_cndmask_b32_e32",
-                (false, true) => "v_cndmask_b32_e64",
-                (true, false) => "v_add_co_ci_u32_e32",
-                (true, true) => "v_add_co_ci_u32_e64",
-            },
+            Self::VectorMask { op, wide, .. } => op.mnemonic(wide),
             Self::ScalarMask { op, .. } => op.mnemonic(),
             Self::ScalarUnary { op, .. } => op.mnemonic(),
             Self::ScalarAlu { op, .. } => op.mnemonic(),
@@ -2037,14 +2079,19 @@ impl fmt::Display for Instruction {
             } => write!(formatter, " {}, {src0}, {src1}", ScalarDestination(dst)),
             Self::ScalarCompare { src0, src1, .. } => write!(formatter, " {src0}, {src1}"),
             Self::VectorMask {
-                add,
+                op,
                 dst,
                 src0,
                 src1,
                 ..
             } => {
-                if add {
-                    write!(formatter, " v{dst}, vcc_lo, v{src0}, v{src1}, vcc_lo")
+                if op.writes_vcc() {
+                    write!(formatter, " v{dst}, vcc_lo, v{src0}, v{src1}")?;
+                    if op.reads_vcc() {
+                        write!(formatter, ", vcc_lo")
+                    } else {
+                        Ok(())
+                    }
                 } else {
                     write!(formatter, " v{dst}, v{src0}, v{src1}, vcc_lo")
                 }

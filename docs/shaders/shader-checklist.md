@@ -11,11 +11,11 @@ For the Xbox Series X|S target and non-shader requirements, see the [master comp
 | Status | Forms | Meaning |
 | --- | ---: | --- |
 | Converted subset; fixture accepted | 122 | Translation is recorded and the status registry records accepted native fixture evidence; only the documented operand subset is covered. |
-| Converted subset; acceptance pending | 798 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
+| Converted subset; acceptance pending | 805 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
 | Decoded; translation evidence unrecorded | 5 | The decoder lists the form, but no translation evidence row is recorded. This is an evidence gap, not proof that lowering is absent. |
-| Not converted | 540 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
+| Not converted | 533 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
 
-**Decoder coverage: 925/1465. Not yet decoded: 540.**
+**Decoder coverage: 932/1465. Not yet decoded: 533.**
 
 No row means “all operand modes complete.” Sources, literals, modifiers, register widths, execution masks, graphics versus compute applicability, control-flow interactions and numerical behavior still require their own contracts and tests. This list covers the pinned inventory, not every future AMD instruction or every Xbox graphics method.
 
@@ -31,7 +31,7 @@ The partition below includes SOPP control flow and memory families alongside ari
 | --- | ---: | ---: | ---: |
 | S3.1 Arithmetic | 480 | 480 | 0 |
 | S3.2 Control flow | 24 | 8 | 16 |
-| S3.3 Masks / comparisons | 419 | 412 | 7 |
+| S3.3 Masks / comparisons | 419 | 419 | 0 |
 | S3.4 Wave / lane | 11 | 11 | 0 |
 | S3.5 Memory / interfaces | 509 | 14 | 495 |
 | State / assignment pending | 22 | 0 | 22 |
@@ -58,10 +58,10 @@ The partition below includes SOPP control flow and memory families alongside ari
 | [SOPP](#sopp) | 36 | 7 | 2 | 0 | 27 |
 | [VINTRP](#vintrp) | 3 | 0 | 0 | 2 | 1 |
 | [VOP1](#vop1) | 81 | 7 | 71 | 0 | 3 |
-| [VOP2](#vop2) | 47 | 7 | 38 | 0 | 2 |
+| [VOP2](#vop2) | 47 | 7 | 40 | 0 | 0 |
 | [VOP3](#vop3) | 416 | 64 | 343 | 0 | 9 |
 | [VOP3P](#vop3p) | 29 | 0 | 29 | 0 | 0 |
-| [VOP3SDST](#vop3sdst) | 10 | 0 | 5 | 0 | 5 |
+| [VOP3SDST](#vop3sdst) | 10 | 0 | 10 | 0 | 0 |
 | [VOPC](#vopc) | 190 | 0 | 190 | 0 | 0 |
 
 ## Regenerate and validate
@@ -962,8 +962,8 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 38 | `V_SUB_NC_U32` | Converted subset; acceptance pending | per-thread typed integer template over the lane's own VGPRs; partial EXEC as a lane merge | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
 | 39 | `V_SUBREV_NC_U32` | Converted subset; acceptance pending | per-thread typed integer template over the lane's own VGPRs; partial EXEC as a lane merge | local known-answer test passed | local Apple M5 readback passed; acceptance pending |
 | 40 | `V_ADD_CO_CI_U32` | Converted subset; acceptance pending | MSL per-lane selection or wrapping sum, runtime carry-out mask, inactive destination retention | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
-| 41 | `V_SUB_CO_CI_U32` | Not converted | — | — | — |
-| 42 | `V_SUBREV_CO_CI_U32` | Not converted | — | — | — |
+| 41 | `V_SUB_CO_CI_U32` | Converted subset; acceptance pending | MSL unsigned wrapping add/subtract and widened carry/borrow comparison; reversed operands for SUBREV; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 42 | `V_SUBREV_CO_CI_U32` | Converted subset; acceptance pending | MSL unsigned wrapping add/subtract and widened carry/borrow comparison; reversed operands for SUBREV; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 43 | `V_FMAC_F32` | Converted subset; acceptance pending | MSL fused FP32 or exact integer-accumulated FP16; packed lane selection | local literal, alias and runtime sweep checks passed; independent acceptance pending | acceptance pending |
 | 44 | `V_FMAMK_F32` | Converted subset; acceptance pending | MSL fused FP32 or exact integer-accumulated FP16; packed lane selection | local literal, alias and runtime sweep checks passed; independent acceptance pending | acceptance pending |
 | 45 | `V_FMAAK_F32` | Converted subset; acceptance pending | MSL fused FP32 or exact integer-accumulated FP16; packed lane selection | local literal, alias and runtime sweep checks passed; independent acceptance pending | acceptance pending |
@@ -1440,15 +1440,15 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | OP | Instruction | Conversion status | Recorded lowering | CPU evidence | GPU evidence |
 | ---: | --- | --- | --- | --- | --- |
 | 296 | `V_ADD_CO_CI_U32` | Converted subset; acceptance pending | MSL per-lane selection or wrapping sum, runtime carry-out mask, inactive destination retention | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
-| 297 | `V_SUB_CO_CI_U32` | Not converted | — | — | — |
-| 298 | `V_SUBREV_CO_CI_U32` | Not converted | — | — | — |
+| 297 | `V_SUB_CO_CI_U32` | Converted subset; acceptance pending | MSL unsigned wrapping add/subtract and widened carry/borrow comparison; reversed operands for SUBREV; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 298 | `V_SUBREV_CO_CI_U32` | Converted subset; acceptance pending | MSL unsigned wrapping add/subtract and widened carry/borrow comparison; reversed operands for SUBREV; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 | 365 | `V_DIV_SCALE_F32` | Converted subset; acceptance pending | MSL exact scaling and fused integer accumulation with logical wave masks | local reference/compiler checks passed; independent acceptance pending | acceptance pending |
 | 366 | `V_DIV_SCALE_F64` | Converted subset; acceptance pending | MSL exact scaling and fused integer accumulation with logical wave masks | local reference/compiler checks passed; independent acceptance pending | acceptance pending |
 | 374 | `V_MAD_U64_U32` | Converted subset; acceptance pending | MSL integer windows or extended multiply-add, captured pairs and explicit lane masks | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 375 | `V_MAD_I64_I32` | Converted subset; acceptance pending | MSL integer windows or extended multiply-add, captured pairs and explicit lane masks | local regression and literal checks passed; independent acceptance pending | acceptance pending |
-| 783 | `V_ADD_CO_U32` | Not converted | — | — | — |
-| 784 | `V_SUB_CO_U32` | Not converted | — | — | — |
-| 793 | `V_SUBREV_CO_U32` | Not converted | — | — | — |
+| 783 | `V_ADD_CO_U32` | Converted subset; acceptance pending | MSL unsigned wrapping add/subtract and widened carry/borrow comparison; reversed operands for SUBREV; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 784 | `V_SUB_CO_U32` | Converted subset; acceptance pending | MSL unsigned wrapping add/subtract and widened carry/borrow comparison; reversed operands for SUBREV; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
+| 793 | `V_SUBREV_CO_U32` | Converted subset; acceptance pending | MSL unsigned wrapping add/subtract and widened carry/borrow comparison; reversed operands for SUBREV; inactive lanes preserved | local admission, independent reference and lowering checks passed; independent acceptance pending | acceptance pending |
 
 ## VOPC
 

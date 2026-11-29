@@ -104,7 +104,7 @@ pub enum Op {
     WaitWrite,
     Move(u8, Source),
     Add(u8, u8, u8),
-    VectorMask(bool, u8, u8, u8),
+    VectorMask(u8, u8, u8, u8),
     ScalarWide(u16, u8, u8, u8),
     VectorWide(u16, u8, u8, u8),
     MultiwordSad(u16, u8, u8, u8, u8),
@@ -1074,20 +1074,23 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
             .get(..4)
             .map(|b| u32::from_le_bytes(b.try_into().unwrap()));
         let (op, length) = match bytes {
-            _ if unary_word.is_some_and(|w| matches!(w / 0x2000000, 1 | 40) || matches!(w / 65536, 0xd501 | 0xd528)) => {
+            _ if unary_word.is_some_and(|w| matches!(w / 0x2000000, 1 | 40..=42) || matches!(w / 65536, 0xd501 | 0xd528..=0xd52a | 0xd70f | 0xd710 | 0xd719)) => {
                 let w = unary_word.unwrap();
                 let wide = w >= 0xd0000000;
-                let add = if wide { w / 65536 == 0xd528 } else { w / 0x2000000 == 40 };
+                let kind = match if wide { (w / 65536) % 1024 } else { w / 0x2000000 } {
+                    1 | 257 => 0, 40 | 296 => 1, 41 | 297 => 2, 42 | 298 => 3,
+                    783 => 4, 784 => 5, 793 => 6, _ => unreachable!(),
+                };
                 let (d,a,b,n) = if wide {
                     let tail = bytes.get(4..8).ok_or_else(|| error(offset, "truncated mask encoding"))?;
                     let fields = u32::from_le_bytes(tail.try_into().unwrap());
-                    if (w / 256) % 256 != if add {106} else {0} || fields / (1 << 27) != 0 || (fields / (1 << 18)) % 512 != 106 {
+                    if (w / 256) % 256 != if kind != 0 {106} else {0} || fields / (1 << 27) != 0 || (fields / (1 << 18)) % 512 != if kind <= 3 {106} else {128} {
                         return Err(error(offset, "mask requires fixed VCC without modifiers"));
                     }
                     (w % 256, fields % 512, (fields / 512) % 512, 8)
                 } else { ((w / (1 << 17)) % 256, w % 512, 256 + (w / 512) % 256, 4) };
                 if a < 256 || b < 256 { return Err(error(offset, "mask requires plain VGPR sources")); }
-                (Op::VectorMask(add,d as u8,a as u8,b as u8),n)
+                (Op::VectorMask(kind,d as u8,a as u8,b as u8),n)
             }
             _ if unary_word.is_some_and(|w| w & 0xff800000 == 0xbe800000 && matches!((w >> 8) & 255, 46..=49 | 73)) => {
                 let w = unary_word.unwrap();
@@ -3640,9 +3643,13 @@ fn execute_wave(
                     results[lane] = Some((dst, value));
                 }
             }
-            Op::VectorMask(add, dst, a, b) => {
-                let mut incoming = u64::from(read_scalar(Source::Register(106))?);
-                if width == 64 {
+            Op::VectorMask(kind, dst, a, b) => {
+                let mut incoming = if kind <= 3 {
+                    u64::from(read_scalar(Source::Register(106))?)
+                } else {
+                    0
+                };
+                if kind <= 3 && width == 64 {
                     incoming += u64::from(read_scalar(Source::Register(107))?) << 32;
                 }
                 let mut carry_mask = 0u64;
@@ -3654,7 +3661,17 @@ fn execute_wave(
                     for lane in (0..lanes).filter(|&lane| executes(lane)) {
                         let (x, y) = (read(lane, a)?, read(lane, b)?);
                         let bit = ((incoming >> lane) & 1) as u32;
-                        let value = if add {
+                        let (x, y) = if matches!(kind, 3 | 6) {
+                            (y, x)
+                        } else {
+                            (x, y)
+                        };
+                        let value = if matches!(kind, 2 | 3 | 5 | 6) {
+                            if u64::from(y) + u64::from(bit) > u64::from(x) {
+                                carry_mask |= 1u64 << lane;
+                            }
+                            x.wrapping_sub(y).wrapping_sub(bit)
+                        } else if kind != 0 {
                             let total = u64::from(x) + u64::from(y) + u64::from(bit);
                             if total / 4294967296 != 0 {
                                 carry_mask |= 1u64 << lane;
@@ -3668,7 +3685,7 @@ fn execute_wave(
                         results[lane] = Some((dst, value));
                     }
                 }
-                if add {
+                if kind != 0 {
                     scalars[106] = Some(carry_mask as u32);
                     scalars[107] = if width == 64 {
                         Some((carry_mask >> 32) as u32)

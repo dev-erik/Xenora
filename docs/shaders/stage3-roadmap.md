@@ -134,21 +134,21 @@ Local validation and independent acceptance are recorded separately.
 
 ## Whole-stage map
 
-The latest [integer EXEC and mask completion batch](vector-compare.md#current-contract-integer-exec-and-mask-completion)
-adds 50 forms: 40 integer CMPX, six scalar QUADMASK/WREXEC and four vector
-select/add-with-carry forms. S3.3 is 412/419, with seven carry/borrow encodings
-left. Input-mask and operand restrictions remain; independent acceptance is pending.
+The [final carry/borrow batch](vector-compare.md#current-contract-final-carry-and-borrow-forms)
+closes the seven remaining encoding gaps. S3.3 is 419/419 decoded under bounded
+contracts; broader operands, dynamic masks, graphics and independent acceptance
+still keep the stage open. Inventory coverage is 932/1465, with 533 missing.
 
 | Stage | Decoded / inventoried | Undecoded | Remaining work | Relative effort |
 | --- | ---: | ---: | --- | --- |
 | S3.1 Arithmetic | 480 / 480 | 0 | Broader source/modifier and numerical modes; independent acceptance | XL |
 | S3.2 Control flow | 8 / 24 | 16 | Compute loops, calls/returns, divergence, debug/trap/halt and termination protocols | L–XL |
-| S3.3 Masks and comparisons | 412 / 419 | 7 | Seven carry/borrow encodings, broader operands, dynamic EXEC and reconvergence | XL |
+| S3.3 Masks and comparisons | 419 / 419 | 0 | Broader operands, dynamic mask consumers, graphics, reconvergence and independent acceptance | XL |
 | S3.4 Wave and lane | 11 / 11 | 0 | Broader operands, dynamic masks, partial populations, graphics/helper lanes and disputed semantics | L–XL |
 | S3.5 Memory and interfaces | 14 / 509 | 495 | Address spaces, descriptors, LDS, atomics, images, ordering and stage interfaces | XL |
 | S3.6 Numerical correctness | Cross-cutting | Not a separate instruction bucket | Rounding, special values, denormals, precision and differential tests | L–XL |
 | State operations awaiting assignment | 0 / 22 | 22 | Classify ownership, define state/runtime contracts and implement | Uncertain |
-| Inventory total | 925 / 1465 | 540 | Includes the state bucket; excludes a second count for S3.6 | Not additive |
+| Inventory total | 932 / 1465 | 533 | Includes the state bucket; excludes a second count for S3.6 | Not additive |
 
 Effort bands are planning judgments, not measured completion percentages or
 calendar promises. **L** means several substantial implementation-and-validation
@@ -164,7 +164,7 @@ Stages share prerequisites, so their effort must not be summed as independent ta
 | --- | --- | --- |
 | S3.1 | Legal source/literal/modifier variants; numerical modes; wider stage and mask integration; independent acceptance | Independent exact or tolerance-defined results, encoding checks and native readback per admitted contract |
 | S3.2 | Proven compute loops/live-out joins; two subvector-loop forms; four code-address/call forms; four debug predicates; four trap/halt forms; two specialized termination forms; dynamic divergence/reconvergence | Target boundaries, capture/alias behavior, bounded execution, explicit runtime events and memory interactions |
-| S3.3 | Seven carry/borrow encodings; broader comparison and scalar/vector mask operands; dynamic consumers; inactive-lane retention; nested divergence and reconvergence | Both mask halves, aliasing, empty/full/sparse masks, nested regions and cross-stage behavior |
+| S3.3 | Broader comparison and scalar/vector mask operands; dynamic consumers; inactive-lane retention; nested divergence and reconvergence | Both mask halves, aliasing, empty/full/sparse masks, nested regions and cross-stage behavior |
 | S3.4 | Special-register sources/selectors; broader runtime operand consumers; broader row-permutation operands; LDS-direct reads; dynamic EXEC; partial Wave64/shared VGPRs; graphics/helper lanes; masked rotation and inactive PERMLANE research | Independent lane membership and snapshots; no Metal SIMD-width assumptions; native boundary/negative cases and integrated review |
 | S3.5 | MUBUF/MTBUF/SMEM descriptors/addressing; GLOBAL/FLAT/SCRATCH address spaces; LDS and atomics; MIMG sampling/stores/atomics; EXP/interpolation linkage; waits/barriers/cache visibility | Bounds, alignment, aliasing, pending-event ownership, synchronization scopes and stage-specific output |
 | S3.6 | FP16/32/64 behavior where applicable; rounding/conversions; NaNs/infinities/signed zero; denormal handling; fused operations; transcendental accuracy; differential and mutation testing | Explicit numerical contract per operation; exact bits or justified bounds, with unsupported cases identified |
@@ -177,7 +177,7 @@ control-flow forms and unresolved wave-operation semantics explicitly.
 
 ## What drives the workload
 
-The 540 undecoded forms share implementation prerequisites. Shared
+The 533 undecoded forms share implementation prerequisites. Shared
 semantics and representations can cover many variants, but their encoding and
 boundary tests still need evidence.
 
@@ -186,9 +186,9 @@ boundary tests still need evidence.
   controls. Broader operands, modifiers, guest numerical modes, stage coverage
   and independent acceptance remain open. See the
   [final arithmetic contracts](../research/remaining-arithmetic.md).
-- Masks/comparisons: seven carry/borrow forms remain: SUB_CO_CI and SUBREV_CO_CI
-  in e32/e64, plus ADD_CO, SUB_CO and SUBREV_CO in e64. Dynamic EXEC, broader
-  operands and reconvergence remain separate architectural work.
+- Masks/comparisons: all 419 encoding identities now have bounded implementations.
+  Broader operands, runtime mask consumers, graphics and reconvergence remain
+  architectural work; independent acceptance is still pending.
 - Memory/interfaces: 120 memory DS, 54 FLAT, 57 GLOBAL, 22 SCRATCH, 14 SMEM and
   16 MTBUF forms are absent, plus 69 MUBUF, 128 MIMG and one interpolation form.
   Transfer widths can share code; atomics, address spaces and barriers need

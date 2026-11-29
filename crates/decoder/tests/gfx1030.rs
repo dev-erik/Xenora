@@ -306,12 +306,25 @@ fn reference_scalar(scalar: ScalarSource) -> Source {
 fn reference_op(instruction: Instruction) -> Op {
     match instruction {
         Instruction::VectorMask {
-            add,
+            op,
             dst,
             src0,
             src1,
             ..
-        } => Op::VectorMask(add, dst, src0, src1),
+        } => Op::VectorMask(
+            match op {
+                xenora_decoder::VectorMaskOp::Select => 0,
+                xenora_decoder::VectorMaskOp::AddCarry => 1,
+                xenora_decoder::VectorMaskOp::SubBorrow => 2,
+                xenora_decoder::VectorMaskOp::SubRevBorrow => 3,
+                xenora_decoder::VectorMaskOp::Add => 4,
+                xenora_decoder::VectorMaskOp::Sub => 5,
+                xenora_decoder::VectorMaskOp::SubRev => 6,
+            },
+            dst,
+            src0,
+            src1,
+        ),
         Instruction::ScalarRelative { opcode, dst, src } => Op::ScalarRelative(opcode, dst, src),
         Instruction::VectorRelative {
             opcode, dst, src, ..
@@ -1167,6 +1180,7 @@ fn compares_fixture_instructions_against_llvm() {
         include_bytes!("../../../fixtures/rdna2/comparison-exec-wide.bin"),
         include_bytes!("../../../fixtures/rdna2/comparison-exec-integer.bin"),
         include_bytes!("../../../fixtures/rdna2/mask-completion.bin"),
+        include_bytes!("../../../fixtures/rdna2/carry-completion.bin"),
         include_bytes!("../../../fixtures/rdna2/scalar-mask.bin"),
         include_bytes!("../../../fixtures/rdna2/vector-compare.bin"),
         high_registers,
@@ -1187,7 +1201,7 @@ fn compares_fixture_instructions_against_llvm() {
         count += compare_against_llvm(fixture, &mut forms);
     }
     // VOP3 move canonicalizes to the existing e32 move IR mnemonic.
-    assert_eq!(forms.len(), 901, "forms compared: {forms:?}");
+    assert_eq!(forms.len(), 908, "forms compared: {forms:?}");
     eprintln!(
         "{count} three-way instruction comparisons across {} forms",
         forms.len()
@@ -3626,7 +3640,11 @@ fn mask_forms_compare_operation_encoding_and_all_operands_against_llvm() {
                 assert_eq!(
                     decoded[0].instruction,
                     Instruction::VectorMask {
-                        add,
+                        op: if add {
+                            xenora_decoder::VectorMaskOp::AddCarry
+                        } else {
+                            xenora_decoder::VectorMaskOp::Select
+                        },
                         wide,
                         dst: dst as u8,
                         src0: src0 as u8,
@@ -3635,7 +3653,7 @@ fn mask_forms_compare_operation_encoding_and_all_operands_against_llvm() {
                 );
                 assert_eq!(
                     reference_op(decoded[0].instruction),
-                    Op::VectorMask(add, dst as u8, src0 as u8, src1 as u8)
+                    Op::VectorMask(u8::from(add), dst as u8, src0 as u8, src1 as u8)
                 );
                 // The shared comparison checks LLVM mnemonic/operand text, exact
                 // bytes and length, and the independently decoded reference Op.

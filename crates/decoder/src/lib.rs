@@ -6,8 +6,8 @@ pub use xenora_isa::{
     Architecture, BufferLoadKind, CompareRelation, ExportTarget, Instruction, InterpolationPhase,
     PackedBinaryOp, ScalarAluOp, ScalarCompareOp, ScalarMaskOp, ScalarSource, ScalarUnaryOp,
     TypedVectorCompareOp, VectorAluOp, VectorBinaryOp, VectorBitBinaryOp, VectorClampOp,
-    VectorCompareOp, VectorMadSadOp, VectorProductOp, VectorSource, VectorTernaryOp, VectorUnaryOp,
-    wide_input_pair, wide_output_pair,
+    VectorCompareOp, VectorMadSadOp, VectorMaskOp, VectorProductOp, VectorSource, VectorTernaryOp,
+    VectorUnaryOp, wide_input_pair, wide_output_pair,
 };
 use xenora_isa::{
     BUFFER_LOAD_DWORD, BUFFER_LOAD_SBYTE, BUFFER_LOAD_SSHORT, BUFFER_LOAD_UBYTE,
@@ -47,7 +47,14 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 849] = [
+static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 856] = [
+    ("V_SUB_CO_CI_U32", EncodingFamily::Vop2),
+    ("V_SUB_CO_CI_U32", EncodingFamily::Vop3Sdst),
+    ("V_SUBREV_CO_CI_U32", EncodingFamily::Vop2),
+    ("V_SUBREV_CO_CI_U32", EncodingFamily::Vop3Sdst),
+    ("V_ADD_CO_U32", EncodingFamily::Vop3Sdst),
+    ("V_SUB_CO_U32", EncodingFamily::Vop3Sdst),
+    ("V_SUBREV_CO_U32", EncodingFamily::Vop3Sdst),
     ("V_CMPX_EQ_I16", EncodingFamily::Vop3),
     ("V_CMPX_EQ_U16", EncodingFamily::Vop3),
     ("V_CMPX_EQ_U64", EncodingFamily::Vop3),
@@ -1136,22 +1143,36 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
             len,
         ));
     }
-    // Bounded mask forms: canonical e32/e64, fixed VCC, two plain VGPRs.
-    if matches!(first >> 25, 1 | 40) || matches!(first >> 16, 0xd501 | 0xd528) {
+    // Canonical mask forms: fixed VCC, two plain VGPR sources, no modifiers.
+    if matches!(first >> 25, 1 | 40..=42)
+        || matches!(
+            first >> 16,
+            0xd501 | 0xd528..=0xd52a | 0xd70f | 0xd710 | 0xd719
+        )
+    {
         let wide = first >> 26 == 53;
-        let add = if wide {
-            first >> 16 == 0xd528
+        let op = match if wide {
+            (first >> 16) & 1023
         } else {
-            first >> 25 == 40
+            first >> 25
+        } {
+            1 | 257 => VectorMaskOp::Select,
+            40 | 296 => VectorMaskOp::AddCarry,
+            41 | 297 => VectorMaskOp::SubBorrow,
+            42 | 298 => VectorMaskOp::SubRevBorrow,
+            783 => VectorMaskOp::Add,
+            784 => VectorMaskOp::Sub,
+            793 => VectorMaskOp::SubRev,
+            _ => unreachable!(),
         };
         let (dst, a, b, len) = if wide {
             let tail = bytes
                 .get(4..8)
                 .ok_or_else(|| unsupported("vector mask", "truncated e64"))?;
             let fields = u32::from_le_bytes(tail.try_into().unwrap());
-            if (first >> 8) & 255 != if add { 106 } else { 0 }
+            if (first >> 8) & 255 != if op.writes_vcc() { 106 } else { 0 }
                 || fields >> 27 != 0
-                || (fields >> 18) & 511 != 106
+                || (fields >> 18) & 511 != if op.reads_vcc() { 106 } else { 128 }
             {
                 return Err(unsupported(
                     "vector mask",
@@ -1172,7 +1193,7 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
         }
         return Ok((
             Instruction::VectorMask {
-                add,
+                op,
                 wide,
                 dst,
                 src0: a as u8,
