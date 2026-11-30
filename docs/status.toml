@@ -16806,3 +16806,27 @@ gpu = "acceptance pending"
 recognized = true
 decoded = true
 llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_bvh_intersect_ray"
+encoding = "MIMG gfx1030 canonical full-precision four-result query; 11/12 input VGPRs and four-SGPR resource"
+representation = "immutable private FP32 box-node arena and raw lane rays; fixed zero-base descriptor, high pointer word zero"
+lowering = "MSL node fetch, exact-domain slab intersections and nearest-first child sorting; one query with explicit VM completion"
+reference = "implemented independent raw-byte integer interval and rank oracle"
+cpu = "local known-answer, hazard, numeric and binding admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding matrix and fixture checks passed"
+
+[[instruction]]
+form = "image_bvh64_intersect_ray"
+encoding = "MIMG gfx1030 canonical full-precision four-result query; 11/12 input VGPRs and four-SGPR resource"
+representation = "immutable private FP32 box-node arena and raw lane rays; fixed zero-base descriptor, high pointer word zero"
+lowering = "MSL node fetch, exact-domain slab intersections and nearest-first child sorting; one query with explicit VM completion"
+reference = "implemented independent raw-byte integer interval and rank oracle"
+cpu = "local known-answer, hazard, numeric and binding admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding matrix and fixture checks passed"

@@ -11,11 +11,11 @@ For the Xbox Series X|S target and non-shader requirements, see the [master comp
 | Status | Forms | Meaning |
 | --- | ---: | --- |
 | Converted subset; fixture accepted | 122 | Translation is recorded and the status registry records accepted native fixture evidence; only the documented operand subset is covered. |
-| Converted subset; acceptance pending | 1274 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
+| Converted subset; acceptance pending | 1276 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
 | Decoded; translation evidence unrecorded | 5 | The decoder lists the form, but no translation evidence row is recorded. This is an evidence gap, not proof that lowering is absent. |
-| Not converted | 64 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
+| Not converted | 62 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
 
-**Decoder coverage: 1401/1465. Not yet decoded: 64.**
+**Decoder coverage: 1403/1465. Not yet decoded: 62.**
 
 No row means “all operand modes complete.” Sources, literals, modifiers, register widths, execution masks, graphics versus compute applicability, control-flow interactions and numerical behavior still require their own contracts and tests. This list covers the pinned inventory, not every future AMD instruction or every Xbox graphics method.
 
@@ -33,7 +33,7 @@ The partition below includes SOPP control flow and memory families alongside ari
 | S3.2 Control flow | 24 | 8 | 16 |
 | S3.3 Masks / comparisons | 419 | 419 | 0 |
 | S3.4 Wave / lane | 11 | 11 | 0 |
-| S3.5 Memory / interfaces | 509 | 483 | 26 |
+| S3.5 Memory / interfaces | 509 | 485 | 24 |
 | State / assignment pending | 22 | 0 | 22 |
 
 **480/480 arithmetic forms decoded is not 480 accepted or fully converted forms.** This distinction corrects the earlier shorthand used in progress updates.
@@ -46,7 +46,7 @@ The partition below includes SOPP control flow and memory families alongside ari
 | [EXP](#exp) | 1 | 0 | 0 | 1 | 0 |
 | [FLAT](#flat) | 54 | 0 | 54 | 0 | 0 |
 | [GLOBAL](#global) | 57 | 0 | 57 | 0 | 0 |
-| [MIMG](#mimg) | 130 | 0 | 105 | 2 | 23 |
+| [MIMG](#mimg) | 130 | 0 | 107 | 2 | 21 |
 | [MTBUF](#mtbuf) | 16 | 0 | 16 | 0 | 0 |
 | [MUBUF](#mubuf) | 75 | 6 | 69 | 0 | 0 |
 | [SCRATCH](#scratch) | 22 | 0 | 22 | 0 | 0 |
@@ -454,8 +454,8 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 179 | `IMAGE_SAMPLE_D_CL_O_G16` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 186 | `IMAGE_SAMPLE_C_D_O_G16` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 187 | `IMAGE_SAMPLE_C_D_CL_O_G16` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
-| 230 | `IMAGE_BVH_INTERSECT_RAY` | Not converted | — | — | — |
-| 231 | `IMAGE_BVH64_INTERSECT_RAY` | Not converted | — | — | — |
+| 230 | `IMAGE_BVH_INTERSECT_RAY` | Converted subset; acceptance pending | MSL node fetch, exact-domain slab intersections and nearest-first child sorting; one query with explicit VM completion | local known-answer, hazard, numeric and binding admission tests passed; independent acceptance pending | acceptance pending |
+| 231 | `IMAGE_BVH64_INTERSECT_RAY` | Converted subset; acceptance pending | MSL node fetch, exact-domain slab intersections and nearest-first child sorting; one query with explicit VM completion | local known-answer, hazard, numeric and binding admission tests passed; independent acceptance pending | acceptance pending |
 | 232 | `IMAGE_SAMPLE_CD_G16` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 233 | `IMAGE_SAMPLE_CD_CL_G16` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 234 | `IMAGE_SAMPLE_C_CD_G16` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |

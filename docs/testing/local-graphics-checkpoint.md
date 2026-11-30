@@ -3872,5 +3872,56 @@ Evidence is recorded in `artifacts/remaining40-workspace.log`,
 `artifacts/remaining40-clippy-final.log`, `artifacts/remaining40-fixtures.log`,
 `artifacts/remaining40-dependencies.log` and the eleven
 `artifacts/remaining40-mutation-*.log` files. These are local validation results,
-not Xbox hardware evidence or independent formal acceptance. The remaining
-26 forms are listed in [the exact inventory](../shaders/memory-final-forms.md).
+not Xbox hardware evidence or independent formal acceptance. At that checkpoint,
+26 forms remained; [the inventory](../shaders/memory-final-forms.md) tracks later updates.
+
+
+## Stage 3.5 bounded BVH box queries
+
+The two [FP32 box-query encodings](../shaders/bvh.md) bring S3.5 to
+**485/509**, with **24 remaining** (**1403/1465 overall**). These are bounded
+implementations, not complete ray tracing or evidence of Xbox compatibility.
+The GPU fetches raw nodes, computes intersections and sorts raw child pointers.
+An independently decoded integer/rank oracle supplies the comparison results.
+
+Native Apple M4 Max validation passed **108 dispatches**: 106 complete packed
+buffer comparisons and two public-wrapper positives. Two invalid-last-lane
+wrapper inputs reject before dispatch. Cases cover all 24 child permutations,
+eight direction-sign combinations, 32/64/128 lanes, nonzero origins and node
+offsets, the maximum arena, overlapping destinations, misses, extent clipping,
+clamped-near-zero hits and pre/post-query moves. Native binaries were verified
+ARM64 with `file`, `lipo` and `otool`; Metal API/shader validation was enabled.
+
+Four deliberate production faults were caught by assertions: reversed sorting,
+wrong root address, ignored inverse direction and validation of only the first
+lane. All source bytes were restored before the final native run. Independent
+review also found an extra wait encoding admitted only by the reference; its
+rejection test failed before the fix and now passes. No review finding remains
+open for this subset; independent formal acceptance remains pending.
+
+The full workspace passed **2,317 tests**, zero failed, with 289 ignored across
+380 completed suites. Ignored tests are not GPU evidence. The final restored-code
+native run passed eight test functions across BVH, GLOBAL ADDTID and parameter
+interpolation suites. The live LLVM BVH test passed 108 encoding comparisons;
+fixture regeneration matched. Formatting, strict workspace Clippy with all
+targets/features, claims, dependency direction and generated-map audits passed.
+
+Evidence: `artifacts/bvh-workspace.log`, `artifacts/bvh-native-final.log`,
+`artifacts/bvh-llvm-final.log`, `artifacts/bvh-clippy-final.log`,
+`artifacts/bvh-fixtures.log`, `artifacts/bvh-dependencies.log` and the four
+`artifacts/bvh-mutation-*.log` files. The full memory-validation script includes
+the new CPU/reference, LLVM and native suites. For just the native BVH cases:
+
+```sh
+CARGO_BUILD_TARGET=aarch64-apple-darwin CARGO_BUILD_JOBS=2 \
+MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1 \
+MTL_SHADER_VALIDATION_REPORT_TO_STDERR=1 MTL_SHADER_VALIDATION_ABORT_ON_FAULT=1 \
+cargo test --locked -p xenora-metal --features gpu-tests --test bvh -- \
+  --ignored --test-threads=1 --nocapture
+```
+
+The separate [Metal LOD research probe](metal-lod-probe.md) passed 21 draws and
+5,376 pixel comparisons. It demonstrates native query capability, not guest
+IMAGE_GET_LOD equivalence, and does not change instruction coverage. The
+[remaining inventory](../shaders/memory-final-forms.md) records the unresolved
+RDNA2 semantics and runtime requirements for the other 24 forms.

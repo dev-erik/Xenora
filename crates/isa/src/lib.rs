@@ -1396,6 +1396,14 @@ pub enum Instruction {
         resource: u8,
         sampler: u8,
     },
+    /// Full precision BVH query: four-word resource, 11/12 input and four output VGPRs.
+    /// Address operands are captured before an overlapping result write.
+    ImageBvh {
+        wide: bool,
+        address: u8,
+        data: u8,
+        resource: u8,
+    },
     /// Canonical 1D image operands; resource is an eight-aligned SGPR base.
     ImageMemory {
         op: ImageMemoryOp,
@@ -1907,6 +1915,13 @@ impl Instruction {
             Self::ReadLaneB32 { .. } => "v_readlane_b32",
             Self::BufferMemory { op, .. } => op.mnemonic(),
             Self::ImageSampleMemory { op, .. } => op.mnemonic(),
+            Self::ImageBvh { wide, .. } => {
+                if wide {
+                    "image_bvh64_intersect_ray"
+                } else {
+                    "image_bvh_intersect_ray"
+                }
+            }
             Self::ImageMemory { op, .. } => op.mnemonic(),
             Self::LocalMemory { op, .. } => op.mnemonic(),
             Self::TypedBufferMemory { op, .. } => op.mnemonic(),
@@ -2159,6 +2174,21 @@ impl fmt::Display for Instruction {
                     if op.is_gather() { "2D" } else { "1D" }
                 )
             }
+            Self::ImageBvh {
+                wide,
+                address,
+                data,
+                resource,
+            } => write!(
+                formatter,
+                " v[{}:{}], v[{}:{}], s[{}:{}]",
+                data,
+                u16::from(data) + 3,
+                address,
+                u16::from(address) + if wide { 11 } else { 10 },
+                resource,
+                u16::from(resource) + 3
+            ),
             Self::ImageMemory {
                 op,
                 address,

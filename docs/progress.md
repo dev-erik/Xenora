@@ -8,9 +8,9 @@ reproducible tests, not by estimated game compatibility percentages.
 The [integrated Stage 2 resource acceptance](testing/stage2-integrated-acceptance.md)
 records the current bounded resource milestone separately from shader coverage.
 
-S3.5 now contains **483/509 bounded decoded forms** (**1,401/1,465 overall**).
-Twenty-six S3.5 forms remain. Recent additions provide GWS queues, GLOBAL ADDTID,
-explicit parameter interpolation and a single-active-lane ordered-counter domain.
+S3.5 now contains **485/509 bounded decoded forms** (**1,403/1,465 overall**).
+Twenty-four S3.5 forms remain. Recent additions provide GWS queues, GLOBAL ADDTID,
+explicit parameter interpolation, a single-active-lane ordered-counter domain and bounded BVH box queries.
 See the [remaining-form inventory](shaders/memory-final-forms.md),
 [local evidence](testing/local-graphics-checkpoint.md#stage-35-gws-virtual-wave-scheduler)
 and [memory contracts](shader-memory.md). Local native validation does not close

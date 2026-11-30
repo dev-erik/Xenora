@@ -3,7 +3,7 @@
 set -euo pipefail
 if [[ ${1:-} == --help ]]; then
     echo 'Usage: scripts/validate-memory.sh'
-    echo 'Validates bounded S3.5 memory forms, shared/ordered synchronization and parameter interpolation: CPU/reference, LLVM encodings and native Metal execution.'
+    echo 'Validates bounded S3.5 memory forms, shared/ordered synchronization, parameter interpolation and bounded BVH boxes: CPU/reference, LLVM encodings and native Metal execution.'
     echo 'Requires native arm64 macOS, the repository Rust toolchain and LLVM.'
     echo 'Logs are saved under artifacts/memory-*. No rendering window opens.'
     exit 0
@@ -66,6 +66,9 @@ tests ordered-cpu cargo test --locked -p xenora-decoder -p xenora-shader -p xeno
 tests adapter-fixture-oracles cargo test --locked -p xenora-metal --test global_addtid_cpu --test ordered_count_cpu
 tests ordered-llvm cargo test --locked -p xenora-decoder --test ordered_count -- --ignored
 tests ordered-metal cargo test --locked -p xenora-metal --features gpu-tests --test ordered_count -- --ignored --test-threads=1
+tests bvh-cpu cargo test --locked -p xenora-decoder -p xenora-shader -p xenora-ref --test bvh
+tests bvh-llvm cargo test --locked -p xenora-decoder --test bvh -- --ignored
+tests bvh-metal cargo test --locked -p xenora-metal --features gpu-tests --test bvh -- --ignored --test-threads=1
 run fixtures scripts/assemble-fixture.sh --check
 run status python3 scripts/audit/status.py --check
 run semantics python3 scripts/audit/semantic_coverage.py --check

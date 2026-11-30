@@ -1,5 +1,6 @@
 //! Bounded execution of trusted Metal compute kernels and render stages.
 
+mod bvh;
 mod gws;
 mod ordered_count;
 pub use ordered_count::OrderedCountRunError;

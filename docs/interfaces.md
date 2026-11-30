@@ -2273,3 +2273,14 @@ them from rasterization or parse Xbox parameter storage.
 returning three lane-zero results and scheduling diagnostics. Only guest-runtime
 errors retain partial reports. See the [single-active-lane contract](shader-memory.md#single-active-lane-ordered-counter)
 for fixed launch metadata, the evidence intersection and separate LGKM/EXP waits.
+
+
+## Bounded BVH entry point
+
+`compile_bvh` accepts an architecture, instruction bytes and `BvhConfig` fixing
+lane count, private arena length and four readback registers. The immutable
+`CompiledBvh` validates and packs a canonical descriptor, node bytes and raw
+`BvhLane` inputs. `NativeCompute::run_compiled_bvh` executes the generated Metal
+kernel and checks preserved input data before returning four raw words per lane.
+See the [box-only contract](shaders/bvh.md) for exact arithmetic, zero-base
+relocation, pending VM results and excluded traversal modes.

@@ -49,7 +49,9 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 1325] = [
+static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 1327] = [
+    ("IMAGE_BVH_INTERSECT_RAY", EncodingFamily::Mimg),
+    ("IMAGE_BVH64_INTERSECT_RAY", EncodingFamily::Mimg),
     ("V_INTERP_MOV_F32", EncodingFamily::Vintrp),
     ("V_INTERP_MOV_F32", EncodingFamily::Vop3),
     ("V_INTERP_P1LL_F16", EncodingFamily::Vop3),
@@ -3147,6 +3149,37 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
     }
     if first >> 26 == 0b111100 {
         let opcode = (((first >> 18) & 127) | ((first & 1) << 7)) as u8;
+        if matches!(opcode, 230 | 231) {
+            let second = word(bytes, 8)?;
+            // RDNA2 Table48: A16=0; Table49 uses a four-SGPR resource.
+            // LLVM gfx1030: DMASK15, UNRM1, R1281, DIM0, no NSA/sampler/extensions.
+            let wide = opcode == 231;
+            if first != if wide { 0xf19c9f01 } else { 0xf1989f01 } || second & 0xffe00000 != 0 {
+                return Err(unsupported(
+                    "image_bvh",
+                    "requires canonical full-precision BVH fields",
+                ));
+            }
+            let address = second as u8;
+            let data = (second >> 8) as u8;
+            let resource = (((second >> 16) & 31) * 4) as u8;
+            if u16::from(address) + if wide { 12 } else { 11 } > 256 || data > 252 || resource > 100
+            {
+                return Err(unsupported(
+                    "image_bvh",
+                    "operand span exceeds normal registers",
+                ));
+            }
+            return Ok((
+                Instruction::ImageBvh {
+                    wide,
+                    address,
+                    data,
+                    resource,
+                },
+                8,
+            ));
+        }
         if let Some(op) = ImageSampleMemoryOp::from_opcode(opcode) {
             let second = word(bytes, 8)?;
             // DMASK=1, normalized DIM1D sample or DIM2D four-result gather.

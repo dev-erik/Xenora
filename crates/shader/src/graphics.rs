@@ -773,6 +773,7 @@ fn lift(
                 | Instruction::WorkgroupBarrier
                 | Instruction::Gws { .. }
                 | Instruction::OrderedCount { .. }
+                | Instruction::ImageBvh { .. }
                 | Instruction::GlobalAddTid { .. }
                 | Instruction::ParameterLoad { .. }
                 | Instruction::InterpolateHalf { .. }

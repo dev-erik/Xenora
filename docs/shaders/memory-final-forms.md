@@ -5,10 +5,10 @@ The remaining 45 are listed below. This is an encoding inventory, not a
 measure of full instruction semantics, independent acceptance or Xbox compatibility.
 An instruction is not complete merely because its operands can be decoded.
 
-S3.5 currently has **483/509 bounded encoding forms**, with **26 remaining**.
-This inventory began with 45 unsupported forms at 464/509. Nineteen now have
+S3.5 currently has **485/509 bounded encoding forms**, with **24 remaining**.
+This inventory began with 45 unsupported forms at 464/509. Twenty-one now have
 bounded implementations; the exact table retains all 45 for traceability.
-The latest continuation adds fourteen forms to the prior 469/509 checkpoint.
+The latest continuation adds two bounded BVH forms to the prior 483/509 checkpoint.
 Implementation and local native tests do not establish full semantics,
 independent formal acceptance or Xbox compatibility.
 
@@ -18,10 +18,9 @@ independent formal acceptance or Xbox compatibility.
 | Horizontal gathers | 3 | Establish GATHER4H footprint origin/order and packed GATHER4H/GATHER8H result layout. |
 | Image LOD query | 1 | Define derivative participation, raw/clamped LOD and sampler state. |
 | Multisample image load | 1 | Establish fragment-ID selection and sample/result order for MSAA_LOAD. |
-| BVH intersection | 2 | Establish node representation, pointer decoding, intersection and result semantics. |
 | Conditional paired exchange | 1 | Resolve RDNA2 enabled-write payload, address/result semantics and independent word predicates. |
 | Shader clocks | 2 | Establish clock domains and execution-time reads, including a usable runtime implementation. |
-| **Total** | **26** | These forms remain rejected; research findings are not counted as execution support. |
+| **Total** | **24** | These forms remain rejected; research findings are not counted as execution support. |
 
 See the [memory contracts](../shader-memory.md),
 [local validation checkpoints](../testing/local-graphics-checkpoint.md#stage-35-gws-virtual-wave-scheduler)
@@ -64,8 +63,8 @@ and [generated coverage map](shader-checklist.md) for implemented scope and evid
 | MIMG | 121 | `IMAGE_STORE_MIP_PCK2` | Unsupported |
 | MIMG | 122 | `IMAGE_STORE_MIP_PCK4` | Unsupported |
 | MIMG | 128 | `IMAGE_MSAA_LOAD` | Unsupported |
-| MIMG | 230 | `IMAGE_BVH_INTERSECT_RAY` | Unsupported |
-| MIMG | 231 | `IMAGE_BVH64_INTERSECT_RAY` | Unsupported |
+| MIMG | 230 | `IMAGE_BVH_INTERSECT_RAY` | Bounded FP32 box-only arena; acceptance pending |
+| MIMG | 231 | `IMAGE_BVH64_INTERSECT_RAY` | Bounded FP32 box-only arena; acceptance pending |
 | SMEM | 36 | `S_MEMTIME` | Unsupported |
 | SMEM | 37 | `S_MEMREALTIME` | Unsupported |
 | SOPP | 10 | `S_BARRIER` | Bounded implementation; acceptance pending |
@@ -99,8 +98,9 @@ See the [current memory contracts](../shader-memory.md) and
 
 ## Research findings for the final batch
 
-The image review did not establish a complete executable contract for any of
-the 23 remaining MIMG forms. This describes the sources inspected, not a claim
+The initial image review did not establish a complete executable contract for
+the 23 then-remaining MIMG forms. Subsequent primary AMD research established
+the [bounded BVH box contract](bvh.md), implementing two of those forms. This describes the sources inspected, not a claim
 that public evidence cannot exist elsewhere.
 
 - BY2/BY4 and PCK2/PCK4 descriptions establish horizontal element counts and
@@ -114,9 +114,10 @@ that public evidence cannot exist elsewhere.
 - LLVM gfx1030 MSAA tests establish address operands and DMASK-dependent
   result counts, but not the sample-selection equation. Later-generation
   fixed-four result behavior must not be assumed for RDNA2.
-- BVH descriptions establish input/result spans and descriptor fields, but
-  the inspected evidence does not establish fetched node layouts, pointer
-  interpretation and numerical intersection behavior.
+- The initial BVH review lacked node layouts and pointer interpretation.
+  Pinned AMD GPURT and PAL evidence now resolves these for the bounded FP32
+  box contract. Triangles, FP16 nodes, wider pointers, ties and arbitrary
+  floating-point behavior remain outside that implementation.
 
 Sources include AMD RDNA2 §§8.2.3–8.2.4, 8.2.10 and 12.16, and LLVM's
 [pinned image definitions](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/llvm/lib/Target/AMDGPU/MIMGInstructions.td)
@@ -128,8 +129,12 @@ Apple's [MSL specification](https://developer.apple.com/metal/Metal-Shading-Lang
 and documented command/device timestamp APIs did not establish a
 shader-callable instruction-time clock in this review. Encoder counter sampling
 cannot be substituted for a clock read inside a running shader. AMD's guide
-also lists MEMTIME while its change list says SHADER_CYCLES replaced it; this
-availability/clock-domain inconsistency remains unresolved.
+also lists MEMTIME while its change list says SHADER_CYCLES replaced it.
+LLVM's [gfx1030 restoration](https://lists.llvm.org/pipermail/llvm-commits/Week-of-Mon-20210301/890036.html)
+resolves the availability question: SHADER_CYCLES did not remove S_MEMTIME.
+Its [pinned code-generation test](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/llvm/test/CodeGen/AMDGPU/llvm.amdgcn.s.memtime.ll)
+includes gfx1030. Guest clock-domain mapping and an in-shader Metal clock
+remain unresolved; instruction availability is no longer a blocker.
 
 AMD's [RDNA4 guide](https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf)
 §16.15 specifies conditional paired exchange in more detail: independent high-bit
@@ -191,3 +196,33 @@ LDS addressing and returning-atomic descriptions also do not fully settle this
 instruction's alignment and result pairing. The more detailed RDNA4 equation
 remains cross-generation evidence. Testing only disabled writes would not
 establish conditional-exchange support.
+
+
+### GFX10 multisample-load format restriction
+
+LLVM's [merged image optimizer](https://github.com/llvm/llvm-project/blob/d85d143ad99006a5500b375bd199c087adf7778f/llvm/lib/Target/AMDGPU/AMDGPUImageIntrinsicOptimizer.cpp)
+explicitly identifies a GFX10 restriction to single-channel textures. This
+supports investigating an R32 resource contract, but does not establish one.
+The optimizer's four-sample grouping and output extraction apply only to GFX11
+and later, with another hardware restriction on GFX11.0. Its mapping must not
+be imported into RDNA2 without further evidence. GFX10's DMASK-dependent output
+width still requires a generation-specific fragment-ID/result mapping.
+
+
+### Evidence needed to unblock the unresolved mappings
+
+A useful RDNA2 hardware experiment must use independently authored shaders and
+nonuniform data, and retain the original instruction bytes and complete outputs.
+It must not use a candidate translator to generate expected answers.
+
+| Question | Discriminating experiment |
+| --- | --- |
+| Horizontal transfer anchor/order | Distinct texels and components, adjacent aligned/unaligned X coordinates, BY2/BY4 and PCK2/PCK4, each supported mask, and sentinel destination registers. Read back complete store regions as well as load registers. |
+| Horizontal gather footprint | Distinct columns around fractional coordinates on both sides of texel boundaries; capture every result register for each component and packed form. |
+| RDNA2 MSAA sample selection | R32 data distinct for every sample and pixel, multiple fragment IDs and DMASK values; capture all destination sentinels. Four- and eight-sample resources distinguish aligned groups from indexed windows. |
+| Conditional exchange payload | All four combinations of the two source high-bit predicates, distinct lower payloads and initial memory, complete old-value returns and resulting memory. Begin with aligned, in-bounds LDS and zero offset. |
+| LOD numerical agreement | Match the nonzero affine cases in the [Metal probe](../testing/metal-lod-probe.md) on RDNA2, recording raw and clamped results and complete descriptor state. Exact Metal-only results do not settle guest output tolerances. |
+| Shader clocks | Establish a supported in-shader Metal clock and its units, width, ordering and availability before defining a guest-domain conversion. Command-boundary timestamps cannot satisfy this experiment. |
+
+These are evidence requirements, not completed hardware tests. No RDNA2 or Xbox
+hardware validation is claimed.

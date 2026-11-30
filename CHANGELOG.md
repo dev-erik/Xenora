@@ -18,6 +18,13 @@ remains unsupported.
   sampling retain their separate flag requirements.
 
 ### Changed
+- Added bounded FP32 BVH box queries for both RDNA2 pointer encodings, with
+  GPU node fetch/intersection/sorting, an independent integer reference and
+  explicit VM hazards. S3.5 reaches 485/509 forms; 24 remain. Triangles,
+  wider addresses, general numerical behavior and formal acceptance remain open.
+- Added a reproducible native fragment LOD research probe. Its Metal results
+  do not count as guest IMAGE_GET_LOD support. Updated primary-source findings
+  for GFX10 multisample restrictions and S_MEMTIME availability.
 - Added a single-active-lane ordered-counter domain with launch-order grants and
   independent LGKM/EXP waits. Fourteen new bounded forms across this continuation
   bring S3.5 to 483/509; 26 remain. Validation scripts, contracts and the visual

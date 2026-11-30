@@ -670,3 +670,14 @@ errors carrying partial diagnostics.
 This establishes an isolated synthetic ordered-counter subset, not full GDS
 integration or all-lane return behavior. Old-value returns follow the documented
 returning atomic-add interpretation; no AMD/Xbox hardware equivalence is claimed.
+
+
+## Bounded BVH box queries
+
+The [FP32 box contract](shaders/bvh.md) adds both RDNA2 BVH pointer encodings
+through a dedicated native compute entry point. The GPU fetches raw node bytes,
+intersects four boxes and sorts returned child pointers. Exact-domain admission,
+a canonical descriptor and private arena bounds exclude unresolved numerical
+and hardware-boundary behavior. This is one query per program, not a tree
+traversal or general ray-tracing implementation. See the
+[remaining inventory](shaders/memory-final-forms.md) for the 24 unsupported forms.

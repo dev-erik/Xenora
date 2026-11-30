@@ -355,3 +355,12 @@ references and known answers. Deliberate source faults test the checks' ability
 to detect incorrect behavior. Full operand coverage, rasterizer integration,
 general memory ordering, independent formal acceptance and Xbox execution remain
 separate work; these counts do not measure game compatibility.
+
+
+## S3.5 bounded BVH continuation
+
+Two FP32 box-query encodings bring S3.5 to **485/509** (24 remaining), with
+**1403/1465** overall. The [BVH contract](bvh.md) limits numerical inputs and
+resource mapping; broader ray tracing and formal acceptance remain open.
+The [native LOD probe](../testing/metal-lod-probe.md) demonstrates a possible
+fragment implementation route but does not add IMAGE_GET_LOD to coverage.

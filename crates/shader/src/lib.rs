@@ -5,6 +5,8 @@
 use std::fmt::{self, Write};
 
 mod addtid_memory;
+mod bvh;
+pub use bvh::{BvhConfig, BvhLane, CompiledBvh, compile_bvh};
 mod division;
 mod fp64_arithmetic;
 mod fused_extra;
@@ -1938,6 +1940,7 @@ pub fn compile_with_wave_config(
                 | Instruction::WorkgroupBarrier
                 | Instruction::Gws { .. }
                 | Instruction::OrderedCount { .. }
+                | Instruction::ImageBvh { .. }
                 | Instruction::GlobalAddTid { .. }
                 | Instruction::ParameterLoad { .. }
                 | Instruction::InterpolateHalf { .. }
@@ -1950,6 +1953,8 @@ pub fn compile_with_wave_config(
                 Instruction::ParameterLoad { .. } | Instruction::InterpolateHalf { .. }
             ) {
                 "parameter instructions require compile_parameter_interpolation and its dedicated ABI"
+            } else if matches!(line.instruction, Instruction::ImageBvh { .. }) {
+                "BVH instructions require compile_bvh and its dedicated arena ABI"
             } else {
                 "shared LDS requires compile_shared_memory and its dedicated dispatch ABI"
             },

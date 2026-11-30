@@ -3,6 +3,7 @@
 //! Independent CPU execution of the synthetic gfx1030 fixture subset, reference sampling, and host-side references for depth-tested rendering, indexed draws and blending.
 
 pub mod blend;
+pub mod bvh;
 pub mod depth;
 pub mod global_addtid;
 pub mod gws;
