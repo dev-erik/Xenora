@@ -311,7 +311,8 @@ separately from acceptance.
 Remaining work includes general addressing and
 resource descriptors, shared memory, atomics, images, barriers/cache visibility,
 graphics interfaces, composition with arithmetic/control flow and independent
-acceptance. These 450 added forms bring S3.5 to 464/509 and do not close the stage.
+acceptance. The nine batches reached 464/509. The shared-counter and interpolation additions
+below bring S3.5 to 469/509; independent acceptance remains open.
 
 ## Public sources
 
@@ -455,7 +456,36 @@ binding contract. They are not admitted in the separate sampled/gather path.
 General barriers, external visibility, shared-address atomics and arbitrary
 composition remain unsupported.
 
-The 45 still-undecoded S3.5 forms comprise 23 image operations, ten DS/GDS
-operations, two GLOBAL ADDTID transfers, two scalar clocks, one barrier and
-seven interpolation forms. This is an encoding inventory, not a count of
+Forty S3.5 forms remain undecoded: 23 image operations, eight DS/GDS
+operations, two GLOBAL ADDTID transfers, two scalar clocks and five
+interpolation forms. This is an encoding inventory, not a count of
 remaining engineering tasks or a game-compatibility estimate.
+
+
+## Shared LDS counter contract
+
+The dedicated `compile_shared_memory` and `run_compiled_shared_memory` interfaces
+use a separate shared allocation contract. Each 128-word frame contains 64 lane
+inputs, sixteen shared 32-bit counters and 48 preserved words. The final frame
+contains lane v3 outputs, final counters and the unchanged tail. One Metal
+threadgroup executes two complete guest Wave32 waves plus two helper SIMD groups.
+All 128 physical threads participate in initialization, guest barriers and final
+export barriers. The backend must verify native SIMD32 and a supported width of
+128 before dispatch. Partial frames and other guest workgroup sizes reject.
+
+M0 is fixed at zero. APPEND/CONSUME access aligned byte offsets 0–60 in the
+shared counter allocation. A wave performs one atomic update by 32, then
+broadcasts the same pre-operation value to all its lanes. Wave order is
+unspecified. Input admission conservatively excludes overflow and underflow
+across every possible interleaving. The initial v2 is guest lane index and v3
+is the lane input; other registers require initialization.
+
+LGKM-zero makes a pending result available. Unrelated counter waits do not.
+A second operation, barrier or termination while a result is pending rejects.
+S_BARRIER occurs at its original phase and synchronizes both guest waves;
+it does not stand in for a memory-completion wait. The current contract admits
+only straight-line full-wave programs and excludes GDS, dynamic EXEC, Wave64,
+early wave exit and composition with the private memory paths.
+
+The [final-forms research inventory](shaders/memory-final-forms.md) records the
+remaining architecture and evidence gaps separately from this implementation.

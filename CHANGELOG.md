@@ -15,6 +15,12 @@ remains unsupported.
   sampling retain their separate flag requirements.
 
 ### Changed
+- Added bounded shared LDS append/consume and workgroup barriers through a
+  dedicated Metal dispatch path, plus paired e64 pixel interpolation. Native
+  tests cover cross-wave counter results, preserved memory and perspective
+  rendering. S3.5 reaches 469/509 forms; the remaining 40 have an explicit
+  research inventory. Coverage maps and the validation script are updated;
+  independent acceptance and Xbox compatibility remain open.
 - Added fifty bounded memory/interface forms: 2D gathers, the remaining CD/G16
   samples, raw R32 image transfers, floating image atomics, ADDTID local
   transfers and eleven cache/wait/pipeline controls. Control effects depend

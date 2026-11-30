@@ -769,6 +769,8 @@ fn lift(
             Instruction::Memory { .. }
                 | Instruction::MemoryControl { .. }
                 | Instruction::LocalAddTid { .. }
+                | Instruction::SharedCounter { .. }
+                | Instruction::WorkgroupBarrier
                 | Instruction::AtomicMemory { .. }
                 | Instruction::LocalMemory { .. }
                 | Instruction::BufferMemory { .. }
@@ -1785,21 +1787,19 @@ fn lift(
                 coordinate: 0,
                 attribute: 0,
                 component,
+                ..
             } if stage == Stage::Pixel && dst >= 2 && !exporting => {
                 // Accept only an adjacent, matching pair. The intermediate
                 // interpolation result is never observable independently.
-                let expected = Instruction::Interpolate {
-                    phase: InterpolationPhase::Second,
-                    dst,
-                    coordinate: 1,
-                    attribute: 0,
-                    component,
-                };
                 let second = decoded
                     .get(next)
                     .ok_or_else(|| error("missing matching second interpolation phase"))?;
                 next += 1;
-                if second.instruction != expected {
+                if !matches!(second.instruction, Instruction::Interpolate {
+                    phase: InterpolationPhase::Second, dst: second_dst, coordinate: 1,
+                    attribute: 0, component: second_component, ..
+                } if second_dst == dst && second_component == component)
+                {
                     return Err(CompileError::Verify {
                         offset: second.offset,
                         reason: "expected matching second interpolation phase",

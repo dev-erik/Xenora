@@ -1427,6 +1427,14 @@ pub enum Instruction {
         immediate: u16,
     },
     /// LDS_BASE is the private slice; fixed synthetic M0=0, address adds guest lane ID.
+    /// Workgroup-shared LDS counter operation, admitted only by the shared compiler.
+    SharedCounter {
+        consume: bool,
+        dst: u8,
+        offset: u16,
+    },
+    /// Workgroup rendezvous; never a memory-counter completion.
+    WorkgroupBarrier,
     LocalAddTid {
         store: bool,
         data: u8,
@@ -1758,6 +1766,8 @@ pub enum Instruction {
     },
     /// Parameter interpolation with a source barycentric coordinate and an attribute component.
     Interpolate {
+        /// Preserve the instruction encoding while sharing pair semantics.
+        e64: bool,
         phase: InterpolationPhase,
         dst: u8,
         coordinate: u8,
@@ -1830,6 +1840,14 @@ impl Instruction {
                 cross_row: true, ..
             } => "v_permlanex16_b32",
             Self::MemoryControl { op, .. } => op.mnemonic(),
+            Self::SharedCounter { consume, .. } => {
+                if consume {
+                    "ds_consume"
+                } else {
+                    "ds_append"
+                }
+            }
+            Self::WorkgroupBarrier => "s_barrier",
             Self::LocalAddTid { store, .. } => {
                 if store {
                     "ds_write_addtid_b32"
@@ -1938,6 +1956,16 @@ impl Instruction {
             Self::VectorMulF32 { .. } => "v_mul_f32_e32",
             Self::Export { .. } => "exp",
             Self::Interpolate {
+                e64: true,
+                phase: InterpolationPhase::First,
+                ..
+            } => "v_interp_p1_f32_e64",
+            Self::Interpolate {
+                e64: true,
+                phase: InterpolationPhase::Second,
+                ..
+            } => "v_interp_p2_f32_e64",
+            Self::Interpolate {
                 phase: InterpolationPhase::First,
                 ..
             } => "v_interp_p1_f32_e32",
@@ -2010,6 +2038,14 @@ impl fmt::Display for Instruction {
                 }
                 _ => Ok(()),
             },
+            Self::SharedCounter { dst, offset, .. } => {
+                write!(formatter, " v{dst}")?;
+                if offset != 0 {
+                    write!(formatter, " offset:{offset}")?;
+                }
+                Ok(())
+            }
+            Self::WorkgroupBarrier => Ok(()),
             Self::LocalAddTid { data, offset, .. } => write!(formatter, " v{data} offset:{offset}"),
             Self::WaitLgkm => formatter.write_str(" lgkmcnt(0)"),
             Self::WriteLaneB32 { dst, src, lane } => write!(formatter, " v{dst}, {src}, s{lane}"),

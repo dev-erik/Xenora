@@ -2217,3 +2217,18 @@ normal F32 operands before dispatch. Control instructions retain their identity
 and preserve unrelated completion obligations; scalar invalidation creates a
 separate LGKM event. These contracts do not introduce native sampler binding,
 shared LDS, general hardware-cache emulation or Xbox descriptor parsing.
+
+
+## Shared LDS compute entry point
+
+The separate [shared counter contract](shader-memory.md#shared-lds-counter-contract)
+uses 128-word frames, two complete guest Wave32 waves, sixteen real shared
+counters and preserved tail storage. Its dedicated compiler and native dispatch
+wrapper keep this geometry separate from private memory frames. Native SIMD32
+and physical workgroup width 128 are validated before dispatch. Scalar memory
+completion and workgroup rendezvous remain distinct obligations.
+
+The e64 P1/P2 interpolation forms share the existing adjacent pixel-phase
+contract, including mixed e32/e64 pairs. This preserves the established
+center-perspective rendering interpretation; arbitrary parameter LDS layouts
+and separately observable phase intermediates remain outside that contract.

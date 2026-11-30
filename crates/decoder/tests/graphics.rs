@@ -31,6 +31,7 @@ fn decodes_export_registers_and_interpolation_fields_in_byte_order() {
                 offset: 8,
                 byte_len: 4,
                 instruction: Instruction::Interpolate {
+                    e64: false,
                     phase: InterpolationPhase::First,
                     dst: 255,
                     coordinate: 254,
@@ -42,6 +43,7 @@ fn decodes_export_registers_and_interpolation_fields_in_byte_order() {
                 offset: 12,
                 byte_len: 4,
                 instruction: Instruction::Interpolate {
+                    e64: false,
                     phase: InterpolationPhase::Second,
                     dst: 128,
                     coordinate: 255,

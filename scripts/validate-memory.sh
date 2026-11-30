@@ -3,7 +3,7 @@
 set -euo pipefail
 if [[ ${1:-} == --help ]]; then
     echo 'Usage: scripts/validate-memory.sh'
-    echo 'Validates the first eight S3.5 batches and 50 bounded batch-nine memory/control forms: CPU/reference, LLVM encodings and native Metal byte transfers.'
+    echo 'Validates bounded S3.5 memory forms, shared counters and paired interpolation: CPU/reference, LLVM encodings and native Metal execution.'
     echo 'Requires native arm64 macOS, the repository Rust toolchain and LLVM.'
     echo 'Logs are saved under artifacts/memory-*. No rendering window opens.'
     exit 0
@@ -45,6 +45,14 @@ echo "Logs: $logs"
 tests cpu cargo test --locked -p xenora-decoder -p xenora-shader -p xenora-ref --test memory_batch --test memory_batch2 --test memory_batch3 --test memory_batch4 --test memory_batch5 --test memory_batch6 --test memory_batch7 --test memory_batch8 --test memory_batch9 --test memory_batch9_extra --no-fail-fast
 tests llvm cargo test --locked -p xenora-decoder --test memory_batch --test memory_batch2 --test memory_batch3 --test memory_batch4 --test memory_batch5 --test memory_batch6 --test memory_batch7 --test memory_batch8 --test memory_batch9 --test memory_batch9_extra --test gfx1030 -- --include-ignored
 tests metal cargo test --locked -p xenora-metal --features gpu-tests --test memory_batch --test memory_batch2 --test memory_batch3 --test memory_batch4 --test memory_batch5 --test memory_batch6 --test memory_batch7 --test memory_batch8 --test memory_batch9 --test memory_batch9_extra --test memory_batch9_fixed -- --include-ignored --test-threads=1
+tests interpolation-cpu cargo test --locked -p xenora-decoder -p xenora-shader --test interpolation_e64
+tests interpolation-llvm cargo test --locked -p xenora-decoder --test interpolation_e64 -- --ignored
+tests interpolation-metal cargo test --locked -p xenora-metal --features gpu-tests --test interpolation_e64 -- --ignored --test-threads=1
+tests shared-adapter-cpu cargo test --locked -p xenora-decoder -p xenora-shader --test shared_adapter
+tests shared-cpu cargo test --locked -p xenora-shader --test shared_memory
+tests shared-reference cargo test --locked -p xenora-ref --test shared_memory
+tests shared-llvm cargo test --locked -p xenora-decoder --test shared_adapter -- --ignored
+tests shared-metal cargo test --locked -p xenora-metal --features gpu-tests --test shared_adapter --test shared_memory -- --ignored --test-threads=1
 run fixtures scripts/assemble-fixture.sh --check
 run status python3 scripts/audit/status.py --check
 run semantics python3 scripts/audit/semantic_coverage.py --check

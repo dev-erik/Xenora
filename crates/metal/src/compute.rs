@@ -535,6 +535,51 @@ kernel void sample_rgba8(texture2d<float, access::sample> tex [[texture(0)]],
         self.run_words(&shader.msl, xenora_shader::ENTRY_POINT, input)
     }
 
+    /// Validate the shared ABI, including actual pipeline SIMD width, before dispatch.
+    ///
+    /// # Errors
+    /// Rejects incomplete groups, unsafe counters, unsupported native layouts or Metal failures.
+    pub fn run_compiled_shared_memory(
+        &self,
+        shader: &xenora_shader::CompiledSharedMemory,
+        input: &[u32],
+    ) -> Result<Vec<u32>, MetalError> {
+        if shader.frame_words() != 128
+            || shader.workgroup_size() != 64
+            || shader.required_threadgroup_width() != 128
+        {
+            return Err(MetalError::new(
+                "shared shader layout",
+                "expected the 128-word helper ABI with 64 guest lanes",
+            ));
+        }
+        shader
+            .validate_input(input)
+            .map_err(|e| MetalError::new("shared shader launch", e.to_string()))?;
+        validate_source(shader.msl(), &[xenora_shader::SHARED_ENTRY_POINT])?;
+        autoreleasepool(|_| {
+            let (pipeline, _, _) =
+                self.prepare_compute_pipeline(shader.msl(), xenora_shader::SHARED_ENTRY_POINT)?;
+            let width = shader.required_threadgroup_width();
+            shader
+                .validate_native_layout(pipeline.threadExecutionWidth(), width)
+                .map_err(|e| MetalError::new("shared shader layout", e.to_string()))?;
+            if width > self.pipeline_group_width_limit(&pipeline) {
+                return Err(MetalError::new(
+                    "shared shader layout",
+                    "compiled width exceeds native pipeline limit",
+                ));
+            }
+            self.run_words_with_group_width(
+                shader.msl(),
+                xenora_shader::SHARED_ENTRY_POINT,
+                input,
+                width,
+            )
+            .map(|run| run.output)
+        })
+    }
+
     /// Run trusted MSL with read-only words at buffer 0 and output words at buffer 1.
     ///
     /// The dispatch has one invocation per input word. Kernels may group words

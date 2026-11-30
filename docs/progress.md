@@ -8,10 +8,12 @@ reproducible tests, not by estimated game compatibility percentages.
 The [integrated Stage 2 resource acceptance](testing/stage2-integrated-acceptance.md)
 records the current bounded resource milestone separately from shader coverage.
 
-The ninth bounded shader-memory batch brings S3.5 to **464/509 decoded forms**
-(**1,382/1,465 overall**). See the [local evidence](testing/local-graphics-checkpoint.md#stage-35-ninth-fifty-memory-forms)
-and [memory contracts](shader-memory.md). These counts include explicitly
-restricted cache/control handling and do not close independent acceptance.
+Shared LDS counters/barriers and paired e64 interpolation bring S3.5 to
+**469/509 decoded forms** (**1,387/1,465 overall**). Forty S3.5 forms remain;
+see the [remaining-form inventory](shaders/memory-final-forms.md),
+[local evidence](testing/local-graphics-checkpoint.md#stage-35-shared-counters-and-interpolation)
+and [memory contracts](shader-memory.md). Bounded implementations and local
+native validation do not close independent acceptance or Xbox compatibility.
 
 ## Reading the progress graphic
 

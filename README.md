@@ -44,7 +44,10 @@ a decoded instruction is not automatically fully implemented.
 
 The first nine [S3.5 memory batches](docs/shader-memory.md) add 450 bounded
 transfer, atomic, image/gather, local-memory and control forms. Memory/interface
-coverage is **464/509**, with 45 encoding forms remaining. Hardware cache effects
+coverage is now **469/509**, with 40 encoding forms remaining, after adding
+shared LDS counters/barriers and paired e64 interpolation. The
+[remaining-form inventory](docs/shaders/memory-final-forms.md) records unresolved
+semantics and runtime requirements. Hardware cache effects
 are restricted by the documented private-allocation contract; the complete
 [visual instruction map](docs/shaders/shader-checklist.md) distinguishes
 implementation from acceptance. Run `./scripts/validate-memory.sh` for this batch.

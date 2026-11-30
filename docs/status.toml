@@ -16578,3 +16578,63 @@ gpu = "acceptance pending"
 recognized = true
 decoded = true
 llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_interp_p1_f32_e64"
+encoding = "VOP3 gfx1030; attribute0..32, plain VGPR coordinate, no modifiers, canonical unused SRC2"
+representation = "typed interpolation phase with retained encoding identity"
+lowering = "MSL center-perspective pixel input through adjacent matching P1/P2 pairs; mixed e32/e64 pairs admitted; arbitrary parameter LDS layouts excluded"
+reference = "independent rational pixel oracle"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_interp_p2_f32_e64"
+encoding = "VOP3 gfx1030; attribute0..32, plain VGPR coordinate, no modifiers, canonical unused SRC2"
+representation = "typed interpolation phase with retained encoding identity"
+lowering = "MSL center-perspective pixel input through adjacent matching P1/P2 pairs; mixed e32/e64 pairs admitted; arbitrary parameter LDS layouts excluded"
+reference = "independent rational pixel oracle"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_append"
+encoding = "DS LDS only; zero unused fields, destination VGPR, aligned offset0..60"
+representation = "dedicated shared-memory compiler with complete 128-word frames and two guest Wave32 waves"
+lowering = "MSL one shared atomic update per guest wave, broadcast pre-operation value; sixteen counters with bounded arithmetic"
+reference = "implemented independent raw-byte scheduling oracle"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_consume"
+encoding = "DS LDS only; zero unused fields, destination VGPR, aligned offset0..60"
+representation = "dedicated shared-memory compiler with complete 128-word frames and two guest Wave32 waves"
+lowering = "MSL one shared atomic update per guest wave, broadcast pre-operation value; sixteen counters with bounded arithmetic"
+reference = "implemented independent raw-byte scheduling oracle"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_barrier"
+encoding = "SOPP canonical zero-immediate barrier"
+representation = "dedicated shared-memory compiler with complete 128-word frames and two guest Wave32 waves"
+lowering = "MSL convergent threadgroup barrier at the original guest phase; separate LGKM completion required"
+reference = "implemented independent raw-byte scheduling oracle"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"

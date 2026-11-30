@@ -3661,3 +3661,69 @@ Clippy, formatting, claims and dependency-direction checks pass.
 The isolated full workspace run passes **2,185 tests, zero failed,
 282 ignored**, including documentation tests. Ignored tests are not GPU
 evidence. See `artifacts/s35-memory9-workspace.log`.
+
+
+## Stage 3.5 shared counters and interpolation
+
+Five bounded forms extend S3.5 from 464 to **469/509**, with **40 remaining**;
+overall decoded inventory is **1387/1465**. This is a local implementation
+checkpoint, not independent formal acceptance or AMD/Xbox hardware equivalence.
+The [remaining-form inventory](../shaders/memory-final-forms.md) records the
+unresolved image, shared-state, clock, address and interpolation requirements.
+
+Added forms are DS_APPEND, DS_CONSUME, S_BARRIER and VOP3 V_INTERP_P1_F32 /
+V_INTERP_P2_F32. Interpolation uses the established adjacent pixel-phase contract,
+including mixed encodings. Shared memory uses the dedicated
+[128-word helper ABI](../shader-memory.md#shared-lds-counter-contract), actual
+threadgroup atomics and convergent barriers. Native SIMD width and group limits
+are checked before dispatch; compiled layout metadata is immutable.
+
+Local Apple M4 Max results:
+
+- 72 new native dispatches passed with all four Metal API/shader validation
+  environment variables enabled: six perspective-interpolation draws, twelve
+  shared-frame/oracle checks, 48 all-counter cases and six lane-mapping cases.
+- The shared reference independently decodes original bytes and enumerates
+  correlated wave schedules. Native adapter outputs must match a whole legal
+  group outcome; arbitrary combinations of per-lane allowed values are rejected.
+- Exact LLVM checks cover 432 interpolation encodings and 66 shared/control
+  encodings across Wave32/Wave64 assembly modes. Execution remains within the
+  narrower documented contracts.
+- CPU admission checks cover pending results, wrong waits, wrong stages,
+  canonical fields, phase boundaries, counter bounds in every frame and
+  unsupported launch geometry. Skipped GPU tests are not counted as native passes.
+- Independent reviews re-derived interpolation weights and shared-counter
+  semantics. Review caught and corrected mutable metadata and an assumption
+  equating native linear lane indices with SIMD lane assignment.
+- Native tests caught a Metal kernel attribute-type mismatch; scalar dispatch
+  attributes now agree. Final successful evidence is in
+  `artifacts/s35-final-native.log`, with CPU/LLVM evidence in
+  `artifacts/s35-final-cpu-llvm.log`.
+
+Reproduce the focused checks:
+
+```sh
+export CARGO_BUILD_TARGET=aarch64-apple-darwin CARGO_BUILD_JOBS=2
+export LLVM_BIN="$(brew --prefix llvm)/bin"
+cargo test --locked -p xenora-decoder -p xenora-shader --test interpolation_e64 --test shared_adapter -- --include-ignored
+cargo test --locked -p xenora-shader -p xenora-ref --test shared_memory
+export MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1
+export MTL_SHADER_VALIDATION_REPORT_TO_STDERR=1 MTL_SHADER_VALIDATION_ABORT_ON_FAULT=1
+cargo test --locked -p xenora-metal --features gpu-tests --test interpolation_e64 --test shared_adapter --test shared_memory -- --ignored --test-threads=1
+```
+
+The complete memory-validation script includes these checks alongside earlier
+batches: `./scripts/validate-memory.sh`.
+
+Three reversible source faults were caught by test assertions: changing the
+wave counter update from 32 to 1, allowing an unrelated wait to release LGKM,
+and selecting the wrong interpolated component. Production files were restored
+byte-for-byte and native checks rerun successfully. The final strict workspace
+Clippy, formatting, fixture-byte, generated-map, claim and dependency checks
+passed. Mutation logs are under `artifacts/s35-final-mutation-*.log`.
+
+The final clean workspace run passed **2,203 tests**, with zero failures and
+284 ignored tests across 358 completed suites. Ignored tests are excluded from
+GPU evidence. See `artifacts/s35-final-workspace-clean.log`; the initial run's
+obsolete DS rejection and missing-fixture failures were corrected before this
+clean rerun. Strict Clippy passed in `artifacts/s35-final-clippy.log`.

@@ -416,6 +416,7 @@ fn wide_atomic_independent_invalid_spans_segments_and_offsets() {
             );
         }
     }
-    // This neighboring DS identity remains outside the bounded set.
-    assert!(decode(Gfx1030, &raw(0xd8000000 | (61 << 18), 0)).is_err());
+    // LDS consume is now admitted by the dedicated shared compiler; GDS remains excluded.
+    assert!(decode(Gfx1030, &raw(0xd8000000 | (61 << 18), 0)).is_ok());
+    assert!(decode(Gfx1030, &raw(0xd8000000 | (61 << 18) | (1 << 16), 0)).is_err());
 }

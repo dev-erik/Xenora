@@ -49,7 +49,10 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 1306] = [
+static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 1311] = [
+    ("DS_APPEND", EncodingFamily::Ds),
+    ("DS_CONSUME", EncodingFamily::Ds),
+    ("S_BARRIER", EncodingFamily::Sopp),
     ("IMAGE_ATOMIC_FCMPSWAP", EncodingFamily::Mimg),
     ("IMAGE_ATOMIC_FMIN", EncodingFamily::Mimg),
     ("IMAGE_ATOMIC_FMAX", EncodingFamily::Mimg),
@@ -1348,6 +1351,8 @@ static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 1306] = [
     ("V_CMP_LT_U32", EncodingFamily::Vopc),
     ("V_CMP_NE_I32", EncodingFamily::Vopc),
     ("V_CMP_NE_U32", EncodingFamily::Vopc),
+    ("V_INTERP_P1_F32", EncodingFamily::Vop3),
+    ("V_INTERP_P2_F32", EncodingFamily::Vop3),
     ("V_INTERP_P1_F32", EncodingFamily::Vintrp),
     ("V_INTERP_P2_F32", EncodingFamily::Vintrp),
     ("V_LSHLREV_B32", EncodingFamily::Vop2),
@@ -1538,6 +1543,56 @@ fn unsupported(mnemonic: &'static str, detail: &'static str) -> DecodeErrorKind 
 
 fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), DecodeErrorKind> {
     let first = word(bytes, 4)?;
+    // LLVM gfx10 VOP3Interp: attribute in SRC0, coordinate in SRC1;
+    // canonical unused SRC2 is inline zero (128), not an accumulator operand.
+    if matches!(first & 0xffff0000, 0xd6000000 | 0xd6010000) {
+        let second = word(bytes, 8)?;
+        let phase = if first & 0x10000 == 0 {
+            InterpolationPhase::First
+        } else {
+            InterpolationPhase::Second
+        };
+        if first & 0xff00 != 0 || second & !0x0001feff != 0x02020000 || second & 0x3f > 32 {
+            return Err(unsupported(
+                "v_interp_f32_e64",
+                "expected plain VGPR coordinate, no modifiers and canonical unused fields",
+            ));
+        }
+        return Ok((
+            Instruction::Interpolate {
+                e64: true,
+                phase,
+                dst: first as u8,
+                coordinate: (second >> 9) as u8,
+                attribute: (second & 0x3f) as u8,
+                component: ((second >> 6) & 3) as u8,
+            },
+            8,
+        ));
+    }
+    if first & 0xffff0000 == 0xbf8a0000 {
+        if first != 0xbf8a0000 {
+            return Err(unsupported("s_barrier", "expected zero unused immediate"));
+        }
+        return Ok((Instruction::WorkgroupBarrier, 4));
+    }
+    if matches!(first & 0xfffc0000, 0xd8f40000 | 0xd8f80000) {
+        let second = word(bytes, 8)?;
+        if first & 0x30000 != 0 || second & 0xffffff != 0 {
+            return Err(unsupported(
+                "ds_append/consume",
+                "expected LDS addressing and zero unused fields",
+            ));
+        }
+        return Ok((
+            Instruction::SharedCounter {
+                consume: first & 0xfffc0000 == 0xd8f40000,
+                dst: (second >> 24) as u8,
+                offset: first as u16,
+            },
+            8,
+        ));
+    }
     for op in MemoryControlOp::ALL {
         let (base, second, mask) = op.encoding();
         if first & mask == base & mask {
@@ -3076,6 +3131,7 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
         if opcode.matches(first) {
             return Ok((
                 Instruction::Interpolate {
+                    e64: false,
                     phase,
                     dst: (first >> 18) as u8,
                     coordinate: first as u8,

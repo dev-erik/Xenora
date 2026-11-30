@@ -4,15 +4,15 @@
 <rect width="1040" height="1630" fill="#0d1117"/>
 <g font-family="system-ui,sans-serif" fill="#e6edf3">
 <text x="24" y="30" font-size="20">RDNA2 conversion checklist · 1,465 forms</text>
-<text x="24" y="55" font-size="14">1382 decoded · 83 not converted · operand subsets only</text>
+<text x="24" y="55" font-size="14">1387 decoded · 78 not converted · operand subsets only</text>
 <rect x="24" y="68" width="10" height="10" fill="#238636"/>
 <text x="42" y="78" font-size="12">Converted subset; fixture accepted: 122</text>
 <rect x="524" y="68" width="10" height="10" fill="#bf8700"/>
-<text x="542" y="78" font-size="12">Converted subset; acceptance pending: 1255</text>
+<text x="542" y="78" font-size="12">Converted subset; acceptance pending: 1260</text>
 <rect x="24" y="90" width="10" height="10" fill="#1f6feb"/>
 <text x="42" y="100" font-size="12">Decoded; translation evidence unrecorded: 5</text>
 <rect x="524" y="90" width="10" height="10" fill="#6e7681"/>
-<text x="542" y="100" font-size="12">Not converted: 83</text>
+<text x="542" y="100" font-size="12">Not converted: 78</text>
 <text x="24" y="135" font-size="17">S3 workstreams · all stages open</text>
 <text x="24" y="158" font-size="12">Provisional desktop inventory · decoded counts are not completion percentages</text>
 <text x="24" y="184" font-size="13">S3.1 Arithmetic</text>
@@ -24,7 +24,7 @@
 <text x="24" y="262" font-size="13">S3.4 Wave / lane</text>
 <text x="330" y="262" font-size="13">11/11 decoded · 0 not decoded</text>
 <text x="24" y="288" font-size="13">S3.5 Memory / interfaces</text>
-<text x="330" y="288" font-size="13">464/509 decoded · 45 not decoded</text>
+<text x="330" y="288" font-size="13">469/509 decoded · 40 not decoded</text>
 <text x="24" y="314" font-size="13">State / assignment pending</text>
 <text x="330" y="314" font-size="13">0/22 decoded · 22 not decoded</text>
 <text x="24" y="355" font-size="13">S3.6 Numerical correctness · cross-cutting · incomplete</text>
@@ -90,8 +90,8 @@
 <rect x="752" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_READ_U8 OP 58: Converted subset; acceptance pending</title></rect>
 <rect x="765" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_READ_I16 OP 59: Converted subset; acceptance pending</title></rect>
 <rect x="778" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_READ_U16 OP 60: Converted subset; acceptance pending</title></rect>
-<rect x="791" y="445" width="10" height="10" fill="#6e7681"><title>DS DS_CONSUME OP 61: Not converted</title></rect>
-<rect x="804" y="445" width="10" height="10" fill="#6e7681"><title>DS DS_APPEND OP 62: Not converted</title></rect>
+<rect x="791" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_CONSUME OP 61: Converted subset; acceptance pending</title></rect>
+<rect x="804" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_APPEND OP 62: Converted subset; acceptance pending</title></rect>
 <rect x="817" y="445" width="10" height="10" fill="#6e7681"><title>DS DS_ORDERED_COUNT OP 63: Not converted</title></rect>
 <rect x="830" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_ADD_U64 OP 64: Converted subset; acceptance pending</title></rect>
 <rect x="843" y="445" width="10" height="10" fill="#bf8700"><title>DS DS_SUB_U64 OP 65: Converted subset; acceptance pending</title></rect>
@@ -707,7 +707,7 @@
 <rect x="115" y="1134" width="10" height="10" fill="#238636"><title>SOPP S_CBRANCH_VCCNZ OP 7: Converted subset; fixture accepted</title></rect>
 <rect x="128" y="1134" width="10" height="10" fill="#bf8700"><title>SOPP S_CBRANCH_EXECZ OP 8: Converted subset; acceptance pending</title></rect>
 <rect x="141" y="1134" width="10" height="10" fill="#238636"><title>SOPP S_CBRANCH_EXECNZ OP 9: Converted subset; fixture accepted</title></rect>
-<rect x="154" y="1134" width="10" height="10" fill="#6e7681"><title>SOPP S_BARRIER OP 10: Not converted</title></rect>
+<rect x="154" y="1134" width="10" height="10" fill="#bf8700"><title>SOPP S_BARRIER OP 10: Converted subset; acceptance pending</title></rect>
 <rect x="167" y="1134" width="10" height="10" fill="#6e7681"><title>SOPP S_SETKILL OP 11: Not converted</title></rect>
 <rect x="180" y="1134" width="10" height="10" fill="#238636"><title>SOPP S_WAITCNT OP 12: Converted subset; fixture accepted</title></rect>
 <rect x="193" y="1134" width="10" height="10" fill="#6e7681"><title>SOPP S_SETHALT OP 13: Not converted</title></rect>
@@ -1222,8 +1222,8 @@
 <rect x="427" y="1404" width="10" height="10" fill="#bf8700"><title>VOP3 V_SAT_PK_U8_I16 OP 482: Converted subset; acceptance pending</title></rect>
 <rect x="440" y="1404" width="10" height="10" fill="#bf8700"><title>VOP3 V_CVT_NORM_I16_F16 OP 483: Converted subset; acceptance pending</title></rect>
 <rect x="453" y="1404" width="10" height="10" fill="#bf8700"><title>VOP3 V_CVT_NORM_U16_F16 OP 484: Converted subset; acceptance pending</title></rect>
-<rect x="466" y="1404" width="10" height="10" fill="#6e7681"><title>VOP3 V_INTERP_P1_F32 OP 512: Not converted</title></rect>
-<rect x="479" y="1404" width="10" height="10" fill="#6e7681"><title>VOP3 V_INTERP_P2_F32 OP 513: Not converted</title></rect>
+<rect x="466" y="1404" width="10" height="10" fill="#bf8700"><title>VOP3 V_INTERP_P1_F32 OP 512: Converted subset; acceptance pending</title></rect>
+<rect x="479" y="1404" width="10" height="10" fill="#bf8700"><title>VOP3 V_INTERP_P2_F32 OP 513: Converted subset; acceptance pending</title></rect>
 <rect x="492" y="1404" width="10" height="10" fill="#6e7681"><title>VOP3 V_INTERP_MOV_F32 OP 514: Not converted</title></rect>
 <rect x="505" y="1404" width="10" height="10" fill="#bf8700"><title>VOP3 V_LSHLREV_B64 OP 767: Converted subset; acceptance pending</title></rect>
 <rect x="518" y="1404" width="10" height="10" fill="#bf8700"><title>VOP3 V_LSHRREV_B64 OP 768: Converted subset; acceptance pending</title></rect>

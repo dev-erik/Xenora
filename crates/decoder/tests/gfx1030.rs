@@ -1075,7 +1075,9 @@ fn reference_op(instruction: Instruction) -> Op {
             CompareSource::Vector(src0),
             src1,
         ),
-        Instruction::Export { .. }
+        Instruction::SharedCounter { .. }
+        | Instruction::WorkgroupBarrier
+        | Instruction::Export { .. }
         | Instruction::Interpolate { .. }
         | Instruction::ImageSampleLz { .. }
         | Instruction::ImageSampleLzArray { .. }

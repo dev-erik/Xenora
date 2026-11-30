@@ -13,6 +13,11 @@ mod graphics;
 mod memory;
 mod memory_guard;
 mod sampled_memory;
+mod shared_memory;
+pub use shared_memory::{
+    CompiledSharedMemory, SharedMemoryConfig, SharedMemoryError, compile_shared_memory,
+};
+pub const SHARED_ENTRY_POINT: &str = shared_memory::ENTRY_POINT;
 mod wide_math;
 pub use graphics::{
     CompiledGraphics, CompiledGraphics4, GraphicsArrayLayer, GraphicsExportType,
@@ -1908,6 +1913,18 @@ pub fn compile_with_wave_config(
         return Err(replay_error("Wave64 requires full waves"));
     }
     let decoded = decode_fixture(architecture, bytes)?;
+    if let Some(line) = decoded.iter().find(|i| {
+        matches!(
+            i.instruction,
+            Instruction::SharedCounter { .. } | Instruction::WorkgroupBarrier
+        )
+    }) {
+        return Err(CompileError::Verify {
+            offset: line.offset,
+            reason: "shared LDS requires compile_shared_memory and its dedicated dispatch ABI",
+        });
+    }
+
     if decoded
         .iter()
         .any(|i| matches!(i.instruction, Instruction::LocalAddTid { .. }))

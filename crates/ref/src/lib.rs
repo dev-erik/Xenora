@@ -5,6 +5,7 @@
 pub mod blend;
 pub mod depth;
 pub mod indexed;
+pub mod shared_memory;
 pub mod texture_sampling;
 
 mod addtid_memory;

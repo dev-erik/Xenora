@@ -329,3 +329,14 @@ Signed offsets, comparisons, register overlap, transfer waits and separate
 output-image stores are covered. Execution uses Metal buffer reads/comparisons;
 general native texture/sampler binding, dynamic coordinates, filtering, real
 AMD sampler comparison-bit mapping and independent acceptance remain open.
+
+
+## S3.5 shared counters and paired interpolation
+
+S3.5 is now **469/509** (40 remaining), with **1387/1465** overall
+(78 remaining). The ninth memory batch was followed by five bounded forms:
+DS_APPEND, DS_CONSUME, S_BARRIER and VOP3 P1/P2 F32 interpolation. Shared
+counters use a dedicated two-Wave32 workgroup ABI; e64 interpolation retains
+the adjacent pixel-phase contract. See the [final-form inventory](memory-final-forms.md)
+for unresolved semantics and runtime prerequisites. This does not complete S3.5,
+independent semantic acceptance or Xbox compatibility.
