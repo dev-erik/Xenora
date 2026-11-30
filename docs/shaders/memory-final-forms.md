@@ -24,6 +24,11 @@ independent formal acceptance or Xbox compatibility.
 | Shader core-cycle clock | 1 | Establish S_MEMTIME cycle-count behavior; the realtime continuation does not provide it. |
 | **Total** | **22** | These forms remain rejected; research findings are not counted as execution support. |
 
+The [five-form horizontal experiment package](../testing/horizontal-image-experiments.md)
+now prepares exact instruction payloads and discriminating readback analysis for
+LOAD_BY2, LOAD_BY4, both mip-load variants and STORE_BY2. It is offline tooling;
+no AMD execution has occurred and none of these five is counted as implemented.
+
 See the [memory contracts](../shader-memory.md),
 [local validation checkpoints](../testing/local-graphics-checkpoint.md#stage-35-gws-virtual-wave-scheduler)
 and [generated coverage map](shader-checklist.md) for implemented scope and evidence.

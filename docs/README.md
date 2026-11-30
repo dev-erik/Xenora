@@ -67,6 +67,7 @@ either path. The [changelog](../CHANGELOG.md) records notable changes.
 
 - [Fragment LOD and realtime continuations](shaders/lod-clock.md) — Exact bounded fragment policy, GPU timestamp scheduling, independent replay and remaining clock limitations.
 - [Bounded BVH box intersections](shaders/bvh.md) — Primary AMD layout evidence, exact numerical subset and private arena binding for the two ray-intersection forms.
+- [Horizontal image experiments](testing/horizontal-image-experiments.md) — Offline exact-byte plans and readback classification for five unresolved forms; AMD execution is still required.
 - [Native Metal multisample research probe](testing/metal-msaa-probe.md) — Distinct per-sample writes and explicit reads; guest sample mapping remains unresolved.
 - [Native Metal LOD research probe](testing/metal-lod-probe.md) — Reproduce fragment LOD queries; this research does not count as guest instruction support.
 - [Deep review of the final 24 forms](research/s3-final24-deep-review.md) — Tested timestamp continuations, bounded LOD compatibility and a discriminating RDNA2 MSAA experiment.

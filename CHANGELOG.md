@@ -18,6 +18,10 @@ remains unsupported.
   sampling retain their separate flag requirements.
 
 ### Changed
+- Added an offline experiment planner and raw-readback analyser for five
+  unresolved horizontal image forms, with distinct texel/register data and
+  independent load/store controls. No AMD measurements or additional instruction
+  support are claimed; S3.5 remains 487/509.
 - Added bounded guest IMAGE_GET_LOD fragment execution and S_MEMREALTIME GPU
   continuations, with independent references, native readback and explicit
   numerical/clock-domain limits. S3.5 reaches 487/509 forms (22 remaining).
