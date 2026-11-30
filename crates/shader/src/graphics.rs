@@ -771,6 +771,11 @@ fn lift(
                 | Instruction::LocalAddTid { .. }
                 | Instruction::SharedCounter { .. }
                 | Instruction::WorkgroupBarrier
+                | Instruction::Gws { .. }
+                | Instruction::OrderedCount { .. }
+                | Instruction::GlobalAddTid { .. }
+                | Instruction::ParameterLoad { .. }
+                | Instruction::InterpolateHalf { .. }
                 | Instruction::AtomicMemory { .. }
                 | Instruction::LocalMemory { .. }
                 | Instruction::BufferMemory { .. }

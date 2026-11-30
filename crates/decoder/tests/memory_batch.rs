@@ -128,7 +128,7 @@ fn fixture_exact_fifty_identities_operands_and_metadata() {
             "{name}"
         );
     }
-    assert_eq!(xenora_decoder::SEMANTIC_FORMS.len(), 1387);
+    assert_eq!(xenora_decoder::SEMANTIC_FORMS.len(), 1401);
 }
 #[test]
 fn exact_opcode_space_admission() {
@@ -136,9 +136,20 @@ fn exact_opcode_space_admission() {
         for o in 0..128 {
             let expected = s != 3 && OPS.iter().any(|x| x.0 == o);
             let atomic = matches!(s, 0 | 2) && matches!(o, 48..=51 | 53..=61 | 80..=83);
+            let addtid = s == 2 && matches!(o, 22 | 23);
             assert_eq!(
-                decode(Gfx1030, &raw(s, o, 0, if atomic { 0 } else { 3 }, 0)).is_ok(),
-                expected || atomic,
+                decode(
+                    Gfx1030,
+                    &raw(
+                        s,
+                        o,
+                        0,
+                        if atomic || (addtid && o == 23) { 0 } else { 3 },
+                        0
+                    )
+                )
+                .is_ok(),
+                expected || atomic || addtid,
                 "seg{s} op{o}"
             );
             if s != 3 {

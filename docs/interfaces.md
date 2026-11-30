@@ -2232,3 +2232,44 @@ The e64 P1/P2 interpolation forms share the existing adjacent pixel-phase
 contract, including mixed e32/e64 pairs. This preserves the established
 center-perspective rendering interpretation; arbitrary parameter LDS layouts
 and separately observable phase intermediates remain outside that contract.
+
+
+## GWS scheduler entry point
+
+`compile_gws(architecture, [stream0, stream1, stream2], GwsConfig { step_budget })`
+produces an immutable `CompiledGwsProgram`. The native `run_compiled_gws`
+wrapper accepts three arrays of 32 lane inputs and returns `GwsReport`, or a
+native, readback or guest-runtime error. Guest-runtime errors retain partial
+diagnostics; native and readback errors do not guarantee a report. All guest
+execution occurs in a Metal compute kernel. See the
+[GWS virtual-wave contract](shader-memory.md#gws-virtual-wave-contract) for
+resource modes, waits, scheduling, limits and the isolated synthetic launch ABI.
+
+
+## Global ADDTID entry point
+
+`compile_global_addtid(bytes, GlobalAddtidConfig { wave })` returns immutable
+`CompiledGlobalAddtid` metadata. `NativeCompute::run_compiled_global_addtid`
+validates 1–32 complete 1152-word frames and returns the entire resulting buffer.
+The [wave-frame contract](shader-memory.md#global-addtid-wave-frames) defines
+scalar-base binding, signed offsets, lane isolation and VM/VS obligations.
+
+
+## Explicit parameter interpolation entry point
+
+`compile_parameter_interpolation` takes code and immutable lane-count,
+parameter-bank and four-register readback configuration. The native
+`run_parameter_interpolation` wrapper accepts `ParameterLds` and lane inputs,
+validates the exact arithmetic domain, and returns four raw register words per
+lane. See the [parameter contract](shader-memory.md#explicit-parameter-lds-interpolation).
+This API supplies synthetic parameter words and coordinates; it does not derive
+them from rasterization or parse Xbox parameter storage.
+
+
+## Ordered-counter entry point
+
+`compile_ordered_count` takes three byte streams and a bounded step budget.
+`run_ordered_count` accepts the compiled program and runtime initial counter,
+returning three lane-zero results and scheduling diagnostics. Only guest-runtime
+errors retain partial reports. See the [single-active-lane contract](shader-memory.md#single-active-lane-ordered-counter)
+for fixed launch metadata, the evidence intersection and separate LGKM/EXP waits.

@@ -4,7 +4,11 @@
 
 pub mod blend;
 pub mod depth;
+pub mod global_addtid;
+pub mod gws;
 pub mod indexed;
+pub mod ordered_count;
+pub mod parameter_interpolation;
 pub mod shared_memory;
 pub mod texture_sampling;
 

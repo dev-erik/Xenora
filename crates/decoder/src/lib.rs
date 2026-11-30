@@ -4,12 +4,12 @@ use std::fmt;
 
 pub use xenora_isa::{
     Architecture, AtomicMemoryOp, BufferLoadKind, BufferMemoryOp, CompareRelation, ExportTarget,
-    ImageMemoryOp, ImageSampleMemoryOp, Instruction, InterpolationPhase, LocalMemoryOp,
-    MemoryControlOp, MemoryOp, MemorySpace, PackedBinaryOp, ScalarAluOp, ScalarCompareOp,
-    ScalarMaskOp, ScalarMemoryOp, ScalarSource, ScalarUnaryOp, TypedBufferMemoryOp,
-    TypedVectorCompareOp, VectorAluOp, VectorBinaryOp, VectorBitBinaryOp, VectorClampOp,
-    VectorCompareOp, VectorMadSadOp, VectorMaskOp, VectorProductOp, VectorSource, VectorTernaryOp,
-    VectorUnaryOp, wide_input_pair, wide_output_pair,
+    GwsOp, HalfInterpolationOp, ImageMemoryOp, ImageSampleMemoryOp, Instruction,
+    InterpolationPhase, LocalMemoryOp, MemoryControlOp, MemoryOp, MemorySpace, PackedBinaryOp,
+    ScalarAluOp, ScalarCompareOp, ScalarMaskOp, ScalarMemoryOp, ScalarSource, ScalarUnaryOp,
+    TypedBufferMemoryOp, TypedVectorCompareOp, VectorAluOp, VectorBinaryOp, VectorBitBinaryOp,
+    VectorClampOp, VectorCompareOp, VectorMadSadOp, VectorMaskOp, VectorProductOp, VectorSource,
+    VectorTernaryOp, VectorUnaryOp, wide_input_pair, wide_output_pair,
 };
 use xenora_isa::{
     BUFFER_LOAD_DWORD, BUFFER_LOAD_SBYTE, BUFFER_LOAD_SSHORT, BUFFER_LOAD_UBYTE,
@@ -49,7 +49,21 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 1311] = [
+static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 1325] = [
+    ("V_INTERP_MOV_F32", EncodingFamily::Vintrp),
+    ("V_INTERP_MOV_F32", EncodingFamily::Vop3),
+    ("V_INTERP_P1LL_F16", EncodingFamily::Vop3),
+    ("V_INTERP_P1LV_F16", EncodingFamily::Vop3),
+    ("V_INTERP_P2_F16", EncodingFamily::Vop3),
+    ("DS_ORDERED_COUNT", EncodingFamily::Ds),
+    ("GLOBAL_LOAD_DWORD_ADDTID", EncodingFamily::Global),
+    ("GLOBAL_STORE_DWORD_ADDTID", EncodingFamily::Global),
+    ("DS_GWS_SEMA_RELEASE_ALL", EncodingFamily::Ds),
+    ("DS_GWS_INIT", EncodingFamily::Ds),
+    ("DS_GWS_SEMA_V", EncodingFamily::Ds),
+    ("DS_GWS_SEMA_BR", EncodingFamily::Ds),
+    ("DS_GWS_SEMA_P", EncodingFamily::Ds),
+    ("DS_GWS_BARRIER", EncodingFamily::Ds),
     ("DS_APPEND", EncodingFamily::Ds),
     ("DS_CONSUME", EncodingFamily::Ds),
     ("S_BARRIER", EncodingFamily::Sopp),
@@ -1543,6 +1557,87 @@ fn unsupported(mnemonic: &'static str, detail: &'static str) -> DecodeErrorKind 
 
 fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), DecodeErrorKind> {
     let first = word(bytes, 4)?;
+    if first & 0xfc030000 == 0xc8020000 {
+        let selector = first as u8;
+        let attribute = ((first >> 10) & 63) as u8;
+        if selector > 2 || attribute > 32 {
+            return Err(unsupported(
+                "v_interp_mov_f32_e32",
+                "expected selector0..2 and attribute0..32",
+            ));
+        }
+        return Ok((
+            Instruction::ParameterLoad {
+                e64: false,
+                dst: (first >> 18) as u8,
+                selector,
+                attribute,
+                component: ((first >> 8) & 3) as u8,
+            },
+            4,
+        ));
+    }
+    if matches!(
+        first & 0xffff0000,
+        0xd6020000 | 0xd7420000 | 0xd7430000 | 0xd75a0000
+    ) {
+        let second = word(bytes, 8)?;
+        let attribute = (second & 63) as u8;
+        let component = ((second >> 6) & 3) as u8;
+        let high = second & 256 != 0;
+        let coord = (second >> 9) & 511;
+        let source = (second >> 18) & 511;
+        if first & 0xff00 != 0 || second >> 27 != 0 || attribute > 32 {
+            return Err(unsupported(
+                "parameter interpolation",
+                "expected canonical fields and low destination half",
+            ));
+        }
+        if first & 0xffff0000 == 0xd6020000 {
+            if high || coord > 2 || source != 128 {
+                return Err(unsupported(
+                    "v_interp_mov_f32_e64",
+                    "expected selector0..2 and canonical unused source",
+                ));
+            }
+            return Ok((
+                Instruction::ParameterLoad {
+                    e64: true,
+                    dst: first as u8,
+                    selector: coord as u8,
+                    attribute,
+                    component,
+                },
+                8,
+            ));
+        }
+        let op = match first & 0xffff0000 {
+            0xd7420000 => HalfInterpolationOp::FirstLds,
+            0xd7430000 => HalfInterpolationOp::FirstVgpr,
+            _ => HalfInterpolationOp::Second,
+        };
+        if coord < 256
+            || (op == HalfInterpolationOp::FirstLds && source != 128)
+            || (op != HalfInterpolationOp::FirstLds && source < 256)
+        {
+            return Err(unsupported(
+                op.mnemonic(),
+                "expected VGPR sources and canonical unused fields",
+            ));
+        }
+        return Ok((
+            Instruction::InterpolateHalf {
+                op,
+                dst: first as u8,
+                coordinate: coord as u8,
+                source: (op != HalfInterpolationOp::FirstLds).then_some(source as u8),
+                attribute,
+                component,
+                high,
+            },
+            8,
+        ));
+    }
     // LLVM gfx10 VOP3Interp: attribute in SRC0, coordinate in SRC1;
     // canonical unused SRC2 is inline zero (128), not an accumulator operand.
     if matches!(first & 0xffff0000, 0xd6000000 | 0xd6010000) {
@@ -1566,6 +1661,78 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
                 coordinate: (second >> 9) as u8,
                 attribute: (second & 0x3f) as u8,
                 component: ((second >> 6) & 3) as u8,
+            },
+            8,
+        ));
+    }
+    if first >> 26 == 55 && (first >> 14) & 3 == 2 && matches!((first >> 18) & 127, 22 | 23) {
+        let second = word(bytes, 8)?;
+        let store = (first >> 18) & 127 == 23;
+        if first & 0x02033000 != 0
+            || second & 0x008000ff != 0
+            || (store && second >> 24 != 0)
+            || (!store && second & 0xff00 != 0)
+        {
+            return Err(unsupported(
+                "global_addtid",
+                "expected LDS/cache flags and unused fields zero",
+            ));
+        }
+        return Ok((
+            Instruction::GlobalAddTid {
+                store,
+                data: if store {
+                    (second >> 8) as u8
+                } else {
+                    (second >> 24) as u8
+                },
+                saddr: ((second >> 16) & 127) as u8,
+                offset: ((first as i16) << 4) >> 4,
+            },
+            8,
+        ));
+    }
+    if first >> 26 == 54 && (first >> 18) & 255 == 63 {
+        let second = word(bytes, 8)?;
+        if first & 0x30000 != 0x20000 || second & 0x00ffff00 != 0 {
+            return Err(unsupported(
+                "ds_ordered_count",
+                "requires GDS and zero reserved/data fields",
+            ));
+        }
+        return Ok((
+            Instruction::OrderedCount {
+                dst: (second >> 24) as u8,
+                src: second as u8,
+                offset: first as u16,
+            },
+            8,
+        ));
+    }
+    if first >> 26 == 54 && matches!((first >> 18) & 255, 24..=29) {
+        let second = word(bytes, 8)?;
+        let op = match (first >> 18) & 255 {
+            24 => GwsOp::ReleaseAll,
+            25 => GwsOp::Init,
+            26 => GwsOp::V,
+            27 => GwsOp::BulkRelease,
+            28 => GwsOp::P,
+            _ => GwsOp::Barrier,
+        };
+        if first & 0x3ffc0 != 0x20000
+            || second & 0xffffff00 != 0
+            || (!op.has_source() && second != 0)
+        {
+            return Err(unsupported(
+                op.mnemonic(),
+                "expected GDS, resource0..63 and zero unused fields",
+            ));
+        }
+        return Ok((
+            Instruction::Gws {
+                op,
+                resource: (first & 63) as u8,
+                source: op.has_source().then_some(second as u8),
             },
             8,
         ));

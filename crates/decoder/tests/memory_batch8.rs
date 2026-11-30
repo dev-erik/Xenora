@@ -120,7 +120,7 @@ fn metadata_layouts_and_exact_identity_set() {
             1
         );
     }
-    assert_eq!(xenora_decoder::SEMANTIC_FORMS.len(), 1387);
+    assert_eq!(xenora_decoder::SEMANTIC_FORMS.len(), 1401);
 }
 
 #[test]

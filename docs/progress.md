@@ -8,12 +8,13 @@ reproducible tests, not by estimated game compatibility percentages.
 The [integrated Stage 2 resource acceptance](testing/stage2-integrated-acceptance.md)
 records the current bounded resource milestone separately from shader coverage.
 
-Shared LDS counters/barriers and paired e64 interpolation bring S3.5 to
-**469/509 decoded forms** (**1,387/1,465 overall**). Forty S3.5 forms remain;
-see the [remaining-form inventory](shaders/memory-final-forms.md),
-[local evidence](testing/local-graphics-checkpoint.md#stage-35-shared-counters-and-interpolation)
-and [memory contracts](shader-memory.md). Bounded implementations and local
-native validation do not close independent acceptance or Xbox compatibility.
+S3.5 now contains **483/509 bounded decoded forms** (**1,401/1,465 overall**).
+Twenty-six S3.5 forms remain. Recent additions provide GWS queues, GLOBAL ADDTID,
+explicit parameter interpolation and a single-active-lane ordered-counter domain.
+See the [remaining-form inventory](shaders/memory-final-forms.md),
+[local evidence](testing/local-graphics-checkpoint.md#stage-35-gws-virtual-wave-scheduler)
+and [memory contracts](shader-memory.md). Local native validation does not close
+independent formal acceptance, broader operand support or Xbox compatibility.
 
 ## Reading the progress graphic
 

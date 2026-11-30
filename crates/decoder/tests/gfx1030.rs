@@ -1075,7 +1075,12 @@ fn reference_op(instruction: Instruction) -> Op {
             CompareSource::Vector(src0),
             src1,
         ),
-        Instruction::SharedCounter { .. }
+        Instruction::ParameterLoad { .. }
+        | Instruction::InterpolateHalf { .. }
+        | Instruction::GlobalAddTid { .. }
+        | Instruction::Gws { .. }
+        | Instruction::OrderedCount { .. }
+        | Instruction::SharedCounter { .. }
         | Instruction::WorkgroupBarrier
         | Instruction::Export { .. }
         | Instruction::Interpolate { .. }

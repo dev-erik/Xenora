@@ -9,10 +9,28 @@ mod division;
 mod fp64_arithmetic;
 mod fused_extra;
 mod fused_math;
+pub mod global_addtid;
 mod graphics;
+mod gws;
+mod ordered_count;
+pub use global_addtid::{CompiledGlobalAddtid, GlobalAddtidConfig, compile_global_addtid};
+pub use ordered_count::{
+    CompiledOrderedCount, OrderedCountConfig, OrderedCountError, OrderedCountReport,
+    OrderedCountStatus, compile_ordered_count,
+};
 mod memory;
 mod memory_guard;
 mod sampled_memory;
+pub use gws::{
+    CompiledGwsProgram, GwsCompileError, GwsConfig, GwsReport, GwsResourceState, GwsStatus,
+    GwsWaveState, compile_gws,
+};
+mod parameter_interpolation;
+pub use parameter_interpolation::{
+    CompiledParameterInterpolation, InterpolationLane, ParameterBankMode,
+    ParameterInterpolationConfig, ParameterInterpolationError, ParameterLds,
+    compile_parameter_interpolation,
+};
 mod shared_memory;
 pub use shared_memory::{
     CompiledSharedMemory, SharedMemoryConfig, SharedMemoryError, compile_shared_memory,
@@ -1916,12 +1934,25 @@ pub fn compile_with_wave_config(
     if let Some(line) = decoded.iter().find(|i| {
         matches!(
             i.instruction,
-            Instruction::SharedCounter { .. } | Instruction::WorkgroupBarrier
+            Instruction::SharedCounter { .. }
+                | Instruction::WorkgroupBarrier
+                | Instruction::Gws { .. }
+                | Instruction::OrderedCount { .. }
+                | Instruction::GlobalAddTid { .. }
+                | Instruction::ParameterLoad { .. }
+                | Instruction::InterpolateHalf { .. }
         )
     }) {
         return Err(CompileError::Verify {
             offset: line.offset,
-            reason: "shared LDS requires compile_shared_memory and its dedicated dispatch ABI",
+            reason: if matches!(
+                line.instruction,
+                Instruction::ParameterLoad { .. } | Instruction::InterpolateHalf { .. }
+            ) {
+                "parameter instructions require compile_parameter_interpolation and its dedicated ABI"
+            } else {
+                "shared LDS requires compile_shared_memory and its dedicated dispatch ABI"
+            },
         });
     }
 

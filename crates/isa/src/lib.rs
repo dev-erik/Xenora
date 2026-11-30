@@ -1435,6 +1435,24 @@ pub enum Instruction {
     },
     /// Workgroup rendezvous; never a memory-counter completion.
     WorkgroupBarrier,
+    /// GDS-only wave synchronization; source occupies the DS ADDR byte.
+    Gws {
+        op: GwsOp,
+        resource: u8,
+        source: Option<u8>,
+    },
+    /// Dedicated EXEC=1 ordered GDS counter request.
+    OrderedCount {
+        dst: u8,
+        src: u8,
+        offset: u16,
+    },
+    GlobalAddTid {
+        store: bool,
+        data: u8,
+        saddr: u8,
+        offset: i16,
+    },
     LocalAddTid {
         store: bool,
         data: u8,
@@ -1764,6 +1782,25 @@ pub enum Instruction {
         /// Explicit DONE flag. Pixel export sequences terminate only at DONE.
         done: bool,
     },
+    /// Raw parameter-word load for the dedicated synthetic parameter ABI.
+    ParameterLoad {
+        e64: bool,
+        dst: u8,
+        selector: u8,
+        attribute: u8,
+        component: u8,
+    },
+    /// Bounded half-parameter arithmetic; source high is distinct from destination selection.
+    /// Sources are captured before any aliased destination write; P2 preserves upper16.
+    InterpolateHalf {
+        op: HalfInterpolationOp,
+        dst: u8,
+        coordinate: u8,
+        source: Option<u8>,
+        attribute: u8,
+        component: u8,
+        high: bool,
+    },
     /// Parameter interpolation with a source barycentric coordinate and an attribute component.
     Interpolate {
         /// Preserve the instruction encoding while sharing pair semantics.
@@ -1848,6 +1885,15 @@ impl Instruction {
                 }
             }
             Self::WorkgroupBarrier => "s_barrier",
+            Self::Gws { op, .. } => op.mnemonic(),
+            Self::OrderedCount { .. } => "ds_ordered_count",
+            Self::GlobalAddTid { store, .. } => {
+                if store {
+                    "global_store_dword_addtid"
+                } else {
+                    "global_load_dword_addtid"
+                }
+            }
             Self::LocalAddTid { store, .. } => {
                 if store {
                     "ds_write_addtid_b32"
@@ -1955,6 +2001,14 @@ impl Instruction {
             Self::VectorAddF32 { .. } => "v_add_f32_e32",
             Self::VectorMulF32 { .. } => "v_mul_f32_e32",
             Self::Export { .. } => "exp",
+            Self::ParameterLoad { e64, .. } => {
+                if e64 {
+                    "v_interp_mov_f32_e64"
+                } else {
+                    "v_interp_mov_f32_e32"
+                }
+            }
+            Self::InterpolateHalf { op, .. } => op.mnemonic(),
             Self::Interpolate {
                 e64: true,
                 phase: InterpolationPhase::First,
@@ -2046,6 +2100,31 @@ impl fmt::Display for Instruction {
                 Ok(())
             }
             Self::WorkgroupBarrier => Ok(()),
+            Self::Gws {
+                resource, source, ..
+            } => {
+                if let Some(src) = source {
+                    write!(formatter, " v{src}")?;
+                }
+                if resource != 0 {
+                    write!(formatter, " offset:{resource}")?;
+                }
+                formatter.write_str(" gds")
+            }
+            Self::OrderedCount { dst, src, offset } => {
+                write!(formatter, " v{dst}, v{src} offset:{offset} gds")
+            }
+            Self::GlobalAddTid {
+                data,
+                saddr,
+                offset,
+                ..
+            } => write!(
+                formatter,
+                " v{data}, s[{}:{}] offset:{offset}",
+                saddr,
+                u16::from(saddr) + 1
+            ),
             Self::LocalAddTid { data, offset, .. } => write!(formatter, " v{data} offset:{offset}"),
             Self::WaitLgkm => formatter.write_str(" lgkmcnt(0)"),
             Self::WriteLaneB32 { dst, src, lane } => write!(formatter, " v{dst}, {src}, s{lane}"),
@@ -2685,6 +2764,45 @@ impl fmt::Display for Instruction {
                 }
                 Ok(())
             }
+            Self::ParameterLoad {
+                dst,
+                selector,
+                attribute,
+                component,
+                ..
+            } => {
+                let slot = ["p10", "p20", "p0"]
+                    .get(usize::from(selector))
+                    .ok_or(fmt::Error)?;
+                let channel = ["x", "y", "z", "w"]
+                    .get(usize::from(component))
+                    .ok_or(fmt::Error)?;
+                write!(formatter, " v{dst}, {slot}, attr{attribute}.{channel}")
+            }
+            Self::InterpolateHalf {
+                dst,
+                coordinate,
+                source,
+                attribute,
+                component,
+                high,
+                ..
+            } => {
+                let channel = ["x", "y", "z", "w"]
+                    .get(usize::from(component))
+                    .ok_or(fmt::Error)?;
+                write!(
+                    formatter,
+                    " v{dst}, v{coordinate}, attr{attribute}.{channel}"
+                )?;
+                if let Some(src) = source {
+                    write!(formatter, ", v{src}")?;
+                }
+                if high {
+                    formatter.write_str(" high")?;
+                }
+                Ok(())
+            }
             Self::Interpolate {
                 dst,
                 coordinate,
@@ -2745,6 +2863,66 @@ impl fmt::Display for Instruction {
                 )
             }
             Self::EndProgram => Ok(()),
+        }
+    }
+}
+
+/// Canonical RDNA2 GDS wave synchronization opcodes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GwsOp {
+    ReleaseAll,
+    Init,
+    V,
+    BulkRelease,
+    P,
+    Barrier,
+}
+impl GwsOp {
+    pub const fn opcode(self) -> u8 {
+        match self {
+            Self::ReleaseAll => 24,
+            Self::Init => 25,
+            Self::V => 26,
+            Self::BulkRelease => 27,
+            Self::P => 28,
+            Self::Barrier => 29,
+        }
+    }
+    pub const fn has_source(self) -> bool {
+        matches!(self, Self::Init | Self::BulkRelease | Self::Barrier)
+    }
+    pub const fn mnemonic(self) -> &'static str {
+        match self {
+            Self::ReleaseAll => "ds_gws_sema_release_all",
+            Self::Init => "ds_gws_init",
+            Self::V => "ds_gws_sema_v",
+            Self::BulkRelease => "ds_gws_sema_br",
+            Self::P => "ds_gws_sema_p",
+            Self::Barrier => "ds_gws_barrier",
+        }
+    }
+}
+
+/// Distinct operand sources for the three half-parameter interpolation stages.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HalfInterpolationOp {
+    FirstLds,
+    FirstVgpr,
+    Second,
+}
+impl HalfInterpolationOp {
+    pub const fn opcode(self) -> u16 {
+        match self {
+            Self::FirstLds => 834,
+            Self::FirstVgpr => 835,
+            Self::Second => 858,
+        }
+    }
+    pub const fn mnemonic(self) -> &'static str {
+        match self {
+            Self::FirstLds => "v_interp_p1ll_f16",
+            Self::FirstVgpr => "v_interp_p1lv_f16",
+            Self::Second => "v_interp_p2_f16",
         }
     }
 }

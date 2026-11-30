@@ -3727,3 +3727,150 @@ The final clean workspace run passed **2,203 tests**, with zero failures and
 GPU evidence. See `artifacts/s35-final-workspace-clean.log`; the initial run's
 obsolete DS rejection and missing-fixture failures were corrected before this
 clean rerun. Strict Clippy passed in `artifacts/s35-final-clippy.log`.
+
+
+## Stage 3.5 GWS virtual-wave scheduler
+
+Six bounded GWS forms bring the inventory to **475/509**, with **34 remaining**
+(**1393/1465** overall). The separate [GWS contract](../shader-memory.md#gws-virtual-wave-contract)
+executes three original guest streams in a Metal GPU interpreter. It models
+queued semaphore requests, credits, generation barriers and LGKM acknowledgement;
+ordinary native barriers do not substitute for guest resource transitions.
+
+Local validation on Apple M4 Max passed 30 full native/reference report
+comparisons across five native tests, with Metal API and shader validation
+enabled. Cases include queued wakeups, bulk and release-all behavior, repeated
+barrier generations, lane-zero input capture, preserved lane data, resource
+isolation, invalid states/values, counter bounds, deadlock and budget limits.
+Reports include partial state for deliberate runtime failures. The independent
+raw-byte reference has 17 passing CPU tests. Ninety live LLVM comparisons cover
+all six encodings, resource and source boundaries, and both assembly wave modes.
+
+The first native run exposed a reference admission mismatch for barrier INIT0.
+The contract requires initial barrier counter one; the reference was corrected,
+a regression was added, and the complete native rerun passed. Both independent
+code reviews closed their findings. Focused strict Clippy also passed.
+Evidence: `artifacts/gws-native-rerun.log`, `artifacts/gws-llvm.log`,
+`artifacts/gws-cpu-handoff.log` and `artifacts/gws-clippy.log`.
+
+These results establish the bounded synthetic scheduling contract. They do not
+establish AMD queue fairness, general GPU-wide memory ordering, independent
+formal acceptance or Xbox execution. The memory validation script includes
+CPU/reference, live LLVM and native GWS tests.
+
+
+## Stage 3.5 GLOBAL ADDTID
+
+Two GLOBAL ADDTID forms bring S3.5 to **477/509**, with **32 remaining**
+(**1395/1465** overall). The [wave-frame contract](../shader-memory.md#global-addtid-wave-frames)
+uses the explicit RDNA2 scalar-base/signed-offset/lane equation, with independent
+Wave32/Wave64 frame allocations and lane-owned memory planes.
+
+Forty native dispatches passed whole-buffer comparisons against both fixed
+known answers and an independent raw-byte reference. Five programs run at
+1, 2, 3 and 32 frames in both guest wave modes, covering lower/upper planes,
+Wave64 lane32, signed offsets, stores followed by loads, captured store data and
+preserved cells. Six wrapper rejection cases cover empty, partial and 33-frame
+inputs in both modes. Metal API/shader validation is enabled. A live assembler
+matrix passed 336 exact encoding comparisons.
+
+Independent specification and code reviews found no production blocker. Review
+added wrapper negatives and corrected reference admission for programs without
+an ADDTID operation. A stale historical decoder-negative expectation was updated
+to recognize the two newly supported opcodes; the affected target passed on
+rerun. These are bounded synthetic execution results, with independent formal
+acceptance and general global coherence still open. Wave-local TID is supported
+by AMD XML; Wave64 retaining lane identities across its two execution passes is
+a documented architectural interpretation rather than an ADDTID-specific quote.
+
+Logs: `artifacts/s35-global-addtid-native.log`,
+`artifacts/s35-global-addtid-native-rejections.log`, and
+`artifacts/s35-global-addtid-focused.log`. The native binary is built for
+`aarch64-apple-darwin`. The complete memory-validation script includes the new
+CPU/reference, live LLVM and native checks.
+
+
+## Stage 3.5 explicit parameter interpolation
+
+Five parameter forms bring S3.5 to **482/509**, with **27 remaining**
+(**1400/1465** overall). These are both MOV_F32 encodings and P1LL/P1LV/P2_F16,
+through the [explicit parameter contract](../shader-memory.md#explicit-parameter-lds-interpolation).
+This supplies parameter words and coordinates explicitly; rasterizer linkage is
+not implied by the encoding count.
+
+Native Apple M4 Max validation passed 74 full raw-output/oracle comparisons and
+two additional wrapper executions, with all four Metal validation flags enabled.
+Forty-eight arithmetic cases cover three launch sizes, both bank profiles,
+both source halves and all components. Twenty-four raw MOV cases cover both
+encodings, all selectors and all components. Two additional P2 cases distinguish
+SRC2 from old destination. Readback checks include intermediates, aliases,
+nonconstant signed values, arbitrary raw words and retained upper halves. Two
+invalid later-lane inputs reject through the wrapper before GPU dispatch.
+
+The independent integer reference has 15 passing CPU tests; shader admission
+has seven tests. A 1152-case live LLVM matrix checks encoding agreement. Both
+independent reviews found no guard/emitter/decoder or API-admission mismatch.
+The decoder regression suite passed 263 tests with 75 ignored; ignored tests
+are not native evidence. Strict focused Clippy passed.
+
+Evidence: `artifacts/remaining40-parameter-native.log`,
+`artifacts/remaining40-parameter-decoder.log` and
+`artifacts/remaining40-parameter-clippy.log`. Exact representability is proved
+for the documented input domain. General rounding, exceptions, arbitrary
+parameter layout, full pixel-stage integration and formal acceptance remain open.
+
+
+## Stage 3.5 single-active-lane ordered count
+
+The ordered-count subset brings S3.5 to **483/509**, with **26 remaining**
+(**1401/1465** overall). Across this continuation, fourteen forms have been
+added to the previous 469/509 checkpoint. The
+[single-active-lane contract](../shader-memory.md#single-active-lane-ordered-counter)
+uses the intersection of inspected AMD and LLVM descriptions; it does not resolve
+their disagreement about unrestricted count/return behavior.
+
+The native suite passed 103 actual dispatches, comparing every 32-word report
+against an independently decoded reference. Fifty-eight cases exercise runtime
+counter boundaries, delayed launch IDs, arrival permutations, aliases, both wait
+orders and budgets. Forty-five more stop at individual retirement boundaries to
+verify separate LGKM/EXP state. A fixed delayed-wave0 case observes waves1/2
+queue first, then verifies returns C/C+1/C+2 and final C+3. Three overflow inputs
+reject before dispatch. All Metal API/shader validation flags are enabled.
+
+The independent reference has 14 passing CPU tests. Sixteen live LLVM operand
+combinations and the checked-in semantic fixture passed. The broad affected
+CPU regression run passed 777 tests, zero failed, 80 ignored; ignored tests are
+not GPU evidence. Focused strict Clippy passed. Two independent reviews closed
+findings; fabricated-report regressions now enforce instruction-retirement
+accounting and completion-status consistency in both scheduler report readers.
+
+Evidence: `artifacts/s35-ordered-native-final.log`,
+`artifacts/s35-ordered-regression.log`, `artifacts/s35-ordered-llvm.log` and
+`artifacts/s35-ordered-clippy-final.log`. General GDS integration, multiple-active
+lane returns, other release/done modes and independent formal acceptance remain
+open. The complete memory-validation script includes this subset.
+
+
+## Stage 3.5 fourteen-form integration checkpoint
+
+The integrated workspace run passed **2,294 tests**, with zero failures and
+288 ignored tests across 376 completed suites. Ignored tests are not GPU proof.
+The restored-code native run passed 17 test functions across seven suites,
+performing **321 Metal dispatches**: 249 for the new subsets and 72 related
+interpolation/shared-memory regressions. All four new live LLVM suites passed.
+
+Eleven deliberate mutations were caught by assertions: GWS credits, flags and
+budget boundaries; GLOBAL wave-local addressing and retained data; parameter
+source halves, SRC2 selection, retained halves and later-lane admission; ordered
+counter return values and independent wait domains. Sources were restored before
+the final native run. Strict workspace Clippy with all targets/features, formatting,
+fixture assembly and dependency-direction checks passed. A test-expression
+parenthesis clarification was followed by all 17 GWS reference tests passing.
+
+Evidence is recorded in `artifacts/remaining40-workspace.log`,
+`artifacts/remaining40-native-final.log`, `artifacts/remaining40-llvm-final.log`,
+`artifacts/remaining40-clippy-final.log`, `artifacts/remaining40-fixtures.log`,
+`artifacts/remaining40-dependencies.log` and the eleven
+`artifacts/remaining40-mutation-*.log` files. These are local validation results,
+not Xbox hardware evidence or independent formal acceptance. The remaining
+26 forms are listed in [the exact inventory](../shaders/memory-final-forms.md).

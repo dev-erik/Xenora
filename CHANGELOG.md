@@ -10,11 +10,30 @@ Guest execution uses original, purpose-built test programs. Commercial Xbox game
 remains unsupported.
 
 ### Fixed
+- Validate scheduler readback step counts against retired instructions and reject
+  failure statuses that contradict completed streams, preserving the distinction
+  between guest failures and malformed diagnostics.
 - Require the documented UNRM flag on integer image loads, stores and atomics,
   correcting earlier synthetic image encodings. Resource queries and normalized
   sampling retain their separate flag requirements.
 
 ### Changed
+- Added a single-active-lane ordered-counter domain with launch-order grants and
+  independent LGKM/EXP waits. Fourteen new bounded forms across this continuation
+  bring S3.5 to 483/509; 26 remain. Validation scripts, contracts and the visual
+  coverage map distinguish local execution from formal acceptance.
+- Added explicit parameter-LDS loads and half interpolation on Metal, with
+  observable intermediate values, explicit SRC2 inputs and preserved destination
+  halves. Integer admission checks bound arithmetic to exactly representable
+  values; rasterizer parameter generation and general numerical modes remain open.
+- Added GLOBAL ADDTID load/store execution with wave-uniform scalar bases,
+  signed offsets and separate VM/VS completion checks. Native tests cover guest
+  Wave32/Wave64 boundaries, full-buffer preservation and rejected launch sizes.
+- Added a bounded Metal-executed GWS scheduler for three virtual waves, with
+  semaphore queues, generation barriers and separate LGKM completion. Runtime
+  errors retain partial diagnostics. Native/reference checks cover successful
+  wakeups, deadlocks and invalid states; broader integration and independent
+  acceptance remain open.
 - Added bounded shared LDS append/consume and workgroup barriers through a
   dedicated Metal dispatch path, plus paired e64 pixel interpolation. Native
   tests cover cross-wave counter results, preserved memory and perspective

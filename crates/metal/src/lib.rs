@@ -1,5 +1,11 @@
 //! Bounded execution of trusted Metal compute kernels and render stages.
 
+mod gws;
+mod ordered_count;
+pub use ordered_count::OrderedCountRunError;
+mod parameter_interpolation;
+pub use gws::GwsRunError;
+
 #[cfg(not(all(target_arch = "aarch64", target_os = "macos")))]
 compile_error!("Xenora's Metal backend requires ARM64 macOS");
 

@@ -16638,3 +16638,171 @@ gpu = "acceptance pending"
 recognized = true
 decoded = true
 llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_gws_sema_release_all"
+encoding = "DS gfx1030 GDS-only, resource0..63, source in ADDR where required, canonical unused fields"
+representation = "dedicated three-Wave32 GWS compiler and immutable 160-word diagnostic ABI"
+lowering = "MSL GPU interpreter with queued requests, semaphore credits, barrier generations and separate LGKM acknowledgement; isolated two-resource domain"
+reference = "implemented independent raw-byte GWS scheduling oracle"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_gws_init"
+encoding = "DS gfx1030 GDS-only, resource0..63, source in ADDR where required, canonical unused fields"
+representation = "dedicated three-Wave32 GWS compiler and immutable 160-word diagnostic ABI"
+lowering = "MSL GPU interpreter with queued requests, semaphore credits, barrier generations and separate LGKM acknowledgement; isolated two-resource domain"
+reference = "implemented independent raw-byte GWS scheduling oracle"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_gws_sema_v"
+encoding = "DS gfx1030 GDS-only, resource0..63, source in ADDR where required, canonical unused fields"
+representation = "dedicated three-Wave32 GWS compiler and immutable 160-word diagnostic ABI"
+lowering = "MSL GPU interpreter with queued requests, semaphore credits, barrier generations and separate LGKM acknowledgement; isolated two-resource domain"
+reference = "implemented independent raw-byte GWS scheduling oracle"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_gws_sema_br"
+encoding = "DS gfx1030 GDS-only, resource0..63, source in ADDR where required, canonical unused fields"
+representation = "dedicated three-Wave32 GWS compiler and immutable 160-word diagnostic ABI"
+lowering = "MSL GPU interpreter with queued requests, semaphore credits, barrier generations and separate LGKM acknowledgement; isolated two-resource domain"
+reference = "implemented independent raw-byte GWS scheduling oracle"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_gws_sema_p"
+encoding = "DS gfx1030 GDS-only, resource0..63, source in ADDR where required, canonical unused fields"
+representation = "dedicated three-Wave32 GWS compiler and immutable 160-word diagnostic ABI"
+lowering = "MSL GPU interpreter with queued requests, semaphore credits, barrier generations and separate LGKM acknowledgement; isolated two-resource domain"
+reference = "implemented independent raw-byte GWS scheduling oracle"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_gws_barrier"
+encoding = "DS gfx1030 GDS-only, resource0..63, source in ADDR where required, canonical unused fields"
+representation = "dedicated three-Wave32 GWS compiler and immutable 160-word diagnostic ABI"
+lowering = "MSL GPU interpreter with queued requests, semaphore credits, barrier generations and separate LGKM acknowledgement; isolated two-resource domain"
+reference = "implemented independent raw-byte GWS scheduling oracle"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_load_dword_addtid"
+encoding = "GLOBAL gfx1030 LDS=0 with scalar base, signed offset12, no VGPR address or cache flags"
+representation = "dedicated immutable 1152-word guest-wave frames, Wave32 or Wave64"
+lowering = "MSL device-buffer load/store at scalar base plus signed offset plus four times guest lane; lane-owned planes and VM/VS hazards enforced"
+reference = "implemented independent raw-byte GLOBAL ADDTID oracle"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "global_store_dword_addtid"
+encoding = "GLOBAL gfx1030 LDS=0 with scalar base, signed offset12, no VGPR address or cache flags"
+representation = "dedicated immutable 1152-word guest-wave frames, Wave32 or Wave64"
+lowering = "MSL device-buffer load/store at scalar base plus signed offset plus four times guest lane; lane-owned planes and VM/VS hazards enforced"
+reference = "implemented independent raw-byte GLOBAL ADDTID oracle"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_interp_mov_f32"
+encoding = "VINTRP, gfx1030 canonical parameter fields; source-half selection, no modifiers; P2 low destination only"
+representation = "dedicated immutable parameter-LDS binding and per-lane coordinate/register inputs"
+lowering = "MSL raw parameter reads and exact-domain half/float interpolation; explicit SRC2, alias capture and retained destination half"
+reference = "implemented independent raw-byte integer parameter oracle"
+cpu = "local known-answer and input admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_interp_mov_f32_e64"
+encoding = "VOP3 gfx1030 canonical parameter fields; source-half selection, no modifiers; P2 low destination only"
+representation = "dedicated immutable parameter-LDS binding and per-lane coordinate/register inputs"
+lowering = "MSL raw parameter reads and exact-domain half/float interpolation; explicit SRC2, alias capture and retained destination half"
+reference = "implemented independent raw-byte integer parameter oracle"
+cpu = "local known-answer and input admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_interp_p1ll_f16"
+encoding = "VOP3 gfx1030 canonical parameter fields; source-half selection, no modifiers; P2 low destination only"
+representation = "dedicated immutable parameter-LDS binding and per-lane coordinate/register inputs"
+lowering = "MSL raw parameter reads and exact-domain half/float interpolation; explicit SRC2, alias capture and retained destination half"
+reference = "implemented independent raw-byte integer parameter oracle"
+cpu = "local known-answer and input admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_interp_p1lv_f16"
+encoding = "VOP3 gfx1030 canonical parameter fields; source-half selection, no modifiers; P2 low destination only"
+representation = "dedicated immutable parameter-LDS binding and per-lane coordinate/register inputs"
+lowering = "MSL raw parameter reads and exact-domain half/float interpolation; explicit SRC2, alias capture and retained destination half"
+reference = "implemented independent raw-byte integer parameter oracle"
+cpu = "local known-answer and input admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_interp_p2_f16"
+encoding = "VOP3 gfx1030 canonical parameter fields; source-half selection, no modifiers; P2 low destination only"
+representation = "dedicated immutable parameter-LDS binding and per-lane coordinate/register inputs"
+lowering = "MSL raw parameter reads and exact-domain half/float interpolation; explicit SRC2, alias capture and retained destination half"
+reference = "implemented independent raw-byte integer parameter oracle"
+cpu = "local known-answer and input admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_ordered_count"
+encoding = "DS GDS-only, offset0x0300 single-dword add with final release/done, canonical source/destination fields"
+representation = "three virtual Wave32 launch IDs with EXEC1, source count1 and observable lane0 returns only"
+lowering = "MSL queued launch-order interpreter with runtime counter, old-value return and independent LGKM/EXP obligations"
+reference = "implemented independent raw-byte ordered-domain oracle"
+cpu = "local known-answer, hazard and readback admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"

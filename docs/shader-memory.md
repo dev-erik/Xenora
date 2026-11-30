@@ -456,10 +456,9 @@ binding contract. They are not admitted in the separate sampled/gather path.
 General barriers, external visibility, shared-address atomics and arbitrary
 composition remain unsupported.
 
-Forty S3.5 forms remain undecoded: 23 image operations, eight DS/GDS
-operations, two GLOBAL ADDTID transfers, two scalar clocks and five
-interpolation forms. This is an encoding inventory, not a count of
-remaining engineering tasks or a game-compatibility estimate.
+The [remaining-form inventory](shaders/memory-final-forms.md) records current
+unimplemented forms. Encoding counts are not counts of remaining engineering
+tasks or a game-compatibility estimate.
 
 
 ## Shared LDS counter contract
@@ -489,3 +488,185 @@ early wave exit and composition with the private memory paths.
 
 The [final-forms research inventory](shaders/memory-final-forms.md) records the
 remaining architecture and evidence gaps separately from this implementation.
+
+
+## GWS virtual-wave contract
+
+`compile_gws` accepts three independently decoded, straight-line gfx1030
+Wave32 streams and a budget of 1–4096 executed instructions. The dedicated
+`NativeCompute::run_compiled_gws` entry point executes the streams on Metal.
+One GPU invocation interprets the virtual waves; the host supplies inputs and
+parses diagnostics, without computing guest results. This is an isolated
+synthetic synchronization domain, separate from the shared-LDS dispatch ABI.
+
+Each stream has 32 lanes with per-lane VGPR values, with v2 initially containing the lane index
+and v3 containing caller input. Plain vector MOV, the six GWS operations,
+canonical zero waits and END are admitted. Registers are compacted before MSL
+emission. Each stream is limited to 256 instructions and 2048 bytes. Branches,
+EXEC changes, external GDS users and general guest memory accesses are excluded.
+
+Resource 0 is a semaphore and resource 1 a generation barrier, with synthetic
+GDS base zero. INIT accepts zero/one for the semaphore and one for the barrier;
+bulk release accepts zero through three and barrier reload requires one.
+Data operands are captured from lane zero, once per wave. At most two streams
+may participate in barriers. Counter arithmetic is bounded at 1024, with
+out-of-domain values reported as errors rather than wrapped.
+
+Semaphore acquisitions block until a credit is available. V releases one
+credit, bulk release adds its captured count, and RELEASE_ALL wakes the
+currently queued acquisitions. An empty queue with positive credits rejects:
+AMD's pseudocode and prose do not establish one consistent behavior there.
+Barrier arrivals capture the current generation; the arrival that observes
+counter zero toggles the generation, reloads one and releases its generation.
+Wakeup readiness is latched separately from completion acknowledgement.
+
+Every resource operation must be followed by LGKM-zero before further guest
+work; unrelated zero waits may intervene but cannot acknowledge it. Reissuing,
+ending or moving data with an outstanding request rejects. INIT cannot reset a
+resource while any wave has an outstanding request on that resource, including a completed but
+unacknowledged request. Resource-mode changes are excluded.
+
+Scheduling is deterministic round robin over runnable streams, with FIFO
+semaphore wakeups. These are explicit synthetic policies, not claims about AMD
+fairness. A blocked LGKM wait yields; no runnable stream reports deadlock.
+Budget exhaustion, invalid values and invalid resource state are distinct
+errors. Reports retain partial lane data, PCs, outstanding/ready/ended flags,
+resource counters, generation flags and queue/wakeup totals. Steps include a
+faulting instruction attempt; its PC remains at the faulting instruction.
+
+The private buffer ABI contains 160 words: 96 lane words, status and step count,
+two seven-word resource records, three four-word wave records, then zero
+padding. Compiled metadata is immutable and readback validates lengths, state
+relationships and successful completion. This implementation does not provide
+general GPU-wide synchronization or a guest shared-data memory-ordering model.
+
+
+## Global ADDTID wave frames
+
+`compile_global_addtid` accepts straight-line GLOBAL_LOAD_DWORD_ADDTID and
+GLOBAL_STORE_DWORD_ADDTID programs, plain MOV, zero waits and END. The dedicated
+native wrapper validates immutable compiled metadata and 1–32 complete frames.
+Guest Wave32 and Wave64 are selected at compilation; native SIMD width does not
+define guest lane identity.
+
+Each 1152-word frame is one isolated guest-wave allocation: words 0–1023 are
+global memory, words 1024–1087 hold v3 input/output (only the first W are active),
+and words 1088–1151 are preserved. The synthetic binding supplies uniform
+s[0:1]=2048, a byte offset in the mapped allocation. v2 is the guest lane index,
+v3 is caller input, and other VGPRs require initialization. Separate frames do
+not claim shared global memory between guest waves.
+
+AMD RDNA2 §12.18.3 specifies scalar base + signed 12-bit byte offset + 4*TID.
+The adapter admits offsets divisible by 4W, which keeps every access in the
+issuing lane's residue class modulo W. Bounds restrict accesses to the 1024-word
+memory region. Wave32 admits plane offsets −2048…1920 and Wave64
+−2048…1792. Other ISA-valid offsets and scalar bases are excluded by this ABI.
+LDS redirection, noncanonical/cache fields, branches, EXEC changes, atomics and
+external writers are excluded. With LDS=0, M0 does not contribute to addressing.
+
+The native grid has 1152 invocations per frame; only the first W execute guest
+work. Each active lane initializes all frame words in its own residue class
+before executing its stream. Since subsequent accesses retain that residue,
+initialization cannot race another lane's stores. This deliberately simple
+dispatch policy has inactive invocations and is not a performance claim.
+
+Loads capture memory and create pending VM destinations. Pending values cannot
+be read or overwritten before VM-zero. Stores capture a ready source and require
+all VM loads drained; subsequent memory operations require VS-zero. LGKM/EXP
+waits release neither class. END requires both classes drained. Whole-buffer
+readback retains untouched memory, the inactive Wave32 output half and sentinels.
+Each program requires at least one ADDTID operation and explicit END, with a
+256-instruction / 2048-byte limit. General global aliasing/coherence and actual
+Xbox resource binding remain outside this contract.
+
+
+## Explicit parameter-LDS interpolation
+
+`compile_parameter_interpolation` provides a dedicated synthetic parameter
+interface for both MOV_F32 encodings and P1LL/P1LV/P2_F16. An immutable
+`ParameterLds` binding supplies P0, P10 and P20 words for attr0.xyzw. Each lane
+receives I, J, seed and extra words in v0–v3; v0/v1 are read-only. Four configured
+readback registers expose intermediate results as well as completed stages.
+This compute entry point does not generate triangle parameters or replace the
+renderer's rasterization and primitive-linkage work.
+
+The compiled lane count is 32–512, in complete guest Wave32 populations. The
+private buffer has twelve parameter words followed by four words per lane;
+outputs preserve the parameter prefix and replace each lane record with its
+selected readback registers. The Metal wrapper validates every lane, uploads
+only original inputs, executes the arithmetic on the GPU and validates readback
+shape/prefix. Host admission calculations are never uploaded as answers.
+
+MOV selects raw P10/P20/P0 words with selectors 0/1/2. The two encodings have
+identical word-copy semantics. P1LL multiplies the selected P10 half by the
+coordinate and adds the selected P0 half; P1LV instead takes its packed addend
+from explicit SRC2. P2 adds a full-width FP32 SRC2 to the selected P20-half
+product, writes the low destination half and preserves the previous upper half.
+All sources are captured before aliased writes. Nonadjacent stages and separate
+P1 readback are admitted. Parameter-half selection is independent of destination
+half selection; destination-high writes are excluded initially.
+
+P1LL requires the synthetic Banks32 profile. P1LV is conservatively restricted
+to Banks16; AMD describes it as intended for that mode, not as universally
+forbidden in Banks32. These profiles do not describe physical Apple GPU banks.
+Programs admit plain MOV, these five interpolation forms and final END, up to
+256 instructions / 2048 bytes. Other attributes, modifiers, extensions,
+branches, uninitialized sources and uninitialized preserved halves reject.
+
+### Exact numerical domain
+
+Only consumed arithmetic inputs are restricted. Selected half coefficients and
+P1LV's selected SRC2 half must equal k/8 with 1≤|k|≤32. Coordinates must equal
+m/16 with 1≤m≤15. P2's full-width SRC2 must equal N/128 with 1≤|N|≤1024.
+Arithmetic results must be nonzero. Raw MOV payloads and untouched halves may
+contain arbitrary bits.
+
+Products have numerator magnitude at most 480 over 128. P1 sums are bounded by
+992/128 and P2 sums by 1504/128. Every nonzero value requires at most eleven
+significant binary digits and is at least 1/128 in magnitude: it is normal and
+exactly representable in binary16 and binary32. Separate or fused operations
+and different rounding directions therefore agree inside this domain. Integer
+bit decoding and register propagation establish admission for every lane,
+including aliases and preserved halves. General rounding, exceptional arithmetic,
+physical LDS layout, rasterizer input generation and Xbox binding remain open.
+
+
+## Single-active-lane ordered counter
+
+`compile_ordered_count` and `NativeCompute::run_ordered_count` expose a separate
+three-wave ordered domain. Each virtual Wave32 has fixed EXEC=1: only lane zero
+is active and only that lane's ordered return is observable. This restriction
+is deliberate. AMD's count/return descriptions and LLVM's GFX10 lane treatment
+do not establish the same unrestricted behavior; source count one, one active
+lane and a one-dword return agree across the inspected descriptions.
+
+Synthetic launch metadata supplies compute launch IDs 0, 1 and 2, pipeline 1,
+and M0 with address zero and the corresponding wave ID. Each stream has exactly
+one request with offset 0x0300: add, counter zero, one dword, release and done.
+Source constant propagation must establish count one. The native kernel receives
+only a runtime initial counter, bounded at UINT32_MAX−3, then executes original
+decoded streams on GPU. It queues requests arriving early and grants strictly by
+launch ID, independently of request arrival or native thread order.
+
+LGKM tracks destination readiness; EXP retains the source register. Each wait
+clears only its own obligation. Pending destination reads/overwrites and locked
+source overwrites reject; an alias must satisfy both obligations before overwrite.
+Independent MOVs may execute while a request is pending. VM/VS waits release
+neither obligation. END requires both cleared. All other memory, branches,
+EXEC/M0 changes, repeated requests, nonfinal ownership and other lane results are
+excluded. Streams are limited to 256 instructions / 2048 bytes and the scheduler
+to 1–4096 executed instructions.
+
+A single native invocation owns the isolated domain. Granting captures the old
+counter, adds one, writes the guest destination and records the lane-zero return.
+Grants are attached to a successful issue and consume no extra step; completion
+acknowledgement does not delay release to the next launch ID. Reports distinguish
+completion, deadlock, budget exhaustion and invalid state. The 32-word transport
+contains three scalar returns, final counter, status/step count, launch/arrival
+masks and order, PCs, LGKM/EXP/ended masks, cumulative early-queue events and zero
+reserved words. Invalid input/native/readback errors remain distinct from runtime
+errors carrying partial diagnostics.
+
+This establishes an isolated synthetic ordered-counter subset, not full GDS
+integration or all-lane return behavior. Old-value returns follow the documented
+returning atomic-add interpretation; no AMD/Xbox hardware equivalence is claimed.

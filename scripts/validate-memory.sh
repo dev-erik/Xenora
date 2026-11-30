@@ -3,7 +3,7 @@
 set -euo pipefail
 if [[ ${1:-} == --help ]]; then
     echo 'Usage: scripts/validate-memory.sh'
-    echo 'Validates bounded S3.5 memory forms, shared counters and paired interpolation: CPU/reference, LLVM encodings and native Metal execution.'
+    echo 'Validates bounded S3.5 memory forms, shared/ordered synchronization and parameter interpolation: CPU/reference, LLVM encodings and native Metal execution.'
     echo 'Requires native arm64 macOS, the repository Rust toolchain and LLVM.'
     echo 'Logs are saved under artifacts/memory-*. No rendering window opens.'
     exit 0
@@ -53,6 +53,19 @@ tests shared-cpu cargo test --locked -p xenora-shader --test shared_memory
 tests shared-reference cargo test --locked -p xenora-ref --test shared_memory
 tests shared-llvm cargo test --locked -p xenora-decoder --test shared_adapter -- --ignored
 tests shared-metal cargo test --locked -p xenora-metal --features gpu-tests --test shared_adapter --test shared_memory -- --ignored --test-threads=1
+tests gws-cpu cargo test --locked -p xenora-decoder -p xenora-shader -p xenora-ref --test gws
+tests gws-llvm cargo test --locked -p xenora-decoder --test gws -- --ignored
+tests gws-metal cargo test --locked -p xenora-metal --features gpu-tests --test gws -- --ignored --test-threads=1
+tests global-addtid-cpu cargo test --locked -p xenora-decoder -p xenora-shader -p xenora-ref --test global_addtid
+tests global-addtid-llvm cargo test --locked -p xenora-decoder --test global_addtid -- --ignored
+tests global-addtid-metal cargo test --locked -p xenora-metal --features gpu-tests --test global_addtid -- --ignored --test-threads=1
+tests parameter-cpu cargo test --locked -p xenora-decoder -p xenora-shader -p xenora-ref --test parameter_interpolation
+tests parameter-llvm cargo test --locked -p xenora-decoder --test parameter_interpolation -- --ignored
+tests parameter-metal cargo test --locked -p xenora-metal --features gpu-tests --test parameter_interpolation -- --ignored --test-threads=1
+tests ordered-cpu cargo test --locked -p xenora-decoder -p xenora-shader -p xenora-ref --test ordered_count
+tests adapter-fixture-oracles cargo test --locked -p xenora-metal --test global_addtid_cpu --test ordered_count_cpu
+tests ordered-llvm cargo test --locked -p xenora-decoder --test ordered_count -- --ignored
+tests ordered-metal cargo test --locked -p xenora-metal --features gpu-tests --test ordered_count -- --ignored --test-threads=1
 run fixtures scripts/assemble-fixture.sh --check
 run status python3 scripts/audit/status.py --check
 run semantics python3 scripts/audit/semantic_coverage.py --check

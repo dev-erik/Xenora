@@ -340,3 +340,18 @@ counters use a dedicated two-Wave32 workgroup ABI; e64 interpolation retains
 the adjacent pixel-phase contract. See the [final-form inventory](memory-final-forms.md)
 for unresolved semantics and runtime prerequisites. This does not complete S3.5,
 independent semantic acceptance or Xbox compatibility.
+
+
+## S3.5 final-form continuation
+
+The latest continuation implements fourteen additional bounded forms: six GWS
+operations, two GLOBAL ADDTID transfers, five explicit parameter forms and one
+single-active-lane ordered-count form. S3.5 reaches **483/509** (26 remaining),
+with **1401/1465** overall. The [remaining inventory](memory-final-forms.md)
+separates unresolved image/clock/exchange semantics from implemented subsets.
+
+Native tests compare actual Metal execution against independently decoded
+references and known answers. Deliberate source faults test the checks' ability
+to detect incorrect behavior. Full operand coverage, rasterizer integration,
+general memory ordering, independent formal acceptance and Xbox execution remain
+separate work; these counts do not measure game compatibility.

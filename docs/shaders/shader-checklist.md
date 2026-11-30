@@ -11,11 +11,11 @@ For the Xbox Series X|S target and non-shader requirements, see the [master comp
 | Status | Forms | Meaning |
 | --- | ---: | --- |
 | Converted subset; fixture accepted | 122 | Translation is recorded and the status registry records accepted native fixture evidence; only the documented operand subset is covered. |
-| Converted subset; acceptance pending | 1260 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
+| Converted subset; acceptance pending | 1274 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
 | Decoded; translation evidence unrecorded | 5 | The decoder lists the form, but no translation evidence row is recorded. This is an evidence gap, not proof that lowering is absent. |
-| Not converted | 78 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
+| Not converted | 64 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
 
-**Decoder coverage: 1387/1465. Not yet decoded: 78.**
+**Decoder coverage: 1401/1465. Not yet decoded: 64.**
 
 No row means “all operand modes complete.” Sources, literals, modifiers, register widths, execution masks, graphics versus compute applicability, control-flow interactions and numerical behavior still require their own contracts and tests. This list covers the pinned inventory, not every future AMD instruction or every Xbox graphics method.
 
@@ -33,7 +33,7 @@ The partition below includes SOPP control flow and memory families alongside ari
 | S3.2 Control flow | 24 | 8 | 16 |
 | S3.3 Masks / comparisons | 419 | 419 | 0 |
 | S3.4 Wave / lane | 11 | 11 | 0 |
-| S3.5 Memory / interfaces | 509 | 469 | 40 |
+| S3.5 Memory / interfaces | 509 | 483 | 26 |
 | State / assignment pending | 22 | 0 | 22 |
 
 **480/480 arithmetic forms decoded is not 480 accepted or fully converted forms.** This distinction corrects the earlier shorthand used in progress updates.
@@ -42,10 +42,10 @@ The partition below includes SOPP control flow and memory families alongside ari
 
 | Family | Total | Fixture accepted | Acceptance pending | Evidence gap | Not converted |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [DS](#ds) | 123 | 3 | 112 | 0 | 8 |
+| [DS](#ds) | 123 | 3 | 119 | 0 | 1 |
 | [EXP](#exp) | 1 | 0 | 0 | 1 | 0 |
 | [FLAT](#flat) | 54 | 0 | 54 | 0 | 0 |
-| [GLOBAL](#global) | 57 | 0 | 55 | 0 | 2 |
+| [GLOBAL](#global) | 57 | 0 | 57 | 0 | 0 |
 | [MIMG](#mimg) | 130 | 0 | 105 | 2 | 23 |
 | [MTBUF](#mtbuf) | 16 | 0 | 16 | 0 | 0 |
 | [MUBUF](#mubuf) | 75 | 6 | 69 | 0 | 0 |
@@ -56,10 +56,10 @@ The partition below includes SOPP control flow and memory families alongside ari
 | [SOPC](#sopc) | 18 | 3 | 15 | 0 | 0 |
 | [SOPK](#sopk) | 27 | 18 | 2 | 0 | 7 |
 | [SOPP](#sopp) | 36 | 7 | 6 | 0 | 23 |
-| [VINTRP](#vintrp) | 3 | 0 | 0 | 2 | 1 |
+| [VINTRP](#vintrp) | 3 | 0 | 1 | 2 | 0 |
 | [VOP1](#vop1) | 81 | 7 | 72 | 0 | 2 |
 | [VOP2](#vop2) | 47 | 7 | 40 | 0 | 0 |
-| [VOP3](#vop3) | 416 | 64 | 346 | 0 | 6 |
+| [VOP3](#vop3) | 416 | 64 | 350 | 0 | 2 |
 | [VOP3P](#vop3p) | 29 | 0 | 29 | 0 | 0 |
 | [VOP3SDST](#vop3sdst) | 10 | 0 | 10 | 0 | 0 |
 | [VOPC](#vopc) | 190 | 0 | 190 | 0 | 0 |
@@ -101,12 +101,12 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 19 | `DS_MAX_F32` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 20 | `DS_NOP` | Converted subset; acceptance pending | MSL no operation; preserves memory, registers and outstanding transfers | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 21 | `DS_ADD_F32` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
-| 24 | `DS_GWS_SEMA_RELEASE_ALL` | Not converted | — | — | — |
-| 25 | `DS_GWS_INIT` | Not converted | — | — | — |
-| 26 | `DS_GWS_SEMA_V` | Not converted | — | — | — |
-| 27 | `DS_GWS_SEMA_BR` | Not converted | — | — | — |
-| 28 | `DS_GWS_SEMA_P` | Not converted | — | — | — |
-| 29 | `DS_GWS_BARRIER` | Not converted | — | — | — |
+| 24 | `DS_GWS_SEMA_RELEASE_ALL` | Converted subset; acceptance pending | MSL GPU interpreter with queued requests, semaphore credits, barrier generations and separate LGKM acknowledgement; isolated two-resource domain | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 25 | `DS_GWS_INIT` | Converted subset; acceptance pending | MSL GPU interpreter with queued requests, semaphore credits, barrier generations and separate LGKM acknowledgement; isolated two-resource domain | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 26 | `DS_GWS_SEMA_V` | Converted subset; acceptance pending | MSL GPU interpreter with queued requests, semaphore credits, barrier generations and separate LGKM acknowledgement; isolated two-resource domain | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 27 | `DS_GWS_SEMA_BR` | Converted subset; acceptance pending | MSL GPU interpreter with queued requests, semaphore credits, barrier generations and separate LGKM acknowledgement; isolated two-resource domain | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 28 | `DS_GWS_SEMA_P` | Converted subset; acceptance pending | MSL GPU interpreter with queued requests, semaphore credits, barrier generations and separate LGKM acknowledgement; isolated two-resource domain | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 29 | `DS_GWS_BARRIER` | Converted subset; acceptance pending | MSL GPU interpreter with queued requests, semaphore credits, barrier generations and separate LGKM acknowledgement; isolated two-resource domain | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 30 | `DS_WRITE_B8` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 31 | `DS_WRITE_B16` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 32 | `DS_ADD_RTN_U32` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
@@ -140,7 +140,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 60 | `DS_READ_U16` | Converted subset; acceptance pending | MSL integer byte-array reads/writes in exclusive local slice; no shared workgroup storage | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 61 | `DS_CONSUME` | Converted subset; acceptance pending | MSL one shared atomic update per guest wave, broadcast pre-operation value; sixteen counters with bounded arithmetic | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 62 | `DS_APPEND` | Converted subset; acceptance pending | MSL one shared atomic update per guest wave, broadcast pre-operation value; sixteen counters with bounded arithmetic | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
-| 63 | `DS_ORDERED_COUNT` | Not converted | — | — | — |
+| 63 | `DS_ORDERED_COUNT` | Converted subset; acceptance pending | MSL queued launch-order interpreter with runtime counter, old-value return and independent LGKM/EXP obligations | local known-answer, hazard and readback admission tests passed; independent acceptance pending | acceptance pending |
 | 64 | `DS_ADD_U64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 65 | `DS_SUB_U64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 66 | `DS_RSUB_U64` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
@@ -280,8 +280,8 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 13 | `GLOBAL_LOAD_DWORDX2` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 14 | `GLOBAL_LOAD_DWORDX4` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 15 | `GLOBAL_LOAD_DWORDX3` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 22 | `GLOBAL_LOAD_DWORD_ADDTID` | Not converted | — | — | — |
-| 23 | `GLOBAL_STORE_DWORD_ADDTID` | Not converted | — | — | — |
+| 22 | `GLOBAL_LOAD_DWORD_ADDTID` | Converted subset; acceptance pending | MSL device-buffer load/store at scalar base plus signed offset plus four times guest lane; lane-owned planes and VM/VS hazards enforced | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 23 | `GLOBAL_STORE_DWORD_ADDTID` | Converted subset; acceptance pending | MSL device-buffer load/store at scalar base plus signed offset plus four times guest lane; lane-owned planes and VM/VS hazards enforced | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 24 | `GLOBAL_STORE_BYTE` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 25 | `GLOBAL_STORE_BYTE_D16_HI` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 26 | `GLOBAL_STORE_SHORT` | Converted subset; acceptance pending | MSL byte transfers with sign extension and D16 half preservation; lane-private global and scratch windows; full EXEC only | local known-answer and admission tests; independent acceptance pending | acceptance pending |
@@ -840,7 +840,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | ---: | --- | --- | --- | --- | --- |
 | 0 | `V_INTERP_P1_F32` | Decoded; translation evidence unrecorded | — | — | — |
 | 1 | `V_INTERP_P2_F32` | Decoded; translation evidence unrecorded | — | — | — |
-| 2 | `V_INTERP_MOV_F32` | Not converted | — | — | — |
+| 2 | `V_INTERP_MOV_F32` | Converted subset; acceptance pending | MSL raw parameter reads and exact-domain half/float interpolation; explicit SRC2, alias capture and retained destination half | local known-answer and input admission tests passed; independent acceptance pending | acceptance pending |
 
 ## VOP1
 
@@ -1340,7 +1340,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 484 | `V_CVT_NORM_U16_F16` | Converted subset; acceptance pending | MSL integer-exact conversion and packing helpers; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 512 | `V_INTERP_P1_F32` | Converted subset; acceptance pending | MSL center-perspective pixel input through adjacent matching P1/P2 pairs; mixed e32/e64 pairs admitted; arbitrary parameter LDS layouts excluded | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 513 | `V_INTERP_P2_F32` | Converted subset; acceptance pending | MSL center-perspective pixel input through adjacent matching P1/P2 pairs; mixed e32/e64 pairs admitted; arbitrary parameter LDS layouts excluded | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
-| 514 | `V_INTERP_MOV_F32` | Not converted | — | — | — |
+| 514 | `V_INTERP_MOV_F32` | Converted subset; acceptance pending | MSL raw parameter reads and exact-domain half/float interpolation; explicit SRC2, alias capture and retained destination half | local known-answer and input admission tests passed; independent acceptance pending | acceptance pending |
 | 767 | `V_LSHLREV_B64` | Converted subset; acceptance pending | MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes | local literal, alias and runtime sweep checks passed; independent acceptance pending | acceptance pending |
 | 768 | `V_LSHRREV_B64` | Converted subset; acceptance pending | MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes | local literal, alias and runtime sweep checks passed; independent acceptance pending | acceptance pending |
 | 769 | `V_ASHRREV_I64` | Converted subset; acceptance pending | MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes | local literal, alias and runtime sweep checks passed; independent acceptance pending | acceptance pending |
@@ -1360,8 +1360,8 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 787 | `V_CVT_PKNORM_U16_F16` | Converted subset; acceptance pending | MSL integer-exact conversion and packing helpers; compute and graphics | local targeted checks passed; independent acceptance pending | acceptance pending |
 | 788 | `V_LSHLREV_B16` | Converted subset; acceptance pending | MSL halfword arithmetic with old-destination snapshot; compute and graphics | local known-answer test passed | acceptance pending |
 | 832 | `V_MAD_U16` | Converted subset; acceptance pending | MSL integer expressions in compute and graphics | local known-answer test passed | acceptance pending |
-| 834 | `V_INTERP_P1LL_F16` | Not converted | — | — | — |
-| 835 | `V_INTERP_P1LV_F16` | Not converted | — | — | — |
+| 834 | `V_INTERP_P1LL_F16` | Converted subset; acceptance pending | MSL raw parameter reads and exact-domain half/float interpolation; explicit SRC2, alias capture and retained destination half | local known-answer and input admission tests passed; independent acceptance pending | acceptance pending |
+| 835 | `V_INTERP_P1LV_F16` | Converted subset; acceptance pending | MSL raw parameter reads and exact-domain half/float interpolation; explicit SRC2, alias capture and retained destination half | local known-answer and input admission tests passed; independent acceptance pending | acceptance pending |
 | 836 | `V_PERM_B32` | Converted subset; acceptance pending | MSL byte selection, sign expansion and constant selectors; compute and graphics | local known-answer test passed | acceptance pending |
 | 837 | `V_XAD_U32` | Converted subset; fixture accepted | MSL unsigned integer compute and graphics; documented bounded sources and masks | fixture verified | fixture verified |
 | 838 | `V_LSHL_ADD_U32` | Converted subset; fixture accepted | MSL masked shift then wrapping addition; compute and graphics | fixture verified | fixture verified |
@@ -1376,7 +1376,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 855 | `V_MED3_F16` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
 | 856 | `V_MED3_I16` | Converted subset; acceptance pending | MSL integer expressions in compute and graphics | local known-answer test passed | acceptance pending |
 | 857 | `V_MED3_U16` | Converted subset; acceptance pending | MSL integer expressions in compute and graphics | local known-answer test passed | acceptance pending |
-| 858 | `V_INTERP_P2_F16` | Not converted | — | — | — |
+| 858 | `V_INTERP_P2_F16` | Converted subset; acceptance pending | MSL raw parameter reads and exact-domain half/float interpolation; explicit SRC2, alias capture and retained destination half | local known-answer and input admission tests passed; independent acceptance pending | acceptance pending |
 | 862 | `V_MAD_I16` | Converted subset; acceptance pending | MSL integer expressions in compute and graphics | local known-answer test passed | acceptance pending |
 | 863 | `V_DIV_FIXUP_F16` | Converted subset; acceptance pending | MSL exact integer accumulation, half preservation, or fixed reciprocal/fixup numerics | local regression and literal checks passed; independent acceptance pending | acceptance pending |
 | 864 | `V_READLANE_B32` | Converted subset; fixture accepted | MSL selected-lane snapshot replay independent of EXEC; runtime selector and destination snapshots preserved | fixture verified | fixture verified |

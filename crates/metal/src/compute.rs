@@ -535,6 +535,23 @@ kernel void sample_rgba8(texture2d<float, access::sample> tex [[texture(0)]],
         self.run_words(&shader.msl, xenora_shader::ENTRY_POINT, input)
     }
 
+    /// Dispatch complete GLOBAL ADDTID frames with immutable compiler metadata.
+    pub fn run_compiled_global_addtid(
+        &self,
+        shader: &xenora_shader::CompiledGlobalAddtid,
+        input: &[u32],
+    ) -> Result<Vec<u32>, MetalError> {
+        shader
+            .validate_input(input)
+            .map_err(|e| MetalError::new("global ADDTID launch", e.to_string()))?;
+        let entry = xenora_shader::global_addtid::ENTRY_POINT;
+        validate_source(shader.msl(), &[entry])?;
+        autoreleasepool(|_| {
+            self.run_sized_with_limit(shader.msl(), entry, ComputeInput::Words(input), None, 36864)
+        })
+        .map(|profile| profile.output)
+    }
+
     /// Validate the shared ABI, including actual pipeline SIMD width, before dispatch.
     ///
     /// # Errors

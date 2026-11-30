@@ -5,44 +5,44 @@ The remaining 45 are listed below. This is an encoding inventory, not a
 measure of full instruction semantics, independent acceptance or Xbox compatibility.
 An instruction is not complete merely because its operands can be decoded.
 
-The current implementation adds five bounded forms: VOP3 P1/P2 F32
-interpolation, DS_APPEND, DS_CONSUME and S_BARRIER. S3.5 is now **469/509**,
-with **40 remaining**. The table and exact inventory below retain the starting
-45-form scope so the completed additions and unresolved work remain traceable.
-Native results are recorded in the [checkpoint](../testing/local-graphics-checkpoint.md#stage-35-shared-counters-and-interpolation).
+S3.5 currently has **483/509 bounded encoding forms**, with **26 remaining**.
+This inventory began with 45 unsupported forms at 464/509. Nineteen now have
+bounded implementations; the exact table retains all 45 for traceability.
+The latest continuation adds fourteen forms to the prior 469/509 checkpoint.
+Implementation and local native tests do not establish full semantics,
+independent formal acceptance or Xbox compatibility.
 
-| Group | Forms | Required work and evidence |
+| Remaining group | Forms | Required work and evidence |
 | --- | ---: | --- |
-| Horizontal image transfers | 16 | Establish BY2/BY4 and PCK2/PCK4 address selection, component packing, result spans and store ordering; then implement and test boundaries. |
+| Horizontal image transfers | 16 | Establish BY2/BY4 and PCK2/PCK4 address selection, component packing, result spans and store ordering. |
 | Horizontal gathers | 3 | Establish GATHER4H footprint origin/order and packed GATHER4H/GATHER8H result layout. |
-| Image LOD query | 1 | Define derivative participation, raw/clamped LOD and sampler state before implementing GET_LOD. |
+| Image LOD query | 1 | Define derivative participation, raw/clamped LOD and sampler state. |
 | Multisample image load | 1 | Establish fragment-ID selection and sample/result order for MSAA_LOAD. |
-| BVH intersection | 2 | Establish node representation, pointer decoding, intersection and result semantics; validate original box and triangle fixtures. |
-| Interpolation | 7 | Validate operand encodings and parameter sources, preserve phase dependencies, then test native rendered results. |
-| Global ADDTID | 2 | Establish exact address calculation, scalar base and lane identity before extending memory access. |
-| Shared LDS counters | 2 | Implement one APPEND/CONSUME update per guest wave, broadcasting the pre-update counter; test communication between waves. |
-| Workgroup barrier | 1 | Map guest workgroups to native groups and preserve convergence and separate memory-completion obligations. |
-| GWS semaphore/barrier | 6 | Model shared resources, queued waves, wakeups and generation state. |
-| Ordered GDS counter | 1 | Preserve wave launch order and release/done protocol; ordinary atomic scheduling is insufficient. |
-| Conditional paired exchange | 1 | Resolve address/result semantics for CONDXCHG32_RTN_B64, including independent word predicates. |
-| Shader clocks | 2 | Provide execution-time reads with established clock domains and wave-uniform scalar results. Host submission timestamps are insufficient. |
+| BVH intersection | 2 | Establish node representation, pointer decoding, intersection and result semantics. |
+| Conditional paired exchange | 1 | Resolve RDNA2 enabled-write payload, address/result semantics and independent word predicates. |
+| Shader clocks | 2 | Establish clock domains and execution-time reads, including a usable runtime implementation. |
+| **Total** | **26** | These forms remain rejected; research findings are not counted as execution support. |
+
+See the [memory contracts](../shader-memory.md),
+[local validation checkpoints](../testing/local-graphics-checkpoint.md#stage-35-gws-virtual-wave-scheduler)
+and [generated coverage map](shader-checklist.md) for implemented scope and evidence.
 
 ## Exact inventory at entry
 
 | Encoding | Opcode | Instruction | Current status |
 | --- | ---: | --- | --- |
-| DS | 24 | `DS_GWS_SEMA_RELEASE_ALL` | Unsupported |
-| DS | 25 | `DS_GWS_INIT` | Unsupported |
-| DS | 26 | `DS_GWS_SEMA_V` | Unsupported |
-| DS | 27 | `DS_GWS_SEMA_BR` | Unsupported |
-| DS | 28 | `DS_GWS_SEMA_P` | Unsupported |
-| DS | 29 | `DS_GWS_BARRIER` | Unsupported |
+| DS | 24 | `DS_GWS_SEMA_RELEASE_ALL` | Bounded GPU scheduler; acceptance pending |
+| DS | 25 | `DS_GWS_INIT` | Bounded GPU scheduler; acceptance pending |
+| DS | 26 | `DS_GWS_SEMA_V` | Bounded GPU scheduler; acceptance pending |
+| DS | 27 | `DS_GWS_SEMA_BR` | Bounded GPU scheduler; acceptance pending |
+| DS | 28 | `DS_GWS_SEMA_P` | Bounded GPU scheduler; acceptance pending |
+| DS | 29 | `DS_GWS_BARRIER` | Bounded GPU scheduler; acceptance pending |
 | DS | 61 | `DS_CONSUME` | Bounded implementation; acceptance pending |
 | DS | 62 | `DS_APPEND` | Bounded implementation; acceptance pending |
-| DS | 63 | `DS_ORDERED_COUNT` | Unsupported |
+| DS | 63 | `DS_ORDERED_COUNT` | Bounded single-active-lane ordered domain; acceptance pending |
 | DS | 126 | `DS_CONDXCHG32_RTN_B64` | Unsupported |
-| GLOBAL | 22 | `GLOBAL_LOAD_DWORD_ADDTID` | Unsupported |
-| GLOBAL | 23 | `GLOBAL_STORE_DWORD_ADDTID` | Unsupported |
+| GLOBAL | 22 | `GLOBAL_LOAD_DWORD_ADDTID` | Bounded wave-frame implementation; acceptance pending |
+| GLOBAL | 23 | `GLOBAL_STORE_DWORD_ADDTID` | Bounded wave-frame implementation; acceptance pending |
 | MIMG | 66 | `IMAGE_LOAD_BY2` | Unsupported |
 | MIMG | 67 | `IMAGE_LOAD_BY4` | Unsupported |
 | MIMG | 74 | `IMAGE_LOAD_MIP_BY2` | Unsupported |
@@ -69,13 +69,13 @@ Native results are recorded in the [checkpoint](../testing/local-graphics-checkp
 | SMEM | 36 | `S_MEMTIME` | Unsupported |
 | SMEM | 37 | `S_MEMREALTIME` | Unsupported |
 | SOPP | 10 | `S_BARRIER` | Bounded implementation; acceptance pending |
-| VINTRP | 2 | `V_INTERP_MOV_F32` | Unsupported |
+| VINTRP | 2 | `V_INTERP_MOV_F32` | Bounded explicit-parameter implementation; acceptance pending |
 | VOP3 | 512 | `V_INTERP_P1_F32` | Bounded implementation; acceptance pending |
 | VOP3 | 513 | `V_INTERP_P2_F32` | Bounded implementation; acceptance pending |
-| VOP3 | 514 | `V_INTERP_MOV_F32` | Unsupported |
-| VOP3 | 834 | `V_INTERP_P1LL_F16` | Unsupported |
-| VOP3 | 835 | `V_INTERP_P1LV_F16` | Unsupported |
-| VOP3 | 858 | `V_INTERP_P2_F16` | Unsupported |
+| VOP3 | 514 | `V_INTERP_MOV_F32` | Bounded explicit-parameter implementation; acceptance pending |
+| VOP3 | 834 | `V_INTERP_P1LL_F16` | Bounded explicit-parameter implementation; acceptance pending |
+| VOP3 | 835 | `V_INTERP_P1LV_F16` | Bounded explicit-parameter implementation; acceptance pending |
+| VOP3 | 858 | `V_INTERP_P2_F16` | Bounded explicit-parameter implementation; acceptance pending |
 
 ## Evidence and implementation rules
 
@@ -136,3 +136,58 @@ AMD's [RDNA4 guide](https://gpuopen.com/download/rdna4-instruction-set-architect
 write enables, cleared enable bits in stored values, aligned/masked addressing
 and both old words returned. That is evidence for RDNA4. Applying it to RDNA2
 would remain an unverified cross-generation inference.
+
+## Evidence behind the implementation routes
+
+The following findings explain the implemented subsets and their remaining
+limits. Current status is recorded above; research by itself does not change it.
+
+### Global ADDTID addressing
+
+RDNA2 §12.18.3 (printed page 230) explicitly specifies both GLOBAL ADDTID
+forms as a 64-bit scalar base plus a signed 12-bit instruction byte offset
+plus four times the thread ID. No VGPR supplies an address. Table 51
+(§9.1, pages 83–84) specifies the offset sign and limits implicit M0 use to
+LDS=1. The proposed LDS=0 path therefore needs a scalar base uniform within
+each guest wave; the existing per-lane private allocations cannot stand in
+for that base. Tests must cover signed offsets, lane boundaries, multiple
+waves, bounds and distinct VM-load/VS-store completion obligations.
+
+### Parameter loads and half interpolation
+
+RDNA2 §§10.4.2 and 12.11 establish MOV selectors 0=P10, 1=P20 and 2=P0.
+Both encodings need access to the individual parameter words. The renderer's
+completed interpolated varying does not provide those words. A dedicated
+immutable synthetic parameter block is a possible implementation route.
+
+P1LL_F16 takes both parameter operands from LDS; P1LV_F16 takes its addend
+from an explicitly selected half of SRC2. P2_F16 uses an explicit full-width
+SRC2 intermediate. Parameter-half selection and destination-half selection
+are different fields. An initial exact numerical domain would still need to
+exercise nonconstant results and retained destination halves; general rounding,
+exceptional values and parameter allocation remain separate work.
+
+### GWS execution architecture
+
+RDNA2 §12.13 (pages 191–193) supplies resource-state transitions for all six
+GWS operations. A bounded GPU-executed scheduler can keep separate guest PCs,
+registers, resource queues and completion state. Queued P operations consume
+credits on completion; barrier arrivals capture a generation flag and wait for
+it to change. Repeated generations must be tested. An ordinary native barrier
+cannot replace these guest operations.
+
+An initial isolated domain can restrict INIT to zero or one, excluding its
+unspecified counter-width boundary, and explicitly exclude resource-mode
+changes, reinitialization with queued work and counter overflow. Deadlock and
+execution-budget exhaustion must be observable errors. Deterministic scheduling
+is a synthetic execution policy, not a claim about AMD queue fairness.
+
+### Conditional paired exchange remains unresolved
+
+The pinned RDNA2 XML confirms two separate 32-bit write predicates, taken from
+the high bit of each source word, and 64-bit input/output spans. It does not
+settle whether enabled writes retain or clear those predicate bits. General
+LDS addressing and returning-atomic descriptions also do not fully settle this
+instruction's alignment and result pairing. The more detailed RDNA4 equation
+remains cross-generation evidence. Testing only disabled writes would not
+establish conditional-exchange support.
