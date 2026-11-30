@@ -6,6 +6,13 @@ exact revision and known limitations.
 
 ## [Unreleased]
 
+### Added
+
+- An offline planner and readback analyser for five RDNA2 horizontal image forms,
+  with 56 discriminating cases and synthetic regression tests. Includes a linked
+  summary of the larger graphics/shader fork contribution. No production shader
+  support or AMD execution evidence is added.
+
 ### Changed
 
 - Documented repository-local noreply email setup and checks for public commit identities and DCO sign-offs. Existing history requires separate cleanup; configuration and `.mailmap` do not remove stored addresses (#2061).
