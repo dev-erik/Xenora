@@ -364,3 +364,13 @@ Two FP32 box-query encodings bring S3.5 to **485/509** (24 remaining), with
 resource mapping; broader ray tracing and formal acceptance remain open.
 The [native LOD probe](../testing/metal-lod-probe.md) demonstrates a possible
 fragment implementation route but does not add IMAGE_GET_LOD to coverage.
+
+
+## S3.5 fragment LOD and realtime continuation
+
+Two dedicated executable paths bring S3.5 to **487/509** (22 remaining), with
+**1405/1465** overall. The [LOD and clock contract](lod-clock.md) defines the
+integer-power affine fragment domain and a GPU-counter continuation path for
+S_MEMREALTIME. S_MEMTIME remains distinct and unsupported. The remaining forms
+are 19 horizontal transfers/gathers, MSAA_LOAD, conditional paired exchange and
+MEMTIME. General operand/numerical support and formal acceptance remain open.

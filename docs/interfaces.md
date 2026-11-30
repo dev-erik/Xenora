@@ -1,5 +1,14 @@
 # Interfaces
 
+## Dedicated fragment LOD and realtime paths
+
+The [LOD and clock contract](shaders/lod-clock.md) defines immutable compiled
+interfaces for actual IMAGE_GET_LOD and S_MEMREALTIME bytes. The first uses a
+fixed affine fragment draw and native texture queries; the second splits scalar
+execution around GPU timestamp captures and preserves guest LGKM dependencies.
+Ordinary compute and graphics paths reject these forms, including unreachable
+occurrences. Raw Apple clock units do not establish AMD/Xbox clock frequency.
+
 ## Wide CMPX extension
 
 The [wide CMPX contract](shaders/vector-compare.md#current-contract-wide-exec-comparisons)

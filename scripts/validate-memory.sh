@@ -3,7 +3,7 @@
 set -euo pipefail
 if [[ ${1:-} == --help ]]; then
     echo 'Usage: scripts/validate-memory.sh'
-    echo 'Validates bounded S3.5 memory forms, shared/ordered synchronization, parameter interpolation and bounded BVH boxes: CPU/reference, LLVM encodings and native Metal execution.'
+    echo 'Validates bounded S3.5 memory forms, shared/ordered synchronization, parameter interpolation, bounded BVH boxes, fragment LOD and realtime continuations: CPU/reference, LLVM encodings and native Metal execution.'
     echo 'Requires native arm64 macOS, the repository Rust toolchain and LLVM.'
     echo 'Logs are saved under artifacts/memory-*. No rendering window opens.'
     exit 0
@@ -69,6 +69,10 @@ tests ordered-metal cargo test --locked -p xenora-metal --features gpu-tests --t
 tests bvh-cpu cargo test --locked -p xenora-decoder -p xenora-shader -p xenora-ref --test bvh
 tests bvh-llvm cargo test --locked -p xenora-decoder --test bvh -- --ignored
 tests bvh-metal cargo test --locked -p xenora-metal --features gpu-tests --test bvh -- --ignored --test-threads=1
+tests lod-clock-cpu cargo test --locked -p xenora-decoder -p xenora-shader -p xenora-ref --test image_lod --test clock
+tests clock-progression-cpu cargo test --locked -p xenora-metal --lib compute::clock::tests
+tests lod-clock-llvm cargo test --locked -p xenora-decoder --test image_lod --test clock -- --ignored
+tests lod-clock-metal cargo test --locked -p xenora-metal --features gpu-tests --test image_lod --test clock -- --ignored --test-threads=1
 run fixtures scripts/assemble-fixture.sh --check
 run status python3 scripts/audit/status.py --check
 run semantics python3 scripts/audit/semantic_coverage.py --check

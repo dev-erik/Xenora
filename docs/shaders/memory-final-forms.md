@@ -5,13 +5,13 @@ The remaining 45 are listed below. This is an encoding inventory, not a
 measure of full instruction semantics, independent acceptance or Xbox compatibility.
 An instruction is not complete merely because its operands can be decoded.
 
-S3.5 currently has **485/509 bounded encoding forms**, with **24 remaining**.
-This inventory began with 45 unsupported forms at 464/509. Twenty-one now have
+S3.5 currently has **487/509 bounded encoding forms**, with **22 remaining**.
+This inventory began with 45 unsupported forms at 464/509. Twenty-three now have
 bounded implementations; the exact table retains all 45 for traceability.
-The latest continuation adds two bounded BVH forms to the prior 483/509 checkpoint.
-The [deeper research review](../research/s3-final24-deep-review.md) demonstrates
-a timestamp-continuation mechanism and identifies a bounded LOD compatibility
-route. These are implementation candidates, not additional supported forms.
+The latest continuation adds [fragment LOD and realtime clock execution](lod-clock.md)
+with native readback and independent raw-byte references. The
+[deeper research review](../research/s3-final24-deep-review.md) records the source
+evidence and mechanisms that preceded these implementations.
 Implementation and local native tests do not establish full semantics,
 independent formal acceptance or Xbox compatibility.
 
@@ -19,11 +19,10 @@ independent formal acceptance or Xbox compatibility.
 | --- | ---: | --- |
 | Horizontal image transfers | 16 | Establish BY2/BY4 and PCK2/PCK4 address selection, component packing, result spans and store ordering. |
 | Horizontal gathers | 3 | Establish GATHER4H footprint origin/order and packed GATHER4H/GATHER8H result layout. |
-| Image LOD query | 1 | Implement and validate an explicit bounded numerical/resource contract; general AMD equivalence remains open. |
 | Multisample image load | 1 | Establish fragment-ID selection and sample/result order for MSAA_LOAD. |
 | Conditional paired exchange | 1 | Resolve RDNA2 enabled-write payload, address/result semantics and independent word predicates. |
-| Shader clocks | 2 | Define guest clock domains and integrate a continuation runtime or verified direct shader clock. |
-| **Total** | **24** | These forms remain rejected; research findings are not counted as execution support. |
+| Shader core-cycle clock | 1 | Establish S_MEMTIME cycle-count behavior; the realtime continuation does not provide it. |
+| **Total** | **22** | These forms remain rejected; research findings are not counted as execution support. |
 
 See the [memory contracts](../shader-memory.md),
 [local validation checkpoints](../testing/local-graphics-checkpoint.md#stage-35-gws-virtual-wave-scheduler)
@@ -53,7 +52,7 @@ and [generated coverage map](shader-checklist.md) for implemented scope and evid
 | MIMG | 83 | `IMAGE_STORE_BY4` | Unsupported |
 | MIMG | 90 | `IMAGE_STORE_MIP_BY2` | Unsupported |
 | MIMG | 91 | `IMAGE_STORE_MIP_BY4` | Unsupported |
-| MIMG | 96 | `IMAGE_GET_LOD` | Unsupported |
+| MIMG | 96 | `IMAGE_GET_LOD` | Bounded affine fragment policy; acceptance pending |
 | MIMG | 97 | `IMAGE_GATHER4H` | Unsupported |
 | MIMG | 98 | `IMAGE_GATHER4H_PCK` | Unsupported |
 | MIMG | 99 | `IMAGE_GATHER8H_PCK` | Unsupported |
@@ -69,7 +68,7 @@ and [generated coverage map](shader-checklist.md) for implemented scope and evid
 | MIMG | 230 | `IMAGE_BVH_INTERSECT_RAY` | Bounded FP32 box-only arena; acceptance pending |
 | MIMG | 231 | `IMAGE_BVH64_INTERSECT_RAY` | Bounded FP32 box-only arena; acceptance pending |
 | SMEM | 36 | `S_MEMTIME` | Unsupported |
-| SMEM | 37 | `S_MEMREALTIME` | Unsupported |
+| SMEM | 37 | `S_MEMREALTIME` | Bounded GPU timestamp continuation; acceptance pending |
 | SOPP | 10 | `S_BARRIER` | Bounded implementation; acceptance pending |
 | VINTRP | 2 | `V_INTERP_MOV_F32` | Bounded explicit-parameter implementation; acceptance pending |
 | VOP3 | 512 | `V_INTERP_P1_F32` | Bounded implementation; acceptance pending |
@@ -136,8 +135,9 @@ also lists MEMTIME while its change list says SHADER_CYCLES replaced it.
 LLVM's [gfx1030 restoration](https://lists.llvm.org/pipermail/llvm-commits/Week-of-Mon-20210301/890036.html)
 resolves the availability question: SHADER_CYCLES did not remove S_MEMTIME.
 Its [pinned code-generation test](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/llvm/test/CodeGen/AMDGPU/llvm.amdgcn.s.memtime.ll)
-includes gfx1030. Guest clock-domain mapping and an in-shader Metal clock
-remain unresolved; instruction availability is no longer a blocker.
+includes gfx1030. The bounded realtime continuation now uses the documented Apple system-time
+domain. MEMTIME cycle mapping and a direct in-shader Metal clock remain
+unresolved; instruction availability is no longer a blocker.
 
 AMD's [RDNA4 guide](https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf)
 §16.15 specifies conditional paired exchange in more detail: independent high-bit
@@ -248,11 +248,13 @@ The clock-architecture and universal-exactness conclusions below were narrowed
 by the subsequent [deep review](../research/s3-final24-deep-review.md). In
 particular, a guest continuation can consume a supported GPU timestamp, and
 an explicit bounded LOD compatibility policy is consistent with existing
-project practice. Neither candidate is implemented as a guest instruction yet.
+project practice. Both candidates subsequently gained the bounded guest
+implementations documented in [LOD and realtime continuations](lod-clock.md).
 
-A further primary-source review did not establish executable contracts for the
-remaining 24 forms. The count stays 485/509. This is an evidence blocker, not
-an estimate that 24 ordinary implementation tasks will close the stage.
+At that source-only review checkpoint, all 24 forms remained unsupported at
+485/509. The current count and unresolved groups are recorded at the top of
+this page; the historical findings below explain why semantic evidence is
+needed alongside implementation.
 
 ### New routes checked
 
@@ -299,9 +301,9 @@ complete outputs and reproducible commands. A desktop RDNA2 result would still
 not establish Xbox-specific behavior or unrestricted instruction semantics.
 
 For the two clocks, a supported host mechanism and a documented guest clock-domain
-policy are both required. The deep review demonstrates a host-scheduled
-continuation mechanism; guest integration, scheduling and pending-state semantics
-remain. Do not treat ordinary command profiling, constant uploaded times or
+policy are both required. The subsequent realtime implementation integrates
+the host-scheduled continuation with guest scheduling and pending-state checks.
+The separate MEMTIME domain remains unresolved. Do not treat ordinary command profiling, constant uploaded times or
 instruction counters as completed guest clock support.
 
 That initial source-only review ran no native tests. The subsequent deep review

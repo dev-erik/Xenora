@@ -11,11 +11,11 @@ For the Xbox Series X|S target and non-shader requirements, see the [master comp
 | Status | Forms | Meaning |
 | --- | ---: | --- |
 | Converted subset; fixture accepted | 122 | Translation is recorded and the status registry records accepted native fixture evidence; only the documented operand subset is covered. |
-| Converted subset; acceptance pending | 1276 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
+| Converted subset; acceptance pending | 1278 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
 | Decoded; translation evidence unrecorded | 5 | The decoder lists the form, but no translation evidence row is recorded. This is an evidence gap, not proof that lowering is absent. |
-| Not converted | 62 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
+| Not converted | 60 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
 
-**Decoder coverage: 1403/1465. Not yet decoded: 62.**
+**Decoder coverage: 1405/1465. Not yet decoded: 60.**
 
 No row means “all operand modes complete.” Sources, literals, modifiers, register widths, execution masks, graphics versus compute applicability, control-flow interactions and numerical behavior still require their own contracts and tests. This list covers the pinned inventory, not every future AMD instruction or every Xbox graphics method.
 
@@ -33,7 +33,7 @@ The partition below includes SOPP control flow and memory families alongside ari
 | S3.2 Control flow | 24 | 8 | 16 |
 | S3.3 Masks / comparisons | 419 | 419 | 0 |
 | S3.4 Wave / lane | 11 | 11 | 0 |
-| S3.5 Memory / interfaces | 509 | 485 | 24 |
+| S3.5 Memory / interfaces | 509 | 487 | 22 |
 | State / assignment pending | 22 | 0 | 22 |
 
 **480/480 arithmetic forms decoded is not 480 accepted or fully converted forms.** This distinction corrects the earlier shorthand used in progress updates.
@@ -46,11 +46,11 @@ The partition below includes SOPP control flow and memory families alongside ari
 | [EXP](#exp) | 1 | 0 | 0 | 1 | 0 |
 | [FLAT](#flat) | 54 | 0 | 54 | 0 | 0 |
 | [GLOBAL](#global) | 57 | 0 | 57 | 0 | 0 |
-| [MIMG](#mimg) | 130 | 0 | 107 | 2 | 21 |
+| [MIMG](#mimg) | 130 | 0 | 108 | 2 | 20 |
 | [MTBUF](#mtbuf) | 16 | 0 | 16 | 0 | 0 |
 | [MUBUF](#mubuf) | 75 | 6 | 69 | 0 | 0 |
 | [SCRATCH](#scratch) | 22 | 0 | 22 | 0 | 0 |
-| [SMEM](#smem) | 14 | 0 | 12 | 0 | 2 |
+| [SMEM](#smem) | 14 | 0 | 13 | 0 | 1 |
 | [SOP1](#sop1) | 65 | 4 | 57 | 0 | 4 |
 | [SOP2](#sop2) | 51 | 3 | 48 | 0 | 0 |
 | [SOPC](#sopc) | 18 | 3 | 15 | 0 | 0 |
@@ -425,7 +425,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 93 | `IMAGE_GATHER4_C_B_O` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 94 | `IMAGE_GATHER4_C_B_CL_O` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 95 | `IMAGE_GATHER4_C_LZ_O` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
-| 96 | `IMAGE_GET_LOD` | Not converted | — | — | — |
+| 96 | `IMAGE_GET_LOD` | Converted subset; acceptance pending | MSL native Metal clamped/raw LOD queries, integer-power isotropic footprints -2..4, fixed sampler states and VM completion | local known-answer, alias, hazard, provenance and binding tests passed; independent acceptance pending | acceptance pending |
 | 97 | `IMAGE_GATHER4H` | Not converted | — | — | — |
 | 98 | `IMAGE_GATHER4H_PCK` | Not converted | — | — | — |
 | 99 | `IMAGE_GATHER8H_PCK` | Not converted | — | — | — |
@@ -610,7 +610,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 31 | `S_GL1_INV` | Converted subset; acceptance pending | verified control effects under bounded private-memory contract; scalar invalidation creates LGKM event, other controls preserve unrelated memory completion; hardware cache/ACK generalization open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 32 | `S_DCACHE_INV` | Converted subset; acceptance pending | verified control effects under bounded private-memory contract; scalar invalidation creates LGKM event, other controls preserve unrelated memory completion; hardware cache/ACK generalization open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 36 | `S_MEMTIME` | Not converted | — | — | — |
-| 37 | `S_MEMREALTIME` | Not converted | — | — | — |
+| 37 | `S_MEMREALTIME` | Converted subset; acceptance pending | MSL completion-gated Metal timestamp resolve and GPU continuation; raw Apple system-time domain, bounded progression guards, no AMD frequency claim | local scalar arithmetic, hazard, trace and clock-progression tests passed; independent acceptance pending | acceptance pending |
 
 ## SOP1
 

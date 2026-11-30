@@ -4,6 +4,10 @@ Research date: 2026-11-30. Baseline: `5f38bab` on
 `local/repeated-frame-regression`. S3.5 remains **485/509 bounded forms**.
 No additional AMD instruction is implemented or accepted by this report.
 
+Subsequent implementation: [bounded fragment LOD and realtime continuations](../shaders/lod-clock.md)
+now execute guest bytes with native tests. Current S3.5 coverage is 487/509;
+this dated report preserves the preceding research and probe evidence.
+
 This review found a working Metal timestamp-continuation mechanism and a
 previously missing MSAA experimental control. It also checked broader compiler,
 driver, device-library and historical documentation sources. It corrects the

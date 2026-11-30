@@ -774,6 +774,8 @@ fn lift(
                 | Instruction::Gws { .. }
                 | Instruction::OrderedCount { .. }
                 | Instruction::ImageBvh { .. }
+                | Instruction::ImageGetLod { .. }
+                | Instruction::ScalarClock { .. }
                 | Instruction::GlobalAddTid { .. }
                 | Instruction::ParameterLoad { .. }
                 | Instruction::InterpolateHalf { .. }

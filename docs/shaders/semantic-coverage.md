@@ -19,11 +19,11 @@ acceptance remain outside the verified count. All results concern synthetic fixt
 | EXP | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 | FLAT | 54 | 0 | 0 | 54 | 54 | 54 | 0 | 0 | 0 |
 | GLOBAL | 57 | 0 | 0 | 57 | 57 | 57 | 0 | 0 | 0 |
-| MIMG | 130 | 0 | 0 | 109 | 107 | 107 | 0 | 0 | 0 |
+| MIMG | 130 | 0 | 0 | 110 | 108 | 108 | 0 | 0 | 0 |
 | MTBUF | 16 | 0 | 0 | 16 | 16 | 16 | 0 | 0 | 0 |
 | MUBUF | 75 | 6 | 0 | 75 | 75 | 75 | 6 | 6 | 0 |
 | SCRATCH | 22 | 0 | 0 | 22 | 22 | 22 | 0 | 0 | 0 |
-| SMEM | 14 | 0 | 0 | 12 | 12 | 12 | 0 | 0 | 0 |
+| SMEM | 14 | 0 | 0 | 13 | 13 | 13 | 0 | 0 | 0 |
 | SOP1 | 65 | 15 | 11 | 61 | 61 | 61 | 4 | 4 | 10 |
 | SOP2 | 51 | 36 | 36 | 51 | 51 | 51 | 3 | 3 | 11 |
 | SOPC | 18 | 14 | 12 | 18 | 18 | 18 | 3 | 3 | 6 |
@@ -36,7 +36,7 @@ acceptance remain outside the verified count. All results concern synthetic fixt
 | VOP3P | 29 | 0 | 0 | 29 | 29 | 29 | 0 | 0 | 0 |
 | VOP3SDST | 10 | 0 | 0 | 10 | 10 | 10 | 0 | 0 | 0 |
 | VOPC | 190 | 12 | 0 | 190 | 190 | 190 | 0 | 0 | 0 |
-| **Total** | 1465 | 203 | 76 | 1403 | 1398 | 1398 | 122 | 122 | 39 |
+| **Total** | 1465 | 203 | 76 | 1405 | 1400 | 1400 | 122 | 122 | 39 |
 
 ## Unsupported operand variants
 

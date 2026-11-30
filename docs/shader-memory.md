@@ -1,5 +1,10 @@
 # Bounded shader byte memory
 
+Current S3.5 coverage is **487/509 bounded forms**, with **22 remaining**.
+The [fragment LOD and realtime contract](shaders/lod-clock.md) adds two dedicated
+Metal backends to the memory interfaces below. Their immutable resource and
+continuation requirements do not expand the ordinary byte-memory ABI.
+
 The first eight S3.5 batches add 400 desktop gfx1030 encoding forms: 55 GLOBAL,
 54 FLAT, 22 SCRATCH, 108 local-memory, 67 buffer, 16 typed-buffer, ten scalar
 load and sixty-eight image forms. This is an executable synthetic compute contract, not general guest

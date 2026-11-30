@@ -4,9 +4,11 @@
 
 pub mod blend;
 pub mod bvh;
+pub mod clock;
 pub mod depth;
 pub mod global_addtid;
 pub mod gws;
+pub mod image_lod;
 pub mod indexed;
 pub mod ordered_count;
 pub mod parameter_interpolation;

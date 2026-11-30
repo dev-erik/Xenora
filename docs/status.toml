@@ -16830,3 +16830,27 @@ gpu = "acceptance pending"
 recognized = true
 decoded = true
 llvm = "local exact LLVM encoding matrix and fixture checks passed"
+
+[[instruction]]
+form = "image_get_lod"
+encoding = "MIMG gfx1030 normalized DIM2D DMASK3, contiguous coordinate/result pairs, canonical resource/sampler fields"
+representation = "immutable 64x64 seven-mip R32Float binding and full-quad affine 16x16 fragment draw"
+lowering = "MSL native Metal clamped/raw LOD queries, integer-power isotropic footprints -2..4, fixed sampler states and VM completion"
+reference = "implemented independent raw-byte integer-domain oracle; exact answers are project policy"
+cpu = "local known-answer, alias, hazard, provenance and binding tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM Wave32/Wave64 encoding matrix passed"
+
+[[instruction]]
+form = "s_memrealtime"
+encoding = "SMEM gfx1030 opcode37, even normal SGPR pair and canonical zero unused fields"
+representation = "immutable scalar continuation program, 1..32 logical waves, 1..16 clock positions and separate LGKM pending state"
+lowering = "MSL completion-gated Metal timestamp resolve and GPU continuation; raw Apple system-time domain, bounded progression guards, no AMD frequency claim"
+reference = "implemented independent raw-byte scalar replay using observed GPU trace"
+cpu = "local scalar arithmetic, hazard, trace and clock-progression tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM Wave32/Wave64 encoding matrix passed"

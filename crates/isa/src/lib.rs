@@ -1396,6 +1396,19 @@ pub enum Instruction {
         resource: u8,
         sampler: u8,
     },
+    /// Normalized DIM2D query: two FP32 coordinates and clamped/raw LOD results.
+    ImageGetLod {
+        address: u8,
+        data: u8,
+        resource: u8,
+        sampler: u8,
+    },
+    /// Clock read writes the low/high words of the normal SGPR pair dst,dst+1.
+    /// The decoder currently admits realtime only; units belong to its dedicated ABI.
+    ScalarClock {
+        realtime: bool,
+        dst: u8,
+    },
     /// Full precision BVH query: four-word resource, 11/12 input and four output VGPRs.
     /// Address operands are captured before an overlapping result write.
     ImageBvh {
@@ -1915,6 +1928,14 @@ impl Instruction {
             Self::ReadLaneB32 { .. } => "v_readlane_b32",
             Self::BufferMemory { op, .. } => op.mnemonic(),
             Self::ImageSampleMemory { op, .. } => op.mnemonic(),
+            Self::ImageGetLod { .. } => "image_get_lod",
+            Self::ScalarClock { realtime, .. } => {
+                if realtime {
+                    "s_memrealtime"
+                } else {
+                    "s_memtime"
+                }
+            }
             Self::ImageBvh { wide, .. } => {
                 if wide {
                     "image_bvh64_intersect_ray"
@@ -2173,6 +2194,26 @@ impl fmt::Display for Instruction {
                     u16::from(sampler) + 3,
                     if op.is_gather() { "2D" } else { "1D" }
                 )
+            }
+            Self::ImageGetLod {
+                address,
+                data,
+                resource,
+                sampler,
+            } => write!(
+                formatter,
+                " v[{}:{}], v[{}:{}], s[{}:{}], s[{}:{}] dmask:0x3 dim:SQ_RSRC_IMG_2D",
+                data,
+                u16::from(data) + 1,
+                address,
+                u16::from(address) + 1,
+                resource,
+                u16::from(resource) + 7,
+                sampler,
+                u16::from(sampler) + 3
+            ),
+            Self::ScalarClock { dst, .. } => {
+                write!(formatter, " s[{}:{}]", dst, u16::from(dst) + 1)
             }
             Self::ImageBvh {
                 wide,

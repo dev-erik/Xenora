@@ -1075,7 +1075,9 @@ fn reference_op(instruction: Instruction) -> Op {
             CompareSource::Vector(src0),
             src1,
         ),
-        Instruction::ImageBvh { .. }
+        Instruction::ImageGetLod { .. }
+        | Instruction::ScalarClock { .. }
+        | Instruction::ImageBvh { .. }
         | Instruction::ParameterLoad { .. }
         | Instruction::InterpolateHalf { .. }
         | Instruction::GlobalAddTid { .. }

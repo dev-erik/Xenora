@@ -24,6 +24,10 @@ use xenora_texture::{
     Bc1Upload, BcAlphaFormat, BcAlphaUpload, BcChannelFormat, BcChannelUpload, TiledBc1,
 };
 
+#[path = "clock.rs"]
+mod clock;
+pub use clock::ClockRun;
+
 #[path = "render.rs"]
 mod render;
 

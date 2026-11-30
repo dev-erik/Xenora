@@ -49,7 +49,9 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 1327] = [
+static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 1329] = [
+    ("IMAGE_GET_LOD", EncodingFamily::Mimg),
+    ("S_MEMREALTIME", EncodingFamily::Smem),
     ("IMAGE_BVH_INTERSECT_RAY", EncodingFamily::Mimg),
     ("IMAGE_BVH64_INTERSECT_RAY", EncodingFamily::Mimg),
     ("V_INTERP_MOV_F32", EncodingFamily::Vintrp),
@@ -2978,6 +2980,22 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
     }
     if first >> 26 == 0b111101 {
         let second = word(bytes, 8)?;
+        if (first >> 18) & 255 == 37 {
+            let dst = ((first >> 6) & 127) as u8;
+            if first & !0x1fc0 != 0xf4940000 || second != 0 || dst > 104 || !dst.is_multiple_of(2) {
+                return Err(unsupported(
+                    "s_memrealtime",
+                    "requires even normal SGPR pair, no flags or unused operand bits",
+                ));
+            }
+            return Ok((
+                Instruction::ScalarClock {
+                    realtime: true,
+                    dst,
+                },
+                8,
+            ));
+        }
         let op = ScalarMemoryOp::from_opcode(((first >> 18) & 255) as u8)
             .ok_or_else(|| unsupported("scalar memory", "unsupported load opcode"))?;
         let address = (first & 63) as u8 * 2;
@@ -3149,6 +3167,35 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
     }
     if first >> 26 == 0b111100 {
         let opcode = (((first >> 18) & 127) | ((first & 1) << 7)) as u8;
+        if opcode == 96 {
+            let second = word(bytes, 8)?;
+            let address = second as u8;
+            let data = (second >> 8) as u8;
+            let resource = (((second >> 16) & 31) * 4) as u8;
+            let sampler = (((second >> 21) & 31) * 4) as u8;
+            if first != 0xf1800308
+                || second & 0xfc000000 != 0
+                || address > 254
+                || data > 254
+                || !resource.is_multiple_of(8)
+                || resource > 96
+                || sampler > 100
+            {
+                return Err(unsupported(
+                    "image_get_lod",
+                    "requires normalized DIM2D DMASK3, normal operand spans and no extensions",
+                ));
+            }
+            return Ok((
+                Instruction::ImageGetLod {
+                    address,
+                    data,
+                    resource,
+                    sampler,
+                },
+                8,
+            ));
+        }
         if matches!(opcode, 230 | 231) {
             let second = word(bytes, 8)?;
             // RDNA2 Table48: A16=0; Table49 uses a four-SGPR resource.

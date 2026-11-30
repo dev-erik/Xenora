@@ -3925,3 +3925,68 @@ The separate [Metal LOD research probe](metal-lod-probe.md) passed 21 draws and
 IMAGE_GET_LOD equivalence, and does not change instruction coverage. The
 [remaining inventory](../shaders/memory-final-forms.md) records the unresolved
 RDNA2 semantics and runtime requirements for the other 24 forms.
+
+
+## Stage 3.5 fragment LOD and realtime continuations
+
+Two dedicated [LOD and realtime paths](../shaders/lod-clock.md) bring S3.5 to
+**487/509 bounded forms**, with **22 remaining** (**1405/1465 overall**).
+Evidence class A here means local native Apple M4 Max observations, not Xbox
+hardware validation or independent formal acceptance. Source-derived semantics
+and the explicitly chosen numerical/clock policies are identified in the contract.
+
+The native LOD suite passed **27 draws**, comparing **6,912 pixels / 27,648 raw
+words** against an independently decoded reference and explicit known answers.
+All 21 exponent/clamp combinations are covered, plus overlapping result/coordinate
+pairs, upper registers, coordinate copies, reversed result readback and arbitrary
+sentinels initialized before the query. Three wrong mip-chain sizes reject before
+drawing. Actual Metal texture queries supply the results; no host LOD answer is
+uploaded.
+
+The realtime suite passed **15 guest programs**, capturing **63 GPU timestamps**
+across **78 compute dispatches**. It checks 1, 3 and 32 logical waves, lower/middle/
+upper scalar pairs, preserved earlier samples, overlapping XOR destinations and
+16 successive captures whose halves feed guest addition/XOR. Independent raw-byte
+replay uses the observed trace and is also compared with direct arithmetic
+expectations. Captures are shared by each virtual-wave cohort; these counts do
+not mean per-lane hardware timestamps. Raw Apple ticks do not establish AMD units.
+
+Both native binaries ran with Metal API/shader validation enabled and were
+checked as ARM64 using `file`, `lipo` and `otool`. The installed LLVM assembler
+also runs natively. Five decoder test functions passed, including **268 exact
+encoding comparisons** across both Wave32/Wave64 modes (162 LOD, 106 realtime).
+The original checked-in assembly/binary fixtures participate in the complete
+form-coverage gate and match the actual native test programs.
+
+Five deliberately injected faults were caught by native tests: missing GPU
+counter resolution, zero counter data, reversed validation brackets, omitted
+clock-dependent XOR and swapped LOD results. The first three reach the GPU
+error guard and reject before exposing guest output; the latter two fail result
+comparisons. Production sources were restored after each fault. Independent
+reviews closed clock progression, reference-admission and sentinel-preservation
+findings; formal acceptance remains separate.
+
+The full workspace passed **2,370 tests**, zero failed, with **291 ignored**
+across **388 completed suites**. Ignored tests are not GPU evidence. The final
+restored-code native run passed all three test functions. Formatting, strict
+workspace Clippy with all targets/features, fixture regeneration, dependency
+direction, claims and all four generated-document/map audits passed. Logs:
+`artifacts/lod-clock-workspace.log`, `artifacts/lod-clock-clippy.log`,
+`artifacts/lod-clock-fixtures.log` and `artifacts/lod-clock-dependencies.log`.
+
+Evidence: `artifacts/lod-clock-native.log`, `artifacts/lod-clock-llvm.log`,
+`artifacts/mutation-clock-missing-resolve.log`,
+`artifacts/mutation-clock-zero-counter.log`,
+`artifacts/mutation-clock-reversed-bracket.log`,
+`artifacts/mutation-clock-missing-xor.log` and
+`artifacts/mutation-lod-swapped-results.log`.
+The full memory-validation script includes both dedicated paths. For the native
+cases alone:
+
+```sh
+CARGO_BUILD_TARGET=aarch64-apple-darwin CARGO_BUILD_JOBS=2 \
+MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1 \
+MTL_SHADER_VALIDATION_REPORT_TO_STDERR=1 MTL_SHADER_VALIDATION_ABORT_ON_FAULT=1 \
+cargo test --locked -p xenora-metal --features gpu-tests \
+  --test image_lod --test clock -- --ignored --test-threads=1 --nocapture
+```

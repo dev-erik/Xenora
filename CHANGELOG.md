@@ -18,6 +18,11 @@ remains unsupported.
   sampling retain their separate flag requirements.
 
 ### Changed
+- Added bounded guest IMAGE_GET_LOD fragment execution and S_MEMREALTIME GPU
+  continuations, with independent references, native readback and explicit
+  numerical/clock-domain limits. S3.5 reaches 487/509 forms (22 remaining).
+  Updated the validation script, contracts and visual coverage map; broader
+  semantics, formal acceptance and Xbox compatibility remain open.
 - Demonstrated GPU timestamp resolution and consumption across host-scheduled
   Metal continuations, with a reproducible ordering comparison and fault checks.
   The deeper final-form review corrects the prior mandatory in-shader-clock

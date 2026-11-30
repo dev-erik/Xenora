@@ -2,6 +2,7 @@
 
 mod bvh;
 mod gws;
+mod image_lod;
 mod ordered_count;
 pub use ordered_count::OrderedCountRunError;
 mod parameter_interpolation;
@@ -21,9 +22,9 @@ pub mod texture_pipeline;
 
 #[cfg(all(target_arch = "aarch64", target_os = "macos"))]
 pub use compute::{
-    BlendDraw, BlendFactor, BlendOperation, BlendPass, BlendState, ColorWriteMask, DepthCompare,
-    DepthDraw, DepthFill, DepthLoad, DepthOutput, DepthPass, DepthSnapshot, DepthState,
-    DrawUniforms, GuestBuffer, GuestBufferView, IndexBuffer, IndexedDraw, IndexedPass,
+    BlendDraw, BlendFactor, BlendOperation, BlendPass, BlendState, ClockRun, ColorWriteMask,
+    DepthCompare, DepthDraw, DepthFill, DepthLoad, DepthOutput, DepthPass, DepthSnapshot,
+    DepthState, DrawUniforms, GuestBuffer, GuestBufferView, IndexBuffer, IndexedDraw, IndexedPass,
     MAX_RENDER_DIMENSION, MAX_RENDER_DRAWS, MAX_RENDER_PIXELS, MAX_RENDER_VERTICES,
     MetalDepthTarget, MetalError, NativeCompute, OwnedDepthInput, OwnedRenderOutput, PendingRender,
     QueuedSampledBinding, RenderBufferOutput, RenderCohort, RenderColorOutput, RenderColorView,

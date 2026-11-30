@@ -44,9 +44,10 @@ a decoded instruction is not automatically fully implemented.
 
 The first nine [S3.5 memory batches](docs/shader-memory.md) add 450 bounded
 transfer, atomic, image/gather, local-memory and control forms. Memory/interface
-coverage is now **485/509**, with 24 encoding forms remaining. Recent additions
+coverage is now **487/509**, with 22 encoding forms remaining. Recent additions
 include shared LDS counters/barriers, queued GWS synchronization, GLOBAL ADDTID,
-explicit parameter interpolation, a bounded ordered-counter domain and FP32 BVH box queries. The
+explicit parameter interpolation, a bounded ordered-counter domain, FP32 BVH box queries and
+[fragment LOD/realtime continuations](docs/shaders/lod-clock.md). The
 [remaining-form inventory](docs/shaders/memory-final-forms.md) records unresolved
 semantics and runtime requirements. Hardware cache effects
 are restricted by the documented private-allocation contract; the complete
