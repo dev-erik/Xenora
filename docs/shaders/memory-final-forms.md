@@ -237,3 +237,63 @@ It must not use a candidate translator to generate expected answers.
 
 These are evidence requirements, not completed hardware tests. No RDNA2 or Xbox
 hardware validation is claimed.
+
+
+## Completion feasibility review — 2026-11-30
+
+A further primary-source review did not establish executable contracts for the
+remaining 24 forms. The count stays 485/509. This is an evidence blocker, not
+an estimate that 24 ordinary implementation tasks will close the stage.
+
+### New routes checked
+
+- **Horizontal operations:** relevant source/test searches in PAL
+  `c5e800072a32f68b6ccc4422936d96167c6e0728` and LLPC
+  `40cb8d95ad8d6f7f1652e3fd47d39667594cce08` did not find executable usage that
+  supplies the missing coordinate/result equation. PAL's
+  [descriptor construction](https://github.com/GPUOpen-Drivers/pal/blob/c5e800072a32f68b6ccc4422936d96167c6e0728/src/core/hw/gfxip/gfx9/gfx9Device.cpp#L4585)
+  maps view channel swizzles into destination selectors. That does not establish
+  horizontal texel order. These bounded searches do not prove that no public
+  evidence exists elsewhere.
+- **MSAA:** LLVM's [original gfx1030 introduction](https://github.com/llvm/llvm-project/commit/9ee272f13d88f090817235ef4f91e56bb2a153d6)
+  and [review discussion](https://reviews.llvm.org/D81886) provide encoding and
+  code-generation evidence, not the fragment-ID/DMASK selection equation.
+  The tests include resource dimensions corrected by the later restriction
+  linked above. They are not a hardware result oracle.
+- **Conditional exchange:** the RDNA2 XML in AMD's
+  [2026-08-06 archive](https://gpuopen.com/download/AMD_GPU_MR_ISA_XML_2026_08_06.zip)
+  still has SHA-256 `d671ecbc36543674ab59e9b2feffd56718fd2137e7ad913c314f2e2508b9f4f7`.
+  It establishes two high-bit predicates but no enabled-write payload equation.
+  The older GCN3 and Vega manuals do not resolve it either. CDNA3 explicitly
+  clears the high bit, but that is not RDNA2 evidence. For source `0x80000005`,
+  the unresolved result is `0x00000005` versus `0x80000005`; an experiment must
+  observe the complete stored word, not mask away the disputed bit.
+- **Clocks:** Metal 4's
+  [command-buffer timestamp](https://developer.apple.com/documentation/metal/mtl4commandbuffer/writetimestamp(counterheap:index:))
+  records time after earlier command work completes; later work may already
+  have started. The
+  [precision setting](https://developer.apple.com/documentation/metal/mtl4timestampgranularity)
+  requests encoder timestamp accuracy. Neither is a shader-callable instruction-time
+  clock. The public MSL 4.1 specification review did not identify one.
+- **LOD:** the native fragment probe demonstrates a useful Metal capability.
+  The AMD/LLPC/API evidence still does not determine exact RDNA2 numerical
+  outputs. A separate approximate compatibility policy would require review;
+  it cannot silently replace the existing exact guest checks.
+
+### What would permit implementation
+
+For the 22 non-clock forms, the most direct next evidence is a public
+RDNA2-specific semantic clarification or independently authored RDNA2 hardware
+experiments matching the discriminating cases above. Hardware results must
+record device identity, raw instruction bytes, resource descriptors, inputs,
+complete outputs and reproducible commands. A desktop RDNA2 result would still
+not establish Xbox-specific behavior or unrestricted instruction semantics.
+
+For the two clocks, AMD observations alone cannot supply the missing Metal
+execution-time primitive. A supported host mechanism and a documented guest
+clock-domain policy are both required. Do not substitute command timestamps,
+constant uploaded times or instruction counters and mark these forms complete.
+
+No new native GPU tests were needed for this source-only review, and no new
+GPU execution or instruction support is claimed. The existing probes remain
+research evidence, not guest acceptance tests.

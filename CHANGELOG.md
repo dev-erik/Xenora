@@ -18,6 +18,10 @@ remains unsupported.
   sampling retain their separate flag requirements.
 
 ### Changed
+- Recorded a completion-feasibility review for the final 24 shader-memory
+  forms, including Metal 4 clock limitations and driver/compiler evidence
+  gaps. Coverage remains unchanged; the documentation identifies the
+  hardware or specification evidence required before implementation.
 - Added a native R32Float multisample research probe with distinct per-pixel,
   per-sample values and exact readback checks. Documented GFX10-only resource
   restrictions and the unresolved sample-selection equation; guest coverage
