@@ -9,7 +9,19 @@ exact revision and known limitations.
 Guest execution uses original, purpose-built test programs. Commercial Xbox game execution
 remains unsupported.
 
+### Fixed
+- Require the documented UNRM flag on integer image loads, stores and atomics,
+  correcting earlier synthetic image encodings. Resource queries and normalized
+  sampling retain their separate flag requirements.
+
 ### Changed
+- Added fifty bounded memory/interface forms: 2D gathers, the remaining CD/G16
+  samples, raw R32 image transfers, floating image atomics, ADDTID local
+  transfers and eleven cache/wait/pipeline controls. Control effects depend
+  on immutable code and private allocations; they do not provide general
+  cache emulation. S3.5 reaches 464/509 encoding forms (45 remaining).
+  The validation script and coverage map include all nine batches; independent
+  acceptance and general Xbox compatibility remain open.
 - Added fifty bounded 1D image-sampling forms, including comparison, offset,
   explicit-gradient and G16 encodings at zero LOD/gradient. Fixed point samples
   execute through Metal buffer reads and comparisons with immutable source

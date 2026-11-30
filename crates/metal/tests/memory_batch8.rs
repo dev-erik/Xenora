@@ -92,7 +92,7 @@ fn fixed_point_sample_and_depth_comparison_answers() {
             0xf0000100 | (if compare { 40 } else { 32 }) << 18,
             0x00802002,
             0xbf8c3f70,
-            0xf0240100,
+            0xf0241100,
             0x00022014,
             0xbbfd0000,
             0xbf810000,

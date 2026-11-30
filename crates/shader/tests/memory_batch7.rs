@@ -3,11 +3,11 @@ use xenora_shader::{Architecture::Gfx1030, compile};
 #[test]
 fn image_load_store_mip_compiles() {
     let code: Vec<u8> = [
-        0xf0000100u32,
+        0xf0001100u32,
         0x00000402,
         0xbf8c3f70,
         0x7e060280,
-        0xf0240100,
+        0xf0241100,
         0x00000402,
         0xbbfd0000,
         0xbf810000,

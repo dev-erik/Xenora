@@ -78,12 +78,12 @@ fn fixed_image_transfer_and_float_add_answers() {
     }
     let gpu = xenora_metal::NativeCompute::new().unwrap();
     let code = cases::words_bytes(&[
-        0xf0000100,
+        0xf0001100,
         0x00000402,
         cases::VM,
         0x7e060280,
         0x7e040288,
-        0xf0240100,
+        0xf0241100,
         0x00000402,
         cases::VS,
         cases::END,

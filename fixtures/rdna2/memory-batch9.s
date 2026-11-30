@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Original bounded image encodings; AMD RDNA2 fields, exact LLVM assembly.
+image_sample_c_cd_cl_g16 v12, v[2:6], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_1D
+image_sample_cd_o_g16 v12, v[2:5], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_1D
+image_sample_cd_cl_o_g16 v12, v[2:6], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_1D
+image_sample_c_cd_o_g16 v12, v[2:6], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_1D
+image_sample_c_cd_cl_o_g16 v12, v[2:7], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_1D
+image_gather4 v[12:15], v[2:3], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_2D
+image_gather4_cl v[12:15], v[2:4], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_2D
+image_gather4_l v[12:15], v[2:4], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_2D
+image_gather4_b v[12:15], v[2:4], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_2D
+image_gather4_b_cl v[12:15], v[2:5], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_2D
+image_gather4_lz v[12:15], v[2:3], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_2D
+image_gather4_c v[12:15], v[2:4], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_2D
+image_gather4_c_cl v[12:15], v[2:5], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_2D
+image_gather4_c_l v[12:15], v[2:5], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_2D
+image_gather4_c_b v[12:15], v[2:5], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_2D
+image_gather4_c_b_cl v[12:15], v[2:6], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_2D
+image_gather4_c_lz v[12:15], v[2:4], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_2D
+image_gather4_o v[12:15], v[2:4], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_2D
+image_gather4_cl_o v[12:15], v[2:5], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_2D
+image_gather4_l_o v[12:15], v[2:5], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_2D
+image_gather4_b_o v[12:15], v[2:5], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_2D
+image_gather4_b_cl_o v[12:15], v[2:6], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_2D
+image_gather4_lz_o v[12:15], v[2:4], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_2D
+image_gather4_c_o v[12:15], v[2:5], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_2D
+image_gather4_c_cl_o v[12:15], v[2:6], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_2D
+image_gather4_c_l_o v[12:15], v[2:6], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_2D
+image_gather4_c_b_o v[12:15], v[2:6], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_2D
+image_gather4_c_b_cl_o v[12:15], v[2:7], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_2D
+image_gather4_c_lz_o v[12:15], v[2:5], s[0:7], s[16:19] dmask:0x1 dim:SQ_RSRC_IMG_2D
+image_load_pck_sgn v12, v2, s[0:7] dmask:0x1 dim:SQ_RSRC_IMG_1D unorm
+image_load_mip_pck v12, v[2:3], s[0:7] dmask:0x1 dim:SQ_RSRC_IMG_1D unorm
+image_load_mip_pck_sgn v12, v[2:3], s[0:7] dmask:0x1 dim:SQ_RSRC_IMG_1D unorm
+image_store_pck v12, v2, s[0:7] dmask:0x1 dim:SQ_RSRC_IMG_1D unorm
+image_store_mip_pck v12, v[2:3], s[0:7] dmask:0x1 dim:SQ_RSRC_IMG_1D unorm

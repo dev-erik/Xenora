@@ -11,6 +11,8 @@ use std::fmt;
 
 mod image_sample;
 pub use image_sample::ImageSampleMemoryOp;
+mod memory_control;
+pub use memory_control::MemoryControlOp;
 mod memory;
 pub mod meta;
 pub mod primitive;
@@ -1386,7 +1388,7 @@ pub enum Instruction {
         src: u8,
         lane: u8,
     },
-    /// Contiguous 1D sample operands; values and synthetic bindings are checked at lowering.
+    /// Contiguous 1D sample or 2D gather operands; values and bindings are checked at lowering.
     ImageSampleMemory {
         op: ImageSampleMemoryOp,
         address: u8,
@@ -1418,6 +1420,17 @@ pub enum Instruction {
         address: u8,
         data: u8,
         offset: u32,
+    },
+    /// Bounded control; the compiler proves private allocation and immutable code contracts.
+    MemoryControl {
+        op: MemoryControlOp,
+        immediate: u16,
+    },
+    /// LDS_BASE is the private slice; fixed synthetic M0=0, address adds guest lane ID.
+    LocalAddTid {
+        store: bool,
+        data: u8,
+        offset: u16,
     },
     /// Canonical LDS operands. Pure reads leave both data fields zero; forms
     /// without DATA1 or a returned value leave those encoded fields zero.
@@ -1816,6 +1829,14 @@ impl Instruction {
             Self::Permlane16B32 {
                 cross_row: true, ..
             } => "v_permlanex16_b32",
+            Self::MemoryControl { op, .. } => op.mnemonic(),
+            Self::LocalAddTid { store, .. } => {
+                if store {
+                    "ds_write_addtid_b32"
+                } else {
+                    "ds_read_addtid_b32"
+                }
+            }
             Self::WaitLgkm => "s_waitcnt",
             Self::WriteLaneB32 { .. } => "v_writelane_b32",
             Self::ReadFirstLaneB32 { .. } => "v_readfirstlane_b32",
@@ -1980,6 +2001,16 @@ impl fmt::Display for Instruction {
                 }
                 Ok(())
             }
+            Self::MemoryControl { op, immediate } => match op {
+                MemoryControlOp::WaitExp | MemoryControlOp::WaitLgkm => {
+                    formatter.write_str(" null, 0")
+                }
+                MemoryControlOp::InstPrefetch | MemoryControlOp::Depctr => {
+                    write!(formatter, " {immediate}")
+                }
+                _ => Ok(()),
+            },
+            Self::LocalAddTid { data, offset, .. } => write!(formatter, " v{data} offset:{offset}"),
             Self::WaitLgkm => formatter.write_str(" lgkmcnt(0)"),
             Self::WriteLaneB32 { dst, src, lane } => write!(formatter, " v{dst}, {src}, s{lane}"),
             Self::ReadFirstLaneB32 { dst, src } => write!(formatter, " s{dst}, v{src}"),
@@ -1991,7 +2022,11 @@ impl fmt::Display for Instruction {
                 resource,
                 sampler,
             } => {
-                write!(formatter, " v{data}, ")?;
+                if op.is_gather() {
+                    write!(formatter, " v[{data}:{}], ", u16::from(data) + 3)?;
+                } else {
+                    write!(formatter, " v{data}, ")?;
+                }
                 if op.address_words() == 1 {
                     write!(formatter, "v{address}")?;
                 } else {
@@ -2003,9 +2038,10 @@ impl fmt::Display for Instruction {
                 }
                 write!(
                     formatter,
-                    ", s[{resource}:{}], s[{sampler}:{}] dmask:0x1 dim:SQ_RSRC_IMG_1D",
+                    ", s[{resource}:{}], s[{sampler}:{}] dmask:0x1 dim:SQ_RSRC_IMG_{}",
                     u16::from(resource) + 7,
-                    u16::from(sampler) + 3
+                    u16::from(sampler) + 3,
+                    if op.is_gather() { "2D" } else { "1D" }
                 )
             }
             Self::ImageMemory {
@@ -2040,6 +2076,9 @@ impl fmt::Display for Instruction {
                     ", s[{resource}:{}] dmask:0x{dmask:x} dim:SQ_RSRC_IMG_1D",
                     u16::from(resource) + 7
                 )?;
+                if op.opcode() != 14 {
+                    write!(formatter, " unorm")?;
+                }
                 if returning {
                     write!(formatter, " glc")?;
                 }

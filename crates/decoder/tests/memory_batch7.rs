@@ -45,7 +45,14 @@ fn floating_memory_and_image_admission() {
     ] {
         let mask = if op == 16 { 3 } else { 1 };
         assert!(
-            decode(Gfx1030, &raw(0xf0000000 | op << 18 | mask << 8, 0x402)).is_ok(),
+            decode(
+                Gfx1030,
+                &raw(
+                    0xf0000000 | op << 18 | mask << 8 | if op == 14 { 0 } else { 0x1000 },
+                    0x402
+                )
+            )
+            .is_ok(),
             "image {op}"
         );
     }
@@ -62,7 +69,7 @@ fn fixture_metadata_and_truncation() {
     let decoded = decode(Gfx1030, FIXTURE).unwrap();
     assert_eq!(FIXTURE.len(), 400);
     assert_eq!(decoded.len(), 50);
-    assert_eq!(xenora_decoder::SEMANTIC_FORMS.len(), 1332);
+    assert_eq!(xenora_decoder::SEMANTIC_FORMS.len(), 1382);
     for (bytes, instruction) in FIXTURE.as_chunks::<8>().0.iter().zip(decoded) {
         let metadata = xenora_isa::meta::identify(bytes).unwrap();
         assert_eq!(
@@ -89,7 +96,7 @@ fn identity_properties_and_ds_spans() {
     for code in 0..=255 {
         assert_eq!(
             ImageMemoryOp::from_opcode(code).is_some(),
-            IMAGE.contains(&code)
+            IMAGE.contains(&code) || [3, 4, 5, 10, 11, 29, 30, 31].contains(&code)
         );
     }
     for code in FLOAT {
@@ -229,8 +236,11 @@ fn image_masks_flags_spans_and_exact_operands() {
                     16 => mask == 3,
                     _ => mask == 1,
                 };
-                let first =
-                    0xf0000000 | code << 18 | mask << 8 | if returning { 1 << 13 } else { 0 };
+                let first = 0xf0000000
+                    | code << 18
+                    | mask << 8
+                    | if code == 14 { 0 } else { 0x1000 }
+                    | if returning { 1 << 13 } else { 0 };
                 assert_eq!(
                     decode(Gfx1030, &raw(first, 0x402)).is_ok(),
                     valid_mask && (!returning || code >= 15)
@@ -251,7 +261,7 @@ fn image_masks_flags_spans_and_exact_operands() {
         } else {
             1
         };
-        let first = 0xf0000000 | code << 18 | mask << 8;
+        let first = 0xf0000000 | code << 18 | mask << 8 | if code == 14 { 0 } else { 0x1000 };
         for address in [0, 254, 255] {
             for data in [0, 252, 253, 254, 255] {
                 for resource in (0..128u32).step_by(4) {
@@ -286,7 +296,7 @@ fn image_masks_flags_spans_and_exact_operands() {
         }
         for bit in [1, 2, 3, 4, 5, 6, 7, 12, 14, 15, 16, 17, 25] {
             assert!(
-                decode(Gfx1030, &raw(first | 1 << bit, 0x402)).is_err(),
+                decode(Gfx1030, &raw(first ^ (1 << bit), 0x402)).is_err(),
                 "image{code} firstbit{bit}"
             );
         }

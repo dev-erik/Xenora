@@ -4,12 +4,12 @@ use std::fmt;
 
 pub use xenora_isa::{
     Architecture, AtomicMemoryOp, BufferLoadKind, BufferMemoryOp, CompareRelation, ExportTarget,
-    ImageMemoryOp, ImageSampleMemoryOp, Instruction, InterpolationPhase, LocalMemoryOp, MemoryOp,
-    MemorySpace, PackedBinaryOp, ScalarAluOp, ScalarCompareOp, ScalarMaskOp, ScalarMemoryOp,
-    ScalarSource, ScalarUnaryOp, TypedBufferMemoryOp, TypedVectorCompareOp, VectorAluOp,
-    VectorBinaryOp, VectorBitBinaryOp, VectorClampOp, VectorCompareOp, VectorMadSadOp,
-    VectorMaskOp, VectorProductOp, VectorSource, VectorTernaryOp, VectorUnaryOp, wide_input_pair,
-    wide_output_pair,
+    ImageMemoryOp, ImageSampleMemoryOp, Instruction, InterpolationPhase, LocalMemoryOp,
+    MemoryControlOp, MemoryOp, MemorySpace, PackedBinaryOp, ScalarAluOp, ScalarCompareOp,
+    ScalarMaskOp, ScalarMemoryOp, ScalarSource, ScalarUnaryOp, TypedBufferMemoryOp,
+    TypedVectorCompareOp, VectorAluOp, VectorBinaryOp, VectorBitBinaryOp, VectorClampOp,
+    VectorCompareOp, VectorMadSadOp, VectorMaskOp, VectorProductOp, VectorSource, VectorTernaryOp,
+    VectorUnaryOp, wide_input_pair, wide_output_pair,
 };
 use xenora_isa::{
     BUFFER_LOAD_DWORD, BUFFER_LOAD_SBYTE, BUFFER_LOAD_SSHORT, BUFFER_LOAD_UBYTE,
@@ -49,7 +49,57 @@ const fn concat_forms<const N: usize>() -> [(&'static str, EncodingFamily); N] {
 }
 
 /// Decoded forms not yet described by the semantic registry.
-static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 1256] = [
+static HANDWRITTEN_FORMS: [(&str, EncodingFamily); 1306] = [
+    ("IMAGE_ATOMIC_FCMPSWAP", EncodingFamily::Mimg),
+    ("IMAGE_ATOMIC_FMIN", EncodingFamily::Mimg),
+    ("IMAGE_ATOMIC_FMAX", EncodingFamily::Mimg),
+    ("DS_WRITE_ADDTID_B32", EncodingFamily::Ds),
+    ("DS_READ_ADDTID_B32", EncodingFamily::Ds),
+    ("BUFFER_GL0_INV", EncodingFamily::Mubuf),
+    ("BUFFER_GL1_INV", EncodingFamily::Mubuf),
+    ("S_GL1_INV", EncodingFamily::Smem),
+    ("S_DCACHE_INV", EncodingFamily::Smem),
+    ("S_ICACHE_INV", EncodingFamily::Sopp),
+    ("S_INST_PREFETCH", EncodingFamily::Sopp),
+    ("S_WAITCNT_EXPCNT", EncodingFamily::Sopk),
+    ("S_WAITCNT_LGKMCNT", EncodingFamily::Sopk),
+    ("S_WAITCNT_DEPCTR", EncodingFamily::Sopp),
+    ("V_PIPEFLUSH", EncodingFamily::Vop1),
+    ("V_PIPEFLUSH", EncodingFamily::Vop3),
+    ("IMAGE_GATHER4", EncodingFamily::Mimg),
+    ("IMAGE_GATHER4_CL", EncodingFamily::Mimg),
+    ("IMAGE_GATHER4_L", EncodingFamily::Mimg),
+    ("IMAGE_GATHER4_B", EncodingFamily::Mimg),
+    ("IMAGE_GATHER4_B_CL", EncodingFamily::Mimg),
+    ("IMAGE_GATHER4_LZ", EncodingFamily::Mimg),
+    ("IMAGE_GATHER4_C", EncodingFamily::Mimg),
+    ("IMAGE_GATHER4_C_CL", EncodingFamily::Mimg),
+    ("IMAGE_GATHER4_C_L", EncodingFamily::Mimg),
+    ("IMAGE_GATHER4_C_B", EncodingFamily::Mimg),
+    ("IMAGE_GATHER4_C_B_CL", EncodingFamily::Mimg),
+    ("IMAGE_GATHER4_C_LZ", EncodingFamily::Mimg),
+    ("IMAGE_GATHER4_O", EncodingFamily::Mimg),
+    ("IMAGE_GATHER4_CL_O", EncodingFamily::Mimg),
+    ("IMAGE_GATHER4_L_O", EncodingFamily::Mimg),
+    ("IMAGE_GATHER4_B_O", EncodingFamily::Mimg),
+    ("IMAGE_GATHER4_B_CL_O", EncodingFamily::Mimg),
+    ("IMAGE_GATHER4_LZ_O", EncodingFamily::Mimg),
+    ("IMAGE_GATHER4_C_O", EncodingFamily::Mimg),
+    ("IMAGE_GATHER4_C_CL_O", EncodingFamily::Mimg),
+    ("IMAGE_GATHER4_C_L_O", EncodingFamily::Mimg),
+    ("IMAGE_GATHER4_C_B_O", EncodingFamily::Mimg),
+    ("IMAGE_GATHER4_C_B_CL_O", EncodingFamily::Mimg),
+    ("IMAGE_GATHER4_C_LZ_O", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_CD_CL_G16", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_CD_O_G16", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_CD_CL_O_G16", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_CD_O_G16", EncodingFamily::Mimg),
+    ("IMAGE_SAMPLE_C_CD_CL_O_G16", EncodingFamily::Mimg),
+    ("IMAGE_LOAD_PCK_SGN", EncodingFamily::Mimg),
+    ("IMAGE_LOAD_MIP_PCK", EncodingFamily::Mimg),
+    ("IMAGE_LOAD_MIP_PCK_SGN", EncodingFamily::Mimg),
+    ("IMAGE_STORE_PCK", EncodingFamily::Mimg),
+    ("IMAGE_STORE_MIP_PCK", EncodingFamily::Mimg),
     ("IMAGE_SAMPLE", EncodingFamily::Mimg),
     ("IMAGE_SAMPLE_CL", EncodingFamily::Mimg),
     ("IMAGE_SAMPLE_D", EncodingFamily::Mimg),
@@ -1488,6 +1538,50 @@ fn unsupported(mnemonic: &'static str, detail: &'static str) -> DecodeErrorKind 
 
 fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), DecodeErrorKind> {
     let first = word(bytes, 4)?;
+    for op in MemoryControlOp::ALL {
+        let (base, second, mask) = op.encoding();
+        if first & mask == base & mask {
+            let immediate = if op == MemoryControlOp::InstPrefetch {
+                first as u16
+            } else {
+                0
+            };
+            let valid_immediate =
+                op != MemoryControlOp::InstPrefetch || (1..=3).contains(&immediate);
+            if first != base | u32::from(immediate)
+                || !valid_immediate
+                || (second.is_some() && Some(word(bytes, 8)?) != second)
+            {
+                return Err(unsupported(
+                    op.mnemonic(),
+                    "expected canonical unused fields and bounded control immediate",
+                ));
+            }
+            return Ok((
+                Instruction::MemoryControl { op, immediate },
+                if second.is_some() { 8 } else { 4 },
+            ));
+        }
+    }
+    if matches!(first & 0xfffc0000, 0xdac00000 | 0xdac40000) {
+        let second = word(bytes, 8)?;
+        let store = first & 0x40000 == 0;
+        if first & 0x30000 != 0 || second & if store { !0xff00 } else { !0xff000000 } != 0 {
+            return Err(unsupported(
+                "ds_addtid",
+                "expected LDS and zero unused fields",
+            ));
+        }
+        return Ok((
+            Instruction::LocalAddTid {
+                store,
+                data: (second >> if store { 8 } else { 24 }) as u8,
+                offset: first as u16,
+            },
+            8,
+        ));
+    }
+
     // Canonical 64-bit flat format, AMD RDNA2 Table 102; LLVM defaults use
     // SADDR=null (125), including FLAT's otherwise-unused scalar address.
     if first >> 26 == 0b110111 {
@@ -2833,19 +2927,22 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
         let opcode = (((first >> 18) & 127) | ((first & 1) << 7)) as u8;
         if let Some(op) = ImageSampleMemoryOp::from_opcode(opcode) {
             let second = word(bytes, 8)?;
-            // Only opcode bits, DMASK=1, DIM=1D (zero), normalized coordinates.
+            // DMASK=1, normalized DIM1D sample or DIM2D four-result gather.
             // Reject NSA, A16/D16, UNRM, coherency, faults and all reserved bits.
-            if first & !0xfdfc_0001 != 0x100 || second & 0xfc00_0000 != 0 {
+            if first & !0xfdfc_0001 != if op.is_gather() { 0x108 } else { 0x100 }
+                || second & 0xfc00_0000 != 0
+            {
                 return Err(unsupported(
                     op.mnemonic(),
-                    "expected normalized DIM1D DMASK1 sample without extensions",
+                    "expected normalized DIM1D sample or DIM2D gather, DMASK1, without extensions",
                 ));
             }
             let address = second as u8;
             let data = (second >> 8) as u8;
             let resource = (((second >> 16) & 31) * 4) as u8;
             let sampler = (((second >> 21) & 31) * 4) as u8;
-            if u16::from(address) + u16::from(op.address_words()) > 256
+            if (op.is_gather() && data > 252)
+                || u16::from(address) + u16::from(op.address_words()) > 256
                 || !resource.is_multiple_of(8)
                 || resource > 96
                 || sampler > 100
@@ -2872,17 +2969,18 @@ fn decode_gfx1030(bytes: &[u8], offset: usize) -> Result<(Instruction, u8), Deco
             let returning = first & (1 << 13) != 0;
             let valid_mask = match opcode {
                 14 => matches!(dmask, 1 | 15),
-                16 => dmask == 3,
+                16 | 29 => dmask == 3,
                 _ => dmask == 1,
             };
-            if first & 0x0203_d0fe != 0
+            if first & 0x0203_c0fe != 0
+                || (first & 0x1000 != if opcode == 14 { 0 } else { 0x1000 })
                 || second & 0xffe0_0000 != 0
                 || !valid_mask
                 || (returning && !op.is_atomic())
             {
                 return Err(unsupported(
                     op.mnemonic(),
-                    "expected DIM1D, canonical mask and zero modifiers except atomic GLC",
+                    "expected DIM1D, canonical mask, UNRM for transfers, and optional atomic GLC",
                 ));
             }
             let address = second as u8;

@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Fixed, readonly point-sampled image and disjoint output-image contract.
+//! Fixed readonly 1D point samples or 2D gathers, with a disjoint output image.
+//! RDNA2 address fields: https://docs.amd.com/v/u/en-US/rdna2-shader-instruction-set-architecture
+//! Gather ordering is an explicit cross-generation/API inference, not AMD hardware evidence:
+//! https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/gather4--sm5---asm-
+//! https://www.amd.com/content/dam/amd/en/documents/radeon-tech-docs/instruction-set-architectures/rdna35_instruction_set_architecture.pdf
 use super::*;
 
 pub(super) fn compile(
@@ -11,8 +15,10 @@ pub(super) fn compile(
     let mut known = [None; 256];
     ready[2] = true;
     known[2] = Some(0u32);
-    // A sample has one pending VGPR; a store has only a completion obligation.
-    let mut load: Option<usize> = None;
+    // Sample/gather results hold their complete pending VGPR range until a load wait.
+    // A store has a separate completion obligation.
+    let mut load: Option<std::ops::Range<usize>> = None;
+    let gather = decoded.iter().any(|line| matches!(line.instruction, Instruction::ImageSampleMemory { op, .. } if op.is_gather()));
     let mut store = false;
     let mut ended = false;
     let mut msl = String::from(
@@ -47,7 +53,7 @@ pub(super) fn compile(
                     return Err(error("sample program requires plain V_MOV_B32"));
                 }
                 let dst = usize::from(dst);
-                if dst < 2 || load == Some(dst) {
+                if dst < 2 || load.as_ref().is_some_and(|range| range.contains(&dst)) {
                     return Err(error("move overwrites reserved or pending VGPR"));
                 }
                 let (expression, value) = match src {
@@ -79,54 +85,88 @@ pub(super) fn compile(
                         "sample requires fixed source image and sampler descriptors",
                     ));
                 }
+                if op.is_gather() != gather {
+                    return Err(error("cannot mix 1D samples and 2D gathers"));
+                }
+                let words = if gather { 4 } else { 1 };
+                let dst = usize::from(data);
+                if dst + words > 256 {
+                    return Err(error("sample result span exceeds VGPRs"));
+                }
                 let base = usize::from(address);
                 let coordinate = usize::from(op.coordinate_index());
                 let compare = op.comparison_index().map(usize::from);
                 let offset = op.offset_index().map(usize::from);
                 for i in 0..usize::from(op.address_words()) {
                     let bits = constant(base + i)?;
-                    if i != coordinate && Some(i) != compare && Some(i) != offset && bits != 0 {
+                    if i != coordinate
+                        && !(gather && i == coordinate + 1)
+                        && Some(i) != compare
+                        && Some(i) != offset
+                        && bits != 0
+                    {
                         return Err(error(
                             "sample LOD, bias, clamp and derivatives must be positive zero",
                         ));
                     }
                 }
-                let coordinate_bits = constant(base + coordinate)?;
-                let texel = (0u32..16)
-                    .find(|&i| ((2 * i + 1) as f32 / 32.0).to_bits() == coordinate_bits)
-                    .ok_or_else(|| {
-                        error("sample coordinate must be an exact normalized texel center")
-                    })?;
-                let displacement = if let Some(i) = offset {
-                    let bits = constant(base + i)?;
-                    if bits & !63 != 0 {
-                        return Err(error(
-                            "sample offset requires only its signed six-bit S field",
-                        ));
-                    }
-                    ((bits as i32) << 26) >> 26
-                } else {
-                    0
-                };
-                let texel = (texel as i32 + displacement).clamp(0, 15);
-                // All address values are captured before the destination becomes pending.
-                let expression = if let Some(i) = compare {
-                    let reference = constant(base + i)?;
-                    if !(0x0080_0000..0x7f80_0000).contains(&reference) {
+                // Resolve every source before writing any destination, including aliases.
+                let reference = if let Some(i) = compare {
+                    let value = constant(base + i)?;
+                    if !(0x0080_0000..0x7f80_0000).contains(&value) {
                         return Err(error(
                             "sample comparison reference must be positive normal F32",
                         ));
                     }
-                    // Positive normal IEEE floats have the same unsigned ordering.
-                    format!("({reference}u <= input[index+{texel}u] ? 1065353216u : 0u)")
+                    Some(value)
                 } else {
-                    format!("input[index+{texel}u]")
+                    None
                 };
-                append_msl(&mut msl, &format!("v[{data}]={expression};\n"))?;
-                let dst = usize::from(data);
-                ready[dst] = false;
-                known[dst] = None;
-                load = Some(dst);
+                let offset_bits = if let Some(i) = offset {
+                    constant(base + i)?
+                } else {
+                    0
+                };
+                let valid_offset = if gather { 0x3f3f } else { 63 };
+                if offset_bits & !valid_offset != 0 {
+                    return Err(error("sample offset contains unsupported fields"));
+                }
+                let dx = ((offset_bits as i32) << 26) >> 26;
+                let dy = (((offset_bits >> 8) as i32) << 26) >> 26;
+                let texels: Vec<i32> = if gather {
+                    let boundary = |r| -> Result<i32, CompileError> {
+                        let bits = constant(r)?;
+                        (1..=3).find(|&i| (i as f32 / 4.0).to_bits() == bits)
+                            .ok_or_else(|| error("gather coordinate must be an interior normalized texel boundary"))
+                    };
+                    let x = boundary(base + coordinate)? - 1 + dx;
+                    let y = boundary(base + coordinate + 1)? - 1 + dy;
+                    // RDNA2 ordering inference: Microsoft gather4 specifies these
+                    // half-texel signs; later AMD RDNA guides confirm lower-left CCW.
+                    [(x, y + 1), (x + 1, y + 1), (x + 1, y), (x, y)]
+                        .into_iter()
+                        .map(|(x, y)| y.clamp(0, 3) * 4 + x.clamp(0, 3))
+                        .collect()
+                } else {
+                    let bits = constant(base + coordinate)?;
+                    let texel = (0..16)
+                        .find(|&i| ((2 * i + 1) as f32 / 32.0).to_bits() == bits)
+                        .ok_or_else(|| {
+                            error("sample coordinate must be an exact normalized texel center")
+                        })?;
+                    vec![(texel + dx).clamp(0, 15)]
+                };
+                for (i, texel) in texels.into_iter().enumerate() {
+                    let expression = if let Some(reference) = reference {
+                        format!("({reference}u <= input[index+{texel}u] ? 1065353216u : 0u)")
+                    } else {
+                        format!("input[index+{texel}u]")
+                    };
+                    append_msl(&mut msl, &format!("v[{}]={expression};\n", dst + i))?;
+                    ready[dst + i] = false;
+                    known[dst + i] = None;
+                }
+                load = Some(dst..dst + words);
             }
             Instruction::ImageMemory {
                 op,
@@ -164,8 +204,10 @@ pub(super) fn compile(
                 store = true;
             }
             Instruction::WaitLoad | Instruction::WaitVmcnt => {
-                if let Some(dst) = load.take() {
-                    ready[dst] = true;
+                if let Some(range) = load.take() {
+                    for dst in range {
+                        ready[dst] = true;
+                    }
                 }
             }
             Instruction::WaitStore => {
@@ -189,9 +231,11 @@ pub(super) fn compile(
         frame_words: 24,
         memory_guard: vec![memory_guard::Step::SampleInputs],
         disassembly: decoded.iter().map(|line| format!("{line}\n")).collect(),
-        ir: String::from(
-            "readonly 16-texel R32_FLOAT image; normalized point sampling at mip zero; disjoint eight-word output image; positive-normal input admission\n",
-        ),
+        ir: String::from(if gather {
+            "readonly 4x4 R32_FLOAT image; normalized interior-boundary gather at mip zero; four pending results in lower-left counter-clockwise order (RDNA2 inference); disjoint eight-word output image; positive-normal input admission\n"
+        } else {
+            "readonly 16-texel R32_FLOAT image; normalized point sampling at mip zero; disjoint eight-word output image; positive-normal input admission\n"
+        }),
         msl,
     })
 }

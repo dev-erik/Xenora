@@ -11,11 +11,11 @@ For the Xbox Series X|S target and non-shader requirements, see the [master comp
 | Status | Forms | Meaning |
 | --- | ---: | --- |
 | Converted subset; fixture accepted | 122 | Translation is recorded and the status registry records accepted native fixture evidence; only the documented operand subset is covered. |
-| Converted subset; acceptance pending | 1205 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
+| Converted subset; acceptance pending | 1255 | Translation is recorded, but the registry does not record accepted native fixture evidence. This may reflect pending acceptance or documentation lag. |
 | Decoded; translation evidence unrecorded | 5 | The decoder lists the form, but no translation evidence row is recorded. This is an evidence gap, not proof that lowering is absent. |
-| Not converted | 133 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
+| Not converted | 83 | No supported decoder identity exists. Opcode recognition from metadata alone does not implement execution. |
 
-**Decoder coverage: 1332/1465. Not yet decoded: 133.**
+**Decoder coverage: 1382/1465. Not yet decoded: 83.**
 
 No row means “all operand modes complete.” Sources, literals, modifiers, register widths, execution masks, graphics versus compute applicability, control-flow interactions and numerical behavior still require their own contracts and tests. This list covers the pinned inventory, not every future AMD instruction or every Xbox graphics method.
 
@@ -33,7 +33,7 @@ The partition below includes SOPP control flow and memory families alongside ari
 | S3.2 Control flow | 24 | 8 | 16 |
 | S3.3 Masks / comparisons | 419 | 419 | 0 |
 | S3.4 Wave / lane | 11 | 11 | 0 |
-| S3.5 Memory / interfaces | 509 | 414 | 95 |
+| S3.5 Memory / interfaces | 509 | 464 | 45 |
 | State / assignment pending | 22 | 0 | 22 |
 
 **480/480 arithmetic forms decoded is not 480 accepted or fully converted forms.** This distinction corrects the earlier shorthand used in progress updates.
@@ -42,24 +42,24 @@ The partition below includes SOPP control flow and memory families alongside ari
 
 | Family | Total | Fixture accepted | Acceptance pending | Evidence gap | Not converted |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [DS](#ds) | 123 | 3 | 108 | 0 | 12 |
+| [DS](#ds) | 123 | 3 | 110 | 0 | 10 |
 | [EXP](#exp) | 1 | 0 | 0 | 1 | 0 |
 | [FLAT](#flat) | 54 | 0 | 54 | 0 | 0 |
 | [GLOBAL](#global) | 57 | 0 | 55 | 0 | 2 |
-| [MIMG](#mimg) | 130 | 0 | 68 | 2 | 60 |
+| [MIMG](#mimg) | 130 | 0 | 105 | 2 | 23 |
 | [MTBUF](#mtbuf) | 16 | 0 | 16 | 0 | 0 |
-| [MUBUF](#mubuf) | 75 | 6 | 67 | 0 | 2 |
+| [MUBUF](#mubuf) | 75 | 6 | 69 | 0 | 0 |
 | [SCRATCH](#scratch) | 22 | 0 | 22 | 0 | 0 |
-| [SMEM](#smem) | 14 | 0 | 10 | 0 | 4 |
+| [SMEM](#smem) | 14 | 0 | 12 | 0 | 2 |
 | [SOP1](#sop1) | 65 | 4 | 57 | 0 | 4 |
 | [SOP2](#sop2) | 51 | 3 | 48 | 0 | 0 |
 | [SOPC](#sopc) | 18 | 3 | 15 | 0 | 0 |
-| [SOPK](#sopk) | 27 | 18 | 0 | 0 | 9 |
-| [SOPP](#sopp) | 36 | 7 | 2 | 0 | 27 |
+| [SOPK](#sopk) | 27 | 18 | 2 | 0 | 7 |
+| [SOPP](#sopp) | 36 | 7 | 5 | 0 | 24 |
 | [VINTRP](#vintrp) | 3 | 0 | 0 | 2 | 1 |
-| [VOP1](#vop1) | 81 | 7 | 71 | 0 | 3 |
+| [VOP1](#vop1) | 81 | 7 | 72 | 0 | 2 |
 | [VOP2](#vop2) | 47 | 7 | 40 | 0 | 0 |
-| [VOP3](#vop3) | 416 | 64 | 343 | 0 | 9 |
+| [VOP3](#vop3) | 416 | 64 | 344 | 0 | 8 |
 | [VOP3P](#vop3p) | 29 | 0 | 29 | 0 | 0 |
 | [VOP3SDST](#vop3sdst) | 10 | 0 | 10 | 0 | 0 |
 | [VOPC](#vopc) | 190 | 0 | 190 | 0 | 0 |
@@ -194,8 +194,8 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 165 | `DS_READ_I8_D16_HI` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 166 | `DS_READ_U16_D16` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
 | 167 | `DS_READ_U16_D16_HI` | Converted subset; acceptance pending | MSL integer operations and byte transfers in exclusive per-lane local slices; paired addresses, 64-bit values and retained D16 halves | local known-answer and admission tests; independent acceptance pending | acceptance pending |
-| 176 | `DS_WRITE_ADDTID_B32` | Not converted | — | — | — |
-| 177 | `DS_READ_ADDTID_B32` | Not converted | — | — | — |
+| 176 | `DS_WRITE_ADDTID_B32` | Converted subset; acceptance pending | MSL logical-lane modulo Wave32/64 addressing in private 1024-byte allocations; LGKM completion and 128-lane cap | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 177 | `DS_READ_ADDTID_B32` | Converted subset; acceptance pending | MSL logical-lane modulo Wave32/64 addressing in private 1024-byte allocations; LGKM completion and 128-lane cap | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 178 | `DS_PERMUTE_B32` | Converted subset; fixture accepted | MSL bounded captured scatter within each 32-lane half of the configured wave, with a permitted highest-active-writer policy, unwritten zero, inactive retention and separate LGKM completion | fixture verified | fixture verified |
 | 179 | `DS_BPERMUTE_B32` | Converted subset; fixture accepted | MSL captured address gather within each 32-lane half of the configured wave, with inactive-source zero, retained inactive destination and separate LGKM readiness | fixture verified | fixture verified |
 | 222 | `DS_WRITE_B96` | Converted subset; acceptance pending | MSL exclusive local byte transfers; complete wide spans and independently checked ST64 offsets | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
@@ -337,13 +337,13 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 0 | `IMAGE_LOAD` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 1 | `IMAGE_LOAD_MIP` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 2 | `IMAGE_LOAD_PCK` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
-| 3 | `IMAGE_LOAD_PCK_SGN` | Not converted | — | — | — |
-| 4 | `IMAGE_LOAD_MIP_PCK` | Not converted | — | — | — |
-| 5 | `IMAGE_LOAD_MIP_PCK_SGN` | Not converted | — | — | — |
+| 3 | `IMAGE_LOAD_PCK_SGN` | Converted subset; acceptance pending | MSL unchanged 32-bit texel transfer on exclusive fixed image; narrow component packing excluded | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 4 | `IMAGE_LOAD_MIP_PCK` | Converted subset; acceptance pending | MSL unchanged 32-bit texel transfer on exclusive fixed image; narrow component packing excluded | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 5 | `IMAGE_LOAD_MIP_PCK_SGN` | Converted subset; acceptance pending | MSL unchanged 32-bit texel transfer on exclusive fixed image; narrow component packing excluded | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 8 | `IMAGE_STORE` | Decoded; translation evidence unrecorded | — | — | — |
 | 9 | `IMAGE_STORE_MIP` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
-| 10 | `IMAGE_STORE_PCK` | Not converted | — | — | — |
-| 11 | `IMAGE_STORE_MIP_PCK` | Not converted | — | — | — |
+| 10 | `IMAGE_STORE_PCK` | Converted subset; acceptance pending | MSL unchanged 32-bit texel transfer on exclusive fixed image; narrow component packing excluded | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 11 | `IMAGE_STORE_MIP_PCK` | Converted subset; acceptance pending | MSL unchanged 32-bit texel transfer on exclusive fixed image; narrow component packing excluded | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 14 | `IMAGE_GET_RESINFO` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 15 | `IMAGE_ATOMIC_SWAP` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 16 | `IMAGE_ATOMIC_CMPSWAP` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
@@ -358,9 +358,9 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 26 | `IMAGE_ATOMIC_XOR` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 27 | `IMAGE_ATOMIC_INC` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 28 | `IMAGE_ATOMIC_DEC` | Converted subset; acceptance pending | MSL private R32_UINT 1D texels; fixed descriptor and mip; full source capture and VM/VS readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
-| 29 | `IMAGE_ATOMIC_FCMPSWAP` | Not converted | — | — | — |
-| 30 | `IMAGE_ATOMIC_FMIN` | Not converted | — | — | — |
-| 31 | `IMAGE_ATOMIC_FMAX` | Not converted | — | — | — |
+| 29 | `IMAGE_ATOMIC_FCMPSWAP` | Converted subset; acceptance pending | MSL finite-normal F32 compare-swap/min/max on exclusive image allocation; exceptional values and shared atomicity excluded | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 30 | `IMAGE_ATOMIC_FMIN` | Converted subset; acceptance pending | MSL finite-normal F32 compare-swap/min/max on exclusive image allocation; exceptional values and shared atomicity excluded | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 31 | `IMAGE_ATOMIC_FMAX` | Converted subset; acceptance pending | MSL finite-normal F32 compare-swap/min/max on exclusive image allocation; exceptional values and shared atomicity excluded | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 32 | `IMAGE_SAMPLE` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 33 | `IMAGE_SAMPLE_CL` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 34 | `IMAGE_SAMPLE_D` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
@@ -393,38 +393,38 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 61 | `IMAGE_SAMPLE_C_B_O` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 62 | `IMAGE_SAMPLE_C_B_CL_O` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 63 | `IMAGE_SAMPLE_C_LZ_O` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
-| 64 | `IMAGE_GATHER4` | Not converted | — | — | — |
-| 65 | `IMAGE_GATHER4_CL` | Not converted | — | — | — |
+| 64 | `IMAGE_GATHER4` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 65 | `IMAGE_GATHER4_CL` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 66 | `IMAGE_LOAD_BY2` | Not converted | — | — | — |
 | 67 | `IMAGE_LOAD_BY4` | Not converted | — | — | — |
-| 68 | `IMAGE_GATHER4_L` | Not converted | — | — | — |
-| 69 | `IMAGE_GATHER4_B` | Not converted | — | — | — |
-| 70 | `IMAGE_GATHER4_B_CL` | Not converted | — | — | — |
-| 71 | `IMAGE_GATHER4_LZ` | Not converted | — | — | — |
-| 72 | `IMAGE_GATHER4_C` | Not converted | — | — | — |
-| 73 | `IMAGE_GATHER4_C_CL` | Not converted | — | — | — |
+| 68 | `IMAGE_GATHER4_L` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 69 | `IMAGE_GATHER4_B` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 70 | `IMAGE_GATHER4_B_CL` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 71 | `IMAGE_GATHER4_LZ` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 72 | `IMAGE_GATHER4_C` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 73 | `IMAGE_GATHER4_C_CL` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 74 | `IMAGE_LOAD_MIP_BY2` | Not converted | — | — | — |
 | 75 | `IMAGE_LOAD_MIP_BY4` | Not converted | — | — | — |
-| 76 | `IMAGE_GATHER4_C_L` | Not converted | — | — | — |
-| 77 | `IMAGE_GATHER4_C_B` | Not converted | — | — | — |
-| 78 | `IMAGE_GATHER4_C_B_CL` | Not converted | — | — | — |
-| 79 | `IMAGE_GATHER4_C_LZ` | Not converted | — | — | — |
-| 80 | `IMAGE_GATHER4_O` | Not converted | — | — | — |
-| 81 | `IMAGE_GATHER4_CL_O` | Not converted | — | — | — |
+| 76 | `IMAGE_GATHER4_C_L` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 77 | `IMAGE_GATHER4_C_B` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 78 | `IMAGE_GATHER4_C_B_CL` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 79 | `IMAGE_GATHER4_C_LZ` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 80 | `IMAGE_GATHER4_O` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 81 | `IMAGE_GATHER4_CL_O` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 82 | `IMAGE_STORE_BY2` | Not converted | — | — | — |
 | 83 | `IMAGE_STORE_BY4` | Not converted | — | — | — |
-| 84 | `IMAGE_GATHER4_L_O` | Not converted | — | — | — |
-| 85 | `IMAGE_GATHER4_B_O` | Not converted | — | — | — |
-| 86 | `IMAGE_GATHER4_B_CL_O` | Not converted | — | — | — |
-| 87 | `IMAGE_GATHER4_LZ_O` | Not converted | — | — | — |
-| 88 | `IMAGE_GATHER4_C_O` | Not converted | — | — | — |
-| 89 | `IMAGE_GATHER4_C_CL_O` | Not converted | — | — | — |
+| 84 | `IMAGE_GATHER4_L_O` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 85 | `IMAGE_GATHER4_B_O` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 86 | `IMAGE_GATHER4_B_CL_O` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 87 | `IMAGE_GATHER4_LZ_O` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 88 | `IMAGE_GATHER4_C_O` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 89 | `IMAGE_GATHER4_C_CL_O` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 90 | `IMAGE_STORE_MIP_BY2` | Not converted | — | — | — |
 | 91 | `IMAGE_STORE_MIP_BY4` | Not converted | — | — | — |
-| 92 | `IMAGE_GATHER4_C_L_O` | Not converted | — | — | — |
-| 93 | `IMAGE_GATHER4_C_B_O` | Not converted | — | — | — |
-| 94 | `IMAGE_GATHER4_C_B_CL_O` | Not converted | — | — | — |
-| 95 | `IMAGE_GATHER4_C_LZ_O` | Not converted | — | — | — |
+| 92 | `IMAGE_GATHER4_C_L_O` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 93 | `IMAGE_GATHER4_C_B_O` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 94 | `IMAGE_GATHER4_C_B_CL_O` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 95 | `IMAGE_GATHER4_C_LZ_O` | Converted subset; acceptance pending | MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 96 | `IMAGE_GET_LOD` | Not converted | — | — | — |
 | 97 | `IMAGE_GATHER4H` | Not converted | — | — | — |
 | 98 | `IMAGE_GATHER4H_PCK` | Not converted | — | — | — |
@@ -459,11 +459,11 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 232 | `IMAGE_SAMPLE_CD_G16` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 233 | `IMAGE_SAMPLE_CD_CL_G16` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 234 | `IMAGE_SAMPLE_C_CD_G16` | Converted subset; acceptance pending | MSL buffer-backed point sampling at exact centers and mip zero; fixed synthetic comparison; general native sampler integration open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
-| 235 | `IMAGE_SAMPLE_C_CD_CL_G16` | Not converted | — | — | — |
-| 236 | `IMAGE_SAMPLE_CD_O_G16` | Not converted | — | — | — |
-| 237 | `IMAGE_SAMPLE_CD_CL_O_G16` | Not converted | — | — | — |
-| 238 | `IMAGE_SAMPLE_C_CD_O_G16` | Not converted | — | — | — |
-| 239 | `IMAGE_SAMPLE_C_CD_CL_O_G16` | Not converted | — | — | — |
+| 235 | `IMAGE_SAMPLE_C_CD_CL_G16` | Converted subset; acceptance pending | MSL buffer-backed exact-center sample with zero gradients and fixed synthetic comparison | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 236 | `IMAGE_SAMPLE_CD_O_G16` | Converted subset; acceptance pending | MSL buffer-backed exact-center sample with zero gradients and fixed synthetic comparison | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 237 | `IMAGE_SAMPLE_CD_CL_O_G16` | Converted subset; acceptance pending | MSL buffer-backed exact-center sample with zero gradients and fixed synthetic comparison | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 238 | `IMAGE_SAMPLE_C_CD_O_G16` | Converted subset; acceptance pending | MSL buffer-backed exact-center sample with zero gradients and fixed synthetic comparison | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 239 | `IMAGE_SAMPLE_C_CD_CL_O_G16` | Converted subset; acceptance pending | MSL buffer-backed exact-center sample with zero gradients and fixed synthetic comparison | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 
 ## MTBUF
 
@@ -555,8 +555,8 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 94 | `BUFFER_ATOMIC_FCMPSWAP_X2` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 95 | `BUFFER_ATOMIC_FMIN_X2` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 96 | `BUFFER_ATOMIC_FMAX_X2` | Converted subset; acceptance pending | MSL finite-normal floating update with immutable host input preflight; exclusive memory and completion waits | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
-| 113 | `BUFFER_GL0_INV` | Not converted | — | — | — |
-| 114 | `BUFFER_GL1_INV` | Not converted | — | — | — |
+| 113 | `BUFFER_GL0_INV` | Converted subset; acceptance pending | verified control effects under bounded private-memory contract; scalar invalidation creates LGKM event, other controls preserve unrelated memory completion; hardware cache/ACK generalization open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 114 | `BUFFER_GL1_INV` | Converted subset; acceptance pending | verified control effects under bounded private-memory contract; scalar invalidation creates LGKM event, other controls preserve unrelated memory completion; hardware cache/ACK generalization open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 128 | `BUFFER_LOAD_FORMAT_D16_X` | Converted subset; acceptance pending | MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 129 | `BUFFER_LOAD_FORMAT_D16_XY` | Converted subset; acceptance pending | MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 130 | `BUFFER_LOAD_FORMAT_D16_XYZ` | Converted subset; acceptance pending | MSL packed UINT16 stores to UINT32 memory and proven representable loads; only transferred result halves are readable | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
@@ -607,8 +607,8 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 10 | `S_BUFFER_LOAD_DWORDX4` | Converted subset; acceptance pending | MSL readonly input shared within each wave; fixed scalar base, complete SGPR spans and LGKM readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 11 | `S_BUFFER_LOAD_DWORDX8` | Converted subset; acceptance pending | MSL readonly input shared within each wave; fixed scalar base, complete SGPR spans and LGKM readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 12 | `S_BUFFER_LOAD_DWORDX16` | Converted subset; acceptance pending | MSL readonly input shared within each wave; fixed scalar base, complete SGPR spans and LGKM readiness | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
-| 31 | `S_GL1_INV` | Not converted | — | — | — |
-| 32 | `S_DCACHE_INV` | Not converted | — | — | — |
+| 31 | `S_GL1_INV` | Converted subset; acceptance pending | verified control effects under bounded private-memory contract; scalar invalidation creates LGKM event, other controls preserve unrelated memory completion; hardware cache/ACK generalization open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 32 | `S_DCACHE_INV` | Converted subset; acceptance pending | verified control effects under bounded private-memory contract; scalar invalidation creates LGKM event, other controls preserve unrelated memory completion; hardware cache/ACK generalization open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 36 | `S_MEMTIME` | Not converted | — | — | — |
 | 37 | `S_MEMREALTIME` | Not converted | — | — | — |
 
@@ -788,8 +788,8 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 22 | `S_CALL_B64` | Not converted | — | — | — |
 | 23 | `S_WAITCNT_VSCNT` | Converted subset; fixture accepted | verified store wait | fixture verified | fixture verified |
 | 24 | `S_WAITCNT_VMCNT` | Converted subset; fixture accepted | verified compute load wait; store completion remains separate | fixture verified | fixture verified |
-| 25 | `S_WAITCNT_EXPCNT` | Not converted | — | — | — |
-| 26 | `S_WAITCNT_LGKMCNT` | Not converted | — | — | — |
+| 25 | `S_WAITCNT_EXPCNT` | Converted subset; acceptance pending | verified control effects under bounded private-memory contract; scalar invalidation creates LGKM event, other controls preserve unrelated memory completion; hardware cache/ACK generalization open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
+| 26 | `S_WAITCNT_LGKMCNT` | Converted subset; acceptance pending | verified control effects under bounded private-memory contract; scalar invalidation creates LGKM event, other controls preserve unrelated memory completion; hardware cache/ACK generalization open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 27 | `S_SUBVECTOR_LOOP_BEGIN` | Not converted | — | — | — |
 | 28 | `S_SUBVECTOR_LOOP_END` | Not converted | — | — | — |
 
@@ -816,7 +816,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 16 | `S_SENDMSG` | Not converted | — | — | — |
 | 17 | `S_SENDMSGHALT` | Not converted | — | — | — |
 | 18 | `S_TRAP` | Not converted | — | — | — |
-| 19 | `S_ICACHE_INV` | Not converted | — | — | — |
+| 19 | `S_ICACHE_INV` | Converted subset; acceptance pending | verified control effects under bounded private-memory contract; scalar invalidation creates LGKM event, other controls preserve unrelated memory completion; hardware cache/ACK generalization open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 20 | `S_INCPERFLEVEL` | Not converted | — | — | — |
 | 21 | `S_DECPERFLEVEL` | Not converted | — | — | — |
 | 22 | `S_TTRACEDATA` | Not converted | — | — | — |
@@ -827,9 +827,9 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 27 | `S_ENDPGM_SAVED` | Not converted | — | — | — |
 | 30 | `S_ENDPGM_ORDERED_PS_DONE` | Not converted | — | — | — |
 | 31 | `S_CODE_END` | Not converted | — | — | — |
-| 32 | `S_INST_PREFETCH` | Not converted | — | — | — |
+| 32 | `S_INST_PREFETCH` | Converted subset; acceptance pending | verified control effects under bounded private-memory contract; scalar invalidation creates LGKM event, other controls preserve unrelated memory completion; hardware cache/ACK generalization open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 33 | `S_CLAUSE` | Not converted | — | — | — |
-| 35 | `S_WAITCNT_DEPCTR` | Not converted | — | — | — |
+| 35 | `S_WAITCNT_DEPCTR` | Converted subset; acceptance pending | verified control effects under bounded private-memory contract; scalar invalidation creates LGKM event, other controls preserve unrelated memory completion; hardware cache/ACK generalization open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 36 | `S_ROUND_MODE` | Not converted | — | — | — |
 | 37 | `S_DENORM_MODE` | Not converted | — | — | — |
 | 40 | `S_TTRACEDATA_IMM` | Not converted | — | — | — |
@@ -872,7 +872,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 24 | `V_CEIL_F64` | Converted subset; acceptance pending | MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes | local literal, alias and runtime sweep checks passed; independent acceptance pending | acceptance pending |
 | 25 | `V_RNDNE_F64` | Converted subset; acceptance pending | MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes | local literal, alias and runtime sweep checks passed; independent acceptance pending | acceptance pending |
 | 26 | `V_FLOOR_F64` | Converted subset; acceptance pending | MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes | local literal, alias and runtime sweep checks passed; independent acceptance pending | acceptance pending |
-| 27 | `V_PIPEFLUSH` | Not converted | — | — | — |
+| 27 | `V_PIPEFLUSH` | Converted subset; acceptance pending | verified control effects under bounded private-memory contract; scalar invalidation creates LGKM event, other controls preserve unrelated memory completion; hardware cache/ACK generalization open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 32 | `V_FRACT_F32` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
 | 33 | `V_TRUNC_F32` | Converted subset; acceptance pending | MSL integer rounding or exact signed-nibble scaling; compute and graphics | local known-answer test passed | acceptance pending |
 | 34 | `V_CEIL_F32` | Converted subset; acceptance pending | MSL integer rounding or exact signed-nibble scaling; compute and graphics | local known-answer test passed | acceptance pending |
@@ -1285,7 +1285,7 @@ Update the implementation and its evidence in `docs/status.toml`, then regenerat
 | 408 | `V_CEIL_F64` | Converted subset; acceptance pending | MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes | local literal, alias and runtime sweep checks passed; independent acceptance pending | acceptance pending |
 | 409 | `V_RNDNE_F64` | Converted subset; acceptance pending | MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes | local literal, alias and runtime sweep checks passed; independent acceptance pending | acceptance pending |
 | 410 | `V_FLOOR_F64` | Converted subset; acceptance pending | MSL integer-bit FP64 conversions/rounding or 64-bit shifts; atomic pair writes | local literal, alias and runtime sweep checks passed; independent acceptance pending | acceptance pending |
-| 411 | `V_PIPEFLUSH` | Not converted | — | — | — |
+| 411 | `V_PIPEFLUSH` | Converted subset; acceptance pending | verified control effects under bounded private-memory contract; scalar invalidation creates LGKM event, other controls preserve unrelated memory completion; hardware cache/ACK generalization open | local known-answer and admission tests passed; independent acceptance pending | acceptance pending |
 | 416 | `V_FRACT_F32` | Converted subset; acceptance pending | MSL floating-point math with explicit special values, scaling and packing; compute and graphics | local known-answer and input sweep tests passed | acceptance pending |
 | 417 | `V_TRUNC_F32` | Converted subset; acceptance pending | MSL integer rounding or exact signed-nibble scaling; compute and graphics | local known-answer test passed | acceptance pending |
 | 418 | `V_CEIL_F32` | Converted subset; acceptance pending | MSL integer rounding or exact signed-nibble scaling; compute and graphics | local known-answer test passed | acceptance pending |

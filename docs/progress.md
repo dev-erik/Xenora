@@ -8,6 +8,11 @@ reproducible tests, not by estimated game compatibility percentages.
 The [integrated Stage 2 resource acceptance](testing/stage2-integrated-acceptance.md)
 records the current bounded resource milestone separately from shader coverage.
 
+The ninth bounded shader-memory batch brings S3.5 to **464/509 decoded forms**
+(**1,382/1,465 overall**). See the [local evidence](testing/local-graphics-checkpoint.md#stage-35-ninth-fifty-memory-forms)
+and [memory contracts](shader-memory.md). These counts include explicitly
+restricted cache/control handling and do not close independent acceptance.
+
 ## Reading the progress graphic
 
 - **Decoded forms** counts rows marked decoded in the [status registry](status.toml), out of all rows in that reviewed gfx1030 instruction inventory.

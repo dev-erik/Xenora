@@ -92,6 +92,12 @@ fn metadata_layouts_and_exact_identity_set() {
         assert_eq!(
             ImageSampleMemoryOp::from_opcode(code).is_some(),
             CODES.contains(&code)
+                || (235..=239).contains(&code)
+                || [
+                    64, 65, 68, 69, 70, 71, 72, 73, 76, 77, 78, 79, 80, 81, 84, 85, 86, 87, 88, 89,
+                    92, 93, 94, 95
+                ]
+                .contains(&code)
         );
     }
     for (code, (words, coord, cmp, offset)) in CODES.into_iter().zip(LAYOUTS) {
@@ -114,7 +120,7 @@ fn metadata_layouts_and_exact_identity_set() {
             1
         );
     }
-    assert_eq!(xenora_decoder::SEMANTIC_FORMS.len(), 1332);
+    assert_eq!(xenora_decoder::SEMANTIC_FORMS.len(), 1382);
 }
 
 #[test]
@@ -204,7 +210,7 @@ fn consumed_spans_descriptor_boundaries_and_overlap() {
 }
 
 #[test]
-fn legacy_lz_remains_separate_and_deferred_forms_reject() {
+fn legacy_lz_remains_separate_and_final_g16_forms_decode() {
     use xenora_decoder::Instruction;
     // Existing 2D four-channel legacy LZ encoding is unchanged.
     let mut bytes = raw(39, 2, 12, 0, 16);
@@ -216,7 +222,7 @@ fn legacy_lz_remains_separate_and_deferred_forms_reject() {
     ));
     assert!(decode(Gfx1030, &raw(39, 2, 12, 0, 16)).is_err());
     for code in 235..=239 {
-        assert!(decode(Gfx1030, &raw(code, 2, 12, 0, 16)).is_err());
+        assert!(decode(Gfx1030, &raw(code, 2, 12, 0, 16)).is_ok());
     }
 }
 

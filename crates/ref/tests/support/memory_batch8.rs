@@ -54,7 +54,7 @@ pub fn sample(op: u32, address: u32, data: u32) -> Vec<u32> {
     ]
 }
 pub fn store(address: u32, data: u32) -> Vec<u32> {
-    vec![0xf0240100, address | data << 8 | 2 << 16]
+    vec![0xf0241100, address | data << 8 | 2 << 16]
 }
 pub fn input(lanes: usize) -> Vec<u32> {
     (0..lanes)

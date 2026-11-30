@@ -305,19 +305,47 @@ fn reference_scalar(scalar: ScalarSource) -> Source {
 
 fn reference_op(instruction: Instruction) -> Op {
     match instruction {
+        Instruction::MemoryControl { op, immediate } => Op::MemoryControl {
+            kind: xenora_decoder::MemoryControlOp::ALL
+                .iter()
+                .position(|candidate| *candidate == op)
+                .unwrap() as u8,
+            mode: immediate as u8,
+        },
+        Instruction::LocalAddTid {
+            store,
+            data,
+            offset,
+        } => Op::LocalThreadMemory {
+            opcode: if store { 176 } else { 177 },
+            data,
+            offset,
+        },
         Instruction::ImageSampleMemory {
             op,
             address,
             data,
             resource,
             sampler,
-        } => Op::ImageSampleMemory {
-            opcode: op.opcode(),
-            address,
-            data,
-            resource,
-            sampler,
-        },
+        } => {
+            if op.is_gather() {
+                Op::ImageGatherMemory {
+                    opcode: op.opcode(),
+                    address,
+                    data,
+                    resource,
+                    sampler,
+                }
+            } else {
+                Op::ImageSampleMemory {
+                    opcode: op.opcode(),
+                    address,
+                    data,
+                    resource,
+                    sampler,
+                }
+            }
+        }
         Instruction::ImageMemory {
             op,
             address,
@@ -1307,6 +1335,8 @@ fn compares_fixture_instructions_against_llvm() {
         include_bytes!("../../../fixtures/rdna2/memory-batch6.bin"),
         include_bytes!("../../../fixtures/rdna2/memory-batch7.bin"),
         include_bytes!("../../../fixtures/rdna2/memory-batch8.bin"),
+        include_bytes!("../../../fixtures/rdna2/memory-batch9.bin"),
+        include_bytes!("../../../fixtures/rdna2/memory-batch9-extra.bin"),
         include_bytes!("../../../fixtures/rdna2/scalar-mask.bin"),
         include_bytes!("../../../fixtures/rdna2/vector-compare.bin"),
         high_registers,
@@ -1327,7 +1357,7 @@ fn compares_fixture_instructions_against_llvm() {
         count += compare_against_llvm(fixture, &mut forms);
     }
     // VOP3 move canonicalizes to the existing e32 move IR mnemonic.
-    assert_eq!(forms.len(), 1308, "forms compared: {forms:?}");
+    assert_eq!(forms.len(), 1358, "forms compared: {forms:?}");
     eprintln!(
         "{count} three-way instruction comparisons across {} forms",
         forms.len()
@@ -1554,7 +1584,10 @@ fn compare_against_llvm(
         assert_eq!(usize::from(decoded.byte_len), llvm_bytes.len());
         assert_eq!(reference.byte_len, llvm_bytes.len());
         assert_eq!(llvm_bytes, fixture[llvm_offset..llvm_end]);
-        let assembly = normalize_llvm_assembly(assembly.trim(), llvm_end);
+        let mut assembly = normalize_llvm_assembly(assembly.trim(), llvm_end);
+        if assembly == "v_pipeflush" {
+            assembly = format!("v_pipeflush_e{}", decoded.byte_len * 8);
+        }
         assert_eq!(
             decoded.instruction.to_string(),
             assembly,
@@ -1704,6 +1737,19 @@ fn literal_bits(text: &str) -> Option<u32> {
 fn normalize_llvm_assembly(assembly: &str, next_offset: usize) -> String {
     let (mnemonic, operands) = assembly.split_once(' ').unwrap_or((assembly, ""));
     match mnemonic {
+        "s_waitcnt_depctr"
+            if operands
+                == "depctr_hold_cnt(0) depctr_sa_sdst(0) depctr_va_vdst(0) depctr_va_sdst(0) depctr_va_ssrc(0) depctr_va_vcc(0) depctr_vm_vsrc(0)" =>
+        {
+            "s_waitcnt_depctr 0".to_owned()
+        }
+        "s_inst_prefetch" => format!(
+            "{mnemonic} {}",
+            u16::from_str_radix(operands.trim_start_matches("0x"), 16).unwrap()
+        ),
+        "s_waitcnt_expcnt" | "s_waitcnt_lgkmcnt" if operands == "null, 0x0" => {
+            format!("{mnemonic} null, 0")
+        }
         "v_add_f32_e64" | "v_mul_f32_e64" => {
             format!("{} {operands}", mnemonic.replace("e64", "e32"))
         }

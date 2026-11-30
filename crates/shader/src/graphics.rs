@@ -767,6 +767,8 @@ fn lift(
         if matches!(
             decoded.instruction,
             Instruction::Memory { .. }
+                | Instruction::MemoryControl { .. }
+                | Instruction::LocalAddTid { .. }
                 | Instruction::AtomicMemory { .. }
                 | Instruction::LocalMemory { .. }
                 | Instruction::BufferMemory { .. }

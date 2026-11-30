@@ -80,7 +80,7 @@ fn independent_raw_image_fields_and_lengths() {
             1
         };
         let raw = cases::image(opcode, 4, mask, false);
-        assert_eq!(raw[0] & (1 << 12), 0);
+        assert_eq!(raw[0] & (1 << 12), if opcode == 14 { 0 } else { 1 << 12 });
         let bytes = cases::words_bytes(&raw);
         let decoded = decode(&bytes).unwrap();
         assert_eq!(
@@ -98,7 +98,7 @@ fn independent_raw_image_fields_and_lengths() {
             assert!(decode(&bytes[..length]).is_err());
         }
         let mut bad = raw;
-        bad[0] |= 1 << 12;
+        bad[0] ^= 1 << 12;
         assert!(decode(&cases::words_bytes(&bad)).is_err());
     }
 }

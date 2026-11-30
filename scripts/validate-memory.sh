@@ -3,7 +3,7 @@
 set -euo pipefail
 if [[ ${1:-} == --help ]]; then
     echo 'Usage: scripts/validate-memory.sh'
-    echo 'Validates the first 400 S3.5 memory forms: CPU/reference, LLVM encodings and native Metal byte transfers.'
+    echo 'Validates the first eight S3.5 batches and 50 bounded batch-nine memory/control forms: CPU/reference, LLVM encodings and native Metal byte transfers.'
     echo 'Requires native arm64 macOS, the repository Rust toolchain and LLVM.'
     echo 'Logs are saved under artifacts/memory-*. No rendering window opens.'
     exit 0
@@ -15,7 +15,7 @@ if [[ $(uname -s) != Darwin || $(uname -m) != arm64 ]]; then
 fi
 export CARGO_BUILD_TARGET=aarch64-apple-darwin
 export CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-2}
-case "$CARGO_BUILD_JOBS" in 1|2|3|4) ;; *) echo 'CARGO_BUILD_JOBS must be 1..4.' >&2; exit 2;; esac
+case "$CARGO_BUILD_JOBS" in 1|2) ;; *) echo 'CARGO_BUILD_JOBS must be 1..2.' >&2; exit 2;; esac
 export LLVM_BIN=${LLVM_BIN:-$(brew --prefix llvm)/bin}
 export MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1
 export MTL_SHADER_VALIDATION_REPORT_TO_STDERR=1 MTL_SHADER_VALIDATION_ABORT_ON_FAULT=1
@@ -42,9 +42,9 @@ tests() {
     fi
 }
 echo "Logs: $logs"
-tests cpu cargo test --locked -p xenora-decoder -p xenora-shader -p xenora-ref --test memory_batch --test memory_batch2 --test memory_batch3 --test memory_batch4 --test memory_batch5 --test memory_batch6 --test memory_batch7 --test memory_batch8 --no-fail-fast
-tests llvm cargo test --locked -p xenora-decoder --test memory_batch --test memory_batch2 --test memory_batch3 --test memory_batch4 --test memory_batch5 --test memory_batch6 --test memory_batch7 --test memory_batch8 --test gfx1030 -- --include-ignored
-tests metal cargo test --locked -p xenora-metal --features gpu-tests --test memory_batch --test memory_batch2 --test memory_batch3 --test memory_batch4 --test memory_batch5 --test memory_batch6 --test memory_batch7 --test memory_batch8 -- --include-ignored --test-threads=1
+tests cpu cargo test --locked -p xenora-decoder -p xenora-shader -p xenora-ref --test memory_batch --test memory_batch2 --test memory_batch3 --test memory_batch4 --test memory_batch5 --test memory_batch6 --test memory_batch7 --test memory_batch8 --test memory_batch9 --test memory_batch9_extra --no-fail-fast
+tests llvm cargo test --locked -p xenora-decoder --test memory_batch --test memory_batch2 --test memory_batch3 --test memory_batch4 --test memory_batch5 --test memory_batch6 --test memory_batch7 --test memory_batch8 --test memory_batch9 --test memory_batch9_extra --test gfx1030 -- --include-ignored
+tests metal cargo test --locked -p xenora-metal --features gpu-tests --test memory_batch --test memory_batch2 --test memory_batch3 --test memory_batch4 --test memory_batch5 --test memory_batch6 --test memory_batch7 --test memory_batch8 --test memory_batch9 --test memory_batch9_extra --test memory_batch9_fixed -- --include-ignored --test-threads=1
 run fixtures scripts/assemble-fixture.sh --check
 run status python3 scripts/audit/status.py --check
 run semantics python3 scripts/audit/semantic_coverage.py --check

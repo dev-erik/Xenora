@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Lane-private, bounded byte memory ABI. See docs/shader-memory.md.
 use super::*;
-use xenora_decoder::MemorySpace;
+use xenora_decoder::{MemoryControlOp, MemorySpace};
 
 pub(super) const FRAME_WORDS: usize = 24;
 pub(super) const LARGE_LOCAL_FRAME_WORDS: usize = 264;
@@ -21,6 +21,7 @@ pub(super) fn compile(
 ) -> Result<CompiledShader, CompileError> {
     use crate::memory_guard::{Operation, Step};
     let float_mode = decoded.iter().any(|i| match i.instruction {
+        Instruction::ImageMemory { op, .. } => matches!(op.opcode(), 29..=31),
         Instruction::AtomicMemory { op, .. } => matches!(op.opcode(),62..=64|94..=96),
         Instruction::BufferMemory { op, .. } => matches!(op.opcode(),62..=64|94..=96),
         Instruction::LocalMemory { op, .. } => {
@@ -33,6 +34,8 @@ pub(super) fn compile(
         for i in decoded {
             let allowed = match i.instruction {
                 Instruction::MoveB32 { src, .. } => !matches!(src, VectorSource::Scalar(_)),
+                Instruction::ImageMemory { op, .. } => matches!(op.opcode(),0..=5|9..=11|29..=31),
+                Instruction::MemoryControl { .. } => true,
                 Instruction::Memory { op, .. } => matches!(op.opcode(),12..=15|28..=31),
                 Instruction::BufferMemory { op, .. } => {
                     matches!(op.opcode(),12..=15|28..=31|62..=64|94..=96)
@@ -139,6 +142,27 @@ pub(super) fn compile(
             reason: "image frames cannot mix other memory contracts",
         });
     }
+    let control_mode = decoded
+        .iter()
+        .any(|i| matches!(i.instruction, Instruction::MemoryControl { .. }));
+    if control_mode
+        && !decoded.iter().any(|i| {
+            matches!(
+                i.instruction,
+                Instruction::Memory { .. }
+                    | Instruction::AtomicMemory { .. }
+                    | Instruction::LocalMemory { .. }
+                    | Instruction::BufferMemory { .. }
+                    | Instruction::TypedBufferMemory { .. }
+                    | Instruction::ScalarMemory { .. }
+                    | Instruction::ImageMemory { .. }
+            )
+        })
+    {
+        return Err(replay_error(
+            "memory controls require a supported private-memory program",
+        ));
+    }
     let mut small_cells = [false; 16];
     // Nonzero masks identify only the defined halves of formatted D16 results.
     let mut partial_halves = [0u8; 256];
@@ -173,9 +197,20 @@ pub(super) fn compile(
             "memory frame: 1024 exclusive local bytes + 32 preserved bytes per logical lane\n",
         );
     }
+    if image_mode {
+        ir = String::from(
+            "memory frame: fixed 16-texel 32-bit 1D image allocation + eight preserved words per logical lane; synthetic descriptor; AMD descriptor format bits are not parsed\n",
+        );
+        if float_mode {
+            ir.push_str("synthetic floating view of raw image words: floating atomic opcodes interpret words as F32; accompanying raw loads and stores preserve bits\n");
+        }
+    }
     if scalar_mode {
         msl = msl.replace("uint v[256];", "uint s[106]; uint v[256];");
         ir.push_str("scalar input: readonly first logical frame of each wave; independent of private GLOBAL output\n");
+    }
+    if control_mode {
+        ir.push_str("control binding proof: immutable code and scalar input; private mutable allocations; no external writers, shared aliases or observable timing; cache effects elided under this proof\n");
     }
     for line in decoded {
         let error = |reason| CompileError::Verify {
@@ -184,6 +219,60 @@ pub(super) fn compile(
         };
         if ended {
             return Err(error("instruction follows endpgm"));
+        }
+        if let Instruction::MemoryControl { op, immediate } = line.instruction {
+            if op.invalidates_data() && pending.is_some() {
+                return Err(error(
+                    "cache invalidation requires all pending transfers completed",
+                ));
+            }
+            if op.creates_lgkm_event() {
+                pending = Some(Pending {
+                    scalar: true,
+                    first: 0,
+                    words: 0,
+                    vm: false,
+                    vs: false,
+                    lgkm: true,
+                });
+            }
+            if op == MemoryControlOp::WaitLgkm
+                && let Some(p) = pending.as_mut()
+            {
+                p.lgkm = false;
+                if !p.vm && !p.vs {
+                    if p.scalar {
+                        scalar_ready[p.first..p.first + p.words].fill(true);
+                    } else {
+                        ready[p.first..p.first + p.words].fill(true);
+                    }
+                    pending = None;
+                }
+            }
+            let effect = match op {
+                MemoryControlOp::ScalarGl1Inv | MemoryControlOp::ScalarDcacheInv => {
+                    "private cache effect elided; destinationless LGKM event created"
+                }
+                MemoryControlOp::BufferGl0Inv | MemoryControlOp::BufferGl1Inv => {
+                    "private cache effect elided; no VM/VS event inferred for ACK"
+                }
+                MemoryControlOp::WaitLgkm => "release LGKM only",
+                MemoryControlOp::WaitExp => "EXP producer-free proof; no memory counter released",
+                MemoryControlOp::IcacheInv => "immutable code proof; no memory counter released",
+                MemoryControlOp::InstPrefetch => {
+                    "recorded prefetch mode; timing unobservable; no memory counter released"
+                }
+                MemoryControlOp::Depctr => {
+                    "zero dependency thresholds; sequential MSL register evaluation; no memory counter released"
+                }
+                MemoryControlOp::PipeFlushE32 | MemoryControlOp::PipeFlushE64 => {
+                    "sequential MSL register evaluation; no memory counter released"
+                }
+            };
+            let metadata = format!("control {} immediate={immediate}: {effect}", op.mnemonic());
+            let _ = writeln!(ir, "{metadata}");
+            append_msl(&mut msl, &format!("// {metadata}\n"))?;
+            continue;
         }
         let read = |r: usize| -> Result<(), CompileError> {
             if !(2..256).contains(&r) || !ready[r] || partial_halves[r] != 0 {
@@ -209,15 +298,15 @@ pub(super) fn compile(
             }
             let opcode = op.opcode();
             let info = opcode == 14;
-            let store = opcode == 9;
-            let atomic = matches!(opcode,15..=18|20..=28);
+            let store = op.is_store();
+            let atomic = op.is_atomic();
             if resource != 0
                 || address != 2
-                || (!info && dmask != if opcode == 16 { 3 } else { 1 })
+                || (!info && dmask != if matches!(opcode, 16 | 29) { 3 } else { 1 })
                 || (info && dmask != 1)
             {
                 return Err(error(
-                    "image requires fixed R32_UINT 1D descriptor, v2 coordinate and matching mask",
+                    "image requires fixed 32-bit 1D image, v2 coordinate and matching mask",
                 ));
             }
             read(2)?;
@@ -226,7 +315,7 @@ pub(super) fn compile(
             if (info && coordinate != 0) || (!info && coordinate >= 16) {
                 return Err(error("image coordinate or mip outside fixed resource"));
             }
-            if matches!(opcode, 1 | 9) {
+            if op.has_mip() {
                 read(3)?;
                 if known[3] != Some(0) {
                     return Err(error("image mip must be statically zero"));
@@ -234,7 +323,7 @@ pub(super) fn compile(
             }
             let first = usize::from(data);
             let words = 1;
-            let sources = if opcode == 16 { 2 } else { 1 };
+            let sources = if matches!(opcode, 16 | 29) { 2 } else { 1 };
             if first < 3 || first + words.max(if atomic { sources } else { 1 }) > 256 {
                 return Err(error("image data span outside data VGPRs"));
             }
@@ -257,12 +346,15 @@ pub(super) fn compile(
                 );
                 if store || atomic {
                     let _ = writeln!(statement, "uint source = v[{first}];");
-                    if opcode == 16 {
+                    if matches!(opcode, 16 | 29) {
                         let _ = writeln!(statement, "uint compare = v[{}];", first + 1);
                     }
                     let expr = match opcode {
-                        9 | 15 => "source",
+                        9..=11 | 15 => "source",
                         16 => "before == compare ? source : before",
+                        29 => "as_type<float>(before) == as_type<float>(compare) ? source : before",
+                        30 => "as_type<float>(source) < as_type<float>(before) ? source : before",
+                        31 => "as_type<float>(source) > as_type<float>(before) ? source : before",
                         17 => "before + source",
                         18 => "before - source",
                         20 => "as_type<int>(source) < as_type<int>(before) ? source : before",
@@ -288,6 +380,29 @@ pub(super) fn compile(
                 }
                 if !store && (!atomic || returning) {
                     let _ = writeln!(statement, "v[{first}] = before;");
+                }
+            }
+            if float_mode {
+                if matches!(opcode, 29..=31) {
+                    guard.push(Step::Float {
+                        word: coordinate as usize,
+                        source: first,
+                        compare: (opcode == 29).then_some(first + 1),
+                        dst: returning.then_some(first),
+                        wide: false,
+                        operation: match opcode {
+                            29 => Operation::CompareStore,
+                            30 => Operation::Min,
+                            _ => Operation::Max,
+                        },
+                    });
+                } else {
+                    guard.push(Step::Transfer {
+                        word: coordinate as usize,
+                        register: first,
+                        words: 1,
+                        store,
+                    });
                 }
             }
             let result = !store && (!atomic || returning);

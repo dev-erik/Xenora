@@ -9,7 +9,11 @@ pub const IMAGE_OPS: [u32; 18] = [
 ];
 pub fn image(op: u32, data: u32, mask: u32, returning: bool) -> Vec<u32> {
     vec![
-        0xf0000000 | op << 18 | mask << 8 | u32::from(returning) << 13,
+        0xf0000000
+            | op << 18
+            | mask << 8
+            | u32::from(returning) << 13
+            | if op == 14 { 0 } else { 1 << 12 },
         2 | data << 8,
     ]
 }

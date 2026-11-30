@@ -7,9 +7,11 @@ pub mod depth;
 pub mod indexed;
 pub mod texture_sampling;
 
+mod addtid_memory;
 mod division;
 mod fused;
 mod memory;
+mod memory_control;
 mod sampled_memory;
 mod trig_preop;
 use std::fmt;
@@ -44,8 +46,29 @@ pub type ScalarSource = Source;
 /// Operations decoded independently by the reference interpreter.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Op {
+    /// Bounded cache/control identity; prefetch mode is retained, not discarded.
+    /// Kinds 0/1 buffer invalidations; 2/3 scalar invalidations; 4 icache;
+    /// 5 prefetch; 6 EXP wait; 7 LGKM wait; 8 DEPCTR; 9/10 PIPEFLUSH.
+    MemoryControl {
+        kind: u8,
+        mode: u8,
+    },
+    /// DS thread-offset access with immutable synthetic M0=0.
+    LocalThreadMemory {
+        opcode: u8,
+        data: u8,
+        offset: u16,
+    },
     /// Independent bounded normalized texture-sample fields.
     ImageSampleMemory {
+        opcode: u8,
+        address: u8,
+        data: u8,
+        resource: u8,
+        sampler: u8,
+    },
+    /// Independent four-result 2D gather fields.
+    ImageGatherMemory {
         opcode: u8,
         address: u8,
         data: u8,
@@ -918,14 +941,23 @@ pub fn execute_with_wave_config(
     }
     if program
         .iter()
-        .any(|i| matches!(i.op, Op::ImageSampleMemory { .. }))
+        .any(|i| matches!(i.op, Op::LocalThreadMemory { .. }))
     {
+        return addtid_memory::execute(&program, code, input, config);
+    }
+    if program.iter().any(|i| {
+        matches!(
+            i.op,
+            Op::ImageSampleMemory { .. } | Op::ImageGatherMemory { .. }
+        )
+    }) {
         return sampled_memory::execute(&program, code, input, config);
     }
     if program.iter().any(|instruction| {
         matches!(
             instruction.op,
-            Op::Memory { .. }
+            Op::MemoryControl { .. }
+                | Op::Memory { .. }
                 | Op::AtomicMemory { .. }
                 | Op::LocalMemory { .. }
                 | Op::BufferMemory { .. }
@@ -1167,6 +1199,8 @@ pub fn decode(code: &[u8]) -> Result<Vec<DecodedInstruction>, ReferenceError> {
             .get(..4)
             .map(|b| u32::from_le_bytes(b.try_into().unwrap()));
         let (op, length) = match bytes {
+            _ if unary_word.is_some_and(memory_control::recognizes) => memory_control::decode(bytes, offset)?,
+            _ if unary_word.is_some_and(|w| w >> 26 == 54 && matches!((w >> 18) & 255, 176 | 177)) => addtid_memory::decode(bytes, offset)?,
             _ if unary_word.is_some_and(|word| word >> 26 == 60) => {
                 let word = unary_word.unwrap();
                 let opcode = (((word >> 18) & 127) | ((word & 1) << 7)) as u8;
@@ -2886,7 +2920,10 @@ fn execute_wave(
         // Per-lane results of a vector ALU instruction, applied after all lanes read.
         let mut results: Vec<Option<(u8, u32)>> = vec![None; lanes];
         match op {
-            Op::ImageSampleMemory { .. }
+            Op::MemoryControl { .. }
+            | Op::LocalThreadMemory { .. }
+            | Op::ImageSampleMemory { .. }
+            | Op::ImageGatherMemory { .. }
             | Op::Memory { .. }
             | Op::AtomicMemory { .. }
             | Op::LocalMemory { .. }

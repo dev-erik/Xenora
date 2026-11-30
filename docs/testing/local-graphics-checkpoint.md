@@ -3591,3 +3591,73 @@ The isolated full workspace run passes **2,144 tests, zero failed,
 The focused native batch is rerun on the final reviewed source after those
 admission fixes: all **5,686** dispatches and input-rejection checks pass again.
 See `artifacts/s35-memory8-native-final.log`.
+
+## Stage 3.5 ninth fifty memory forms
+
+Fifty additional encoding forms bring S3.5 to **464/509** (45 remaining),
+and the whole inventory to **1,382/1,465** (83 remaining). The
+[memory contract](../shader-memory.md#gather-and-packed-image-extension)
+separates the new execution paths and their limitations:
+
+- 24 fixed 4×4 GATHER4 forms, five remaining CD/G16 samples and five raw
+  single-component R32 image transfers.
+- Three finite-normal F32 image atomics, with captured compare/replacement
+  operands, optional old-value return and numerical input preflight.
+- Two DS ADDTID forms with synthetic M0=0, private 1,024-byte allocations,
+  explicit Wave32/64 lane arithmetic and a 128-logical-lane cap.
+- Eleven bounded controls. Scalar invalidation creates an LGKM event;
+  other controls preserve unrelated pending transfers. Cache/pipeline effects
+  are eliminated only under the immutable-code/private-allocation contract.
+  MUBUF hardware ACK-counter mapping remains unestablished.
+
+This is original synthetic gfx1030 work on native Apple M4 Max. No AMD/Xbox
+hardware, game execution or real sampler/descriptor compatibility is claimed.
+Gather order remains a cross-specification inference; comparison direction
+uses the explicit synthetic sampler contract. General shared LDS, hardware
+cache topology, descriptor-format mapping and exceptional floating values
+remain outside the implemented subset.
+
+Validation matrix:
+
+- **384 exact LLVM encoding comparisons**, including boundary operands and
+  both wave modes. The full three-way fixture suite covers **1,358 distinct
+  forms**.
+- The image portion has **909 matrix + 320 interaction cases** at four launch
+  sizes: **4,916 programs**. It includes 24 destination-v237 regression cases
+  after review found a scratch-register overlap in the fixture builder.
+- The remaining ordinary-frame portion has **73 matrix + 41 interactions**
+  at four launch sizes: **456 programs**. ADDTID has **24 matrix + 5 interaction
+  cases** over seven launch/wave combinations: **203 programs**.
+- Ten separately encoded native known-answer dispatches check gather order,
+  signed XY offsets and comparison, thread-ID addressing across guest wave
+  boundaries, and signed floating image updates with old-value return.
+- **2,406 structural + 1,172 input rejection cases** cover the image portion.
+  All 58 output-coordinate/mip negatives decode successfully before semantic
+  rejection. The extra portion adds **466 structural + 21 numerical cases**
+  and **77 ADDTID negatives per wave width**.
+- Six deliberate faults are detected: reversed gather order, ignored Y offset,
+  incomplete pending-result protection, wrong guest wave modulus, reversed
+  floating minimum and LGKM waits incorrectly releasing VM/VS. Production
+  files are restored byte-for-byte after each fault.
+
+Review corrected the fixture overlap and a reference admission gap for
+control-only programs. Both reviewers closed their findings; formal external
+semantic acceptance remains pending. Integer image fixtures now set UNRM as
+required for loads/stores/atomics, while the query's UNRM=0 remains a canonical
+implementation restriction. The actual native test binary is ARM64 and links
+Apple Metal, Foundation and system libraries.
+
+Run `./scripts/validate-memory.sh` to exercise all nine batches. Focused tests
+are `memory_batch9`, `memory_batch9_extra` and the native-only
+`memory_batch9_fixed`. Raw logs are kept under ignored `artifacts/`.
+
+Final nine-batch validation passes CPU/reference checks, LLVM comparisons,
+fixture reassembly, generated documentation checks and **27,148 native Metal
+readback dispatches**, including **5,585** from this batch. Metal API and shader
+validation are enabled. Logs: `artifacts/memory-vynFsE/` and
+`artifacts/s35-memory9-validation.log`. Strict workspace all-target/all-feature
+Clippy, formatting, claims and dependency-direction checks pass.
+
+The isolated full workspace run passes **2,185 tests, zero failed,
+282 ignored**, including documentation tests. Ignored tests are not GPU
+evidence. See `artifacts/s35-memory9-workspace.log`.

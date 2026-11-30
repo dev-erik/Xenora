@@ -58,8 +58,26 @@ fn sopk_identity_operands_and_four_byte_length() {
 
 #[test]
 fn neighboring_opcodes_stay_unsupported() {
+    // Direct EXP/LGKM waits now admit only null, zero. A normal SDST is still invalid.
+    for op in [25u32, 26] {
+        let invalid = 0xb000_0000 | (op << 23);
+        assert!(matches!(
+            decode(Architecture::Gfx1030, &invalid.to_le_bytes())
+                .unwrap_err()
+                .kind,
+            DecodeErrorKind::UnsupportedForm { .. }
+        ));
+        let canonical = invalid | (125 << 16);
+        assert!(decode(Architecture::Gfx1030, &canonical.to_le_bytes()).is_ok());
+        assert!(matches!(
+            decode(Architecture::Gfx1030, &(canonical | 1).to_le_bytes())
+                .unwrap_err()
+                .kind,
+            DecodeErrorKind::UnsupportedForm { .. }
+        ));
+    }
     for op in 1..=26u32 {
-        if matches!(op, 2..=16 | 23 | 24) {
+        if matches!(op, 2..=16 | 23..=26) {
             continue;
         }
         let word = 0xb000_0000 | (op << 23);

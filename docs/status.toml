@@ -15978,3 +15978,603 @@ gpu = "acceptance pending"
 recognized = true
 decoded = true
 llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_read_addtid_b32"
+encoding = "canonical gfx1030 LDS ADDTID; unsigned aligned offset16 and one data register, unused fields zero"
+representation = "typed thread-ID transfer; fixed synthetic M0=0 and private LDS base"
+lowering = "MSL logical-lane modulo Wave32/64 addressing in private 1024-byte allocations; LGKM completion and 128-lane cap"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "ds_write_addtid_b32"
+encoding = "canonical gfx1030 LDS ADDTID; unsigned aligned offset16 and one data register, unused fields zero"
+representation = "typed thread-ID transfer; fixed synthetic M0=0 and private LDS base"
+lowering = "MSL logical-lane modulo Wave32/64 addressing in private 1024-byte allocations; LGKM completion and 128-lane cap"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_atomic_fcmpswap"
+encoding = "canonical gfx1030 DIM1D UNRM1 floating image atomic; mask3 for compare-swap, mask1 otherwise; optional GLC old-value return"
+representation = "typed float image update with captured sources and numerical input preflight"
+lowering = "MSL finite-normal F32 compare-swap/min/max on exclusive image allocation; exceptional values and shared atomicity excluded"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_atomic_fmax"
+encoding = "canonical gfx1030 DIM1D UNRM1 floating image atomic; mask3 for compare-swap, mask1 otherwise; optional GLC old-value return"
+representation = "typed float image update with captured sources and numerical input preflight"
+lowering = "MSL finite-normal F32 compare-swap/min/max on exclusive image allocation; exceptional values and shared atomicity excluded"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_atomic_fmin"
+encoding = "canonical gfx1030 DIM1D UNRM1 floating image atomic; mask3 for compare-swap, mask1 otherwise; optional GLC old-value return"
+representation = "typed float image update with captured sources and numerical input preflight"
+lowering = "MSL finite-normal F32 compare-swap/min/max on exclusive image allocation; exceptional values and shared atomicity excluded"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_gather4"
+encoding = "canonical gfx1030 DIM2D DMASK1 normalized GATHER4; full address and four-result spans; no extensions"
+representation = "typed image operation and complete pending result range"
+lowering = "MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_gather4_b"
+encoding = "canonical gfx1030 DIM2D DMASK1 normalized GATHER4; full address and four-result spans; no extensions"
+representation = "typed image operation and complete pending result range"
+lowering = "MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_gather4_b_cl"
+encoding = "canonical gfx1030 DIM2D DMASK1 normalized GATHER4; full address and four-result spans; no extensions"
+representation = "typed image operation and complete pending result range"
+lowering = "MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_gather4_b_cl_o"
+encoding = "canonical gfx1030 DIM2D DMASK1 normalized GATHER4; full address and four-result spans; no extensions"
+representation = "typed image operation and complete pending result range"
+lowering = "MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_gather4_b_o"
+encoding = "canonical gfx1030 DIM2D DMASK1 normalized GATHER4; full address and four-result spans; no extensions"
+representation = "typed image operation and complete pending result range"
+lowering = "MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_gather4_c"
+encoding = "canonical gfx1030 DIM2D DMASK1 normalized GATHER4; full address and four-result spans; no extensions"
+representation = "typed image operation and complete pending result range"
+lowering = "MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_gather4_cl"
+encoding = "canonical gfx1030 DIM2D DMASK1 normalized GATHER4; full address and four-result spans; no extensions"
+representation = "typed image operation and complete pending result range"
+lowering = "MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_gather4_cl_o"
+encoding = "canonical gfx1030 DIM2D DMASK1 normalized GATHER4; full address and four-result spans; no extensions"
+representation = "typed image operation and complete pending result range"
+lowering = "MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_gather4_c_b"
+encoding = "canonical gfx1030 DIM2D DMASK1 normalized GATHER4; full address and four-result spans; no extensions"
+representation = "typed image operation and complete pending result range"
+lowering = "MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_gather4_c_b_cl"
+encoding = "canonical gfx1030 DIM2D DMASK1 normalized GATHER4; full address and four-result spans; no extensions"
+representation = "typed image operation and complete pending result range"
+lowering = "MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_gather4_c_b_cl_o"
+encoding = "canonical gfx1030 DIM2D DMASK1 normalized GATHER4; full address and four-result spans; no extensions"
+representation = "typed image operation and complete pending result range"
+lowering = "MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_gather4_c_b_o"
+encoding = "canonical gfx1030 DIM2D DMASK1 normalized GATHER4; full address and four-result spans; no extensions"
+representation = "typed image operation and complete pending result range"
+lowering = "MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_gather4_c_cl"
+encoding = "canonical gfx1030 DIM2D DMASK1 normalized GATHER4; full address and four-result spans; no extensions"
+representation = "typed image operation and complete pending result range"
+lowering = "MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_gather4_c_cl_o"
+encoding = "canonical gfx1030 DIM2D DMASK1 normalized GATHER4; full address and four-result spans; no extensions"
+representation = "typed image operation and complete pending result range"
+lowering = "MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_gather4_c_l"
+encoding = "canonical gfx1030 DIM2D DMASK1 normalized GATHER4; full address and four-result spans; no extensions"
+representation = "typed image operation and complete pending result range"
+lowering = "MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_gather4_c_lz"
+encoding = "canonical gfx1030 DIM2D DMASK1 normalized GATHER4; full address and four-result spans; no extensions"
+representation = "typed image operation and complete pending result range"
+lowering = "MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_gather4_c_lz_o"
+encoding = "canonical gfx1030 DIM2D DMASK1 normalized GATHER4; full address and four-result spans; no extensions"
+representation = "typed image operation and complete pending result range"
+lowering = "MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_gather4_c_l_o"
+encoding = "canonical gfx1030 DIM2D DMASK1 normalized GATHER4; full address and four-result spans; no extensions"
+representation = "typed image operation and complete pending result range"
+lowering = "MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_gather4_c_o"
+encoding = "canonical gfx1030 DIM2D DMASK1 normalized GATHER4; full address and four-result spans; no extensions"
+representation = "typed image operation and complete pending result range"
+lowering = "MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_gather4_l"
+encoding = "canonical gfx1030 DIM2D DMASK1 normalized GATHER4; full address and four-result spans; no extensions"
+representation = "typed image operation and complete pending result range"
+lowering = "MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_gather4_lz"
+encoding = "canonical gfx1030 DIM2D DMASK1 normalized GATHER4; full address and four-result spans; no extensions"
+representation = "typed image operation and complete pending result range"
+lowering = "MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_gather4_lz_o"
+encoding = "canonical gfx1030 DIM2D DMASK1 normalized GATHER4; full address and four-result spans; no extensions"
+representation = "typed image operation and complete pending result range"
+lowering = "MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_gather4_l_o"
+encoding = "canonical gfx1030 DIM2D DMASK1 normalized GATHER4; full address and four-result spans; no extensions"
+representation = "typed image operation and complete pending result range"
+lowering = "MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_gather4_o"
+encoding = "canonical gfx1030 DIM2D DMASK1 normalized GATHER4; full address and four-result spans; no extensions"
+representation = "typed image operation and complete pending result range"
+lowering = "MSL buffer-backed 4x4 gather at exact interior boundaries with signed XY offsets; RDNA2 result order remains a documented inference"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_load_mip_pck"
+encoding = "canonical gfx1030 DIM1D UNRM1 DMASK1 packed transfer; one R32_UINT component; explicit mip zero when present"
+representation = "typed raw image transfer with complete register and memory bounds"
+lowering = "MSL unchanged 32-bit texel transfer on exclusive fixed image; narrow component packing excluded"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_load_mip_pck_sgn"
+encoding = "canonical gfx1030 DIM1D UNRM1 DMASK1 packed transfer; one R32_UINT component; explicit mip zero when present"
+representation = "typed raw image transfer with complete register and memory bounds"
+lowering = "MSL unchanged 32-bit texel transfer on exclusive fixed image; narrow component packing excluded"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_load_pck_sgn"
+encoding = "canonical gfx1030 DIM1D UNRM1 DMASK1 packed transfer; one R32_UINT component; explicit mip zero when present"
+representation = "typed raw image transfer with complete register and memory bounds"
+lowering = "MSL unchanged 32-bit texel transfer on exclusive fixed image; narrow component packing excluded"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_cd_cl_o_g16"
+encoding = "canonical gfx1030 DIM1D DMASK1 normalized CD/G16 sample; full-width coordinates and zero gradient words"
+representation = "typed sample identity with explicit source operand positions"
+lowering = "MSL buffer-backed exact-center sample with zero gradients and fixed synthetic comparison"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_cd_o_g16"
+encoding = "canonical gfx1030 DIM1D DMASK1 normalized CD/G16 sample; full-width coordinates and zero gradient words"
+representation = "typed sample identity with explicit source operand positions"
+lowering = "MSL buffer-backed exact-center sample with zero gradients and fixed synthetic comparison"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_cd_cl_g16"
+encoding = "canonical gfx1030 DIM1D DMASK1 normalized CD/G16 sample; full-width coordinates and zero gradient words"
+representation = "typed sample identity with explicit source operand positions"
+lowering = "MSL buffer-backed exact-center sample with zero gradients and fixed synthetic comparison"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_cd_cl_o_g16"
+encoding = "canonical gfx1030 DIM1D DMASK1 normalized CD/G16 sample; full-width coordinates and zero gradient words"
+representation = "typed sample identity with explicit source operand positions"
+lowering = "MSL buffer-backed exact-center sample with zero gradients and fixed synthetic comparison"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_sample_c_cd_o_g16"
+encoding = "canonical gfx1030 DIM1D DMASK1 normalized CD/G16 sample; full-width coordinates and zero gradient words"
+representation = "typed sample identity with explicit source operand positions"
+lowering = "MSL buffer-backed exact-center sample with zero gradients and fixed synthetic comparison"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_store_mip_pck"
+encoding = "canonical gfx1030 DIM1D UNRM1 DMASK1 packed transfer; one R32_UINT component; explicit mip zero when present"
+representation = "typed raw image transfer with complete register and memory bounds"
+lowering = "MSL unchanged 32-bit texel transfer on exclusive fixed image; narrow component packing excluded"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "image_store_pck"
+encoding = "canonical gfx1030 DIM1D UNRM1 DMASK1 packed transfer; one R32_UINT component; explicit mip zero when present"
+representation = "typed raw image transfer with complete register and memory bounds"
+lowering = "MSL unchanged 32-bit texel transfer on exclusive fixed image; narrow component packing excluded"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "buffer_gl0_inv"
+encoding = "canonical gfx1030 bounded control; null/zero waits, DEPCTR zero, prefetch modes1..3; unused fields fixed"
+representation = "explicit control identity and immutable-code/private-allocation proof; separate pending completion counters"
+lowering = "verified control effects under bounded private-memory contract; scalar invalidation creates LGKM event, other controls preserve unrelated memory completion; hardware cache/ACK generalization open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "buffer_gl1_inv"
+encoding = "canonical gfx1030 bounded control; null/zero waits, DEPCTR zero, prefetch modes1..3; unused fields fixed"
+representation = "explicit control identity and immutable-code/private-allocation proof; separate pending completion counters"
+lowering = "verified control effects under bounded private-memory contract; scalar invalidation creates LGKM event, other controls preserve unrelated memory completion; hardware cache/ACK generalization open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_dcache_inv"
+encoding = "canonical gfx1030 bounded control; null/zero waits, DEPCTR zero, prefetch modes1..3; unused fields fixed"
+representation = "explicit control identity and immutable-code/private-allocation proof; separate pending completion counters"
+lowering = "verified control effects under bounded private-memory contract; scalar invalidation creates LGKM event, other controls preserve unrelated memory completion; hardware cache/ACK generalization open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_gl1_inv"
+encoding = "canonical gfx1030 bounded control; null/zero waits, DEPCTR zero, prefetch modes1..3; unused fields fixed"
+representation = "explicit control identity and immutable-code/private-allocation proof; separate pending completion counters"
+lowering = "verified control effects under bounded private-memory contract; scalar invalidation creates LGKM event, other controls preserve unrelated memory completion; hardware cache/ACK generalization open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_waitcnt_expcnt"
+encoding = "canonical gfx1030 bounded control; null/zero waits, DEPCTR zero, prefetch modes1..3; unused fields fixed"
+representation = "explicit control identity and immutable-code/private-allocation proof; separate pending completion counters"
+lowering = "verified control effects under bounded private-memory contract; scalar invalidation creates LGKM event, other controls preserve unrelated memory completion; hardware cache/ACK generalization open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_waitcnt_lgkmcnt"
+encoding = "canonical gfx1030 bounded control; null/zero waits, DEPCTR zero, prefetch modes1..3; unused fields fixed"
+representation = "explicit control identity and immutable-code/private-allocation proof; separate pending completion counters"
+lowering = "verified control effects under bounded private-memory contract; scalar invalidation creates LGKM event, other controls preserve unrelated memory completion; hardware cache/ACK generalization open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_icache_inv"
+encoding = "canonical gfx1030 bounded control; null/zero waits, DEPCTR zero, prefetch modes1..3; unused fields fixed"
+representation = "explicit control identity and immutable-code/private-allocation proof; separate pending completion counters"
+lowering = "verified control effects under bounded private-memory contract; scalar invalidation creates LGKM event, other controls preserve unrelated memory completion; hardware cache/ACK generalization open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_inst_prefetch"
+encoding = "canonical gfx1030 bounded control; null/zero waits, DEPCTR zero, prefetch modes1..3; unused fields fixed"
+representation = "explicit control identity and immutable-code/private-allocation proof; separate pending completion counters"
+lowering = "verified control effects under bounded private-memory contract; scalar invalidation creates LGKM event, other controls preserve unrelated memory completion; hardware cache/ACK generalization open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "s_waitcnt_depctr"
+encoding = "canonical gfx1030 bounded control; null/zero waits, DEPCTR zero, prefetch modes1..3; unused fields fixed"
+representation = "explicit control identity and immutable-code/private-allocation proof; separate pending completion counters"
+lowering = "verified control effects under bounded private-memory contract; scalar invalidation creates LGKM event, other controls preserve unrelated memory completion; hardware cache/ACK generalization open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_pipeflush_e32"
+encoding = "canonical gfx1030 bounded control; null/zero waits, DEPCTR zero, prefetch modes1..3; unused fields fixed"
+representation = "explicit control identity and immutable-code/private-allocation proof; separate pending completion counters"
+lowering = "verified control effects under bounded private-memory contract; scalar invalidation creates LGKM event, other controls preserve unrelated memory completion; hardware cache/ACK generalization open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"
+
+[[instruction]]
+form = "v_pipeflush_e64"
+encoding = "canonical gfx1030 bounded control; null/zero waits, DEPCTR zero, prefetch modes1..3; unused fields fixed"
+representation = "explicit control identity and immutable-code/private-allocation proof; separate pending completion counters"
+lowering = "verified control effects under bounded private-memory contract; scalar invalidation creates LGKM event, other controls preserve unrelated memory completion; hardware cache/ACK generalization open"
+reference = "implemented"
+cpu = "local known-answer and admission tests passed; independent acceptance pending"
+gpu = "acceptance pending"
+recognized = true
+decoded = true
+llvm = "local exact LLVM encoding checks passed"

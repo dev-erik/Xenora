@@ -2206,3 +2206,14 @@ texel centers, level-zero nearest sampling, signed offsets and optional
 LESS_EQUAL comparison with a fixed sampler. Explicit image stores target only
 the separate output cells. This is buffer-backed Metal execution; general
 native texture/sampler binding and nonzero gradient/LOD modes remain open.
+
+## Bounded gather, ADDTID and memory controls
+
+The [ninth memory contract](shader-memory.md#gather-and-packed-image-extension)
+adds a fixed 4×4 gather interpretation of the 24-word image frame, and separate
+264-word ADDTID frames with a 128-lane cap. ADDTID uses logical lane modulo
+explicit Wave32/64 and synthetic M0=0. Bounded floating image updates validate
+normal F32 operands before dispatch. Control instructions retain their identity
+and preserve unrelated completion obligations; scalar invalidation creates a
+separate LGKM event. These contracts do not introduce native sampler binding,
+shared LDS, general hardware-cache emulation or Xbox descriptor parsing.

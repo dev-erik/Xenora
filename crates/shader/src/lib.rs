@@ -4,6 +4,7 @@
 
 use std::fmt::{self, Write};
 
+mod addtid_memory;
 mod division;
 mod fp64_arithmetic;
 mod fused_extra;
@@ -1909,6 +1910,12 @@ pub fn compile_with_wave_config(
     let decoded = decode_fixture(architecture, bytes)?;
     if decoded
         .iter()
+        .any(|i| matches!(i.instruction, Instruction::LocalAddTid { .. }))
+    {
+        return addtid_memory::compile(&decoded, bytes, config);
+    }
+    if decoded
+        .iter()
         .any(|line| matches!(line.instruction, Instruction::ImageSampleMemory { .. }))
     {
         return sampled_memory::compile(&decoded, bytes, config);
@@ -1917,6 +1924,7 @@ pub fn compile_with_wave_config(
         matches!(
             line.instruction,
             Instruction::Memory { .. }
+                | Instruction::MemoryControl { .. }
                 | Instruction::AtomicMemory { .. }
                 | Instruction::LocalMemory { .. }
                 | Instruction::BufferMemory { .. }

@@ -243,12 +243,16 @@ stores, resource queries and thirteen integer atomic operations execute on this
 fixed resource. Its MSL representation is the bounded private memory array;
 it does not bind arbitrary host Metal textures or guest descriptors.
 
-Resource s[0:7], dimension 1D, known integer coordinate v2, zero modifiers and
+Resource s[0:7], dimension 1D, known integer coordinate v2, canonical flags and
 one-component masks are required. Compare-swap uses mask 3 for its two source
 words and returns the original value in the first word when GLC is set.
 Mip operations take a known zero in v3. Resource queries take mip zero in v2
 and return width 16 (mask 1). Other masks reject at execution admission because
-unused 1D height/depth values are not settled by the available primary evidence. No sampler is used; canonical UNRM is zero.
+unused 1D height/depth values are not settled by the available primary evidence. No sampler is used. Loads, stores and atomics require UNRM=1; the resource
+query retains UNRM=0 as this implementation's canonical restriction, not a
+claim that other query encodings are universally invalid. Earlier local fixtures omitted UNRM on integer image
+accesses; the gather extension corrects those encodings and rejects the old
+noncanonical form, following AMD RDNA2 §8.2.1.
 
 Image programs compose only with plain moves, waits and these image operations.
 Loads/queries and returning atomics require VM completion; stores and nonreturning
@@ -307,7 +311,7 @@ separately from acceptance.
 Remaining work includes general addressing and
 resource descriptors, shared memory, atomics, images, barriers/cache visibility,
 graphics interfaces, composition with arithmetic/control flow and independent
-acceptance. These 400 forms do not close S3.5.
+acceptance. These 450 added forms bring S3.5 to 464/509 and do not close the stage.
 
 ## Public sources
 
@@ -367,3 +371,91 @@ with [Microsoft SampleCmp](https://learn.microsoft.com/en-us/windows/win32/direc
 and the [Khronos comparison definition](https://docs.vulkan.org/spec/latest/chapters/samplers.html#VkCompareOp).
 The precise bridge from real AMD sampler descriptor bits to this equation
 remains unverified. No hardware sampler descriptors are parsed by this path.
+
+## Gather and packed-image extension
+
+The ninth batch adds 24 GATHER4 forms, the five remaining CD/G16 sample
+forms and five ordinary packed-image transfers. Together with the sixteen
+forms below, it adds fifty bounded implementations. Local execution evidence
+is recorded in the [checkpoint](testing/local-graphics-checkpoint.md#stage-35-ninth-fifty-memory-forms); independent acceptance remains open.
+
+Gather uses a fixed 4×4 readonly R32_FLOAT image in words 0–15 of the existing
+24-word frame and the separate eight-cell output image. Coordinates are exact
+interior texel boundaries (one quarter, one half or three quarters); optional
+signed six-bit X/Y offsets apply before clamp-to-edge addressing. The four
+results occupy consecutive VGPRs and all require VM completion. Bias, LOD and
+clamp operands are positive zero; comparison uses the existing synthetic
+LESS_EQUAL contract. General filtering and real sampler descriptors remain open.
+
+The gather order is lower-left, lower-right, upper-right, upper-left, where
+increasing texture Y points down. This is specified by Microsoft's
+[gather4 instruction](https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/gather4--sm5---asm-)
+and corroborated by the public AMD RDNA3 guide. Applying it to RDNA2 is an
+explicit cross-specification inference, not Xbox or AMD hardware validation.
+
+The ordinary PCK load/store extension is restricted to one 32-bit component,
+so it bypasses conversion without requiring narrow-component packing rules.
+The optional mip is zero. The separate BY2/BY4, PCK2/PCK4, packed horizontal
+gather and MSAA forms remain unsupported: the matching AMD XML establishes
+their identities and broad descriptions but does not settle all address,
+packing and result-order details. Generic 128-bit operand metadata is not
+evidence of the actual number of data words returned.
+
+## Control and thread-ID extension
+
+The other sixteen forms comprise three floating image atomics, two
+DS ADDTID transfers and eleven cache, wait and pipeline-control identities.
+Their execution remains limited to the contracts below.
+
+The control contract is limited to static straight-line compute programs with
+immutable translated code and scalar inputs, exclusively owned mutable memory,
+no concurrent external writers, no shared aliases and no timing observations.
+Unsupported producers and resource contracts reject. Hardware-specific cache
+and prefetch effects can be eliminated only under these conditions; the
+operation remains explicit in the translated instruction record. This does
+not implement guest hardware cache topology or native prefetch policy.
+
+All four data-cache invalidations require prior transfers to be complete.
+Scalar GL1/DCACHE invalidation creates a destinationless LGKM completion event;
+only LGKM-zero can complete it. The gfx1030 MUBUF GL0/GL1 invalidations do not
+receive an invented VM/VS event: LLVM's post-instruction event update excludes
+these instructions, and the available AMD ACK description does not establish
+its software-visible counter. That hardware ACK mapping remains unknown.
+
+The dedicated EXP-zero wait is admitted only with no export/GDS producer;
+it does not complete memory operations. Dependency and VALU-cache controls
+preserve all pending memory state. Instruction-cache invalidation relies on
+immutable translated code. Prefetch modes 1–3 are recorded; reserved modes reject.
+
+Evidence for scalar invalidation and MUBUF exclusions comes from LLVM 20.1.8
+[wait-event tracking](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/llvm/lib/Target/AMDGPU/SIInsertWaitcnts.cpp)
+and [scalar instruction definitions](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/llvm/lib/Target/AMDGPU/SMInstructions.td).
+These are specification cross-checks, not copied implementation code.
+
+The ADDTID contract uses separate 264-word frames: a private 1,024-byte local
+allocation followed by eight preserved words. Synthetic M0 is zero, and the
+address is the unsigned instruction offset plus four times the logical lane
+number modulo the configured guest wave size. The complete aligned access
+must fit for every lane in that wave. This makes thread-ID arithmetic testable
+without claiming ordinary shared LDS or cross-lane communication. Launches
+are capped at 128 logical lanes. This path admits plain vector moves, ADDTID
+transfers and either supported LGKM-zero wait. Other control instructions,
+general M0 and LDS-base state remain unsupported.
+
+Floating image compare-swap/min/max interpret captured 32-bit words as F32
+within the fixed private image allocation. Source, comparison and memory
+operands must be finite normal nonzero values; both signs are supported.
+Compare-swap consumes replacement followed by comparison, and GLC requests
+the old value. The numerical preflight follows preceding moves and image
+transfers before checking each operation. Raw R32 loads/stores preserve bits.
+Real AMD descriptor-format mapping and exceptional-value behavior remain open.
+
+Controls require an admitted private-memory instruction to establish their
+binding contract. They are not admitted in the separate sampled/gather path.
+General barriers, external visibility, shared-address atomics and arbitrary
+composition remain unsupported.
+
+The 45 still-undecoded S3.5 forms comprise 23 image operations, ten DS/GDS
+operations, two GLOBAL ADDTID transfers, two scalar clocks, one barrier and
+seven interpolation forms. This is an encoding inventory, not a count of
+remaining engineering tasks or a game-compatibility estimate.

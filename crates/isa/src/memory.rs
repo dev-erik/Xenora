@@ -599,7 +599,7 @@ pub struct ImageMemoryOp {
 }
 impl ImageMemoryOp {
     pub const fn from_opcode(opcode: u8) -> Option<Self> {
-        if matches!(opcode, 0..=2 | 9 | 14..=18 | 20..=28) {
+        if matches!(opcode, 0..=5 | 9..=11 | 14..=18 | 20..=31) {
             Some(Self { opcode })
         } else {
             None
@@ -612,11 +612,11 @@ impl ImageMemoryOp {
         self.opcode >= 15
     }
     pub const fn is_store(self) -> bool {
-        self.opcode == 9
+        matches!(self.opcode, 9..=11)
     }
     /// Coordinate followed by a mip level; GET_RESINFO instead takes only a mip level.
     pub const fn has_mip(self) -> bool {
-        matches!(self.opcode, 1 | 9)
+        matches!(self.opcode, 1 | 4 | 5 | 9 | 11)
     }
     /// Result words for mask 1 (CMPSWAP mask 3 also returns one word).
     /// GET_RESINFO's actual result span is the population count of DMASK.
@@ -625,13 +625,18 @@ impl ImageMemoryOp {
     }
     /// VDATA source span, or destination span for a mask-1 load.
     pub const fn data_words(self) -> u8 {
-        if self.opcode == 16 { 2 } else { 1 }
+        if matches!(self.opcode, 16 | 29) { 2 } else { 1 }
     }
     pub const fn mnemonic(self) -> &'static str {
         match self.opcode {
             0 => "image_load",
             1 => "image_load_mip",
             2 => "image_load_pck",
+            3 => "image_load_pck_sgn",
+            4 => "image_load_mip_pck",
+            5 => "image_load_mip_pck_sgn",
+            10 => "image_store_pck",
+            11 => "image_store_mip_pck",
             9 => "image_store_mip",
             14 => "image_get_resinfo",
             15 => "image_atomic_swap",
@@ -647,6 +652,9 @@ impl ImageMemoryOp {
             26 => "image_atomic_xor",
             27 => "image_atomic_inc",
             28 => "image_atomic_dec",
+            29 => "image_atomic_fcmpswap",
+            30 => "image_atomic_fmin",
+            31 => "image_atomic_fmax",
             _ => unreachable!(),
         }
     }

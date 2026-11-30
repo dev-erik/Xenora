@@ -463,6 +463,8 @@ fn issue_local(
 }
 
 enum Transfer {
+    /// Scalar cache invalidation has a destinationless LGKM completion event.
+    CacheInvalidate,
     // Formatted D16 defines only the selected halves; unlike raw D16,
     // the other half is not observable through this bounded contract.
     PartialLoad {
@@ -571,7 +573,32 @@ pub(super) fn execute(
     if !program.last().is_some_and(|i| i.op == Op::End) {
         return Err(error(code.len(), "memory program requires s_endpgm"));
     }
+    // Controls are admitted only within a concrete private-memory program.
+    if program
+        .iter()
+        .any(|i| matches!(i.op, Op::MemoryControl { .. }))
+        && !program.iter().any(|i| {
+            matches!(
+                i.op,
+                Op::ImageMemory { .. }
+                    | Op::ScalarMemory { .. }
+                    | Op::TypedBufferMemory { .. }
+                    | Op::BufferMemory { .. }
+                    | Op::Memory { .. }
+                    | Op::AtomicMemory { .. }
+                    | Op::LocalMemory { .. }
+            )
+        })
+    {
+        return Err(error(
+            0,
+            "memory controls require a supported memory binding instruction",
+        ));
+    }
     let float_program = program.iter().any(|i| match i.op {
+        Op::ImageMemory {
+            opcode: 29..=31, ..
+        } => true,
         Op::AtomicMemory { opcode, .. } | Op::BufferMemory { opcode, .. } => {
             matches!(opcode,62..=64|94..=96)
         }
@@ -580,7 +607,16 @@ pub(super) fn execute(
     });
     if float_program
         && program.iter().any(|i| !match i.op {
-            Op::Move(..) | Op::WaitRead | Op::WaitWrite | Op::WaitLgkm | Op::End => true,
+            Op::Move(..)
+            | Op::WaitRead
+            | Op::WaitWrite
+            | Op::WaitLgkm
+            | Op::MemoryControl { .. }
+            | Op::End => true,
+            Op::ImageMemory {
+                opcode: 0..=5 | 9..=11 | 29..=31,
+                ..
+            } => true,
             Op::Memory { opcode, .. } => matches!(opcode,12..=15|28..=31),
             Op::AtomicMemory { opcode, .. } => matches!(opcode,62..=64|94..=96),
             Op::BufferMemory { opcode, .. } => matches!(opcode,12..=15|28..=31|62..=64|94..=96),
@@ -603,6 +639,7 @@ pub(super) fn execute(
             !matches!(
                 i.op,
                 Op::ImageMemory { .. }
+                    | Op::MemoryControl { .. }
                     | Op::Move(..)
                     | Op::WaitRead
                     | Op::WaitWrite
@@ -663,7 +700,8 @@ pub(super) fn execute(
     }
     for instruction in program {
         match instruction.op {
-            Op::ImageMemory { .. }
+            Op::MemoryControl { .. }
+            | Op::ImageMemory { .. }
             | Op::ScalarMemory { .. }
             | Op::TypedBufferMemory { .. }
             | Op::BufferMemory { .. }
@@ -727,6 +765,25 @@ pub(super) fn execute(
         for instruction in program {
             let offset = instruction.offset;
             match instruction.op {
+                Op::MemoryControl { kind, .. } if kind != 7 => {
+                    if kind < 4 && pending.is_some() {
+                        return Err(error(
+                            offset,
+                            "cache invalidation requires all pending events complete",
+                        ));
+                    }
+                    if matches!(kind, 2 | 3) {
+                        pending = Some(Pending {
+                            transfer: Transfer::CacheInvalidate,
+                            vm: false,
+                            vs: false,
+                            lgkm: true,
+                        });
+                    }
+                    // No data-cache action is needed for private allocations with no
+                    // external writers. Immutable code makes ICACHE/PREFETCH data-neutral;
+                    // PIPEFLUSH/DEPCTR/EXP do not acknowledge any memory event.
+                }
                 Op::ScalarMemory {
                     opcode,
                     base,
@@ -1042,16 +1099,17 @@ pub(super) fn execute(
                         lgkm: segment == 0,
                     });
                 }
-                Op::WaitRead | Op::WaitWrite | Op::WaitLgkm => {
+                Op::WaitRead | Op::WaitWrite | Op::WaitLgkm | Op::MemoryControl { kind: 7, .. } => {
                     if let Some(p) = pending.as_mut() {
                         match instruction.op {
                             Op::WaitRead => p.vm = false,
                             Op::WaitWrite => p.vs = false,
-                            Op::WaitLgkm => p.lgkm = false,
+                            Op::WaitLgkm | Op::MemoryControl { kind: 7, .. } => p.lgkm = false,
                             _ => unreachable!(),
                         }
                         if !p.vm && !p.vs && !p.lgkm {
                             match pending.take().unwrap().transfer {
+                                Transfer::CacheInvalidate => {}
                                 Transfer::PartialLoad {
                                     register,
                                     values,
@@ -1480,10 +1538,11 @@ pub(super) fn expanded_local(program: &[DecodedInstruction]) -> bool {
     program.iter().any(|i| {
         matches!(
             i.op,
-            Op::LocalMemory {
-                opcode: 15 | 47 | 56 | 79 | 111 | 120,
-                ..
-            }
+            Op::LocalThreadMemory { .. }
+                | Op::LocalMemory {
+                    opcode: 15 | 47 | 56 | 79 | 111 | 120,
+                    ..
+                }
         )
     })
 }
@@ -1574,27 +1633,27 @@ pub(super) fn decode_image(bytes: &[u8], offset: usize) -> Result<(Op, usize), R
     let address = second as u8;
     let resource = (((second >> 16) & 31) * 4) as u8;
     let returning = first & (1 << 13) != 0;
-    let atomic = matches!(opcode,15..=18|20..=28);
+    let atomic = matches!(opcode,15..=18|20..=31);
     if first >> 26 != 60
-        || !matches!(opcode,0..=2|9|14..=18|20..=28)
+        || !matches!(opcode,0..=5|9..=11|14..=18|20..=31)
         || first & 0x0203c0ff != 0
         || second & 0xffe00000 != 0
         || resource > 96
         || !resource.is_multiple_of(8)
         || dmask == 0
         || (!atomic && returning)
-        || first & (1 << 12) != 0
+        || (first & (1 << 12) != 0) != (opcode != 14)
     {
         return Err(error(offset, "noncanonical fixed image fields"));
     }
     let words = if opcode == 14 {
         dmask.count_ones() as usize
-    } else if opcode == 16 {
+    } else if matches!(opcode, 16 | 29) {
         2
     } else {
         1
     };
-    if usize::from(data) + words > 256 || matches!(opcode, 1 | 9) && address == 255 {
+    if usize::from(data) + words > 256 || matches!(opcode, 1 | 4 | 5 | 9 | 11) && address == 255 {
         return Err(error(offset, "image register span exceeds v255"));
     }
     Ok((
@@ -1629,11 +1688,11 @@ fn issue_image(
     };
     let info = opcode == 14;
     let atomic = opcode >= 15;
-    let store = opcode == 9;
+    let store = matches!(opcode, 9..=11);
     if address != 2
         || resource != 0
         || data < 3
-        || (!info && dmask != if opcode == 16 { 3 } else { 1 })
+        || (!info && dmask != if matches!(opcode, 16 | 29) { 3 } else { 1 })
         || (info && dmask != 1)
     {
         return Err(error(
@@ -1644,7 +1703,7 @@ fn issue_image(
     let coordinate = known[2].ok_or_else(|| error(offset, "image coordinate must be known"))?;
     if (info && coordinate != 0)
         || (!info && coordinate >= 16)
-        || matches!(opcode, 1 | 9) && known[3] != Some(0)
+        || matches!(opcode, 1 | 4 | 5 | 9 | 11) && known[3] != Some(0)
     {
         return Err(error(offset, "image coordinate or mip outside resource"));
     }
@@ -1654,7 +1713,19 @@ fn issue_image(
     if store || atomic {
         let source = read(data, registers, &None, offset)?;
         let value = match opcode {
-            9 | 15 => source,
+            9..=11 | 15 => source,
+            29..=31 => float_value(
+                opcode - 29,
+                4,
+                u64::from(before),
+                u64::from(source),
+                if opcode == 29 {
+                    u64::from(read(data + 1, registers, &None, offset)?)
+                } else {
+                    0
+                },
+                offset,
+            )? as u32,
             16 => {
                 if before == read(data + 1, registers, &None, offset)? {
                     source
