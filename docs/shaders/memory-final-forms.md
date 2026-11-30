@@ -208,6 +208,17 @@ and later, with another hardware restriction on GFX11.0. Its mapping must not
 be imported into RDNA2 without further evidence. GFX10's DMASK-dependent output
 width still requires a generation-specific fragment-ID/result mapping.
 
+LLVM's GFX10-era [intrinsic rename](https://github.com/llvm/llvm-project/commit/2ddac69f983ffd2829a140b78bca1a8b6e6953f7)
+explicitly requires an X-only resource. Its [dimension correction](https://github.com/llvm/llvm-project/commit/c07f2025e402510e72dbddfd7444599cb6db4f4d)
+restricts the instruction to 2D MSAA and 2D MSAA-array surfaces. Neither defines
+the sample-selection equation: for each ascending set DMASK bit `b[j]`, which
+sample does `F(fragment_id, b[j])` place in `VDATA[j]`? Output register counts
+alone cannot answer this, even for mask1 and fragment0.
+
+The [native multisample probe](../testing/metal-msaa-probe.md) tests Metal's
+ability to write and read distinct samples. It supplies target-side evidence,
+not the missing RDNA2 selection equation.
+
 
 ### Evidence needed to unblock the unresolved mappings
 

@@ -66,6 +66,7 @@ either path. The [changelog](../CHANGELOG.md) records notable changes.
 ## RDNA 2 decoding and shader translation
 
 - [Bounded BVH box intersections](shaders/bvh.md) — Primary AMD layout evidence, exact numerical subset and private arena binding for the two ray-intersection forms.
+- [Native Metal multisample research probe](testing/metal-msaa-probe.md) — Distinct per-sample writes and explicit reads; guest sample mapping remains unresolved.
 - [Native Metal LOD research probe](testing/metal-lod-probe.md) — Reproduce fragment LOD queries; this research does not count as guest instruction support.
 - [Final shader-memory forms](shaders/memory-final-forms.md) — The final 45-form inventory, required runtime work and unresolved semantic evidence.
 

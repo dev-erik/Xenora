@@ -18,6 +18,10 @@ remains unsupported.
   sampling retain their separate flag requirements.
 
 ### Changed
+- Added a native R32Float multisample research probe with distinct per-pixel,
+  per-sample values and exact readback checks. Documented GFX10-only resource
+  restrictions and the unresolved sample-selection equation; guest coverage
+  remains 485/509 S3.5 forms.
 - Added bounded FP32 BVH box queries for both RDNA2 pointer encodings, with
   GPU node fetch/intersection/sorting, an independent integer reference and
   explicit VM hazards. S3.5 reaches 485/509 forms; 24 remain. Triangles,

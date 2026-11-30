@@ -59,10 +59,10 @@ not AMD instruction numerics or behavior on other GPUs.
   IMAGE_GET_LOD returns clamped then raw F32 LOD. The sampler descriptor includes
   bias, LOD limits and anisotropy state.
 - AMD LLPC pinned at `40cb8d95ad8d6f7f1652e3fd47d39667594cce08`:
-  [ImageBuilder.cpp](https://github.com/GPUOpen-Drivers/llpc/blob/40cb8d95ad8d6f7f1652e3fd47d39667594cce08/lgc/builder/ImageBuilder.cpp#L1646)
+  [ImageBuilder.cpp](https://github.com/GPUOpen-Drivers/llpc/blob/40cb8d95ad8d6f7f1652e3fd47d39667594cce08/lgc/builder/ImageBuilder.cpp#L1539)
   emits normalized GET_LOD with DMASK3 and image/sampler descriptors, without
   explicit gradients. It delegates the nonzero LOD calculation to hardware.
-  [SPIRVReader.cpp](https://github.com/GPUOpen-Drivers/llpc/blob/40cb8d95ad8d6f7f1652e3fd47d39667594cce08/llpc/translator/lib/SPIRV/SPIRVReader.cpp#L8583)
+  [SPIRVReader.cpp](https://github.com/GPUOpen-Drivers/llpc/blob/40cb8d95ad8d6f7f1652e3fd47d39667594cce08/llpc/translator/lib/SPIRV/SPIRVReader.cpp#L7835)
   maps the query through that builder and applies a raw-result workaround for
   zero derivatives. This probe deliberately uses nonzero derivatives.
 - [Khronos Vulkan texture equations, tag v1.3.280](https://github.com/KhronosGroup/Vulkan-Docs/blob/v1.3.280/chapters/textures.adoc):
