@@ -9,6 +9,9 @@ S3.5 currently has **485/509 bounded encoding forms**, with **24 remaining**.
 This inventory began with 45 unsupported forms at 464/509. Twenty-one now have
 bounded implementations; the exact table retains all 45 for traceability.
 The latest continuation adds two bounded BVH forms to the prior 483/509 checkpoint.
+The [deeper research review](../research/s3-final24-deep-review.md) demonstrates
+a timestamp-continuation mechanism and identifies a bounded LOD compatibility
+route. These are implementation candidates, not additional supported forms.
 Implementation and local native tests do not establish full semantics,
 independent formal acceptance or Xbox compatibility.
 
@@ -16,10 +19,10 @@ independent formal acceptance or Xbox compatibility.
 | --- | ---: | --- |
 | Horizontal image transfers | 16 | Establish BY2/BY4 and PCK2/PCK4 address selection, component packing, result spans and store ordering. |
 | Horizontal gathers | 3 | Establish GATHER4H footprint origin/order and packed GATHER4H/GATHER8H result layout. |
-| Image LOD query | 1 | Define derivative participation, raw/clamped LOD and sampler state. |
+| Image LOD query | 1 | Implement and validate an explicit bounded numerical/resource contract; general AMD equivalence remains open. |
 | Multisample image load | 1 | Establish fragment-ID selection and sample/result order for MSAA_LOAD. |
 | Conditional paired exchange | 1 | Resolve RDNA2 enabled-write payload, address/result semantics and independent word predicates. |
-| Shader clocks | 2 | Establish clock domains and execution-time reads, including a usable runtime implementation. |
+| Shader clocks | 2 | Define guest clock domains and integrate a continuation runtime or verified direct shader clock. |
 | **Total** | **24** | These forms remain rejected; research findings are not counted as execution support. |
 
 See the [memory contracts](../shader-memory.md),
@@ -233,13 +236,19 @@ It must not use a candidate translator to generate expected answers.
 | RDNA2 MSAA sample selection | R32 data distinct for every sample and pixel, multiple fragment IDs and DMASK values; capture all destination sentinels. Four- and eight-sample resources distinguish aligned groups from indexed windows. |
 | Conditional exchange payload | All four combinations of the two source high-bit predicates, distinct lower payloads and initial memory, complete old-value returns and resulting memory. Begin with aligned, in-bounds LDS and zero offset. |
 | LOD numerical agreement | Match the nonzero affine cases in the [Metal probe](../testing/metal-lod-probe.md) on RDNA2, recording raw and clamped results and complete descriptor state. Exact Metal-only results do not settle guest output tolerances. |
-| Shader clocks | Establish a supported in-shader Metal clock and its units, width, ordering and availability before defining a guest-domain conversion. Command-boundary timestamps cannot satisfy this experiment. |
+| Shader clocks | Establish a direct shader clock or a suspended-guest continuation contract, including units, width, ordering, pending state and availability. Ordinary command timing alone does not establish guest clock support. |
 
 These are evidence requirements, not completed hardware tests. No RDNA2 or Xbox
 hardware validation is claimed.
 
 
-## Completion feasibility review — 2026-11-30
+## Initial completion feasibility review — 2026-11-30
+
+The clock-architecture and universal-exactness conclusions below were narrowed
+by the subsequent [deep review](../research/s3-final24-deep-review.md). In
+particular, a guest continuation can consume a supported GPU timestamp, and
+an explicit bounded LOD compatibility policy is consistent with existing
+project practice. Neither candidate is implemented as a guest instruction yet.
 
 A further primary-source review did not establish executable contracts for the
 remaining 24 forms. The count stays 485/509. This is an evidence blocker, not
@@ -282,18 +291,19 @@ an estimate that 24 ordinary implementation tasks will close the stage.
 
 ### What would permit implementation
 
-For the 22 non-clock forms, the most direct next evidence is a public
-RDNA2-specific semantic clarification or independently authored RDNA2 hardware
+For the 21 forms with unresolved discrete mappings, the most direct next evidence
+is a public RDNA2-specific semantic clarification or independently authored RDNA2 hardware
 experiments matching the discriminating cases above. Hardware results must
 record device identity, raw instruction bytes, resource descriptors, inputs,
 complete outputs and reproducible commands. A desktop RDNA2 result would still
 not establish Xbox-specific behavior or unrestricted instruction semantics.
 
-For the two clocks, AMD observations alone cannot supply the missing Metal
-execution-time primitive. A supported host mechanism and a documented guest
-clock-domain policy are both required. Do not substitute command timestamps,
-constant uploaded times or instruction counters and mark these forms complete.
+For the two clocks, a supported host mechanism and a documented guest clock-domain
+policy are both required. The deep review demonstrates a host-scheduled
+continuation mechanism; guest integration, scheduling and pending-state semantics
+remain. Do not treat ordinary command profiling, constant uploaded times or
+instruction counters as completed guest clock support.
 
-No new native GPU tests were needed for this source-only review, and no new
-GPU execution or instruction support is claimed. The existing probes remain
-research evidence, not guest acceptance tests.
+That initial source-only review ran no native tests. The subsequent deep review
+records new native clock-continuation and LOD experiments separately. These
+remain research evidence, not guest acceptance tests.

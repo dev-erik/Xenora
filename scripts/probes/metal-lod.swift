@@ -14,10 +14,11 @@ func require<T>(_ value: T?, _ description: String) -> T {
 }
 let arguments = Array(CommandLine.arguments.dropFirst())
 if arguments == ["--help"] {
-    print("Usage: swift scripts/probes/metal-lod.swift [--help]\nRuns 21 native Metal draws; coordinate GPU ownership before running.")
+    print("Usage: swift scripts/probes/metal-lod.swift [--help | --anisotropy16]\nRuns 21 native Metal draws; coordinate GPU ownership before running.\n--anisotropy16 selects maximum anisotropy16 for the isotropic-footprint experiment.")
     exit(0)
 }
-guard arguments.isEmpty else { fail("unknown arguments; use --help") }
+guard arguments.isEmpty || arguments == ["--anisotropy16"] else { fail("unknown arguments; use --help") }
+let maximumAnisotropy = arguments.isEmpty ? 1 : 16
 #if !arch(arm64)
 fail("native ARM64 execution is required; Intel/Rosetta execution is unsupported")
 #endif
@@ -31,7 +32,7 @@ let d = require(MTLCreateSystemDefaultDevice(), "no Metal device available")
 guard d.supportsQueryTextureLOD else {
     fail("device \(d.name) does not support texture LOD queries (supportsQueryTextureLOD=false); no draws submitted")
 }
-print("device=\(d.name) queryLOD=true")
+print("device=\(d.name) queryLOD=true maximumAnisotropy=\(maximumAnisotropy)")
 let source = """
 #include <metal_stdlib>
 using namespace metal;
@@ -56,7 +57,7 @@ let out = require(d.makeTexture(descriptor:od), "cannot allocate RGBA32Float ren
 let q=require(d.makeCommandQueue(), "cannot create command queue")
 var count=0
 for clamp: (Float,Float) in [(0,6),(0,2),(1,3)] {
- let sd=MTLSamplerDescriptor(); sd.normalizedCoordinates=true; sd.minFilter = .linear; sd.magFilter = .linear; sd.mipFilter = .linear; sd.maxAnisotropy=1; sd.lodMinClamp=clamp.0; sd.lodMaxClamp=clamp.1; sd.sAddressMode = .clampToEdge; sd.tAddressMode = .clampToEdge
+ let sd=MTLSamplerDescriptor(); sd.normalizedCoordinates=true; sd.minFilter = .linear; sd.magFilter = .linear; sd.mipFilter = .linear; sd.maxAnisotropy=maximumAnisotropy; sd.lodMinClamp=clamp.0; sd.lodMaxClamp=clamp.1; sd.sAddressMode = .clampToEdge; sd.tAddressMode = .clampToEdge
  let sampler=require(d.makeSamplerState(descriptor:sd), "cannot create sampler")
  for exponent in -2...4 {
   var scale=Float(pow(2.0,Double(exponent)))/4

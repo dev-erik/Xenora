@@ -73,5 +73,19 @@ not AMD instruction numerics or behavior on other GPUs.
 Actual Metal execution is demonstrated. Exact guest equivalence remains an
 open research question. Matching API names and exact results on this Metal
 probe are insufficient to count a supported guest instruction. Broader
-coordinates, divergent participation, zero gradients, bias, anisotropy and
+coordinates, divergent participation, zero gradients, bias, anisotropic footprints and other anisotropy settings, and
 alternative sampler/texture-view states remain outside this experiment.
+
+
+## Isotropic-footprint experiment with maximum anisotropy16
+
+The optional `--anisotropy16` argument changes only the sampler's maximum
+anisotropy from1 to16. Coordinates remain isotropic and all LOD bounds are at
+or below6. This avoids the specification's stated anisotropy-cap ambiguity
+within the tested domain without changing expected values or tolerances.
+
+On 2026-11-30 the default and anisotropy16 modes each passed 21 draws / 5,376
+pixels on Apple M4 Max with API and shader validation enabled. Both compile
+with warnings as errors. See the [deeper research review](../research/s3-final24-deep-review.md#lod-separate-compatibility-policy-from-bit-exact-amd-equivalence)
+for the proposed explicit compatibility contract and remaining guest work.
+No GET_LOD implementation or AMD equivalence is claimed.

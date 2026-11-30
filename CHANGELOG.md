@@ -18,6 +18,14 @@ remains unsupported.
   sampling retain their separate flag requirements.
 
 ### Changed
+- Demonstrated GPU timestamp resolution and consumption across host-scheduled
+  Metal continuations, with a reproducible ordering comparison and fault checks.
+  The deeper final-form review corrects the prior mandatory in-shader-clock
+  assumption, identifies a bounded LOD compatibility route and documents MSAA
+  fragment-mask controls. Guest instruction coverage remains unchanged.
+- Added an anisotropy16 mode to the isotropic LOD research probe, preserving
+  exact expected values while avoiding the stated sampler-cap ambiguity in
+  the tested domain.
 - Recorded a completion-feasibility review for the final 24 shader-memory
   forms, including Metal 4 clock limitations and driver/compiler evidence
   gaps. Coverage remains unchanged; the documentation identifies the
