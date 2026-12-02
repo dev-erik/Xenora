@@ -23,7 +23,7 @@ The native backend exposes `NativeCompute::new()` and `run_words(source, entry, 
 
 Compute fixtures using FLAT or GLOBAL memory forms address a synthetic flat space through the 64-bit per-lane VGPR pair. The high word selects an aperture: zero is the dispatch input, one is the output. The output aperture holds `4 * grid` words, zero-initialized before dispatch; input reads past the input words return zero. The low word must be a compile-time lane-affine byte offset proven aligned to the access width, in range for every dispatch size, and lane-disjoint for stores; anything else is rejected at compile time. Both CPU references fault explicitly on aperture, alignment, range and overlap violations, the Metal lowering carries the same bounds, v0 is the immutable dispatch lane index in these programs, and FLAT forms cannot be mixed with MUBUF or sampled-texture contracts in one program.
 
-Compute fixtures may also use bounded SCRATCH dword forms: `SCRATCH_LOAD_DWORD`, `_DWORDX2`, `_DWORDX3` and `_DWORDX4` plus the matching stores. The supported encoding uses a VGPR private-memory byte offset, null SADDR, zero immediate offset, no LDS route and clear cache-control bits. Xenora models a 64-byte zero-initialized private allocation per work-item with a Metal `thread` byte array. Because scratch is private, cross-lane aliasing and the hardware's physical swizzle are unobservable in this bounded model. Dword/x2/x3/x4 accesses are byte-addressed, so the misaligned accesses AMD permits are implemented exactly. An access is in range only when its whole dword/x2/x3/x4 footprint lies inside the 64-byte allocation; otherwise the whole store is ignored and the whole load returns zero under Xenora's explicit bounded memory-error contract. A scratch load must not precede completion of an outstanding vector-memory store, and a scratch store must not precede completion of an outstanding vector-memory load; programs use the existing `s_waitcnt_vscnt null, 0` and `s_waitcnt vmcnt(0)` forms. Byte, short, D16, SGPR-offset, nonzero-immediate, LDS-return, cache-control and wave64 forms remain unsupported. Xbox scratch base/register initialization and hardware memory layout are not claimed.
+Compute fixtures may also use bounded SCRATCH private-memory forms: unsigned and signed byte/short loads, byte/short stores, `SCRATCH_LOAD_DWORD`, `_DWORDX2`, `_DWORDX3` and `_DWORDX4` plus the matching dword-width stores. The supported encoding uses a VGPR private-memory byte offset, null SADDR, zero immediate offset, no LDS route and clear cache-control bits. Xenora models a 64-byte zero-initialized private allocation per work-item with a Metal `thread` byte array. Because scratch is private, cross-lane aliasing and the hardware's physical swizzle are unobservable in this bounded model. All supported accesses are byte-addressed, so the misaligned accesses AMD permits are implemented exactly. Unsigned byte/short loads zero-extend and signed byte/short loads sign-extend into the destination dword; byte/short stores write only the low 8 or 16 bits of the source register in little-endian order. An access is in range only when its whole byte/short/dword/x2/x3/x4 footprint lies inside the 64-byte allocation; otherwise the whole store is ignored and the whole load returns zero under Xenora's explicit bounded memory-error contract. A scratch load must not precede completion of an outstanding vector-memory store, and a scratch store must not precede completion of an outstanding vector-memory load; programs use the existing `s_waitcnt_vscnt null, 0` and `s_waitcnt vmcnt(0)` forms. D16, SGPR-offset, nonzero-immediate, LDS-return, cache-control and wave64 forms remain unsupported. Xbox scratch base/register initialization and hardware memory layout are not claimed.
 
 ## Synthetic guest experiment
 
@@ -2318,6 +2318,35 @@ through `ServicesState`. See the [guest audio contract](runtime/xaudio2.md)
 for supported formats, guest ABI, reproducible tests and limits. Commercial
 Xbox execution is unsupported.
 
+## Host media timestamp synchronization
+
+`xenora-media` provides a host-only synchronization primitive for decoded
+video frames. Media time uses 100-nanosecond integer units. The master clock
+is an audio sample clock between 8,000 and 384,000 Hz, converted with exact
+non-accumulating integer arithmetic. Streams are bounded to twenty-four hours,
+the clock clamps at the declared duration, and each audio-clock advance call is
+bounded to ten minutes at the stream rate.
+
+Decoded frames carry an opaque caller identifier, a nonnegative presentation
+timestamp and a positive duration. The queue is bounded to at most 32 frames.
+Validation rejects zero-duration or overlong frames, timestamp overflow, frames
+outside the stream duration, regressed or overlapping timestamps, input after
+end-of-stream and a full queue. `AvSynchronizer::evaluate` deterministically
+returns waiting, paused, hold, present, drop, loop-restart or end-of-stream
+states. A frame may be presented up to the configured lateness tolerance after
+its nominal end and is dropped beyond it; a queued newer frame that is already
+due supersedes a stale frame even inside that tolerance. The default tolerance
+is 20 ms and the maximum is ten seconds.
+
+Seeking is bounded to the declared duration, clears queued frames and requires
+the caller to feed replacement frames. Finite and infinite looping restart the
+clock at zero after end of input; zero-duration streams cannot loop. The type is
+internally synchronized, cloneable, closeable and performs bounded work per
+call. This interface does not expose Media Foundation COM objects, source
+readers, byte streams, codecs, containers, AVFoundation/VideoToolbox integration,
+DRM or protected content. It is original host middleware only, documented in
+[Host audio/video synchronization core](runtime/media-sync.md).
+
 ## Synthetic tiled textures
 
 The texture crate reads original fixtures in an array-layer-major layout. Each
@@ -3166,6 +3195,64 @@ file binding, DirectStorage COM interface or authentic Xbox archive ABI.
 Run the CPU suite with `cargo test --locked -p xenora-streaming`. On a native
 Metal device, the feature suite is
 `MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1 cargo test --locked -p xenora-streaming --features gpu-tests -- --test-threads=1`.
+
+### Host save containers
+
+The independent `xenora-save` crate implements a local provider/container/blob
+persistence model informed by public XGameSave documentation. It validates the
+documented container-name grammar, publishes containers after their first
+submitted update, supports multi-blob writes and deletes in one atomic update,
+and enforces a 16 MiB per-blob and per-update payload bound plus a default
+256 MiB provider quota. Committed containers use an original integrity-checked
+snapshot file replaced atomically. Its checksum covers the structural header
+fields as well as blob entries; failures leave the prior committed snapshot
+unchanged and corrupt snapshots fail closed. Concurrent commits for one
+provider are serialized.
+
+The host API additionally caps one serialized container at 64 MiB, each
+container at 1024 blobs and one provider at 1024 committed containers. Blob
+names are bounded to printable ASCII because the reviewed public pages do not
+define a complete blob character set. Container deletion is refused while a
+handle or update is open. There is no guest `XGameSave` registration,
+Connected Storage ABI, Xbox Live identity, cloud synchronization, console save
+format or commercial-title compatibility. See `docs/runtime/save.md`; run the
+suite with `cargo test --locked -p xenora-save`.
+
+### Deterministic local user profiles
+
+The independent `xenora-profile` crate provides host-only local profile
+fixtures informed by public XUser documentation. A validated directory holds
+at most sixteen synthetic users, assigns session-local IDs, exposes bounded
+modern/classic gamertag components with exact UTF-8 buffer-size behavior, and
+reports fixture locale/region metadata. Handle duplication, user comparison,
+independent closure and directory-wide expiry are race-free, with at most 256
+live handles.
+
+The crate does not implement guest `XUser` registration, Xbox Live network
+authentication, account UI, real Microsoft account identity, tokens or any
+privilege elevation. Those operations fail explicitly. Fixture keys are not
+XUIDs and the built-in `XenoraLocal`/`en-US`/`US` values are deterministic
+synthetic defaults, not host-account facts. See `docs/runtime/profiles.md`;
+run the suite with `cargo test --locked -p xenora-profile`.
+
+### Read-only package VFS
+
+The independent `xenora-package-vfs` crate maps bounded Windows-style drive
+paths onto explicitly mounted host package directories. An immutable table holds
+up to sixteen ASCII drive mounts, rejects duplicate drives, resolves components
+case-insensitively, accepts both slash forms as separators, and refuses
+drive-relative paths, host absolute paths, `.`/`..` traversal, control
+characters, symlinks and escapes outside a mount. Only regular files up to
+64 MiB open; one table supports 256 live handles and a 128 MiB concurrent-read
+memory budget. Handles close independently and expire when the VFS closes.
+Tests include deterministic adversarial path inputs and 10,000-cycle open/close
+churn.
+
+This is not guest Win32 file-service registration, writable storage, package
+compression/encryption, or an authentic Xbox package format. Unicode lowercase
+matching is a documented host approximation rather than exact NTFS case-mapping
+evidence. See `docs/runtime/package-vfs.md`; run the suite with
+`cargo test --locked -p xenora-package-vfs`.
 
 ### Chunked streaming acceptance guest
 

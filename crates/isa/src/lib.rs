@@ -23,11 +23,13 @@ pub use rdna2::{
     GLOBAL_LOAD_DWORDX4, GLOBAL_STORE_DWORD, GLOBAL_STORE_DWORDX4, IMAGE_SAMPLE_LZ, S_BRANCH,
     S_CBRANCH_EXECZ, S_CBRANCH_SCC0, S_CBRANCH_VCCZ, S_ENDPGM, S_MOV_B32, S_WAITCNT,
     S_WAITCNT_VSCNT, SCRATCH_LOAD_DWORD, SCRATCH_LOAD_DWORDX2, SCRATCH_LOAD_DWORDX3,
-    SCRATCH_LOAD_DWORDX4, SCRATCH_STORE_DWORD, SCRATCH_STORE_DWORDX2, SCRATCH_STORE_DWORDX3,
-    SCRATCH_STORE_DWORDX4, V_ADD_F32, V_ADD_NC_U32, V_AND_B32, V_ASHRREV_I32, V_CMP_EQ_I32,
-    V_CMP_EQ_U32, V_CMP_GE_I32, V_CMP_GE_U32, V_CMP_GT_I32, V_CMP_GT_U32, V_CMP_LE_I32,
-    V_CMP_LE_U32, V_CMP_LT_I32, V_CMP_LT_U32, V_CMP_NE_I32, V_CMP_NE_U32, V_INTERP_P1_F32,
-    V_INTERP_P2_F32, V_LSHLREV_B32, V_LSHRREV_B32, V_MOV_B32, V_MUL_F32, V_OR_B32, V_XOR_B32,
+    SCRATCH_LOAD_DWORDX4, SCRATCH_LOAD_SBYTE, SCRATCH_LOAD_SSHORT, SCRATCH_LOAD_UBYTE,
+    SCRATCH_LOAD_USHORT, SCRATCH_STORE_BYTE, SCRATCH_STORE_DWORD, SCRATCH_STORE_DWORDX2,
+    SCRATCH_STORE_DWORDX3, SCRATCH_STORE_DWORDX4, SCRATCH_STORE_SHORT, V_ADD_F32, V_ADD_NC_U32,
+    V_AND_B32, V_ASHRREV_I32, V_CMP_EQ_I32, V_CMP_EQ_U32, V_CMP_GE_I32, V_CMP_GE_U32, V_CMP_GT_I32,
+    V_CMP_GT_U32, V_CMP_LE_I32, V_CMP_LE_U32, V_CMP_LT_I32, V_CMP_LT_U32, V_CMP_NE_I32,
+    V_CMP_NE_U32, V_INTERP_P1_F32, V_INTERP_P2_F32, V_LSHLREV_B32, V_LSHRREV_B32, V_MOV_B32,
+    V_MUL_F32, V_OR_B32, V_XOR_B32,
 };
 
 pub use semantics_gen::{
@@ -441,6 +443,14 @@ pub enum Instruction {
     FlatStoreDword { data: u8, addr: u8 },
     /// Flat 128-bit write of four consecutive dwords from consecutive VGPRs.
     FlatStoreDwordx4 { data: u8, addr: u8 },
+    /// Scratch unsigned 8-bit read, zero-extended into `data`.
+    ScratchLoadUbyte { data: u8, addr: u8 },
+    /// Scratch signed 8-bit read, sign-extended into `data`.
+    ScratchLoadSbyte { data: u8, addr: u8 },
+    /// Scratch unsigned 16-bit read, zero-extended into `data`.
+    ScratchLoadUshort { data: u8, addr: u8 },
+    /// Scratch signed 16-bit read, sign-extended into `data`.
+    ScratchLoadSshort { data: u8, addr: u8 },
     /// Scratch 32-bit read at the per-lane 32-bit private-memory offset `addr`.
     ScratchLoadDword { data: u8, addr: u8 },
     /// Scratch 64-bit read of two consecutive dwords into consecutive VGPRs.
@@ -449,6 +459,10 @@ pub enum Instruction {
     ScratchLoadDwordx3 { data: u8, addr: u8 },
     /// Scratch 128-bit read of four consecutive dwords into consecutive VGPRs.
     ScratchLoadDwordx4 { data: u8, addr: u8 },
+    /// Scratch 8-bit write of the low byte of `data`.
+    ScratchStoreByte { data: u8, addr: u8 },
+    /// Scratch 16-bit write of the low halfword of `data`.
+    ScratchStoreShort { data: u8, addr: u8 },
     /// Scratch 32-bit write at the per-lane 32-bit private-memory offset `addr`.
     ScratchStoreDword { data: u8, addr: u8 },
     /// Scratch 64-bit write of two consecutive dwords from consecutive VGPRs.
@@ -732,22 +746,70 @@ pub enum Instruction {
     },
     /// DS indexed dword write. `offset` is the combined 16-bit byte offset.
     DataShareWrite { addr: u8, data0: u8, offset: u16 },
-    /// DS indexed pair of dword writes at two byte offsets scaled by four.
+    /// DS indexed narrow write. `offset` is the combined 16-bit byte offset.
+    DataShareWriteNarrow {
+        addr: u8,
+        data0: u8,
+        offset: u16,
+        width: DataShareWriteWidth,
+    },
+    /// Store a contiguous run of LDS dwords from consecutive VGPRs.
+    DataShareWriteWide {
+        addr: u8,
+        data0: u8,
+        offset: u16,
+        width: DataShareWideWidth,
+    },
+    /// DS indexed pair of dword writes at two separately scaled offsets.
     DataShareWrite2 {
         addr: u8,
         data0: u8,
         data1: u8,
         offset0: u8,
         offset1: u8,
+        stride: DataSharePairStride,
+    },
+    /// Store two separately addressed LDS qwords from two consecutive VGPR pairs.
+    DataShareWrite2Wide {
+        addr: u8,
+        data0: u8,
+        data1: u8,
+        offset0: u8,
+        offset1: u8,
+        stride: DataSharePairStride,
     },
     /// DS indexed dword read. `offset` is the combined 16-bit byte offset.
     DataShareRead { dst: u8, addr: u8, offset: u16 },
+    /// DS indexed narrow read. `offset` is the combined 16-bit byte offset.
+    /// The loaded value is zero- or sign-extended to 32 bits per `width`.
+    DataShareReadNarrow {
+        dst: u8,
+        addr: u8,
+        offset: u16,
+        width: DataShareReadWidth,
+    },
+    /// Load contiguous LDS dwords into consecutive VGPRs.
+    DataShareReadWide {
+        dst: u8,
+        addr: u8,
+        offset: u16,
+        width: DataShareWideWidth,
+    },
     /// DS indexed pair of dword reads into `dst` and `dst + 1`.
     DataShareRead2 {
         dst: u8,
         addr: u8,
         offset0: u8,
         offset1: u8,
+        stride: DataSharePairStride,
+    },
+    /// Read two separately addressed LDS qwords into four consecutive VGPRs.
+    DataShareRead2Wide {
+        dst: u8,
+        addr: u8,
+        offset0: u8,
+        offset1: u8,
+        stride: DataSharePairStride,
     },
     /// DS indexed wrapping unsigned dword add without a return value.
     DataShareAtomicAdd { addr: u8, data0: u8, offset: u16 },
@@ -757,6 +819,49 @@ pub enum Instruction {
         addr: u8,
         data0: u8,
         offset: u16,
+    },
+    /// DS indexed dword AND, OR or XOR, optionally returning the prior word.
+    DataShareAtomicBitwise {
+        op: DataShareBitwiseOp,
+        dst: Option<u8>,
+        addr: u8,
+        data0: u8,
+        offset: u16,
+    },
+    /// DS indexed dword minimum or maximum, optionally returning the prior word.
+    DataShareAtomicMinMax {
+        op: DataShareMinMaxOp,
+        dst: Option<u8>,
+        addr: u8,
+        data0: u8,
+        offset: u16,
+    },
+    /// DS indexed dword subtract, reverse subtract, bounded increment or decrement.
+    DataShareAtomicArithmetic {
+        op: DataShareArithmeticOp,
+        dst: Option<u8>,
+        addr: u8,
+        data0: u8,
+        offset: u16,
+    },
+    /// DS indexed dword masked OR, compare-store or exchange.
+    DataShareAtomicExchange {
+        op: DataShareExchangeOp,
+        dst: Option<u8>,
+        addr: u8,
+        data0: u8,
+        data1: Option<u8>,
+        offset: u16,
+    },
+    /// Exchange two independently addressed LDS words and return their prior values.
+    DataShareAtomicExchange2 {
+        dst: u8,
+        addr: u8,
+        data0: u8,
+        data1: u8,
+        offset0: u8,
+        offset1: u8,
+        stride: DataSharePairStride,
     },
     /// Synchronize the waves of the synthetic threadgroup.
     Barrier,
@@ -994,10 +1099,16 @@ impl Instruction {
             Self::FlatLoadDwordx4 { .. } => "flat_load_dwordx4",
             Self::FlatStoreDword { .. } => "flat_store_dword",
             Self::FlatStoreDwordx4 { .. } => "flat_store_dwordx4",
+            Self::ScratchLoadUbyte { .. } => "scratch_load_ubyte",
+            Self::ScratchLoadSbyte { .. } => "scratch_load_sbyte",
+            Self::ScratchLoadUshort { .. } => "scratch_load_ushort",
+            Self::ScratchLoadSshort { .. } => "scratch_load_sshort",
             Self::ScratchLoadDword { .. } => "scratch_load_dword",
             Self::ScratchLoadDwordx2 { .. } => "scratch_load_dwordx2",
             Self::ScratchLoadDwordx3 { .. } => "scratch_load_dwordx3",
             Self::ScratchLoadDwordx4 { .. } => "scratch_load_dwordx4",
+            Self::ScratchStoreByte { .. } => "scratch_store_byte",
+            Self::ScratchStoreShort { .. } => "scratch_store_short",
             Self::ScratchStoreDword { .. } => "scratch_store_dword",
             Self::ScratchStoreDwordx2 { .. } => "scratch_store_dwordx2",
             Self::ScratchStoreDwordx3 { .. } => "scratch_store_dwordx3",
@@ -1042,11 +1153,88 @@ impl Instruction {
             Self::VectorCompareVop3Pair { op, .. } => op.assembly_name(),
             Self::VectorAlu { op, .. } => op.assembly_name(),
             Self::DataShareWrite { .. } => "ds_write_b32",
-            Self::DataShareWrite2 { .. } => "ds_write2_b32",
+            Self::DataShareWriteNarrow {
+                width: DataShareWriteWidth::Byte,
+                ..
+            } => "ds_write_b8",
+            Self::DataShareWriteNarrow {
+                width: DataShareWriteWidth::Halfword,
+                ..
+            } => "ds_write_b16",
+            Self::DataShareWriteWide { width, .. } => match width {
+                DataShareWideWidth::B64 => "ds_write_b64",
+                DataShareWideWidth::B96 => "ds_write_b96",
+                DataShareWideWidth::B128 => "ds_write_b128",
+            },
+            Self::DataShareWrite2Wide { stride, .. } => match stride {
+                DataSharePairStride::Dword => "ds_write2_b64",
+                DataSharePairStride::St64 => "ds_write2st64_b64",
+            },
+            Self::DataShareWrite2 { stride, .. } => match stride {
+                DataSharePairStride::Dword => "ds_write2_b32",
+                DataSharePairStride::St64 => "ds_write2st64_b32",
+            },
             Self::DataShareRead { .. } => "ds_read_b32",
-            Self::DataShareRead2 { .. } => "ds_read2_b32",
+            Self::DataShareReadNarrow { width, .. } => match width {
+                DataShareReadWidth::U8 => "ds_read_u8",
+                DataShareReadWidth::I8 => "ds_read_i8",
+                DataShareReadWidth::U16 => "ds_read_u16",
+                DataShareReadWidth::I16 => "ds_read_i16",
+            },
+            Self::DataShareReadWide { width, .. } => match width {
+                DataShareWideWidth::B64 => "ds_read_b64",
+                DataShareWideWidth::B96 => "ds_read_b96",
+                DataShareWideWidth::B128 => "ds_read_b128",
+            },
+            Self::DataShareRead2Wide { stride, .. } => match stride {
+                DataSharePairStride::Dword => "ds_read2_b64",
+                DataSharePairStride::St64 => "ds_read2st64_b64",
+            },
+            Self::DataShareRead2 { stride, .. } => match stride {
+                DataSharePairStride::Dword => "ds_read2_b32",
+                DataSharePairStride::St64 => "ds_read2st64_b32",
+            },
             Self::DataShareAtomicAdd { .. } => "ds_add_u32",
             Self::DataShareAtomicAddReturn { .. } => "ds_add_rtn_u32",
+            Self::DataShareAtomicBitwise { op, dst, .. } => match (op, dst.is_some()) {
+                (DataShareBitwiseOp::And, false) => "ds_and_b32",
+                (DataShareBitwiseOp::Or, false) => "ds_or_b32",
+                (DataShareBitwiseOp::Xor, false) => "ds_xor_b32",
+                (DataShareBitwiseOp::And, true) => "ds_and_rtn_b32",
+                (DataShareBitwiseOp::Or, true) => "ds_or_rtn_b32",
+                (DataShareBitwiseOp::Xor, true) => "ds_xor_rtn_b32",
+            },
+            Self::DataShareAtomicMinMax { op, dst, .. } => match (op, dst.is_some()) {
+                (DataShareMinMaxOp::MinI32, false) => "ds_min_i32",
+                (DataShareMinMaxOp::MaxI32, false) => "ds_max_i32",
+                (DataShareMinMaxOp::MinU32, false) => "ds_min_u32",
+                (DataShareMinMaxOp::MaxU32, false) => "ds_max_u32",
+                (DataShareMinMaxOp::MinI32, true) => "ds_min_rtn_i32",
+                (DataShareMinMaxOp::MaxI32, true) => "ds_max_rtn_i32",
+                (DataShareMinMaxOp::MinU32, true) => "ds_min_rtn_u32",
+                (DataShareMinMaxOp::MaxU32, true) => "ds_max_rtn_u32",
+            },
+            Self::DataShareAtomicArithmetic { op, dst, .. } => match (op, dst.is_some()) {
+                (DataShareArithmeticOp::Sub, false) => "ds_sub_u32",
+                (DataShareArithmeticOp::Rsub, false) => "ds_rsub_u32",
+                (DataShareArithmeticOp::Inc, false) => "ds_inc_u32",
+                (DataShareArithmeticOp::Dec, false) => "ds_dec_u32",
+                (DataShareArithmeticOp::Sub, true) => "ds_sub_rtn_u32",
+                (DataShareArithmeticOp::Rsub, true) => "ds_rsub_rtn_u32",
+                (DataShareArithmeticOp::Inc, true) => "ds_inc_rtn_u32",
+                (DataShareArithmeticOp::Dec, true) => "ds_dec_rtn_u32",
+            },
+            Self::DataShareAtomicExchange { op, dst, .. } => match (op, dst.is_some()) {
+                (DataShareExchangeOp::MaskedOr, false) => "ds_mskor_b32",
+                (DataShareExchangeOp::MaskedOr, true) => "ds_mskor_rtn_b32",
+                (DataShareExchangeOp::CompareStore, false) => "ds_cmpst_b32",
+                (DataShareExchangeOp::CompareStore, true) => "ds_cmpst_rtn_b32",
+                (DataShareExchangeOp::Exchange, _) => "ds_wrxchg_rtn_b32",
+            },
+            Self::DataShareAtomicExchange2 { stride, .. } => match stride {
+                DataSharePairStride::Dword => "ds_wrxchg2_rtn_b32",
+                DataSharePairStride::St64 => "ds_wrxchg2st64_rtn_b32",
+            },
             Self::Barrier => "s_barrier",
             Self::BranchSccZero { .. } => "s_cbranch_scc0",
             Self::BranchExecZero { .. } => "s_cbranch_execz",
@@ -1184,10 +1372,51 @@ impl fmt::Display for Instruction {
                 addr,
                 data0,
                 offset,
+            }
+            | Self::DataShareWriteNarrow {
+                addr,
+                data0,
+                offset,
+                ..
             } => {
                 write!(formatter, " v{addr}, v{data0}")?;
                 if offset != 0 {
                     write!(formatter, " offset:{offset}")?;
+                }
+                Ok(())
+            }
+            Self::DataShareWriteWide {
+                addr,
+                data0,
+                offset,
+                width,
+            } => {
+                let last = u16::from(data0) + u16::from(width.dwords()) - 1;
+                write!(formatter, " v{addr}, v[{data0}:{last}]")?;
+                if offset != 0 {
+                    write!(formatter, " offset:{offset}")?;
+                }
+                Ok(())
+            }
+            Self::DataShareWrite2Wide {
+                addr,
+                data0,
+                data1,
+                offset0,
+                offset1,
+                ..
+            } => {
+                write!(
+                    formatter,
+                    " v{addr}, v[{data0}:{}], v[{data1}:{}]",
+                    u16::from(data0) + 1,
+                    u16::from(data1) + 1
+                )?;
+                if offset0 != 0 {
+                    write!(formatter, " offset0:{offset0}")?;
+                }
+                if offset1 != 0 {
+                    write!(formatter, " offset1:{offset1}")?;
                 }
                 Ok(())
             }
@@ -1197,6 +1426,7 @@ impl fmt::Display for Instruction {
                 data1,
                 offset0,
                 offset1,
+                ..
             } => {
                 write!(formatter, " v{addr}, v{data0}, v{data1}")?;
                 if offset0 != 0 {
@@ -1207,10 +1437,42 @@ impl fmt::Display for Instruction {
                 }
                 Ok(())
             }
-            Self::DataShareRead { dst, addr, offset } => {
+            Self::DataShareRead { dst, addr, offset }
+            | Self::DataShareReadNarrow {
+                dst, addr, offset, ..
+            } => {
                 write!(formatter, " v{dst}, v{addr}")?;
                 if offset != 0 {
                     write!(formatter, " offset:{offset}")?;
+                }
+                Ok(())
+            }
+            Self::DataShareReadWide {
+                dst,
+                addr,
+                offset,
+                width,
+            } => {
+                let last = u16::from(dst) + u16::from(width.dwords()) - 1;
+                write!(formatter, " v[{dst}:{last}], v{addr}")?;
+                if offset != 0 {
+                    write!(formatter, " offset:{offset}")?;
+                }
+                Ok(())
+            }
+            Self::DataShareRead2Wide {
+                dst,
+                addr,
+                offset0,
+                offset1,
+                ..
+            } => {
+                write!(formatter, " v[{dst}:{}], v{addr}", u16::from(dst) + 3)?;
+                if offset0 != 0 {
+                    write!(formatter, " offset0:{offset0}")?;
+                }
+                if offset1 != 0 {
+                    write!(formatter, " offset1:{offset1}")?;
                 }
                 Ok(())
             }
@@ -1219,6 +1481,7 @@ impl fmt::Display for Instruction {
                 addr,
                 offset0,
                 offset1,
+                ..
             } => {
                 write!(formatter, " v[{dst}:{}], v{addr}", u16::from(dst) + 1)?;
                 if offset0 != 0 {
@@ -1252,8 +1515,84 @@ impl fmt::Display for Instruction {
                 }
                 Ok(())
             }
+            Self::DataShareAtomicBitwise {
+                dst,
+                addr,
+                data0,
+                offset,
+                ..
+            }
+            | Self::DataShareAtomicMinMax {
+                dst,
+                addr,
+                data0,
+                offset,
+                ..
+            }
+            | Self::DataShareAtomicArithmetic {
+                dst,
+                addr,
+                data0,
+                offset,
+                ..
+            } => {
+                if let Some(dst) = dst {
+                    write!(formatter, " v{dst},")?;
+                }
+                write!(formatter, " v{addr}, v{data0}")?;
+                if offset != 0 {
+                    write!(formatter, " offset:{offset}")?;
+                }
+                Ok(())
+            }
+            Self::DataShareAtomicExchange {
+                dst,
+                addr,
+                data0,
+                data1,
+                offset,
+                ..
+            } => {
+                if let Some(dst) = dst {
+                    write!(formatter, " v{dst},")?;
+                }
+                write!(formatter, " v{addr}, v{data0}")?;
+                if let Some(data1) = data1 {
+                    write!(formatter, ", v{data1}")?;
+                }
+                if offset != 0 {
+                    write!(formatter, " offset:{offset}")?;
+                }
+                Ok(())
+            }
+            Self::DataShareAtomicExchange2 {
+                dst,
+                addr,
+                data0,
+                data1,
+                offset0,
+                offset1,
+                ..
+            } => {
+                write!(
+                    formatter,
+                    " v[{dst}:{}], v{addr}, v{data0}, v{data1}",
+                    u16::from(dst) + 1
+                )?;
+                if offset0 != 0 {
+                    write!(formatter, " offset0:{offset0}")?;
+                }
+                if offset1 != 0 {
+                    write!(formatter, " offset1:{offset1}")?;
+                }
+                Ok(())
+            }
             Self::Barrier => Ok(()),
-            Self::ScratchLoadDword { data, addr } => {
+            Self::ScratchLoadUbyte { data, addr }
+            | Self::ScratchLoadSbyte { data, addr }
+            | Self::ScratchLoadUshort { data, addr }
+            | Self::ScratchLoadSshort { data, addr }
+            | Self::ScratchLoadDword { data, addr } => {
                 write!(formatter, " v{data}, v{addr}, off")
             }
             Self::ScratchLoadDwordx2 { data, addr } => {
@@ -1277,7 +1616,9 @@ impl fmt::Display for Instruction {
                     u16::from(data) + 3
                 )
             }
-            Self::ScratchStoreDword { data, addr } => {
+            Self::ScratchStoreByte { data, addr }
+            | Self::ScratchStoreShort { data, addr }
+            | Self::ScratchStoreDword { data, addr } => {
                 write!(formatter, " v{addr}, v{data}, off")
             }
             Self::ScratchStoreDwordx2 { data, addr } => {
@@ -1838,6 +2179,117 @@ impl fmt::Display for Instruction {
             Self::EndProgram => Ok(()),
         }
     }
+}
+
+/// Bitwise operation that atomically updates a Local Data Share dword.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DataShareBitwiseOp {
+    /// AND with the input word.
+    And,
+    /// OR with the input word.
+    Or,
+    /// XOR with the input word.
+    Xor,
+}
+
+/// Comparison used by an LDS dword minimum or maximum.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DataShareMinMaxOp {
+    /// Signed minimum.
+    MinI32,
+    /// Signed maximum.
+    MaxI32,
+    /// Unsigned minimum.
+    MinU32,
+    /// Unsigned maximum.
+    MaxU32,
+}
+
+/// Update applied by an unsigned LDS dword arithmetic atomic.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DataShareArithmeticOp {
+    /// Subtract the source from the stored word modulo 2^32.
+    Sub,
+    /// Subtract the stored word from the source modulo 2^32.
+    Rsub,
+    /// Increment up to the source bound, with wrap to zero.
+    Inc,
+    /// Decrement, with wrap or reset to the source bound.
+    Dec,
+}
+
+/// Update applied by an LDS dword exchange or conditional update.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DataShareExchangeOp {
+    /// Clear the bits in DATA0, then OR DATA1 into the word.
+    MaskedOr,
+    /// Replace the word with DATA1 if the word equals DATA0.
+    CompareStore,
+    /// Unconditionally replace the word with DATA0.
+    Exchange,
+}
+
+/// Width of a contiguous multi-dword LDS transfer.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DataShareWideWidth {
+    B64,
+    B96,
+    B128,
+}
+
+impl DataShareWideWidth {
+    pub const fn dwords(self) -> u8 {
+        match self {
+            Self::B64 => 2,
+            Self::B96 => 3,
+            Self::B128 => 4,
+        }
+    }
+}
+
+/// Scaling of each immediate in the indexed DS pair instructions.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DataSharePairStride {
+    Dword,
+    St64,
+}
+
+impl DataSharePairStride {
+    /// Convert one unsigned immediate to a byte offset (RDNA 2 ISA §10.4.3).
+    pub const fn byte_offset(self, offset: u8) -> u16 {
+        let step = match self {
+            Self::Dword => 4,
+            Self::St64 => 256,
+        };
+        offset as u16 * step
+    }
+
+    /// A qword has twice the byte width of a dword. Use a wide result for ST64.
+    pub const fn qword_byte_offset(self, offset: u8) -> u32 {
+        self.byte_offset(offset) as u32 * 2
+    }
+}
+
+/// Width of a narrow DS (data share / LDS) write.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DataShareWriteWidth {
+    /// 8-bit byte store.
+    Byte,
+    /// 16-bit halfword store.
+    Halfword,
+}
+
+/// Width and sign-extension behavior of a narrow DS (data share / LDS) read.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DataShareReadWidth {
+    /// Unsigned 8-bit read, zero-extended to 32 bits.
+    U8,
+    /// Signed 8-bit read, sign-extended to 32 bits.
+    I8,
+    /// Unsigned 16-bit read, zero-extended to 32 bits.
+    U16,
+    /// Signed 16-bit read, sign-extended to 32 bits.
+    I16,
 }
 
 /// Width and extension behavior of a MUBUF load in the narrowed synthetic ABI.
