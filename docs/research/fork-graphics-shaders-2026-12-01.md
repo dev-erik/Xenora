@@ -18,10 +18,14 @@ for subsequent, independently validated integration work.
 
 The earlier [checkpoint PR #789](https://github.com/ranveersoni98/Xenora/pull/789)
 was closed after reviewers requested an updated base and smaller changes. This
-extraction starts at upstream `245973d3982f7a4723926f9b977127bc3c84847f`, fetched
+extraction originally started at upstream `245973d3982f7a4723926f9b977127bc3c84847f`, fetched
 on 1 December 2026. At that comparison the full fork had 109 commits absent by
 ancestry and 1,003 changed paths. These counts do not establish that each change
 is novel relative to current main; overlap and changed interfaces need review.
+
+PR #2204 was refreshed against upstream `3dbe95d2837b59528bd36efd5c27809e8981cdf0`
+on 2 December 2026. The comparison counts and fork evidence in this document
+remain tied to their original revisions.
 
 ## Rendering: finite Stage 1 scope
 

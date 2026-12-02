@@ -135,6 +135,7 @@ pub(crate) enum RunState {
 
 pub(crate) struct GuestThread {
     teb: u64,
+    static_tls_array: Option<u64>,
     /// Taken by the scheduler while the thread runs.
     pub(crate) cpu: Option<CpuState>,
     pub(crate) run: RunState,
@@ -146,7 +147,73 @@ pub(crate) struct GuestThread {
     allocations: Vec<u64>,
     /// Set by ExitThread and TerminateThread.
     pub(crate) exit: Option<u32>,
+    pub(crate) clean_exit: bool,
+    pub(crate) attach_cutoff: Option<u64>,
+    pub(crate) notification: Option<ThreadNotification>,
     fls_cleanup_started: bool,
+}
+
+/// A DLL callback sequence running in the actual guest thread.
+pub(crate) struct ThreadNotification {
+    pub(crate) calls: VecDeque<crate::module_runtime::InitializerCall>,
+    pub(crate) saved: CpuState,
+    pub(crate) exit: Option<u32>,
+    stack: u64,
+}
+
+impl ThreadNotification {
+    pub(crate) fn new(
+        cpu: &CpuState,
+        calls: VecDeque<crate::module_runtime::InitializerCall>,
+        exit: Option<u32>,
+    ) -> Result<Self, ExitReason> {
+        // Keep the interrupted routine's frame intact. The callback gets its
+        // own 32-byte home area and a return address at 8 modulo 16.
+        let stack = (cpu.get(Register::Rsp) & !15)
+            .checked_sub(40)
+            .ok_or(ExitReason::ServiceAbiViolation)?;
+        Ok(Self {
+            calls,
+            saved: cpu.clone(),
+            exit,
+            stack,
+        })
+    }
+
+    pub(crate) fn next(
+        &mut self,
+        cpu: &mut CpuState,
+        memory: &mut GuestMemory,
+    ) -> Result<bool, ExitReason> {
+        let Some(call) = self.calls.pop_front() else {
+            *cpu = self.saved.clone();
+            return Ok(false);
+        };
+        memory
+            .check_write(self.stack, 40)
+            .map_err(ExitReason::MemoryFault)?;
+        memory
+            .write_u64(self.stack, crate::tls::TLS_CALLBACK_RETURN)
+            .map_err(ExitReason::MemoryFault)?;
+        *cpu = self.saved.clone();
+        cpu.set(Register::Rsp, self.stack);
+        cpu.set(Register::Rcx, call.args[0]);
+        cpu.set(Register::Rdx, call.args[1]);
+        cpu.set(Register::R8, call.args[2]);
+        cpu.set(Register::R9, call.args[3]);
+        cpu.rip = call.entry;
+        Ok(true)
+    }
+
+    pub(crate) fn valid_return(&self, cpu: &CpuState) -> bool {
+        use Register::{R12, R13, R14, R15, Rbp, Rbx, Rdi, Rsi, Rsp};
+        cpu.get(Rsp) == self.stack + 8
+            && cpu.gs_base == self.saved.gs_base
+            && [R12, R13, R14, R15, Rbp, Rbx, Rdi, Rsi]
+                .into_iter()
+                .all(|reg| cpu.get(reg) == self.saved.get(reg))
+            && cpu.xmm[6..] == self.saved.xmm[6..]
+    }
 }
 
 struct FlsThreadExit {
@@ -286,9 +353,11 @@ pub(crate) struct ThreadTable {
     /// Main thread wait of a run that stopped on its budget, and the context
     /// that continues it.
     continued: Option<(CpuState, Pending)>,
+    continued_notification: Option<(CpuState, ThreadNotification)>,
     slots: BTreeSet<u64>,
     last_id: u32,
     sequence: u64,
+    module_catalog: super::modules::ModuleCatalog,
 }
 
 impl ThreadTable {
@@ -388,7 +457,9 @@ fn map_thread(
 /// of the thread slot right after the TEB, the TEB thread-local-storage
 /// pointer answers it as `gs:0x58` requires, and every initial package image's
 /// template becomes independent initialized storage whose slot the array
-/// carries before the worker enters. The compiler-emitted access sequence —
+/// carries before the worker enters. Even without initial templates the array
+/// is reserved so that a later runtime DLL can allocate static TLS on the
+/// calling worker. The compiler-emitted access sequence —
 /// index variable, `gs:0x58` array pointer, indexed slot — then reads the
 /// worker's own copy exactly as it does on the initial thread.
 fn prepare_worker_static_tls(
@@ -397,9 +468,6 @@ fn prepare_worker_static_tls(
     templates: &[crate::module_tls::StaticTlsTemplate],
     allocations: &mut Vec<u64>,
 ) -> Result<(), MemoryError> {
-    if templates.is_empty() {
-        return Ok(());
-    }
     let teb = base + TEB_OFFSET;
     let array = teb + TEB_SIZE;
     allocations.push(memory.map_thread_region(
@@ -412,18 +480,93 @@ fn prepare_worker_static_tls(
 }
 
 impl ServicesState {
+    /// Snapshot the TLS arrays of all other live guest threads while the
+    /// scheduler is inside a single loader service. Suspended and blocked
+    /// workers still own their arrays and must get the same module index.
+    pub(super) fn other_static_tls_arrays(
+        &self,
+        caller_teb: u64,
+        caller_array: u64,
+        memory: &GuestMemory,
+    ) -> Result<Vec<u64>, MemoryError> {
+        let table = self.threads.lock().expect("guest thread table");
+        let mut arrays = BTreeSet::from([caller_array]);
+        for thread in table.threads.values() {
+            let address = thread
+                .teb
+                .checked_add(crate::startup::TEB_TLS_POINTER)
+                .ok_or(MemoryError::Overflow)?;
+            let array = memory.read_u64(address)?;
+            if thread.static_tls_array != Some(array) || array == 0 {
+                return Err(MemoryError::UnmappedAddress(array));
+            }
+            if thread.teb == caller_teb {
+                continue;
+            }
+            if !arrays.insert(array) {
+                return Err(MemoryError::OverlappingRegion {
+                    base: array,
+                    size: crate::tls::TLS_ARRAY_SIZE as u64,
+                });
+            }
+        }
+        let mut previous_end = None;
+        for &base in &arrays {
+            if previous_end.is_some_and(|end| end > base) {
+                return Err(MemoryError::OverlappingRegion {
+                    base,
+                    size: crate::tls::TLS_ARRAY_SIZE as u64,
+                });
+            }
+            previous_end = Some(
+                base.checked_add(crate::tls::TLS_ARRAY_SIZE as u64)
+                    .ok_or(MemoryError::Overflow)?,
+            );
+        }
+        arrays.remove(&caller_array);
+        Ok(arrays.into_iter().collect())
+    }
+
+    pub(super) fn set_thread_module_catalog(&self, catalog: super::modules::ModuleCatalog) {
+        self.threads
+            .lock()
+            .expect("guest thread table")
+            .module_catalog = catalog;
+    }
+
     /// Adopt the calling context as the main guest thread.
-    pub(crate) fn attach_scheduler(&self, main: &CpuState) -> Result<u32, ExitReason> {
+    pub(crate) fn attach_scheduler(
+        &self,
+        main: &CpuState,
+        memory: &GuestMemory,
+    ) -> Result<u32, ExitReason> {
         let mut table = self.threads.lock().expect("guest thread table");
         if self.hooks.attached.swap(true, Ordering::SeqCst) {
             return Err(ExitReason::ServiceAbiViolation);
         }
+        let notification = match table.continued_notification.take() {
+            Some((context, notification)) if context == *main => Some(notification),
+            Some(_) => {
+                // The caller replaced a budget-stopped continuation. Its
+                // callback cannot resume without the published CPU context.
+                if let Some(modules) = table.module_catalog.get() {
+                    modules.end_thread_notification();
+                }
+                None
+            }
+            None => None,
+        };
         // IDs are never reused, even by a later run.
         table.last_id = table.last_id.max(self.thread_id);
         table.threads.insert(
             self.thread_id,
             GuestThread {
                 teb: main.gs_base,
+                static_tls_array: main
+                    .gs_base
+                    .checked_add(crate::startup::TEB_TLS_POINTER)
+                    .and_then(|address| memory.read_u64(address).ok())
+                    .filter(|array| *array != 0),
                 cpu: Some(main.clone()),
                 run: RunState::Ready,
                 suspend: 0,
@@ -435,6 +578,9 @@ impl ServicesState {
                 slot: None,
                 allocations: Vec::new(),
                 exit: None,
+                clean_exit: false,
+                attach_cutoff: None,
+                notification,
                 fls_cleanup_started: false,
             },
         );
@@ -464,6 +610,18 @@ impl ServicesState {
             let wait = table.waits.remove(&context.gs_base);
             table.continued = wait.map(|wait| (context.clone(), wait));
         }
+        table.continued_notification = continues.and_then(|context| {
+            table
+                .threads
+                .get_mut(&self.thread_id)
+                .and_then(|thread| thread.notification.take())
+                .map(|notification| (context.clone(), notification))
+        });
+        if table.continued_notification.is_none()
+            && let Some(modules) = table.module_catalog.get()
+        {
+            modules.end_thread_notification();
+        }
         table.threads.clear();
         table.queue.clear();
         table.waits.clear();
@@ -491,8 +649,12 @@ impl ServicesState {
                 .ok_or(ExitReason::IllegalInstruction(0xFE))?;
             let thread = table.threads.get_mut(&id).expect("thread found above");
             // Cleanup belongs to workers and runs at most once per worker.
+            if thread.notification.is_some() {
+                return Err(ExitReason::ServiceAbiViolation);
+            }
             if thread.slot.is_none() || thread.fls_cleanup_started {
                 thread.exit = Some(code);
+                thread.clean_exit = true;
                 return Err(ExitReason::GuestThreadExited);
             }
             thread.fls_cleanup_started = true;
@@ -525,7 +687,45 @@ impl ServicesState {
             return ExitReason::IllegalInstruction(0xFE);
         };
         thread.exit = Some(code);
+        thread.clean_exit = true;
         ExitReason::GuestThreadExited
+    }
+
+    /// All threads except the one performing process shutdown stop before DLL
+    /// process-detach notifications. No thread-exit callbacks are scheduled.
+    pub(crate) fn stop_other_process_threads(&self, teb: u64, code: u32, memory: &mut GuestMemory) {
+        let others: Vec<_> = self
+            .threads
+            .lock()
+            .expect("guest thread table")
+            .threads
+            .iter()
+            .filter_map(|(&id, thread)| (thread.teb != teb).then_some(id))
+            .collect();
+        for id in others {
+            self.end_thread(id, code, memory);
+        }
+    }
+
+    /// Signal the shutdown caller after the final DLL detach. Its stack must
+    /// stay mapped until the non-returning process service has left the
+    /// dispatcher. The scheduler will reclaim the remaining thread state.
+    pub(crate) fn signal_process_shutdown_caller(&self, teb: u64, code: u32) {
+        let caller = {
+            let table = self.threads.lock().expect("guest thread table");
+            table
+                .id_of(teb)
+                .and_then(|id| table.threads.get(&id))
+                .map(|thread| Arc::clone(&thread.object))
+        };
+        let Some(caller) = caller else {
+            return;
+        };
+        if let Waitable::Thread { exit_code, .. } =
+            &mut *caller.lock().expect("guest waitable state")
+        {
+            *exit_code = Some(code);
+        }
     }
 
     /// Record a thread's exit code, signal its object and reclaim its state.
@@ -542,8 +742,11 @@ impl ServicesState {
             }
             thread
         };
+        // Process shutdown may have signaled this object already, before
+        // the caller left the dispatcher and the scheduler reclaimed it.
         if let Waitable::Thread { exit_code, .. } =
             &mut *thread.object.lock().expect("guest waitable state")
+            && exit_code.is_none()
         {
             *exit_code = Some(code);
         }
@@ -551,6 +754,10 @@ impl ServicesState {
         self.abandon_mutexes(thread.teb);
         self.retire_thread_last_error(thread.teb);
         self.com().retire_thread(thread.teb);
+        self.wasapi
+            .lock()
+            .expect("WASAPI state")
+            .retire_thread(memory, thread.teb);
         self.synch
             .lock()
             .expect("guest synchronization state")
@@ -558,6 +765,14 @@ impl ServicesState {
         memory
             .callback_frames
             .retain(|&(teb, _), _| teb != thread.teb);
+        // The initial thread's array is a fixed startup mapping, so its
+        // runtime TLS must be released separately when that thread exits.
+        // Merely detaching the scheduler on a budget stop does not end it.
+        if thread.slot.is_none()
+            && let Some(array) = thread.static_tls_array
+        {
+            memory.release_runtime_tls_array(array);
+        }
         for base in thread.allocations {
             memory.release_thread_region(base);
         }
@@ -696,6 +911,9 @@ impl ServicesState {
         memory: &mut GuestMemory,
         request: &ThreadRequest,
     ) -> Result<u64, ExitReason> {
+        if self.process_shutdown_started() {
+            return self.fail(teb, ERROR_ACCESS_DENIED, 0);
+        }
         if request.id_output != 0 && memory.check_write(request.id_output, 4).is_err() {
             return self.fail(teb, ERROR_NOACCESS, 0);
         }
@@ -768,10 +986,15 @@ impl ServicesState {
         );
         table.slots.insert(slot);
         table.last_id = id;
+        let attach_cutoff = table
+            .module_catalog
+            .get()
+            .map(|modules| modules.ready_epoch());
         table.threads.insert(
             id,
             GuestThread {
                 teb: base + TEB_OFFSET,
+                static_tls_array: Some(base + TEB_OFFSET + TEB_SIZE),
                 cpu: Some(cpu),
                 run: RunState::Ready,
                 suspend: u32::from(request.suspended),
@@ -780,6 +1003,9 @@ impl ServicesState {
                 slot: Some(slot),
                 allocations,
                 exit: None,
+                clean_exit: false,
+                attach_cutoff,
+                notification: None,
                 fls_cleanup_started: false,
             },
         );
@@ -990,6 +1216,87 @@ impl ServicesState {
     }
 }
 
+// ---- typed thread-query services, one per catalog handler ----
+
+/// GetProcessIdOfThread answers the owning process exactly as documented:
+/// the one process of the machine, behind the query rights of the handle.
+pub(super) fn get_process_id_of_thread_typed(
+    state: &ServicesState,
+    teb: u64,
+    handle: u64,
+) -> Result<u64, ExitReason> {
+    match state.thread_rights(handle) {
+        Ok(access) if access & THREAD_QUERY_RIGHTS != 0 => Ok(u64::from(state.process_id)),
+        Ok(_) => state.fail(teb, ERROR_ACCESS_DENIED, 0),
+        Err(error) => state.fail(teb, error, 0),
+    }
+}
+
+/// GetCurrentThreadStackLimits answers the bounds of the calling thread's
+/// stack from its TEB exactly as documented: the high limit is StackBase
+/// and the low limit is the bottom of the mapped stack, which is also the
+/// reservation because stacks are committed whole.
+pub(super) fn get_current_thread_stack_limits_typed(
+    memory: &mut GuestMemory,
+    teb: u64,
+    low_out: u64,
+    high_out: u64,
+) -> Result<u64, ExitReason> {
+    let high = memory
+        .read_u64_bypass(teb + TEB_STACK_BASE)
+        .map_err(ExitReason::MemoryFault)?;
+    let low = memory
+        .read_u64_bypass(teb + TEB_STACK_LIMIT)
+        .map_err(ExitReason::MemoryFault)?;
+    memory
+        .write_u64(low_out, low)
+        .and_then(|()| memory.write_u64(high_out, high))
+        .map_err(ExitReason::MemoryFault)?;
+    Ok(0)
+}
+
+/// GetThreadGroupAffinity answers the one group's mask exactly as
+/// documented: every thread may run on all the processors the guest is
+/// shown, and no other affinity is modelled.
+pub(super) fn get_thread_group_affinity_typed(
+    state: &ServicesState,
+    memory: &mut GuestMemory,
+    teb: u64,
+    handle: u64,
+    output: u64,
+) -> Result<u64, ExitReason> {
+    state.get_group_affinity(teb, handle, output, memory)
+}
+
+/// SetThreadGroupAffinity validates the one group exactly as documented:
+/// restricting a thread to fewer processors has no meaning when guest
+/// threads take turns on one host thread, so it is refused, not ignored.
+pub(super) fn set_thread_group_affinity_typed(
+    state: &ServicesState,
+    memory: &mut GuestMemory,
+    teb: u64,
+    handle: u64,
+    requested: u64,
+    previous: u64,
+) -> Result<u64, ExitReason> {
+    state.set_group_affinity(teb, handle, requested, previous, memory)
+}
+
+/// SwitchToThread yields the turn when another thread is ready and not
+/// suspended, and answers whether such a thread exists.
+pub(super) fn switch_to_thread_typed(state: &ServicesState, teb: u64) -> Result<u64, ExitReason> {
+    let table = state.threads.lock().expect("guest thread table");
+    let current = table.id_of(teb);
+    let other = table.threads.iter().any(|(&id, thread)| {
+        Some(id) != current && thread.run == RunState::Ready && thread.suspend == 0
+    });
+    drop(table);
+    if other {
+        state.hooks.yield_turn();
+    }
+    Ok(u64::from(other))
+}
+
 pub(super) fn register(registry: &mut ImportRegistry, state: &Arc<ServicesState>) {
     let s = Arc::clone(state);
     registry.register(KERNEL32, "CreateThread", move |args, cpu, memory| {
@@ -1045,76 +1352,12 @@ pub(super) fn register(registry: &mut ImportRegistry, state: &Arc<ServicesState>
         Ok(1)
     });
 
-    let s = Arc::clone(state);
-    registry.register_with_status(
-        KERNEL32,
-        "GetProcessIdOfThread",
-        ServiceStatus::Partial,
-        move |args, cpu, _| match s.thread_rights(args.rcx) {
-            Ok(access) if access & THREAD_QUERY_RIGHTS != 0 => Ok(u64::from(s.process_id)),
-            Ok(_) => s.fail(cpu.gs_base, ERROR_ACCESS_DENIED, 0),
-            Err(error) => s.fail(cpu.gs_base, error, 0),
-        },
-    );
-
-    // The bounds of the calling thread's stack, from its TEB: the high limit is
-    // StackBase and the low limit is the bottom of the mapped stack, which is
-    // also the reservation (stacks are committed whole). It returns nothing, so
-    // an output the guest cannot write stops it with a memory fault.
-    registry.register(
-        KERNEL32,
-        "GetCurrentThreadStackLimits",
-        move |args, cpu, memory| {
-            let high = memory
-                .read_u64_bypass(cpu.gs_base + TEB_STACK_BASE)
-                .map_err(ExitReason::MemoryFault)?;
-            let low = memory
-                .read_u64_bypass(cpu.gs_base + TEB_STACK_LIMIT)
-                .map_err(ExitReason::MemoryFault)?;
-            memory
-                .write_u64(args.rcx, low)
-                .and_then(|()| memory.write_u64(args.rdx, high))
-                .map_err(ExitReason::MemoryFault)?;
-            Ok(0)
-        },
-    );
-
-    let s = Arc::clone(state);
-    registry.register(
-        KERNEL32,
-        "GetThreadGroupAffinity",
-        move |args, cpu, memory| s.get_group_affinity(cpu.gs_base, args.rcx, args.rdx, memory),
-    );
-
-    let s = Arc::clone(state);
-    registry.register(
-        KERNEL32,
-        "SetThreadGroupAffinity",
-        move |args, cpu, memory| {
-            s.set_group_affinity(cpu.gs_base, args.rcx, args.rdx, args.r8, memory)
-        },
-    );
-
     for (symbol, resume) in [("SuspendThread", false), ("ResumeThread", true)] {
         let s = Arc::clone(state);
         registry.register(KERNEL32, symbol, move |args, cpu, _| {
             s.change_suspend(cpu.gs_base, args.rcx, resume)
         });
     }
-
-    let s = Arc::clone(state);
-    registry.register(KERNEL32, "SwitchToThread", move |_, cpu, _| {
-        let table = s.threads.lock().expect("guest thread table");
-        let current = table.id_of(cpu.gs_base);
-        let other = table.threads.iter().any(|(&id, thread)| {
-            Some(id) != current && thread.run == RunState::Ready && thread.suspend == 0
-        });
-        drop(table);
-        if other {
-            s.hooks.yield_turn();
-        }
-        Ok(u64::from(other))
-    });
 
     for symbol in [
         "CreateThread",
@@ -1123,28 +1366,77 @@ pub(super) fn register(registry: &mut ImportRegistry, state: &Arc<ServicesState>
         "GetExitCodeThread",
         "SuspendThread",
         "ResumeThread",
-        "SwitchToThread",
     ] {
         registry.alias(PROCESS_THREADS_V1, KERNEL32, symbol);
         registry.set_status(KERNEL32, symbol, ServiceStatus::Partial);
     }
-    for symbol in ["GetThreadGroupAffinity", "SetThreadGroupAffinity"] {
-        registry.set_status(KERNEL32, symbol, ServiceStatus::Partial);
-        registry.alias(
-            "api-ms-win-core-processtopology-l1-1-0.dll",
-            KERNEL32,
-            symbol,
-        );
-    }
-    registry.set_status(
-        KERNEL32,
-        "GetCurrentThreadStackLimits",
-        ServiceStatus::Partial,
-    );
-    registry.alias(
-        "api-ms-win-core-processthreads-l1-1-1.dll",
-        KERNEL32,
-        "GetCurrentThreadStackLimits",
-    );
     const _: () = assert!(THREAD_ALL_ACCESS & SYNCHRONIZE != 0);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn shutdown_caller_stays_mapped_until_scheduler_reclaims_it() {
+        let state = ServicesState::new(Arc::new(super::super::MockClock::new(0)));
+        let mut memory = GuestMemory::new();
+        let mut main = CpuState::new(0x1000, 0x2000);
+        main.gs_base = 0x3000;
+        let main_id = state.attach_scheduler(&main, &memory).unwrap();
+        let handle = state
+            .create_thread(
+                main.gs_base,
+                &mut memory,
+                &ThreadRequest {
+                    stack: 0,
+                    start: 0x1000,
+                    parameter: 0,
+                    suspended: false,
+                    reservation: false,
+                    id_output: 0,
+                },
+            )
+            .unwrap();
+        assert_ne!(handle, 0);
+        let (teb, rsp, caller) = {
+            let table = state.threads.lock().unwrap();
+            let (_, worker) = table
+                .threads
+                .iter()
+                .find(|(id, _)| **id != main_id)
+                .unwrap();
+            (
+                worker.teb,
+                worker.cpu.as_ref().unwrap().get(Register::Rsp),
+                Arc::clone(&worker.object),
+            )
+        };
+        assert!(matches!(
+            *caller.lock().unwrap(),
+            Waitable::Thread {
+                exit_code: None,
+                ..
+            }
+        ));
+        state.stop_other_process_threads(teb, 37, &mut memory);
+        state.signal_process_shutdown_caller(teb, 37);
+        assert!(matches!(
+            *caller.lock().unwrap(),
+            Waitable::Thread {
+                exit_code: Some(37),
+                ..
+            }
+        ));
+        assert_eq!(memory.read_u64(rsp), Ok(THREAD_RETURN));
+        state.detach_scheduler(&mut memory, None);
+        assert!(memory.read_u64(rsp).is_err());
+        assert!(matches!(
+            *caller.lock().unwrap(),
+            Waitable::Thread {
+                exit_code: Some(37),
+                ..
+            }
+        ));
+    }
 }

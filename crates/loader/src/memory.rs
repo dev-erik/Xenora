@@ -119,6 +119,8 @@ enum AllocationKind {
     Heap(u64),
     /// Stack, guard or TEB of a guest thread; only the scheduler frees it.
     Thread,
+    /// Immutable non-executable LoadLibraryEx view.
+    ModuleData,
 }
 
 #[derive(Clone)]
@@ -171,6 +173,17 @@ pub(crate) struct MainImage {
     pub(crate) entry_point: u64,
 }
 
+/// Per-thread ownership of a runtime module's static TLS slot. The guest
+/// slot contains a pointer, but releasing the allocation uses the loader's
+/// own address, even if guest code changed the slot.
+#[derive(Clone, Copy)]
+struct RuntimeTlsSlot {
+    owner: u64,
+    array: u64,
+    index: u32,
+    storage: Option<u64>,
+}
+
 /// Guest virtual memory address space.
 #[derive(Default, Clone)]
 pub struct GuestMemory {
@@ -187,6 +200,8 @@ pub struct GuestMemory {
     /// spans; the records themselves cost no per-byte backing and exist so
     /// later allocations cannot reuse the uncommitted holes.
     module_reservations: Vec<(u64, u64)>,
+    runtime_tls_slots: Vec<RuntimeTlsSlot>,
+    initial_tls_indexes: std::collections::BTreeSet<u32>,
     private_heaps: std::collections::BTreeSet<u64>,
     private_heap_serial: u64,
     // Stable errno pointers indexed by the guest thread's TEB address.
@@ -215,7 +230,7 @@ pub struct GuestMemory {
     /// The filter `SetUnhandledExceptionFilter` stored, or 0 for none. One
     /// filter serves every guest thread of the process.
     pub(crate) unhandled_filter: u64,
-    /// The guest time-stamp counter: the value the next RDTSC reads. One
+    /// The guest time-stamp counter: the value the next RDTSC/RDTSCP reads. One
     /// counter serves every guest thread of the process. It lives here, not in
     /// `CpuState`, because exception dispatch restores earlier register
     /// snapshots, which would move a per-register counter backward.
@@ -228,9 +243,9 @@ impl GuestMemory {
         Self::default()
     }
 
-    /// The value the next RDTSC reads. It is 0 when the address space is
-    /// created. Only RDTSC and [`GuestMemory::advance_time_stamp_counter_to`]
-    /// change it; no host timer is read.
+    /// The value the next RDTSC/RDTSCP reads. It is 0 when the address space is
+    /// created. Only those instructions and
+    /// [`GuestMemory::advance_time_stamp_counter_to`] change it; no host timer is read.
     pub fn time_stamp_counter(&self) -> u64 {
         self.time_stamp_counter
     }
@@ -241,7 +256,7 @@ impl GuestMemory {
         self.time_stamp_counter = self.time_stamp_counter.max(value);
     }
 
-    /// The counter for one RDTSC, which then advances it by one, modulo 2^64.
+    /// The counter for one RDTSC/RDTSCP, which then advances it by one, modulo 2^64.
     pub(crate) fn read_time_stamp_counter(&mut self) -> u64 {
         let value = self.time_stamp_counter;
         self.time_stamp_counter = value.wrapping_add(1);
@@ -393,11 +408,41 @@ impl GuestMemory {
             return false;
         };
         let (base, end) = self.module_reservations.remove(index);
+        // Runtime static TLS storage belongs jointly to the module and the
+        // thread. Module unload clears each of its still-live slots before
+        // releasing the corresponding independently owned storage.
+        let released: Vec<_> = self
+            .runtime_tls_slots
+            .extract_if(.., |slot| slot.owner == base)
+            .collect();
+        for slot in released {
+            self.release_runtime_tls_slot(slot);
+        }
         self.regions
             .retain(|region| !(base <= region.base && region.base < end));
         self.function_tables
             .retain(|table| table.image_base() != base);
         true
+    }
+
+    pub(crate) fn map_module_data(&mut self, bytes: &[u8]) -> Result<u64, MemoryError> {
+        let size = bytes.len();
+        if size == 0 || size > MAX_DYNAMIC_BYTES - self.dynamic_bytes(AllocationKind::ModuleData) {
+            return Err(MemoryError::AllocationFailed);
+        }
+        let base = self.find_dynamic_base_aligned(size, ALLOCATION_GRANULARITY)?;
+        self.insert_region(
+            base,
+            size,
+            MemoryPermissions::READ_ONLY,
+            bytes,
+            AllocationKind::ModuleData,
+        )?;
+        Ok(base)
+    }
+
+    pub(crate) fn release_module_data(&mut self, base: u64) -> bool {
+        self.release_dynamic_allocation(base, AllocationKind::ModuleData)
     }
 
     pub(crate) fn map_virtual_allocation(
@@ -700,7 +745,65 @@ impl GuestMemory {
     }
 
     pub(crate) fn release_thread_region(&mut self, base: u64) -> bool {
-        self.release_dynamic_allocation(base, AllocationKind::Thread)
+        if !self.release_dynamic_allocation(base, AllocationKind::Thread) {
+            return false;
+        }
+        // A worker owns its pointer array. If it exits before a runtime DLL
+        // unloads, its DLL storage is reclaimed when that array is released.
+        self.release_runtime_tls_array(base);
+        true
+    }
+
+    /// Drop the runtime TLS of a terminated thread even if its pointer array
+    /// is part of the fixed initial process layout rather than a worker region.
+    pub(crate) fn release_runtime_tls_array(&mut self, base: u64) {
+        let released: Vec<_> = self
+            .runtime_tls_slots
+            .extract_if(.., |slot| slot.array == base)
+            .collect();
+        for slot in released {
+            self.release_runtime_tls_slot(slot);
+        }
+    }
+
+    fn release_runtime_tls_slot(&mut self, slot: RuntimeTlsSlot) {
+        let address = slot.array + u64::from(slot.index) * 8;
+        // Worker cleanup may already have removed its pointer array; there
+        // is no slot left to clear in that case.
+        if self.can_write(address, 8) {
+            self.write_u64(address, 0)
+                .expect("mapped writable static TLS slot");
+        }
+        if let Some(storage) = slot.storage {
+            self.release_dynamic_allocation(storage, AllocationKind::Thread);
+        }
+    }
+
+    pub(crate) fn record_runtime_tls_slot(
+        &mut self,
+        owner: u64,
+        array: u64,
+        index: u32,
+        storage: Option<u64>,
+    ) {
+        self.runtime_tls_slots.push(RuntimeTlsSlot {
+            owner,
+            array,
+            index,
+            storage,
+        });
+    }
+
+    pub(crate) fn reserve_initial_tls_index(&mut self, index: u32) {
+        self.initial_tls_indexes.insert(index);
+    }
+
+    pub(crate) fn runtime_tls_index_in_use(&self, index: u32) -> bool {
+        self.initial_tls_indexes.contains(&index)
+            || self
+                .runtime_tls_slots
+                .iter()
+                .any(|slot| slot.index == index)
     }
 
     pub(crate) fn release_virtual_allocation(&mut self, base: u64) -> bool {
@@ -1005,10 +1108,14 @@ impl GuestMemory {
             if region.base > cursor {
                 break;
             }
+            // The permission kind is the last word of the required string:
+            // callers pass either the bare kind or a descriptive spelling
+            // like "condition write", which keeps the failure evidence
+            // precise without losing the permission check itself.
             let permitted = match required {
                 None => true,
-                Some("read") => region.permissions.read,
-                Some("write") => region.permissions.write,
+                Some(text) if text.ends_with("read") => region.permissions.read,
+                Some(text) if text.ends_with("write") => region.permissions.write,
                 Some(_) => region.permissions.execute,
             };
             if let (false, Some(required)) = (permitted, required) {
@@ -1275,6 +1382,48 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn runtime_tls_storage_releases_with_either_owner() {
+        let mut memory = GuestMemory::new();
+        let module = 0x180_0000_0000;
+        memory
+            .reserve_module_image_span(module, module + 0x10000)
+            .unwrap();
+        let first_array = memory
+            .map_thread_region(0x30000, 4096, MemoryPermissions::READ_WRITE)
+            .unwrap();
+        let second_array = memory
+            .map_thread_region(0x40000, 4096, MemoryPermissions::READ_WRITE)
+            .unwrap();
+        let first_storage = memory
+            .map_thread_region(0x50000, 8, MemoryPermissions::READ_WRITE)
+            .unwrap();
+        let second_storage = memory
+            .map_thread_region(0x60000, 8, MemoryPermissions::READ_WRITE)
+            .unwrap();
+        let unrelated = memory
+            .map_thread_region(0x70000, 8, MemoryPermissions::READ_WRITE)
+            .unwrap();
+        memory.write_u64(first_array + 8, first_storage).unwrap();
+        memory.write_u64(second_array + 8, second_storage).unwrap();
+        memory.record_runtime_tls_slot(module, first_array, 1, Some(first_storage));
+        memory.record_runtime_tls_slot(module, second_array, 1, Some(second_storage));
+        memory.write_u64(second_array + 16, 1).unwrap();
+        memory.record_runtime_tls_slot(module, second_array, 2, None);
+        assert!(memory.release_thread_region(first_array));
+        assert!(memory.read_u64(first_storage).is_err());
+        assert!(memory.runtime_tls_index_in_use(1));
+        // Changing a guest pointer must never change the storage owner.
+        memory.write_u64(second_array + 8, unrelated).unwrap();
+        assert!(memory.release_module_image(module));
+        assert_eq!(memory.read_u64(second_array + 8), Ok(0));
+        assert_eq!(memory.read_u64(second_array + 16), Ok(0));
+        assert!(memory.read_u64(second_storage).is_err());
+        assert_eq!(memory.read_u64(unrelated), Ok(0));
+        assert!(!memory.runtime_tls_index_in_use(1));
+        assert!(!memory.runtime_tls_index_in_use(2));
+    }
 
     #[test]
     fn private_heap_destruction_reclaims_only_owned_regions() {
@@ -2786,10 +2935,14 @@ mod region_lookup_differential_tests {
             if region.base > cursor {
                 break;
             }
+            // The permission kind is the last word of the required string:
+            // callers pass either the bare kind or a descriptive spelling
+            // like "condition write", which keeps the failure evidence
+            // precise without losing the permission check itself.
             let permitted = match required {
                 None => true,
-                Some("read") => region.permissions.read,
-                Some("write") => region.permissions.write,
+                Some(text) if text.ends_with("read") => region.permissions.read,
+                Some(text) if text.ends_with("write") => region.permissions.write,
                 Some(_) => region.permissions.execute,
             };
             if let (false, Some(required)) = (permitted, required) {

@@ -60,6 +60,9 @@ impl WorkerProcess {
         if options.deterministic_clock {
             command.arg("--deterministic-clock");
         }
+        if options.frame_profile {
+            command.arg("--frame-profile");
+        }
         options.environment.forward(&mut command);
         if let Some(path) = &options.standard_input {
             command.arg("--stdin-file").arg(path);
@@ -208,6 +211,7 @@ pub(super) fn run(options: &Options) -> Result<(), Failure> {
         .transpose()
         .map_err(Failure::Session)?;
     let deadline = Instant::now() + options.phase_limit;
+    let started = Instant::now();
     let mut worker = WorkerProcess::start(options)?;
     if !matches!(worker.receive(deadline, "startup")?, Some(Reply::Ready)) {
         return Err(Failure::Session(
@@ -219,7 +223,7 @@ pub(super) fn run(options: &Options) -> Result<(), Failure> {
         Some(inputs) => HostRequests::Replay(inputs.into_iter()),
         None => HostRequests::Interactive(read_stdin()?),
     };
-    let output = HostOutput::start()?;
+    let output = HostOutput::start(options.present)?;
     output.publish(Report::Ready, deadline, "startup")?;
     let mut frames = 0;
     loop {
@@ -244,11 +248,14 @@ pub(super) fn run(options: &Options) -> Result<(), Failure> {
             )));
         }
         wire::write_request(&mut worker.requests, request)?;
+        let received = worker.receive(deadline, "frame")?;
+        // Supervisor monotonic time at the moment the worker's frame arrived.
+        let presented_ns = started.elapsed().as_nanos() as u64;
         let Some(Reply::Frame {
             width,
             height,
             rgba,
-        }) = worker.receive(deadline, "frame")?
+        }) = received
         else {
             return Err(Failure::Session("worker did not deliver a frame".into()));
         };
@@ -263,6 +270,7 @@ pub(super) fn run(options: &Options) -> Result<(), Failure> {
                 sequence: frames,
                 width,
                 height,
+                presented_ns,
                 rgba,
                 pixels: options.pixels,
             },
